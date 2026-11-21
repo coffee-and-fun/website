@@ -1,0 +1,16 @@
+{% if episode.youtubeId != blank %}
+<div class="pc-video" data-video="{{ episode.youtubeId }}" data-title="{{ episode.title | escape }}">
+  <a class="pc-video-facade" href="{{ episode.watchUrl }}" aria-label="Watch {{ episode.title | escape }} on YouTube">
+    <img src="https://i.ytimg.com/vi/{{ episode.youtubeId }}/hqdefault.jpg" alt="Video thumbnail for {{ episode.title | escape }}" width="480" height="360" loading="lazy">
+    <span class="pc-play"><span aria-hidden="true">▶</span> Play episode</span>
+  </a>
+</div>
+{% endif %}
+{% if episode.audioUrl != blank %}
+<div class="pc-audio" id="audio">
+  <p class="pc-audio-title" id="audio-title">Listen to {{ episode.title | escape }}</p>
+  <audio id="episode-audio" controls preload="none" aria-labelledby="audio-title" src="{{ episode.audioUrl | escape }}"></audio>
+  <a href="{{ episode.audioUrl | escape }}">Download audio <span aria-hidden="true">↗</span></a>
+</div>
+{% endif %}
+{% if episode.transcriptUrl != blank %}<p><a class="pc-text-link" href="{{ episode.transcriptUrl | escape }}">Read the transcript <span aria-hidden="true">↗</span></a></p>{% endif %}

@@ -1,0 +1,25 @@
+{% if episode.hasCoffee %}
+<aside class="pc-coffee" aria-label="This week’s coffee">
+  <p class="pc-eyebrow">this week’s coffee</p>
+  {% if episode.coffee.name != blank %}<p class="pc-coffee-name">{{ episode.coffee.name | escape }}</p>{% endif %}
+  {% if episode.coffee.roaster != blank %}<p>{{ episode.coffee.roaster | escape }}</p>{% endif %}
+  {% if episode.coffee.origin != blank %}<p>{{ episode.coffee.origin | escape }}</p>{% endif %}
+  {% if episode.coffee.url != blank %}<a class="pc-text-link" href="{{ episode.coffee.url | escape }}">Visit the roaster <span aria-hidden="true">↗</span></a>{% endif %}
+</aside>
+{% endif %}
+{% if episode.description != blank or episode.notes.size > 0 %}
+<div class="pc-show-notes">
+  <h3>show notes</h3>
+  {% if episode.description != blank %}<p class="pc-description">{{ episode.description | escape | newline_to_br }}</p>{% endif %}
+  {% if episode.notes.size > 0 %}<ul>{% for note in episode.notes %}<li>{{ note | escape }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+{% if episode.chapters.size > 0 %}
+<div class="pc-chapters">
+  <h3>in this episode</h3>
+  <ol>{% for chapter in episode.chapters %}<li><span class="pc-chapter-time">{{ chapter.time | escape }}</span>{% if chapter.url != blank %}<a href="{{ chapter.url | escape }}">{{ chapter.title | escape }}<span class="cf-sr-only"> at {{ chapter.time | escape }}</span></a>{% else %}<span>{{ chapter.title | escape }}</span>{% endif %}</li>{% endfor %}</ol>
+</div>
+{% endif %}
+{% if episode.links.size > 0 %}
+<div class="pc-links"><h3>a few things we mentioned</h3><ul>{% for link in episode.links %}<li><a class="pc-text-link" href="{{ link.url | escape }}">{{ link.label | escape }} <span aria-hidden="true">↗</span></a></li>{% endfor %}</ul></div>
+{% endif %}

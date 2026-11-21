@@ -1,0 +1,39 @@
+{% assign metaTitle = podcast.show.title %}
+{% assign metaDescription = podcast.show.description %}
+{% assign metaUrl = podcast.url %}
+{% assign metaArtwork = podcast.show.artwork %}
+{% assign metaAlt = podcast.show.artworkAlt | default: podcast.show.title %}
+{% if episode %}
+  {% capture metaTitle %}{{ episode.title }} | {{ podcast.show.title }}{% endcapture %}
+  {% assign metaDescription = episode.summary | default: podcast.show.description %}
+  {% assign metaUrl = episode.url %}
+  {% if episode.artwork != blank %}{% assign metaArtwork = episode.artwork %}{% assign metaAlt = episode.artworkAlt | default: episode.title %}{% endif %}
+{% endif %}
+{% unless metaArtwork contains 'https://' %}{% assign metaArtwork = metaArtwork | prepend: 'https://www.coffeeandfun.com' %}{% endunless %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ metaTitle | escape }}</title>
+<meta name="description" content="{{ metaDescription | escape }}">
+<link rel="canonical" href="{{ metaUrl | escape }}">
+<link rel="icon" href="/assets/images/brand/favicon.png">
+<meta name="theme-color" content="#fef5ec">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coffee &amp; Fun">
+<meta property="og:title" content="{{ metaTitle | escape }}">
+<meta property="og:description" content="{{ metaDescription | escape }}">
+<meta property="og:url" content="{{ metaUrl | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@bycoffeeandfun">
+<meta name="twitter:title" content="{{ metaTitle | escape }}">
+<meta name="twitter:description" content="{{ metaDescription | escape }}">
+{% if podcast.show.artwork != blank or episode.artwork != blank %}
+<meta property="og:image" content="{{ metaArtwork | escape }}">
+<meta property="og:image:alt" content="{{ metaAlt | escape }}">
+<meta name="twitter:image" content="{{ metaArtwork | escape }}">
+<meta name="twitter:image:alt" content="{{ metaAlt | escape }}">
+{% endif %}
+{% if podcast.feedUrl != blank %}<link rel="alternate" type="application/rss+xml" title="{{ podcast.show.title | escape }}" href="{{ podcast.feedUrl | escape }}">{% endif %}
+{% pageCss "home" %}
+{% pageCss "podcast" %}
+{% pageJs "podcast" %}
+<script type="application/ld+json">{% if episode %}{{ episode.schema }}{% else %}{{ podcast.schema }}{% endif %}</script>

@@ -1,0 +1,22 @@
+<dialog class="cr-dialog" id="send-coffee-dialog" role="dialog" aria-modal="true" aria-labelledby="send-coffee-title" aria-describedby="send-coffee-description">
+  <button class="cr-dialog-close" type="button" data-close-dialog aria-label="Close send us coffee">×</button>
+  <div id="coffee-form-content"><p class="cr-eyebrow">calling all roasters</p><h2 id="send-coffee-title" tabindex="-1">let’s put the kettle on.</h2><p id="send-coffee-description">We’ll brew it on the podcast, rank it here, and link back to you. We don’t take payment for reviews, and our opinions are our own. We’ll reply by email with shipping details.</p>
+  {% unless coffeeRankings.submission.configured %}<p class="cr-form-notice">Our form is still warming up. For now, say hello at <a href="mailto:hello@coffeeandfun.com?subject=Coffee%20for%20the%20podcast">hello@coffeeandfun.com</a>.</p>{% endunless %}
+  <form id="send-coffee-form" action="{{ coffeeRankings.submission.endpoint | escape }}" method="post" data-configured="{{ coffeeRankings.submission.configured }}" novalidate>
+    <p class="cr-form-hint">all fields are required, except where marked optional.</p>
+    <div class="cr-form-grid">
+      <label>your name<input name="name" id="coffee-name" autocomplete="name" required maxlength="120" aria-describedby="coffee-name-error"><span class="cr-field-error" id="coffee-name-error"></span></label>
+      <label>roaster / brand<input name="roaster" id="coffee-roaster" autocomplete="organization" required maxlength="160" aria-describedby="coffee-roaster-error"><span class="cr-field-error" id="coffee-roaster-error"></span></label>
+      <label>email<input type="email" name="email" id="coffee-email" autocomplete="email" required maxlength="254" aria-describedby="coffee-email-error"><span class="cr-field-error" id="coffee-email-error"></span></label>
+      <label>website <span>(optional)</span><input type="url" name="website" id="coffee-website" autocomplete="url" placeholder="https://" maxlength="500" aria-describedby="coffee-website-error"><span class="cr-field-error" id="coffee-website-error"></span></label>
+      <label class="cr-full">which coffee(s)?<input name="coffees" id="coffee-coffees" required maxlength="500" aria-describedby="coffee-coffees-error"><span class="cr-field-error" id="coffee-coffees-error"></span></label>
+      <label>roast level<select name="roastLevel" id="coffee-roast" required aria-describedby="coffee-roast-error"><option value="">pick a roast</option><option value="light">light</option><option value="medium">medium</option><option value="dark">dark</option><option value="mixed">a mixed bag</option></select><span class="cr-field-error" id="coffee-roast-error"></span></label>
+      <label>best brew style<select name="brewStyle" id="coffee-brew" required aria-describedby="coffee-brew-error"><option value="">where does it shine?</option><option value="pour-over">pour over (black)</option><option value="flat-white">flat white</option><option value="cold-brew">cold brew</option><option value="all">all three</option></select><span class="cr-field-error" id="coffee-brew-error"></span></label>
+      <label class="cr-full">country you ship from<input name="country" id="coffee-country" autocomplete="country-name" required maxlength="100" aria-describedby="coffee-country-error"><span class="cr-field-error" id="coffee-country-error"></span></label>
+      <label class="cr-full">anything else? <span>(optional)</span><textarea name="message" id="coffee-message" rows="3" maxlength="4000" aria-describedby="coffee-message-error"></textarea><span class="cr-field-error" id="coffee-message-error"></span></label>
+    </div>
+    <label class="cr-check cr-consent"><input type="checkbox" name="honestReview" id="coffee-honesty" required aria-describedby="coffee-honesty-error"><span>I agree that you’ll review honestly, and the score is yours.</span></label><span class="cr-field-error" id="coffee-honesty-error"></span>
+    <p id="coffee-form-status" role="status" aria-live="polite"></p><button class="cr-button" type="submit">send a little coffee joy <span aria-hidden="true">↗</span></button>
+  </form></div>
+  <div id="coffee-form-success" hidden><span class="cr-success-cup" aria-hidden="true">☕</span><h2 tabindex="-1">you had us at coffee.</h2><p>Your note made it to our inbox. We’ll be in touch by email with shipping details. The kettle is emotionally prepared.</p><button class="cr-button" type="button" data-close-dialog>back to the beans ↗</button></div>
+</dialog>

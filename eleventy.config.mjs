@@ -18,6 +18,7 @@ import markdownItAnchor from 'markdown-it-anchor';
 import tailwindcss from '@tailwindcss/postcss';
 import cssnano from 'cssnano';
 import hljs from 'highlight.js';
+import podcastPlugin from './src/podcast/plugin.cjs';
 
 // Backfill a social/OG card for any blog post whose `img` file is missing, so a
 // new post can never ship without one. Existing cards are never touched, which
@@ -54,6 +55,7 @@ const backfillSocialCards = async () => {
 };
 
 export default function (eleventyConfig) {
+	eleventyConfig.addPlugin(podcastPlugin);
 	// Populated by the eleventy.before hook once the bundles are built.
 	const assetVersions = { css: '' };
 

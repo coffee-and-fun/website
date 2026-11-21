@@ -1,0 +1,18 @@
+<article class="pc-episode-card" id="episode-{{ episode.slug }}" {% if episode.status == 'published' %}data-episode data-segments="{{ episode.segments | join: ' ' | escape }}"{% endif %} aria-labelledby="title-{{ episode.slug }}">
+  {% if episode.artwork != blank %}<img class="pc-episode-art" src="{{ episode.artwork | escape }}" alt="{{ episode.artworkAlt | default: episode.title | escape }}" width="{{ episode.artworkWidth }}" height="{{ episode.artworkHeight }}" loading="lazy" decoding="async">{% endif %}
+  <div class="pc-episode-copy">
+    {% include podcast/metadata.liquid %}
+    <h3 id="title-{{ episode.slug }}">{% if episode.status == 'published' %}<a href="{{ episode.path }}">{{ episode.title | escape }}</a>{% else %}{{ episode.title | escape }}{% endif %}</h3>
+    {% if episode.summary != blank %}<p class="pc-card-summary">{{ episode.summary | escape }}</p>{% endif %}
+    {% include podcast/tags.liquid %}
+    {% if episode.status == 'published' %}
+    <div class="pc-card-actions">
+      {% if episode.watchUrl != blank %}<a href="{{ episode.watchUrl }}" aria-label="Watch {{ episode.title | escape }}">Watch <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if episode.audioUrl != blank %}<a href="{{ episode.path }}#audio" aria-label="Listen to {{ episode.title | escape }}">Listen <span aria-hidden="true">↗</span></a>{% endif %}
+      <a href="{{ episode.path }}" aria-label="Show notes for {{ episode.title | escape }}">Show notes <span aria-hidden="true">↗</span></a>
+    </div>
+    {% elsif episode.notes.size > 0 %}
+    <details class="pc-preview"><summary>Episode preview<span class="cf-sr-only">: {{ episode.title | escape }}</span></summary><ul>{% for note in episode.notes %}<li>{{ note | escape }}</li>{% endfor %}</ul></details>
+    {% endif %}
+  </div>
+</article>
