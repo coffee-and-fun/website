@@ -24,7 +24,7 @@ reads that file and writes the post.
 | `optimise.mjs` | Reads a week folder, writes `picks.json`: squad, XI, formation, captain, and the reasoning for each. |
 | `backfill.mjs` | One-off historical pull: Vaastav, Football-Data, ClubElo. Run once on a new machine. About 78MB, a few minutes. |
 | `backfill-understat.mjs` | One-off: player-level xG for the big five, 2020 to 2025. |
-| `status.mjs` | Should anything happen today? Answers from the real deadline so the scheduled tasks never assume a weekday. |
+| `status.mjs` | Should anything happen today? Answers from the real gameweek deadline rather than assuming a weekday. |
 
 ```bash
 node tools/fpl/backfill.mjs            # once, on a new machine
@@ -123,9 +123,9 @@ slot, so the transfer planner indexes every player rather than only the
 selectable ones. Building the held squad from the filtered pool is how a blank
 gameweek quietly becomes a fourteen-man squad.
 
-## Scheduling
+## Running it
 
-See `SCHEDULED-TASK.md`. Both tasks run daily and ask `status.mjs` whether
-there is anything to do, because deadlines are not on a fixed day: 2026/27 has 27
+Run the pipeline by hand: ask `status.mjs` whether there is anything to do,
+because deadlines are not on a fixed day: 2026/27 has 27
 Saturdays, 4 Fridays, 2 Sundays and 5 Wednesdays. A fixed weekday schedule would
 skip five gameweeks.
