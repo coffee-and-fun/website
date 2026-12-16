@@ -68,8 +68,11 @@ const browser = await puppeteer.connect({ browserURL: `http://localhost:${chrome
 // Shared in-page helpers: color parsing, WCAG contrast, effective background.
 const HELPERS = `
 window.__a11y = {
-	parse(c) { const m = String(c).match(/rgba?\\(([^)]+)\\)/); if (!m) return null;
+	parse(c) { const m = String(c).match(/rgba?\\(([^)]+)\\)/); if (!m) return this.paint(c);
 		const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; },
+	// Colors in other notations (oklch, color()) are painted on a 1px canvas and read back as sRGB.
+	paint(c) { if (!c || c === 'none') return null; const x = (this.ctx ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }));
+		x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; },
 	blend(t, b) { const a = t[3]; return [t[0]*a + b[0]*(1-a), t[1]*a + b[1]*(1-a), t[2]*a + b[2]*(1-a), 1]; },
 	lum([r, g, b]) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 		return 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b); },
