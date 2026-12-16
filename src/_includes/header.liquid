@@ -11,12 +11,22 @@
   <div class="cf-header-inner">
     <a class="cf-brand" href="/" aria-label="{% if cfTool or toolPage %}By {% endif %}Coffee &amp; Fun home">
       {% if cfTool or toolPage %}<span class="cf-by">by</span>{% endif %}
-      <img src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="92" height="92" decoding="async">
+      <img class="cf-logo-on-light" src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="92" height="92" decoding="async">
+      {%- if themeable %}<img class="cf-logo-on-dark" src="/assets/images/brand/coffee-and-fun-logo.png" alt="" width="92" height="92" loading="lazy" decoding="async">{% endif %}
     </a>
-    <div class="cf-desktop-navigation">{% include navigation.liquid %}</div>
-    <details class="cf-mobile-navigation">
-      <summary>Menu <span aria-hidden="true">⌄</span></summary>
-      <div class="cf-mobile-panel">{% include navigation.liquid %}</div>
-    </details>
+    <div class="cf-header-end">
+      <div class="cf-desktop-navigation">{% include navigation.liquid %}</div>
+      {%- if themeable %}
+      <button type="button" class="cf-theme-toggle" data-theme-toggle aria-pressed="false" hidden>
+        <span class="cf-sr-only">Dark mode</span>
+        <svg class="cf-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.6 14.8A8 8 0 0 1 9.3 4.3a8.2 8.2 0 1 0 10.3 10.5Z"/><path d="M17 3.5v3M15.5 5h3"/></svg>
+        <svg class="cf-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      {%- endif %}
+      <details class="cf-mobile-navigation">
+        <summary>Menu <span aria-hidden="true">⌄</span></summary>
+        <div class="cf-mobile-panel">{% include navigation.liquid %}</div>
+      </details>
+    </div>
   </div>
 </header>

@@ -1,0 +1,18 @@
+{%- comment -%}
+  Dark mode for pages that set {% assign themeable = true %}. Runs in <head>
+  before first paint so nobody sees a cream flash: a saved choice wins,
+  otherwise the system setting decides. Include it after the theme-color meta.
+{%- endcomment -%}
+<style>
+	:root[data-scheme='dark'] { background: #1e1611; color-scheme: dark; }
+</style>
+<script>
+	(function () {
+		var saved = null;
+		try { saved = localStorage.getItem('cf-scheme'); } catch (e) {}
+		var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+		document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+		var meta = document.querySelector('meta[name="theme-color"]');
+		if (meta && dark) meta.content = '#1e1611';
+	})();
+</script>

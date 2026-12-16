@@ -41,3 +41,32 @@
     if (menu.open && !menu.contains(event.target)) close(menu);
   }));
 })();
+
+// Dark mode toggle, rendered only on pages that support it. Hidden until this
+// runs, so it never shows as a dead button without JavaScript.
+(() => {
+  const toggle = document.querySelector('[data-theme-toggle]');
+  if (!toggle) return;
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const colors = { light: '#fef5ec', dark: '#1e1611' };
+  const saved = () => {
+    try { return localStorage.getItem('cf-scheme'); } catch (e) { return null; }
+  };
+  const apply = scheme => {
+    root.dataset.scheme = scheme;
+    toggle.setAttribute('aria-pressed', String(scheme === 'dark'));
+    if (meta) meta.content = colors[scheme];
+  };
+  apply(root.dataset.scheme === 'dark' ? 'dark' : 'light');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    const next = root.dataset.scheme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem('cf-scheme', next); } catch (e) {}
+  });
+  // Follow the system setting live until the visitor picks one themselves.
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (!saved()) apply(event.matches ? 'dark' : 'light');
+  });
+})();

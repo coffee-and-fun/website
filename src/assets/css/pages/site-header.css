@@ -20,6 +20,52 @@
 	font-weight: 700;
 	font-display: swap;
 }
+
+/*
+ * Color tokens. Light values are the original Coffee & Fun palette, so pages
+ * that never opt in look exactly as before. A page opts into dark mode by
+ * setting {% assign themeable = true %}, which renders the theme toggle and
+ * the early script that sets data-scheme on <html> (see theme-script.liquid).
+ */
+:root {
+	color-scheme: light;
+	--cf-paper: #fef5ec;
+	--cf-paper-soft: #fffaf5;
+	--cf-paper-warm: #f9e7d8;
+	--cf-footer-bg: #f3e8dc;
+	--cf-surface: #fffaf5;
+	--cf-line: #d8c9bd;
+	--cf-hover: #ffffff80;
+	--cf-hover-warm: #f6e7c9;
+	--cf-accent: #942e2d;
+	--cf-link-hover: #842f2b;
+	--cf-pen: #b5705e;
+	--cf-pen-strong: #a16048;
+	--cf-pen-line: #bd8065;
+	--cf-note: #653d27;
+	--cf-shadow: #4d382719;
+}
+:root[data-scheme='dark'] {
+	color-scheme: dark;
+	--cf-paper: #1e1611;
+	--cf-paper-soft: #181210;
+	--cf-paper-warm: #261b15;
+	--cf-footer-bg: #130e0b;
+	--cf-surface: #2a1f18;
+	--cf-line: #4f3d31;
+	--cf-hover: #ffffff14;
+	--cf-hover-warm: #3a2b20;
+	--cf-accent: #ffa192;
+	--cf-link-hover: #ffb4a5;
+	--cf-pen: #c98d76;
+	--cf-pen-strong: #d9a189;
+	--cf-pen-line: #a8705b;
+	--cf-note: #e8c9ae;
+	--cf-shadow: #00000066;
+}
+:root[data-scheme='dark'].brand-color-background {
+	background-color: var(--cf-paper);
+}
 .cf-header,
 .cf-site-footer {
 	--cf-ink: #202025;
@@ -47,7 +93,7 @@
 	background: var(--cf-header-bg, transparent);
 }
 .cf-header.cf-header-tool {
-	background: #fef5ec;
+	background: var(--cf-paper);
 }
 .cf-header-inner {
 	width: min(1320px, calc(100% - 80px));
@@ -124,7 +170,7 @@
 .cf-nav > a:hover,
 .cf-nav summary:hover,
 .cf-nav details[open] > summary {
-	background: #ffffff80;
+	background: var(--cf-hover);
 }
 .cf-nav .cf-current,
 .cf-nav [aria-current='page'] {
@@ -151,10 +197,10 @@
 	width: 480px;
 	max-width: calc(100vw - 32px);
 	padding: 14px;
-	border: 1px solid #d8c9bd;
+	border: 1px solid var(--cf-line);
 	border-radius: 18px;
-	background: #fffaf5;
-	box-shadow: 0 14px 36px #4d382719;
+	background: var(--cf-surface);
+	box-shadow: 0 14px 36px var(--cf-shadow);
 }
 .cf-app-menu {
 	left: auto;
@@ -231,13 +277,13 @@
 	font-weight: 650;
 }
 .cf-dropdown-links > a:hover {
-	background: #f6e7c9;
+	background: var(--cf-hover-warm);
 }
 .cf-dropdown-links small {
 	font-size: 0.6875rem;
 	font-weight: 500;
 }
-.cf-header :is(a, summary):focus-visible,
+.cf-header :is(a, summary, button):focus-visible,
 .cf-site-footer a:focus-visible {
 	outline: 3px solid currentColor;
 	outline-offset: 4px;
@@ -267,7 +313,7 @@
 	display: block;
 	margin: 0;
 	padding: 64px 24px 32px;
-	background: #f3e8dc;
+	background: var(--cf-footer-bg);
 	color: var(--cf-ink);
 	text-align: center;
 }
@@ -277,7 +323,7 @@
 	height: clamp(24px, 3.5vw, 48px);
 	left: 0;
 	bottom: calc(100% - 1px);
-	color: #f3e8dc;
+	color: var(--cf-footer-bg);
 	pointer-events: none;
 }
 .cf-footer-home {
@@ -290,7 +336,7 @@
 	box-shadow: none;
 }
 .cf-site-footer a:hover {
-	color: #842f2b;
+	color: var(--cf-link-hover);
 	text-decoration: underline;
 	text-underline-offset: 5px;
 }
@@ -301,7 +347,7 @@
 	margin: 0 0 18px;
 }
 .cf-footer-thanks span {
-	color: #942e2d;
+	color: var(--cf-accent);
 	padding-left: 6px;
 }
 .cf-footer-logo {
@@ -356,8 +402,8 @@
 	place-items: center;
 }
 /* Platform colors deepen slightly where needed to keep the icons legible on cream. */
-.cf-footer-socials [data-social='twitter'] {
-	--social-color: #087dbb;
+.cf-footer-socials [data-social='x'] {
+	--social-color: #000;
 }
 .cf-footer-socials [data-social='instagram'] {
 	--social-color: #c13584;
@@ -372,7 +418,7 @@
 	--social-color: #e60023;
 }
 .cf-footer-socials a:is(:hover, :focus-visible) {
-	color: var(--social-color, #842f2b);
+	color: var(--social-color, var(--cf-link-hover));
 }
 .cf-footer-socials svg {
 	display: block;
@@ -498,10 +544,10 @@ body:not(.cf-home-page) .prose a {
 		gap: 10px;
 		min-height: 48px;
 		padding: 10px 18px;
-		border: 1px solid #d8c9bd;
+		border: 1px solid var(--cf-line);
 		border-radius: 99px;
 		background: transparent;
-		color: #202025;
+		color: var(--cf-ink);
 		font:
 			700 0.9375rem/1.4 -apple-system,
 			BlinkMacSystemFont,
@@ -515,10 +561,10 @@ body:not(.cf-home-page) .prose a {
 		right: 12px;
 		top: calc(100% - 1px);
 		padding: 12px;
-		border: 1px solid #d8c9bd;
+		border: 1px solid var(--cf-line);
 		border-radius: 16px;
-		background: #fffaf5;
-		box-shadow: 0 14px 36px #4d382719;
+		background: var(--cf-surface);
+		box-shadow: 0 14px 36px var(--cf-shadow);
 		max-height: calc(100dvh - 104px);
 		overflow-y: auto;
 	}
@@ -560,7 +606,7 @@ body:not(.cf-home-page) .prose a {
 	}
 	.cf-mobile-panel .cf-nav .cf-nav-help {
 		border: 0;
-		border-top: 1px solid #20202540;
+		border-top: 1px solid var(--cf-line);
 		border-radius: 0;
 		margin: 6px 0 0;
 	}
@@ -668,5 +714,73 @@ body:not(.cf-home-page) .brand-heading {
 @media (max-width: 420px) {
 	.cf-mobile-navigation > summary {
 		font-size: 1.3rem;
+	}
+}
+
+/* Right-hand side of the header: navigation, then the theme toggle where a page has one. */
+.cf-header-end {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.cf-theme-toggle {
+	display: inline-grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--cf-line);
+	border-radius: 99px;
+	background: transparent;
+	color: var(--cf-ink);
+	cursor: pointer;
+	transition: background 0.18s, transform 0.18s;
+}
+.cf-theme-toggle[hidden] {
+	display: none;
+}
+.cf-theme-toggle:hover {
+	background: var(--cf-hover);
+}
+.cf-theme-toggle:active {
+	transform: rotate(-12deg);
+}
+.cf-theme-toggle svg {
+	width: 22px;
+	height: 22px;
+}
+.cf-theme-toggle .cf-icon-sun,
+:root[data-scheme='dark'] .cf-theme-toggle .cf-icon-moon {
+	display: none;
+}
+:root[data-scheme='dark'] .cf-theme-toggle .cf-icon-sun {
+	display: block;
+}
+
+/* The brown-lettering logo sits on cream; the cream-lettering logo takes over in dark mode. */
+.cf-logo-on-dark,
+:root[data-scheme='dark'] .cf-logo-on-light {
+	display: none !important;
+}
+:root[data-scheme='dark'] .cf-logo-on-dark {
+	display: block !important;
+}
+
+/* Dark mode for the shared chrome. Only pages that opt in ever get data-scheme='dark'. */
+:root[data-scheme='dark'] :is(.cf-header, .cf-site-footer) {
+	--cf-ink: #f5e8db;
+}
+:root[data-scheme='dark'] .cf-footer-socials :is([data-social='x'], [data-social='github']) {
+	--social-color: #fff;
+}
+:root[data-scheme='dark'] .cf-menu-all {
+	background: #f5e8db !important;
+	color: #1e1611 !important;
+}
+@media (forced-colors: active) {
+	.cf-theme-toggle {
+		border-color: ButtonText;
 	}
 }

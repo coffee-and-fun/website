@@ -1,47 +1,75 @@
+/*
+ * Homepage. Shared tokens (--cf-paper, --cf-pen, --cf-accent ...) live in
+ * site-header.css; the home-only ones are below. Light and dark use the same
+ * rules, only the token values change.
+ */
+:root {
+	--home-ink: #332219;
+	--home-headline: #87502f;
+	--home-headline-shadow: #ffb4a5;
+	--home-underline: #d98f77;
+	--home-underline-strong: #ba765e;
+	--home-button: #653d27;
+	--home-button-ink: #fffbed;
+	--home-button-hover: #4c2c1b;
+	--home-tile-ink: #2b1d15;
+	--home-tile-apps: #f6e7c9;
+	--home-tile-reading: #e0edf1;
+	--home-tile-support: #f7e3de;
+	--home-tile-story: #e3ebdf;
+	--home-tile-edge: #33221914;
+	--home-tile-frame: #33221930;
+	--home-tape: #dcb98a99;
+}
+/* Mirrors the logo: brown lettering on cream, cream lettering with a coral shadow on espresso. */
+:root[data-scheme='dark'] {
+	--home-ink: #f5e8db;
+	--home-headline: #fff4ea;
+	--home-headline-shadow: #d9604f;
+	--home-underline: #b8705c;
+	--home-underline-strong: #c98d76;
+	--home-button: #f5e8db;
+	--home-button-ink: #241912;
+	--home-button-hover: #ffffff;
+	--home-tile-apps: #e8d6b3;
+	--home-tile-reading: #d0dfe4;
+	--home-tile-support: #ebd1c9;
+	--home-tile-story: #d4ddcf;
+	--home-tile-edge: #ffffff24;
+	--home-tape: #c09d70;
+}
+
 .cf-home-page {
 	margin: 0;
-	background: #fffaf5;
-	color: #332219;
+	background: var(--cf-paper-soft);
+	color: var(--home-ink);
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 .cf-home-page * {
 	box-sizing: border-box;
 }
 .cf-home-page .cf-header {
-	--cf-ink: #332219;
-	background: #fef5ec;
+	--cf-ink: var(--home-ink);
+	background: var(--cf-paper);
 }
 .home-wrap {
 	width: min(1040px, calc(100% - 64px));
 	margin-inline: auto;
 }
+.cf-home-page main :is(a, button):focus-visible {
+	outline: 3px solid var(--home-ink);
+	outline-offset: 4px;
+}
+
+/* Hero */
 .home-hero {
-	background: #fef5ec;
-	padding: 56px 0 70px;
+	background: var(--cf-paper);
+	padding: 64px 0 56px;
 	text-align: center;
 }
 .home-hero-inner {
 	position: relative;
 	padding-inline: 30px;
-}
-.home-announcement {
-	display: inline-flex;
-	align-items: center;
-	gap: 16px;
-	min-height: 44px;
-	padding: 9px 18px;
-	border: 1px solid #dbc5b2;
-	background: #fffaf580;
-	border-radius: 99px;
-	color: #332219;
-	font-size: 0.8125rem;
-	font-weight: 650;
-	text-decoration: none;
-	margin-bottom: 32px;
-}
-.home-announcement:hover {
-	text-decoration: underline;
-	text-underline-offset: 4px;
 }
 .home-hero h1 {
 	font:
@@ -49,17 +77,17 @@
 		cursive;
 	letter-spacing: 0;
 	margin: 0;
-	color: #87502f;
-	text-shadow: 3px 5px 0 #ffb4a5;
+	color: var(--home-headline);
+	text-shadow: 3px 5px 0 var(--home-headline-shadow);
 }
 .home-hero h1 > span {
 	display: block;
 }
 .home-intro {
 	font-size: 1.125rem;
-	line-height: 1.8;
-	max-width: 44ch;
-	margin: 30px auto 0;
+	line-height: 1.75;
+	max-width: 46ch;
+	margin: 34px auto 0;
 	text-wrap: balance;
 }
 .home-actions {
@@ -74,42 +102,57 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 24px;
-	min-height: 56px;
-	padding: 15px 25px;
-	border: 2px solid #653d27;
+	gap: 12px;
+	min-height: 52px;
+	padding: 14px 22px;
+	border: 2px solid var(--home-button);
 	border-radius: 14px;
-	background: #653d27;
-	color: #fffbed;
+	background: var(--home-button);
+	color: var(--home-button-ink);
 	text-decoration: none;
 	font-weight: 700;
 	font-size: 0.9375rem;
 	line-height: 1.4;
 	transition:
-		transform 0.18s,
-		background 0.18s;
+		background 0.18s,
+		border-color 0.18s,
+		color 0.18s,
+		transform 0.18s;
 }
 .home-button:hover {
-	background: #fffbed;
-	color: #332219;
-	transform: translateY(-3px);
-}
-.home-button span {
-	font-size: 1.3rem;
+	background: var(--home-button-hover);
+	border-color: var(--home-button-hover);
+	transform: translateY(-2px);
 }
 .home-button-outline {
 	background: transparent;
-	color: #332219;
+	border-color: var(--cf-accent);
+	color: var(--cf-accent);
+}
+.home-button-outline:hover {
+	background: var(--cf-accent);
+	border-color: var(--cf-accent);
+	color: var(--cf-paper);
+}
+.home-arrow {
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	transition: transform 0.18s;
+}
+.home-button:hover .home-arrow {
+	transform: translateX(3px);
 }
 .home-handwritten {
 	font:
 		600 1.75rem/1.4 'Caveat',
 		cursive;
+	color: var(--cf-note);
 	margin: 28px 0 0;
 }
 .home-doodle {
 	position: absolute;
-	color: #c96a56;
+	color: var(--cf-pen);
 	pointer-events: none;
 }
 .home-doodle-cup {
@@ -126,6 +169,8 @@
 	right: -6px;
 	transform: rotate(12deg);
 }
+
+/* The four doors: paper cards in the same pastels as the Apps menu. */
 .home-collection {
 	padding-block: 44px 80px;
 }
@@ -133,6 +178,7 @@
 	font:
 		600 1.8rem/1.4 'Caveat',
 		cursive;
+	color: var(--cf-note);
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
@@ -154,20 +200,27 @@
 	flex-direction: column;
 	overflow: hidden;
 	border-radius: 22px;
-	background: linear-gradient(140deg, #784b30, #583923);
-	color: #fffaf5;
+	background: var(--tile-bg);
+	color: var(--home-tile-ink);
 	text-decoration: none;
-	transition: transform 0.2s;
+	box-shadow:
+		inset 0 0 0 1px var(--home-tile-edge),
+		0 14px 30px -20px var(--cf-shadow);
+	transition:
+		transform 0.2s,
+		box-shadow 0.2s;
+}
+.home-tile-apps {
+	--tile-bg: var(--home-tile-apps);
 }
 .home-tile-reading {
-	background: linear-gradient(140deg, #3d2b1f, #271e18);
-	color: #fffbed;
+	--tile-bg: var(--home-tile-reading);
 }
 .home-tile-support {
-	background: linear-gradient(140deg, #91372f, #792b29);
+	--tile-bg: var(--home-tile-support);
 }
 .home-tile-story {
-	background: linear-gradient(140deg, #735033, #513b28);
+	--tile-bg: var(--home-tile-story);
 }
 .home-tile-art {
 	height: 290px;
@@ -189,13 +242,8 @@
 	max-width: none;
 	object-fit: cover;
 }
-.home-tile-story .home-tile-art img {
-	width: 100%;
-	height: 100%;
-	max-width: 100%;
-}
 .home-tile-copy {
-	padding: 26px 32px 32px;
+	padding: 22px 32px 30px;
 }
 .home-tile h2 {
 	font:
@@ -208,28 +256,54 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 18px;
-	margin: 0 0 10px;
+	margin: 0 0 8px;
 }
 .home-tile p {
-	font-size: 0.875rem;
-	line-height: 1.7;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	max-width: 36ch;
 	margin: 0;
 }
+.home-tile-go {
+	display: inline-grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 42px;
+	height: 42px;
+	border: 1.5px solid currentColor;
+	border-radius: 99px;
+	transition:
+		background 0.2s,
+		color 0.2s,
+		transform 0.2s;
+}
+.home-tile-go .home-arrow {
+	width: 18px;
+	height: 18px;
+}
 .home-tile:hover {
-	transform: translateY(-5px);
+	transform: translateY(-4px);
+	box-shadow:
+		inset 0 0 0 1px var(--home-tile-edge),
+		0 22px 36px -22px var(--cf-shadow);
 }
 .home-tile:hover img {
 	transform: scale(1.035);
 }
-.home-tile:hover h2 {
-	text-decoration: underline;
-	text-underline-offset: 7px;
-	text-decoration-thickness: 1px;
+.home-tile:hover .home-tile-go {
+	background: var(--home-tile-ink);
+	color: var(--tile-bg);
+	transform: translateX(3px);
 }
+
+/* Closing */
 .home-closing {
-	background: #f9e7d8;
+	background: var(--cf-paper-warm);
 	text-align: center;
-	padding: 64px 0 76px;
+	padding: 64px 0 100px;
+}
+.home-closing > .home-wrap > :not(.cf-journal) {
+	position: relative;
 }
 .home-closing .home-handwritten {
 	margin: 0 0 22px;
@@ -240,18 +314,18 @@
 		cursive;
 	letter-spacing: 0;
 	margin: 0;
-	color: #332219;
+	color: var(--home-ink);
 }
 .home-closing p:not(.home-handwritten) {
 	max-width: 43ch;
 	font-size: 1rem;
 	line-height: 1.8;
-	margin: 24px auto 30px;
+	margin: 24px auto 0;
 }
-.cf-home-page main :is(a, button):focus-visible {
-	outline: 3px solid currentColor;
-	outline-offset: 6px;
+.home-closing .home-actions {
+	margin-top: 28px;
 }
+
 @media (max-width: 1000px) {
 	.home-hero-inner {
 		padding-inline: 20px;
@@ -271,10 +345,10 @@
 		height: 240px;
 	}
 	.home-tile h2 {
-		font-size: 1.7rem;
+		font-size: 1.6rem;
 	}
 	.home-tile-copy {
-		padding: 24px;
+		padding: 22px 24px 26px;
 	}
 	.home-tile-story .home-tile-art img {
 		width: 250px;
@@ -286,38 +360,33 @@
 		width: calc(100% - 36px);
 	}
 	.home-hero {
-		padding: 30px 0 44px;
+		padding: 36px 0 44px;
 	}
 	.home-hero-inner {
 		padding: 0;
 	}
-	.home-announcement {
-		font-size: 0.6875rem;
-		padding-inline: 14px;
-		margin-bottom: 26px;
-	}
 	.home-hero h1 {
-		font-size: clamp(1.8rem, 7.4vw, 3rem);
+		font-size: clamp(1.8rem, 8.6vw, 3rem);
 		line-height: 1.5;
-		text-shadow: 1.5px 2.5px 0 #ffb4a5;
+		text-shadow: 1.5px 2.5px 0 var(--home-headline-shadow);
 	}
 	.home-intro {
-		font-size: 0.9375rem;
-		line-height: 1.75;
-		margin-top: 22px;
-		max-width: 34ch;
+		font-size: 1rem;
+		line-height: 1.7;
+		margin-top: 24px;
+		max-width: 32ch;
 	}
 	.home-doodle {
 		display: none;
 	}
 	.home-actions {
+		flex-direction: column;
+		align-items: stretch;
 		gap: 10px;
-		margin-top: 24px;
+		margin-top: 26px;
+		padding-inline: 8px;
 	}
 	.home-button {
-		padding: 13px 18px;
-		font-size: 0.8125rem;
-		gap: 12px;
 		min-height: 52px;
 	}
 	.home-handwritten {
@@ -327,29 +396,38 @@
 	.home-collection {
 		padding: 28px 0 46px;
 	}
+	/* One margin note is plenty on a phone. */
+	.home-shelf-caption {
+		display: none;
+	}
 	.home-collection-note {
 		font-size: 1.5rem;
-		margin-bottom: 18px;
+		margin-bottom: 14px;
 	}
 	.home-bento {
 		gap: 18px;
 		grid-template-columns: 1fr;
 	}
 	.home-tile-art {
-		height: 245px;
+		height: 220px;
+		padding: 16px 12px 0;
+	}
+	.home-tile-apps .home-tile-art img {
+		width: 100%;
+		object-fit: contain;
 	}
 	.home-tile h2 {
-		font-size: 1.9rem;
+		font-size: 1.5rem;
 	}
 	.home-tile-copy {
-		padding: 20px 26px 28px;
+		padding: 18px 22px 24px;
 	}
 	.home-tile-story .home-tile-art img {
-		height: 265px;
-		width: 265px;
+		height: 220px;
+		width: 220px;
 	}
 	.home-closing {
-		padding: 46px 0 54px;
+		padding: 46px 0 72px;
 	}
 	.home-closing h2 {
 		font-size: 2.8rem;
@@ -357,53 +435,28 @@
 	.home-closing p:not(.home-handwritten) {
 		font-size: 0.9375rem;
 	}
+	.home-closing .home-actions {
+		padding-inline: 24px;
+	}
 }
 @media (prefers-reduced-motion: reduce) {
 	.home-button,
+	.home-arrow,
 	.home-tile,
-	.home-tile img {
+	.home-tile img,
+	.home-tile-go {
 		transition: none;
 	}
 	.home-button:hover,
+	.home-button:hover .home-arrow,
 	.home-tile:hover,
-	.home-tile:hover img {
+	.home-tile:hover img,
+	.home-tile:hover .home-tile-go {
 		transform: none;
 	}
 }
-
-/* Original coffee colors, with a little coral in the details. */
-.home-button-outline {
-	border-color: #942e2d;
-	color: #942e2d;
-}
-.home-button-outline:hover {
-	background: #942e2d;
-	color: #fffaf5;
-}
-.home-handwritten,
-.home-collection-note {
-	color: #653d27;
-}
-.home-tile {
-	box-shadow: 0 7px 20px #653d2710;
-}
-.home-tile-copy {
-	padding-top: 22px;
-}
-.home-hero {
-	padding-bottom: 50px;
-}
-.home-closing {
-	padding-top: 64px;
-	padding-bottom: 100px;
-}
-
-.home-closing h2 > span {
-	text-decoration: underline;
-	text-decoration-color: #d9907b;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 9px;
-}
-.home-closing > .home-wrap > :not(.cf-journal) {
-	position: relative;
+@media (forced-colors: active) {
+	.home-tile {
+		border: 1px solid CanvasText;
+	}
 }
