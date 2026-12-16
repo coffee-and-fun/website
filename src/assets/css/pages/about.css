@@ -1,10 +1,15 @@
 /*
- * About page. Built from the homepage's pieces in home.css (hero, buttons,
- * taped tiles, closing) and the shared tokens in site-header.css, so light
- * and dark mode come for free. Only the about-only sections live here.
+ * About page. Built from the homepage's pieces: hero, doodles and margin
+ * sketches (journal.css), buttons, taped tiles and closing (home.css), and the
+ * shared tokens in site-header.css, so light and dark mode come for free.
+ * Only the about-only sections live here.
  */
 .cf-about-page {
-	--ab-role: #6d3a26;
+	/* Pastel tiles stay light in both themes, so their accents are fixed. */
+	--ab-tile-pen: #a8644f;
+	--ab-tile-note: #6d3a26;
+	--ab-count: #87502f;
+	--ab-count-shadow: #ffb4a5;
 }
 .cf-about-page main > section {
 	scroll-margin-top: 24px;
@@ -19,7 +24,7 @@
 	transform: rotate(-2deg);
 }
 .ab-heading {
-	margin-bottom: 28px;
+	margin-bottom: 26px;
 }
 .ab-heading h2,
 .ab-story h2 {
@@ -39,168 +44,109 @@
 	line-height: 1.7;
 }
 
-/* Hero: the homepage hero with its own margin doodles. */
-.ab-hero-cups,
-.ab-hero-plane {
-	position: absolute;
-	color: var(--cf-pen);
-	pointer-events: none;
+/* Tiles here use h3 (they sit under a section heading); give them the homepage's h2 look. */
+.cf-about-page .home-tile h3 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px;
+	margin: 0 0 8px;
+	font:
+		750 1.65rem/1.35 -apple-system,
+		BlinkMacSystemFont,
+		'Segoe UI',
+		sans-serif;
+	letter-spacing: 0;
 }
-.ab-hero-cups {
-	left: -40px;
-	top: 60px;
-	width: 160px;
-	transform: rotate(-6deg);
-}
-.ab-hero-cups svg {
-	display: block;
-	width: 100%;
-	height: auto;
-}
-.ab-hero-plane {
-	right: -60px;
-	bottom: 0;
-	transform: rotate(-4deg);
-}
-.ab-hero-plane svg {
-	display: block;
-	width: 150px;
-	height: 115px;
-}
-.ab-margin-note {
-	top: -10px;
-}
-
-/* The short version: four sticky notes, each a door into that part of the site. */
-.ab-glance {
-	position: relative;
-	padding: 56px 0 20px;
-}
-.ab-notes {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 20px;
+.ab-bento,
+.ab-team-grid {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
-.ab-notes > li {
+.ab-bento > li,
+.ab-team-grid > li {
 	display: flex;
 }
-.ab-note {
-	position: relative;
-	display: flex;
+.ab-bento .home-tile,
+.ab-team-grid .home-tile {
 	flex: 1;
-	flex-direction: column;
-	padding: 26px 22px 24px;
-	border-radius: 4px 4px 22px 4px;
-	background: var(--note-bg);
-	color: var(--home-tile-ink);
-	text-decoration: none;
-	box-shadow:
-		inset 0 0 0 1px var(--home-tile-edge),
-		0 14px 24px -18px var(--cf-shadow);
-	transform: rotate(var(--note-tilt));
-	transition:
-		transform 0.2s,
-		box-shadow 0.2s;
-}
-/* The sticky strip along the top. */
-.ab-note::before {
-	content: '';
-	position: absolute;
-	inset: 0 0 auto;
-	height: 12px;
-	border-radius: 4px 4px 0 0;
-	background: #2b1d150d;
-}
-.ab-note-apps {
-	--note-bg: var(--home-tile-apps);
-	--note-tilt: -1.2deg;
-}
-.ab-note-tools {
-	--note-bg: var(--home-tile-story);
-	--note-tilt: 0.8deg;
-}
-.ab-note-reading {
-	--note-bg: var(--home-tile-reading);
-	--note-tilt: -0.6deg;
-}
-.ab-note-podcast {
-	--note-bg: var(--home-tile-support);
-	--note-tilt: 1.1deg;
-}
-.ab-note-num {
-	font:
-		400 3rem/1.3 'Pacifico',
-		cursive;
-}
-.ab-note-label {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	font-size: 1.05rem;
-	font-weight: 750;
-	line-height: 1.35;
-}
-.ab-note-label .home-arrow {
-	transition: transform 0.2s;
-}
-.ab-note-text {
-	margin-top: 8px;
-	font-size: 0.9rem;
-	line-height: 1.55;
-}
-.ab-note:focus-visible {
-	transform: translateY(-4px) rotate(0deg);
-}
-@media (hover: hover) {
-	.ab-note:hover {
-		transform: translateY(-4px) rotate(0deg);
-		box-shadow:
-			inset 0 0 0 1px var(--home-tile-edge),
-			0 22px 30px -20px var(--cf-shadow);
-	}
-}
-.ab-note:is(:hover, :focus-visible) .home-arrow {
-	transform: translateX(3px);
-}
-.ab-aside {
-	margin: 18px 6px 0 auto;
-	width: fit-content;
-	font:
-		600 1.45rem/1.2 'Caveat',
-		cursive;
-	color: var(--cf-note);
-	transform: rotate(-3deg);
 }
 
-/* How it starts */
+/* What we make: the homepage tiles, with a big hand-lettered count for art. */
+.ab-glance {
+	position: relative;
+	padding: 56px 0 30px;
+}
+.ab-count {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 26px;
+	height: 210px;
+	padding: 30px 24px 0;
+	color: var(--ab-tile-pen);
+}
+.ab-count-num {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	font:
+		400 5.4rem/1.1 'Pacifico',
+		cursive;
+	color: var(--ab-count);
+	text-shadow: 3px 5px 0 var(--ab-count-shadow);
+}
+.ab-count-note {
+	margin-top: -2px;
+	font:
+		600 1.4rem/1.1 'Caveat',
+		cursive;
+	color: var(--ab-tile-note);
+	text-shadow: none;
+	transform: rotate(-4deg);
+}
+.ab-count .cf-journal-lead {
+	flex-shrink: 0;
+	width: 150px;
+	height: 115px;
+	transition: transform 0.25s;
+}
+@media (hover: hover) {
+	a.home-tile:hover .ab-count .cf-journal-lead {
+		transform: rotate(-5deg) scale(1.05);
+	}
+}
+.ab-aside {
+	margin: 22px 4px 0;
+}
+
+/* How it starts: a paper tile with the inner frame and tape, and a margin sketch. */
 .ab-story {
 	padding-top: 40px;
 }
-.ab-story-card {
-	position: relative;
+.ab-story-card.home-tile {
+	--tile-bg: var(--cf-paper-warm);
+	--home-tile-frame: var(--cf-line);
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: 1.3fr 1fr;
 	align-items: center;
 	gap: 32px;
-	padding: 44px 48px;
-	border-radius: 24px 19px 25px 18px / 20px 25px 18px 24px;
-	background: var(--cf-paper-warm);
-	box-shadow: inset 0 0 0 1px var(--home-tile-edge);
+	padding: 50px 56px;
+	color: var(--home-ink);
 }
-.ab-story-card::after {
-	content: '';
-	position: absolute;
-	inset: 8px;
-	background: var(--home-tile-frame);
-	mask: var(--journal-frame) center / 100% 100% no-repeat;
-	pointer-events: none;
+/* journal.css loads after this file (from the header), so tape overrides need the extra class. */
+.ab-story .ab-story-card::before {
+	left: 46px;
 }
 .ab-story h2 {
 	margin-bottom: 16px;
+}
+.ab-story-card .ab-kicker {
+	max-width: none;
+	margin: 0 0 4px;
+	font-size: 1.55rem;
+	line-height: 1.2;
 }
 .ab-story-copy p:not(.ab-kicker) {
 	max-width: 40ch;
@@ -208,73 +154,72 @@
 	font-size: 1.0625rem;
 	line-height: 1.75;
 }
-.ab-workbench {
-	color: var(--cf-pen);
+.ab-story-sketch {
+	color: var(--cf-pen-strong);
 	text-align: center;
+	transform: rotate(-4deg);
 }
-.ab-workbench svg {
+.ab-story-sketch .cf-journal-lead {
 	display: block;
-	width: 100%;
-	max-width: 420px;
-	height: auto;
+	width: 220px;
+	height: 168px;
 	margin-inline: auto;
 }
-.ab-workbench span {
+.ab-story-sketch span {
 	display: block;
-	margin-top: 6px;
 	font:
-		600 1.35rem/1.2 'Caveat',
+		600 1.5rem/1.1 'Caveat',
 		cursive;
 	color: var(--cf-note);
-	transform: rotate(-3deg);
-}
-:root[data-scheme='dark'] .ab-workbench [fill='#fffaf5'] {
-	fill: var(--cf-surface);
 }
 
-/* House rules */
+/* House rules: paper tiles in the homepage's tile shape, spacing and tape. */
 .ab-rules {
 	padding: 64px 0 84px;
 }
 .ab-rule-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
-	gap: 22px;
+	gap: 24px;
 }
-.ab-rule {
-	display: flex;
-	flex-direction: column;
-	padding: 24px 26px 28px;
-	border: 1.5px solid var(--cf-line);
-	border-radius: 18px;
-	background: var(--cf-surface);
+.ab-rule.home-tile {
+	--tile-bg: var(--cf-surface);
+	--home-tile-frame: var(--cf-line);
+	color: var(--home-ink);
+}
+.ab-rule-grid .ab-rule-flip::before {
+	left: auto;
+	right: 30px;
+	transform: rotate(8deg);
 }
 .ab-rule-art {
-	display: block;
-	height: 80px;
-	margin-bottom: 8px;
-	color: var(--cf-pen);
+	display: flex;
+	justify-content: center;
+	padding: 30px 24px 0;
+	color: var(--cf-pen-strong);
 }
-.ab-rule-art svg {
+.ab-rule-art .cf-journal-lead {
 	display: block;
-	width: auto;
-	height: 80px;
+	width: 140px;
+	height: 107px;
 }
-.ab-rule h3 {
-	margin: 0 0 8px;
-	font-size: 1.3rem;
-	font-weight: 750;
-	line-height: 1.3;
+.ab-rule .home-tile-copy {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: 18px 28px 30px;
+}
+.cf-about-page .ab-rule h3 {
+	font-size: 1.4rem;
 }
 .ab-rule p {
 	flex: 1;
-	margin: 0 0 18px;
-	font-size: 0.95rem;
-	line-height: 1.65;
+	margin-bottom: 18px;
 }
-/* A plain underline that turns into the hand-drawn squiggle on hover. */
+/* A plain underline that turns into the pen stroke on hover, like the nav. */
 .ab-link {
 	position: relative;
+	z-index: 1;
 	display: inline-flex;
 	align-self: flex-start;
 	align-items: center;
@@ -289,15 +234,15 @@
 .ab-link::after {
 	content: '';
 	position: absolute;
-	left: 0;
-	right: 26px;
-	bottom: -6px;
-	height: 7px;
-	background: currentColor;
-	-webkit-mask: var(--journal-underline) center / 100% 100% no-repeat;
-	mask: var(--journal-underline) center / 100% 100% no-repeat;
+	left: -3px;
+	right: 22px;
+	bottom: -8px;
+	height: 9px;
+	background: var(--cf-pen);
+	-webkit-mask: var(--cf-pen-stroke) center / 100% 100% no-repeat;
+	mask: var(--cf-pen-stroke) center / 100% 100% no-repeat;
 	clip-path: inset(0 100% 0 0);
-	transition: clip-path 0.3s;
+	transition: clip-path 0.3s ease-out;
 }
 .ab-link .home-arrow {
 	transition: transform 0.18s;
@@ -330,15 +275,6 @@
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 24px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.ab-team-grid > li {
-	display: flex;
-}
-.ab-person {
-	flex: 1;
 }
 .ab-person-1 {
 	--tile-bg: var(--home-tile-apps);
@@ -352,18 +288,18 @@
 	--tile-bg: var(--home-tile-support);
 	--tile-tilt: -0.6deg;
 }
-.ab-person-2::before {
+.ab-team-grid .ab-person-2::before {
 	left: auto;
 	right: 30px;
 	transform: rotate(8deg);
 }
 @media (hover: hover) {
-	a.ab-person-2:hover::before {
+	.ab-team-grid a.ab-person-2:hover::before {
 		transform: rotate(13deg) translate(2px, -3px);
 	}
 }
 .ab-portrait {
-	margin: 22px 22px 0;
+	margin: 24px 24px 0;
 	overflow: hidden;
 	border-radius: 16px;
 }
@@ -376,27 +312,22 @@
 	transition: transform 0.25s;
 }
 .ab-person .home-tile-copy {
-	padding: 20px 24px 26px;
+	padding: 20px 24px 28px;
 }
-.ab-person h3 {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 14px;
+.cf-about-page .ab-person h3 {
+	gap: 12px;
 	margin: 0;
-	font-size: 1.35rem;
-	font-weight: 750;
-	line-height: 1.3;
+	font-size: 1.3rem;
 }
 .ab-person .ab-role {
 	margin: 2px 0 10px;
 	font:
 		600 1.4rem/1.25 'Caveat',
 		cursive;
-	color: var(--ab-role);
+	color: var(--ab-tile-note);
 }
 
-/* What's brewing: a café menu board. */
+/* What's brewing: a café menu card, framed and taped like the tiles. */
 .ab-brewing {
 	padding: 64px 0 84px;
 }
@@ -404,22 +335,32 @@
 	position: relative;
 	max-width: 760px;
 	margin-inline: auto;
-	padding: 44px 52px 36px;
-	border: 1.5px solid var(--cf-line);
-	border-radius: 22px;
+	padding: 48px 56px 40px;
+	border-radius: 24px 19px 25px 18px / 20px 25px 18px 24px;
 	background: var(--cf-surface);
-	box-shadow: 0 18px 36px -26px var(--cf-shadow);
+	box-shadow:
+		inset 0 0 0 1px var(--home-tile-edge),
+		0 18px 36px -26px var(--cf-shadow);
 }
 .ab-menu::before {
 	content: '';
 	position: absolute;
-	top: -8px;
+	top: 4px;
 	left: 50%;
-	width: 86px;
-	height: 18px;
+	width: 70px;
+	height: 16px;
 	transform: translateX(-50%) rotate(-3deg);
 	background: var(--home-tape);
 	clip-path: polygon(2% 4%, 97% 0, 100% 90%, 3% 100%, 5% 73%, 0 62%);
+}
+.ab-menu::after {
+	content: '';
+	position: absolute;
+	inset: 8px;
+	background: var(--cf-line);
+	-webkit-mask: var(--journal-frame) center / 100% 100% no-repeat;
+	mask: var(--journal-frame) center / 100% 100% no-repeat;
+	pointer-events: none;
 }
 .ab-menu-head {
 	margin-bottom: 18px;
@@ -433,6 +374,8 @@
 	color: var(--home-ink);
 }
 .ab-menu-list {
+	position: relative;
+	z-index: 1;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -497,61 +440,43 @@
 		transform: rotate(-5deg) scale(1.06);
 	}
 }
-.ab-menu-cup {
-	position: absolute;
-	right: -96px;
-	bottom: -26px;
-	color: var(--cf-pen);
+.ab-menu-sketch {
+	right: -140px;
+	bottom: 10px;
 	transform: rotate(8deg);
-	pointer-events: none;
-}
-.ab-menu-cup svg {
-	display: block;
-	width: 130px;
-	height: 100px;
 }
 
-/* Closing: the homepage closing, with the hello doodle in the margin. */
-.ab-closing .home-wrap > .ab-hello-doodle {
-	position: absolute;
-	left: 10px;
-	top: 30px;
-	width: 160px;
-	color: var(--cf-pen);
-	transform: rotate(-6deg);
-	pointer-events: none;
-}
-.ab-hello-doodle svg {
-	display: block;
-	width: 100%;
-	height: auto;
-}
-
-@media (max-width: 1100px) {
-	.ab-hero-cups,
-	.ab-hero-plane,
-	.ab-menu-cup {
+@media (max-width: 1250px) {
+	.ab-menu-sketch {
 		display: none;
 	}
 }
 @media (max-width: 1000px) {
-	.ab-notes {
-		grid-template-columns: repeat(2, 1fr);
+	.ab-count {
+		gap: 16px;
+		height: 180px;
 	}
-	.ab-closing .home-wrap > .ab-hello-doodle {
-		width: 110px;
-		left: -6px;
-		top: 0;
+	.ab-count-num {
+		font-size: 4.4rem;
+	}
+	.ab-count .cf-journal-lead {
+		width: 120px;
+		height: 92px;
+	}
+	.ab-rule-grid {
+		gap: 18px;
 	}
 }
 @media (max-width: 900px) {
-	.ab-story-card {
+	.ab-story-card.home-tile {
 		grid-template-columns: 1fr;
-		padding: 36px 32px;
+		gap: 12px;
+		padding: 40px 34px;
 	}
 	.ab-rule-grid {
 		grid-template-columns: 1fr;
-		max-width: 560px;
+		max-width: 520px;
+		margin-inline: auto;
 	}
 	.ab-team-grid {
 		grid-template-columns: 1fr;
@@ -566,15 +491,38 @@
 	.ab-glance {
 		padding-top: 36px;
 	}
-	.ab-story-card {
-		gap: 20px;
-		padding: 28px 22px;
+	.ab-aside {
+		font-size: 1.35rem;
+	}
+	.ab-aside svg {
+		display: none;
+	}
+	.ab-count {
+		height: 160px;
+		padding-top: 26px;
+	}
+	.ab-count-num {
+		font-size: 4rem;
+		text-shadow: 2px 3px 0 var(--ab-count-shadow);
+	}
+	.cf-about-page .home-tile h3 {
+		font-size: 1.5rem;
+	}
+	.ab-story-card.home-tile {
+		padding: 34px 24px 28px;
 	}
 	.ab-story-copy p:not(.ab-kicker) {
 		font-size: 1rem;
 	}
+	.ab-story-sketch .cf-journal-lead {
+		width: 150px;
+		height: 115px;
+	}
 	.ab-rules {
 		padding: 48px 0 60px;
+	}
+	.ab-rule .home-tile-copy {
+		padding: 16px 22px 26px;
 	}
 	.ab-team {
 		padding: 40px 0 60px;
@@ -583,7 +531,7 @@
 		padding: 44px 0 60px;
 	}
 	.ab-menu {
-		padding: 34px 22px 22px;
+		padding: 38px 24px 24px;
 	}
 	.ab-menu-list a {
 		font-size: 1.05rem;
@@ -591,54 +539,22 @@
 	.ab-menu-status {
 		font-size: 1.3rem;
 	}
-	.ab-closing .home-wrap > .ab-hello-doodle {
-		display: none;
-	}
-}
-/* On a phone each note reads across: the number, then what it counts. */
-@media (max-width: 520px) {
-	.ab-notes {
-		grid-template-columns: 1fr;
-		gap: 16px;
-	}
-	.ab-note {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 18px;
-		align-items: center;
-		padding: 22px 20px 20px;
-	}
-	.ab-note-num {
-		grid-row: span 2;
-		font-size: 2.5rem;
-		min-width: 1.6ch;
-		text-align: center;
-	}
-	.ab-note-text {
-		margin-top: 4px;
-	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.ab-note,
-	.ab-note-label .home-arrow,
+	.ab-count .cf-journal-lead,
 	.ab-link::after,
 	.ab-link .home-arrow,
 	.ab-portrait img,
 	.ab-menu-status {
 		transition: none;
 	}
-	/* Notes keep their resting tilt; nothing moves on hover or focus. */
-	.ab-note:is(:hover, :focus-visible) {
-		transform: rotate(var(--note-tilt)) !important;
-	}
-	.ab-note:is(:hover, :focus-visible) .home-arrow,
+	a.home-tile:hover .ab-count .cf-journal-lead,
 	.ab-link:hover .home-arrow,
 	.ab-menu-list a:hover .ab-menu-status {
 		transform: none !important;
 	}
 }
 @media (forced-colors: active) {
-	.ab-note,
 	.ab-story-card,
 	.ab-menu {
 		border: 1px solid CanvasText;

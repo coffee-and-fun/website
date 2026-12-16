@@ -19,6 +19,8 @@
       {% when '/apps/' %}{% assign journalDrawing = 'bulb' %}
     {% endcase %}
 {% endcase %}
+{%- comment -%} A page can pick its own lead drawing and keep the style's layout. {%- endcomment -%}
+{% if journalLead %}{% assign journalDrawing = journalLead %}{% endif %}
 <div class="cf-journal cf-journal-{{ journalStyle | default: 'margin' }}" aria-hidden="true">
   {% include journal-mark.liquid, drawing: journalDrawing %}
   {% if journalStyle == 'footer' %}<svg class="cf-journal-stars" viewBox="0 0 80 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" focusable="false"><path d="M14 37C0 16 30 -2 41 14C53 30 28 58 14 37ZM30 9C33 24 16 26 21 43M38 75C25 54 54 33 67 50C81 68 52 97 38 75ZM54 44C61 61 42 64 46 81"/></svg>{% elsif journalStyle == 'closing' %}<svg class="cf-journal-stars" viewBox="0 0 80 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" focusable="false"><path d="M37 26C62 24 66 61 42 65C17 69 10 31 37 26ZM39 6L40 17M39 76L40 87M5 44L14 45M65 45L75 43M11 15L21 25M58 67L68 78M63 14L56 25M11 75L20 67M29 41L30 45M46 40L47 44M31 51C36 57 43 57 48 50"/></svg>{% else %}<svg class="cf-journal-stars" viewBox="0 0 80 96" fill="none" focusable="false"><path d="M29 5L34 24L54 20L40 35L50 54L30 44L15 59L18 38L3 29L23 27Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M62 64L63 86M51 75L74 73M54 67L69 82" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>{% endif %}
