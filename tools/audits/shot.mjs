@@ -9,6 +9,10 @@
  *
  *   node tools/audits/shot.mjs <out-dir> <slug> [slug...]
  *   node tools/audits/shot.mjs <out-dir> --full <slug>      # full-page capture
+ *   node tools/audits/shot.mjs <out-dir> --mobile --dark home
+ *
+ * --mobile uses a 390x844 phone viewport, --dark emulates
+ * prefers-color-scheme: dark. "home" is the homepage.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,8 +29,14 @@ const MIME = {
 };
 
 const argv = process.argv.slice(2);
-const full = argv.includes('--full');
-const [outDir, ...slugs] = argv.filter(a => a !== '--full');
+const flags = new Set(argv.filter(a => a.startsWith('--')));
+const full = flags.has('--full');
+const mobile = flags.has('--mobile');
+const dark = flags.has('--dark');
+const viewport = mobile
+  ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+  : { width: 1280, height: 900, deviceScaleFactor: 2 };
+const [outDir, ...slugs] = argv.filter(a => !a.startsWith('--'));
 if (!outDir || !slugs.length) {
   console.error('usage: node tools/audits/shot.mjs <out-dir> [--full] <slug> [slug...]');
   process.exit(1);
@@ -57,12 +67,15 @@ const browser = await puppeteer.connect({
 try {
   for (const slug of slugs) {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 2 });
-    await page.goto(`http://localhost:${port}/${slug}/`, { waitUntil: 'networkidle0' });
+    await page.setViewport(viewport);
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }]);
+    const url = slug === 'home' ? '/' : `/${slug}/`;
+    await page.goto(`http://localhost:${port}${url}`, { waitUntil: 'networkidle0' });
     // fonts settle, and the sketch draw-in IntersectionObserver gets a chance to fire
     await page.evaluate(() => document.fonts.ready);
     await new Promise(r => setTimeout(r, 900));
-    const out = path.join(outDir, `${slug.replace(/\//g, '_') || 'home'}.png`);
+    const suffix = (mobile ? '-mobile' : '') + (dark ? '-dark' : '');
+    const out = path.join(outDir, `${slug.replace(/\//g, '_')}${suffix}.png`);
     await page.screenshot({ path: out, fullPage: full });
     console.log('  ' + out);
     await page.close();
