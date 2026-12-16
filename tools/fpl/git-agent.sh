@@ -12,7 +12,7 @@
 #   2. commits the generated post, if one is waiting
 #   3. pushes, but only once fpl-publish has left its approval marker
 #
-# Installed by com.coffeeandfun.fpl-git.plist, every 5 minutes.
+# Installed by install-cron.sh, at 11:00 and 23:00.
 
 set -u
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin

@@ -79,8 +79,7 @@ with `node tools/serve-docs.mjs` and look.
 ## 5b. Step 0, the week 0 base squad
 
 One-off, optional, and only useful before the generate window opens. Produces an
-opening fifteen you can enter in the app now, as a base. Paste **Task 0** from
-`PROMPTS-READY.md` into a normal chat, or just run it by hand:
+opening fifteen you can enter in the app now, as a base. Run it by hand:
 
 ```bash
 node tools/fpl/status.mjs        # will say "too early". Expected. Continue anyway.
@@ -104,8 +103,8 @@ transferring from whatever you entered. Nothing is locked in by entering early.
 
 ## 6. Create the two scheduled tasks
 
-Only now. Open `SCHEDULED-TASK.md` and paste each prompt into a new scheduled
-task **in the Claude app on this machine**:
+Only now. Paste `fpl-generate.txt` and `fpl-publish.txt` into two new scheduled
+tasks **in the Claude app on this machine**:
 
 - `fpl-generate`, cron `17 10 * * *`
 - `fpl-publish`, cron `23 9 * * *`

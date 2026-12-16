@@ -73,7 +73,7 @@ Sources:
 
 ## Checks
 
-Run `node --test tools/podcast.test.cjs` for isolated Eleventy builds covering upcoming, hidden,
+Run `node --test tools/tests/podcast.test.cjs` for isolated Eleventy builds covering upcoming, hidden,
 unordered published, media-rich, missing-field and external-feed cases, episode canonicals/sitemap,
 RSS enclosures, safe escaping and stale-output cleanup. Test content stays in temporary folders.
 

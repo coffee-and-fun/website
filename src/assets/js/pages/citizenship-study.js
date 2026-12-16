@@ -1,4 +1,4 @@
-/* Shared, dependency-free study rules. Also used by tools/citizenship-test.mjs. */
+/* Shared, dependency-free study rules. Also used by tools/tests/citizenship.test.mjs. */
 (function (scope) {
   'use strict';
   const localRoles = ['senators', 'representative', 'governor', 'capital'];
