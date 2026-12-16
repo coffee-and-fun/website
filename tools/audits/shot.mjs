@@ -73,6 +73,13 @@ try {
     await page.goto(`http://localhost:${port}${url}`, { waitUntil: 'networkidle0' });
     // fonts settle, and the sketch draw-in IntersectionObserver gets a chance to fire
     await page.evaluate(() => document.fonts.ready);
+    // A full-page shot never scrolls, so lazy images below the fold would stay blank.
+    if (full) {
+      await page.evaluate(() => Promise.all([...document.querySelectorAll('img[loading="lazy"]')].map((img) => {
+        img.loading = 'eager';
+        return img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; });
+      })));
+    }
     await new Promise(r => setTimeout(r, 900));
     const suffix = (mobile ? '-mobile' : '') + (dark ? '-dark' : '');
     const out = path.join(outDir, `${slug.replace(/\//g, '_')}${suffix}.png`);
