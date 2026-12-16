@@ -75,10 +75,15 @@ try {
     await page.evaluate(() => document.fonts.ready);
     // A full-page shot never scrolls, so lazy images below the fold would stay blank.
     if (full) {
-      await page.evaluate(() => Promise.all([...document.querySelectorAll('img[loading="lazy"]')].map((img) => {
-        img.loading = 'eager';
-        return img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; });
-      })));
+      await page.evaluate(async () => {
+        const images = [...document.querySelectorAll('img')];
+        await Promise.all(images.filter((img) => img.loading === 'lazy').map((img) => {
+          img.loading = 'eager';
+          return img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; });
+        }));
+        // Images off screen can still be undecoded, and the shot would catch them blank.
+        await Promise.all(images.map((img) => img.decode().catch(() => {})));
+      });
     }
     await new Promise(r => setTimeout(r, 900));
     const suffix = (mobile ? '-mobile' : '') + (dark ? '-dark' : '');
