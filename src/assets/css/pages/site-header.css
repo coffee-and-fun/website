@@ -28,6 +28,9 @@
  * the early script that sets data-scheme on <html> (see theme-script.liquid).
  */
 :root {
+	--cf-pen-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9.4C31 7.3 71 6.1 110 6.4C145 6.7 171 6 196 2.9C198.6 2.6 199.4 4.1 197.6 4.9C172 8.7 146 9.5 110 9.7C72 9.9 35 10.7 4 11.6C0.8 11.7 0.4 9.6 3 9.4Z' fill='black'/%3E%3C/svg%3E");
+}
+:root {
 	color-scheme: light;
 	--cf-paper: #fef5ec;
 	--cf-paper-soft: #fffaf5;
@@ -804,22 +807,23 @@ body:not(.cf-home-page) .brand-heading {
 .cf-footer-explore a::after {
 	content: '';
 	position: absolute;
-	left: 12px;
-	right: 12px;
-	bottom: 5px;
-	height: 7px;
-	background: currentColor;
-	-webkit-mask: var(--journal-underline) center / 100% 100% no-repeat;
-	mask: var(--journal-underline) center / 100% 100% no-repeat;
+	left: 9px;
+	right: 9px;
+	bottom: 3px;
+	height: 10px;
+	/* One pen stroke in the doodles' color: pressed in on the left, flicked up at the end. */
+	background: var(--cf-pen);
+	-webkit-mask: var(--cf-pen-stroke) center / 100% 100% no-repeat;
+	mask: var(--cf-pen-stroke) center / 100% 100% no-repeat;
 	clip-path: inset(0 100% 0 0);
 	transition: clip-path 0.3s ease-out;
 	pointer-events: none;
 }
 .cf-footer-explore a::after {
-	left: 0;
-	right: 0;
-	bottom: 8px;
-	height: 5px;
+	left: -3px;
+	right: -3px;
+	bottom: 6px;
+	height: 8px;
 }
 /* The squiggle replaces the hover tint and the straight underline on the current page. */
 .cf-desktop-navigation .cf-nav > a:hover,
