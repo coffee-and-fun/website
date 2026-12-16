@@ -12,6 +12,7 @@
 	--home-button: #653d27;
 	--home-button-ink: #fffbed;
 	--home-button-hover: #4c2c1b;
+	--home-button-shadow: #ffb4a5;
 	--home-tile-ink: #2b1d15;
 	--home-tile-apps: #f6e7c9;
 	--home-tile-reading: #e0edf1;
@@ -31,6 +32,7 @@
 	--home-button: #f5e8db;
 	--home-button-ink: #241912;
 	--home-button-hover: #ffffff;
+	--home-button-shadow: #d9604f;
 	--home-tile-apps: #e8d6b3;
 	--home-tile-reading: #d0dfe4;
 	--home-tile-support: #ebd1c9;
@@ -117,22 +119,13 @@
 		background 0.18s,
 		border-color 0.18s,
 		color 0.18s,
+		box-shadow 0.18s,
 		transform 0.18s;
-}
-.home-button:hover {
-	background: var(--home-button-hover);
-	border-color: var(--home-button-hover);
-	transform: translateY(-2px);
 }
 .home-button-outline {
 	background: transparent;
 	border-color: var(--cf-accent);
 	color: var(--cf-accent);
-}
-.home-button-outline:hover {
-	background: var(--cf-accent);
-	border-color: var(--cf-accent);
-	color: var(--cf-paper);
 }
 .home-arrow {
 	flex-shrink: 0;
@@ -140,8 +133,33 @@
 	height: 18px;
 	transition: transform 0.18s;
 }
-.home-button:hover .home-arrow {
-	transform: translateX(3px);
+/*
+ * Buttons lift off the page with the same hard pink shadow as the headline,
+ * and press back down when clicked. Keyboard focus gets the same lift.
+ */
+.home-button:focus-visible {
+	transform: translate(-2px, -2px);
+	box-shadow: 4px 4px 0 var(--home-button-shadow);
+}
+@media (hover: hover) {
+	.home-button:hover {
+		background: var(--home-button-hover);
+		border-color: var(--home-button-hover);
+		transform: translate(-2px, -2px);
+		box-shadow: 4px 4px 0 var(--home-button-shadow);
+	}
+	.home-button-outline:hover {
+		background: var(--cf-accent);
+		border-color: var(--cf-accent);
+		color: var(--cf-paper);
+	}
+	.home-button:hover .home-arrow {
+		transform: translateX(3px);
+	}
+}
+.home-button:active {
+	transform: translate(0, 0);
+	box-shadow: 1px 1px 0 var(--home-button-shadow);
 }
 .home-handwritten {
 	font:
@@ -212,15 +230,19 @@
 }
 .home-tile-apps {
 	--tile-bg: var(--home-tile-apps);
+	--tile-tilt: -0.8deg;
 }
 .home-tile-reading {
 	--tile-bg: var(--home-tile-reading);
+	--tile-tilt: 0.7deg;
 }
 .home-tile-support {
 	--tile-bg: var(--home-tile-support);
+	--tile-tilt: 0.6deg;
 }
 .home-tile-story {
 	--tile-bg: var(--home-tile-story);
+	--tile-tilt: -0.7deg;
 }
 .home-tile-art {
 	height: 290px;
@@ -281,16 +303,33 @@
 	width: 18px;
 	height: 18px;
 }
-.home-tile:hover {
-	transform: translateY(-4px);
-	box-shadow:
-		inset 0 0 0 1px var(--home-tile-edge),
-		0 22px 36px -22px var(--cf-shadow);
+/* Picked up like a pinned card: a slight tilt, and the tape peels a little.
+   Only tiles that are links react; the podcast page reuses plain tiles. */
+a.home-tile::before {
+	transition: transform 0.25s;
 }
-.home-tile:hover img {
-	transform: scale(1.035);
+.home-tile:focus-visible {
+	transform: translateY(-6px) rotate(var(--tile-tilt));
 }
-.home-tile:hover .home-tile-go {
+@media (hover: hover) {
+	a.home-tile:hover {
+		transform: translateY(-6px) rotate(var(--tile-tilt));
+		box-shadow:
+			inset 0 0 0 1px var(--home-tile-edge),
+			0 24px 38px -22px var(--cf-shadow);
+	}
+	a.home-tile:hover img {
+		transform: scale(1.03);
+	}
+	a.home-tile:hover::before {
+		transform: rotate(-12deg) translate(-2px, -3px);
+	}
+	a.home-tile-reading:hover::before,
+	a.home-tile-story:hover::before {
+		transform: rotate(13deg) translate(2px, -3px);
+	}
+}
+.home-tile:is(:hover, :focus-visible) .home-tile-go {
 	background: var(--home-tile-ink);
 	color: var(--tile-bg);
 	transform: translateX(3px);
@@ -443,16 +482,19 @@
 	.home-button,
 	.home-arrow,
 	.home-tile,
+	a.home-tile::before,
 	.home-tile img,
 	.home-tile-go {
 		transition: none;
 	}
-	.home-button:hover,
+	/* Colors and shadows still change; nothing moves. */
+	.home-button:is(:hover, :focus-visible, :active),
 	.home-button:hover .home-arrow,
-	.home-tile:hover,
+	.home-tile:is(:hover, :focus-visible),
 	.home-tile:hover img,
-	.home-tile:hover .home-tile-go {
-		transform: none;
+	.home-tile:is(:hover, :focus-visible)::before,
+	.home-tile:is(:hover, :focus-visible) .home-tile-go {
+		transform: none !important;
 	}
 }
 @media (forced-colors: active) {

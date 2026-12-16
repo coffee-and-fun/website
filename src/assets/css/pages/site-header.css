@@ -303,6 +303,9 @@
 .cf-header .cf-skip:focus {
 	transform: none;
 }
+.cf-header .cf-skip:focus-visible {
+	outline-color: var(--cf-accent);
+}
 .cf-mobile-navigation {
 	display: none;
 }
@@ -782,5 +785,128 @@ body:not(.cf-home-page) .brand-heading {
 @media (forced-colors: active) {
 	.cf-theme-toggle {
 		border-color: ButtonText;
+	}
+}
+
+/*
+ * Hover and focus, in the sketchbook style. Each borrows something already in
+ * the brand: a hand-drawn squiggle underline for links, the logo cup tipping as
+ * if pouring, the theme icon turning. Hover-only on devices that can hover;
+ * keyboard focus gets the same cue; nothing moves under reduced motion.
+ */
+.cf-desktop-navigation .cf-nav > a,
+.cf-desktop-navigation .cf-nav summary,
+.cf-footer-explore a {
+	position: relative;
+}
+.cf-desktop-navigation .cf-nav > a::after,
+.cf-desktop-navigation .cf-nav summary::after,
+.cf-footer-explore a::after {
+	content: '';
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	bottom: 5px;
+	height: 7px;
+	background: currentColor;
+	-webkit-mask: var(--journal-underline) center / 100% 100% no-repeat;
+	mask: var(--journal-underline) center / 100% 100% no-repeat;
+	clip-path: inset(0 100% 0 0);
+	transition: clip-path 0.3s ease-out;
+	pointer-events: none;
+}
+.cf-footer-explore a::after {
+	left: 0;
+	right: 0;
+	bottom: 8px;
+	height: 5px;
+}
+/* The squiggle replaces the hover tint and the straight underline on the current page. */
+.cf-desktop-navigation .cf-nav > a:hover,
+.cf-desktop-navigation .cf-nav summary:hover {
+	background: transparent;
+}
+.cf-desktop-navigation .cf-nav details[open] > summary {
+	background: var(--cf-hover);
+}
+.cf-desktop-navigation .cf-nav > a:is(.cf-current, [aria-current='page']),
+.cf-desktop-navigation .cf-nav summary.cf-current,
+.cf-footer-explore a:hover {
+	text-decoration: none;
+}
+.cf-desktop-navigation .cf-nav > a:is(:focus-visible, .cf-current, [aria-current='page'])::after,
+.cf-desktop-navigation .cf-nav summary:is(:focus-visible, .cf-current)::after,
+.cf-desktop-navigation .cf-nav details[open] > summary::after,
+.cf-footer-explore a:focus-visible::after {
+	clip-path: inset(0);
+}
+.cf-brand img,
+.cf-footer-logo img {
+	transform-origin: 55% 60%;
+	transition: transform 0.35s ease;
+}
+.cf-theme-toggle svg {
+	transition: transform 0.35s ease;
+}
+.cf-footer-socials a {
+	transition:
+		color 0.18s,
+		transform 0.18s;
+}
+.cf-brand:focus-visible img,
+.cf-footer-logo:focus-visible img {
+	transform: rotate(-6deg);
+}
+@media (hover: hover) {
+	.cf-desktop-navigation .cf-nav > a:hover::after,
+	.cf-desktop-navigation .cf-nav summary:hover::after,
+	.cf-footer-explore a:hover::after {
+		clip-path: inset(0);
+	}
+	.cf-brand:hover img,
+	.cf-footer-logo:hover img {
+		transform: rotate(-6deg);
+	}
+	.cf-theme-toggle:hover .cf-icon-sun {
+		transform: rotate(45deg);
+	}
+	.cf-theme-toggle:hover .cf-icon-moon {
+		transform: rotate(-18deg);
+	}
+	.cf-footer-socials a:hover {
+		transform: translateY(-2px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.cf-desktop-navigation .cf-nav > a::after,
+	.cf-desktop-navigation .cf-nav summary::after,
+	.cf-footer-explore a::after {
+		transition: none;
+	}
+	.cf-header .cf-brand img,
+	.cf-footer-logo img,
+	.cf-theme-toggle svg,
+	.cf-theme-toggle,
+	.cf-footer-socials a {
+		transition: none !important;
+		transform: none !important;
+	}
+}
+/* Masked squiggles vanish in forced colors, so fall back to a plain underline. */
+@media (forced-colors: active) {
+	.cf-section-wave,
+	.cf-footer-wave {
+		display: none;
+	}
+	.cf-desktop-navigation .cf-nav > a::after,
+	.cf-desktop-navigation .cf-nav summary::after,
+	.cf-footer-explore a::after {
+		display: none;
+	}
+	.cf-desktop-navigation .cf-nav > a:is(:hover, :focus-visible, .cf-current, [aria-current='page']),
+	.cf-desktop-navigation .cf-nav summary:is(:hover, :focus-visible, .cf-current),
+	.cf-footer-explore a:is(:hover, :focus-visible) {
+		text-decoration: underline;
+		text-underline-offset: 6px;
 	}
 }
