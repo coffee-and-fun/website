@@ -44,6 +44,10 @@
 	bottom: 90px;
 	transform: rotate(-12deg);
 }
+/* A hero with its own margin sketch (About, Blog) uses that spot, so the heart steps aside. */
+.home-hero-inner:has(.home-workbench-sketch) .cf-journal-heart {
+	display: none;
+}
 .home-margin-note {
 	position: absolute;
 	top: -22px;
@@ -275,7 +279,8 @@
 
 /* Pen strokes, paper scraps, and little compositions around the work. */
 :root {
-	--journal-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M4 8C69 1 166 15 294 5M28 15C112 8 205 17 275 11' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+	/* One confident brush stroke: pressed in on the left, flicked up at the end. */
+	--journal-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M5 14C60 10.5 160 9.5 240 9.6C263 9.6 284 7.6 295 3.6C298.4 2.4 300 5.4 297.2 6.8C284 13 262 16.4 240 17.2C160 18.8 62 20.6 7 21.6C1.6 21.7 0.2 14.4 5 14Z' fill='black'/%3E%3C/svg%3E");
 	--journal-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 400' preserveAspectRatio='none'%3E%3Cpath d='M29 8C143 5 329 11 472 7Q492 8 491 29L493 366Q491 389 470 390C311 386 150 394 28 389Q7 388 9 367C12 245 5 119 9 29Q10 9 29 8Z' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 .home-collection {
@@ -367,11 +372,18 @@
 	top: 65%;
 	transform: rotate(8deg);
 }
+/* The stroke sits behind the letters, so descenders like the g in "Blog" sweep over it. */
+.home-hero h1 > span:last-child {
+	position: relative;
+	isolation: isolate;
+}
 .home-hero h1 > span:last-child::after {
 	content: '';
+	position: relative;
+	z-index: -1;
 	display: block;
 	width: min(430px, 66%);
-	height: 14px;
+	height: 16px;
 	margin: 5px auto -19px;
 	background: var(--home-underline, #d98f77);
 	mask: var(--journal-underline) center / 100% 100% no-repeat;
@@ -409,12 +421,14 @@
 }
 .home-closing h2 > span {
 	position: relative;
+	isolation: isolate;
 	display: inline-block;
 	text-decoration: none;
 }
 .home-closing h2 > span::after {
 	content: '';
 	position: absolute;
+	z-index: -1;
 	height: 15px;
 	left: -3%;
 	right: -3%;
@@ -555,8 +569,8 @@
 		width: 190px;
 	}
 	.home-hero h1 > span:last-child::after {
-		height: 9px;
-		margin-bottom: -14px;
+		height: 11px;
+		margin-bottom: -16px;
 		width: 58%;
 	}
 	.home-tile::after {
