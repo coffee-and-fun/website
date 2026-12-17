@@ -74,6 +74,7 @@
     {% pageJs "collection" %}
 
     {% pageCss "help" %}
+    {% pageCss "help-icon" %}
 
     {% include scripts.html %}
 </head>
@@ -106,9 +107,7 @@
           {% assign count = product.guides.size %}
           <details class="guide-group" id="{{ product.slug }}">
             <summary>
-              <span class="guide-icon {% cycle 'home-tile-apps', 'home-tile-reading', 'home-tile-story', 'home-tile-support' %}">
-                {% include journal-mark.liquid, drawing: product.sketch %}
-              </span>
+              {% include help-product-icon.liquid, app: help.products[product.slug] %}
               <span class="guide-name">{{ product.name | escape }}</span>
               <span class="guide-count">{{ count }} {% if count == 1 %}guide{% else %}guides{% endif %}</span>
               {% include journal-arrow.liquid, arrowStyle: 'down' %}

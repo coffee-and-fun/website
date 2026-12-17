@@ -1,0 +1,10 @@
+{%- assign appKey = app.productUrl | remove: '/' -%}
+{%- assign appIcon = products[appKey].icon | default: app.icon -%}
+<span class="guide-icon" style="background-color: {{ app.iconBackground | default: '#f6e7c9' }}">
+  {%- if appIcon -%}
+    <img src="{{ appIcon | escape }}" alt="" width="44" height="44" loading="lazy" decoding="async">
+  {%- else -%}
+    {%- assign appSketch = app.sketch | default: 'guide' -%}
+    {% include journal-mark.liquid, drawing: appSketch %}
+  {%- endif -%}
+</span>

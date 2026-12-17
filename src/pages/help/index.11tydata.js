@@ -10,7 +10,6 @@ module.exports = {
 					groups.set(slug, {
 						slug,
 						name: product?.name || guide.app,
-						sketch: product?.sketch || 'guide',
 						guides: []
 					});
 				}
