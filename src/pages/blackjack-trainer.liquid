@@ -120,20 +120,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Limelight&display=swap" rel="stylesheet" />
 
-    <script src="https://unpkg.com/vue@3"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
     {% pageCss "blackjack-trainer" %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'app' %}
 {% include header.liquid %}
+{% pageCss "tool-controls" %}
 
 {% raw %}
-    <a href="#tool" class="skip">Skip to the trainer</a>
 
     <!-- Shown only if the CDN script fails, the app stays v-cloak-hidden. -->
     <div id="load-fallback" class="wrap" hidden>
@@ -146,10 +146,7 @@
     <main tabindex="-1" v-cloak id="app" class="wrap">
 
         <div class="topbar">
-            <a href="/" class="home-link" aria-label="Back to coffeeandfun.com">
-                <img src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="64" height="64" decoding="async" />
-                <span class="tip" aria-hidden="true">Back to coffeeandfun.com</span>
-            </a>
+            <span class="play-note">Blackjack practice</span>
             <button type="button" class="mute-btn" @click="toggleMute" :aria-pressed="muted ? 'true' : 'false'"
                     :aria-label="muted ? 'Sound is off, turn it on' : 'Sound is on, turn it off'">
                 <span aria-hidden="true">{{ muted ? '🔇' : '🔊' }}</span>
@@ -157,8 +154,8 @@
         </div>
 
         <header id="tool">
-            <h1>Hit or Stand?</h1>
-            <p class="lede">Learn perfect blackjack one decision at a time. The dealer shows a card, you make the call, and the book grades you on the spot, with the why, the full chart, and your stats.</p>
+            <h1>Hit or stand?</h1>
+            <p class="lede">Choose a move for your hand. See how it compares with basic strategy, then deal again.</p>
         </header>
 
         <!-- Live status for screen readers -->

@@ -59,38 +59,6 @@ a:focus-visible, button:focus-visible {
     flex: 1;
 }
 
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2.75rem;
-}
-
-/* Logo home link + tooltip (hover AND keyboard focus) */
-.home-link { position: relative; display: inline-flex; border-radius: 10px; }
-.home-link img { width: 40px; height: 40px; display: block; transition: transform 0.15s ease; }
-.home-link:hover img, .home-link:focus-visible img { transform: rotate(-8deg) scale(1.08); }
-.home-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.home-link .tip {
-    position: absolute; top: calc(100% + 9px); left: 0;
-    background: var(--ink); color: var(--bg);
-    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
-    white-space: nowrap; padding: 0.4rem 0.7rem; border-radius: 8px;
-    opacity: 0; transform: translateY(-4px); pointer-events: none;
-    transition: opacity 0.15s, transform 0.15s;
-    z-index: 30;
-}
-.home-link .tip::before {
-    content: ''; position: absolute; top: -4px; left: 14px;
-    width: 8px; height: 8px; background: var(--ink);
-    transform: rotate(45deg);
-}
-.home-link:hover .tip, .home-link:focus-visible .tip { opacity: 1; transform: translateY(0); }
-@media (prefers-reduced-motion: reduce) {
-    .home-link img, .home-link .tip { transition: none; }
-    .home-link:hover img, .home-link:focus-visible img { transform: none; }
-}
-
 h1 {
     font-size: 1.9rem;
     line-height: 1.2;
@@ -115,9 +83,9 @@ h1::before {
     max-width: 58ch;
 }
 
-/* Search, sticks to the top while you scroll the list */
+/* Category search */
 .searchbar {
-    position: sticky; top: 0; z-index: 5;
+    position: relative;
     background: var(--bg);
     /* Widened to match the rows below (which bleed 0.6rem for their
        hover surface) so nothing peeks out while scrolling underneath. */
@@ -187,8 +155,7 @@ button.linkish:hover { color: var(--ink); }
 .gsec {
     margin-top: 2.1rem;
     scroll-margin-top: 7.5rem;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 2400px;
+
 }
 .gsec h2 {
     display: flex; align-items: baseline; gap: 0.6rem;
@@ -336,4 +303,18 @@ footer a:focus-visible { outline: 2px solid #16161a; outline-offset: 2px; }
     footer h2 { font-size: 1.5rem; }
     footer .flex-wrap { margin-top: 4rem; }
     footer p.text-center { margin-top: 3rem; }
+}
+
+.cinema-heading { display: flex; align-items: center; gap: 1.25rem; }
+.cinema-heading .lede { margin-bottom: .75rem; }
+.cinema-mark { width: 6.5rem; flex: none; color: #ffa192; }
+main [hidden] { display: none; }
+main :is(.chip, .linkish, button.copy, .letters a, .gsec li a, .backtop a) { min-height: 2.5rem; }
+main :is(.gsec li a, .backtop a) { display: inline-block; padding-block: .5rem; }
+.gsec li { align-items: center; padding-block: .25rem; }
+#more { display: block; margin: 1.5rem auto; padding-inline: 1.5rem; }
+@media(max-width: 480px) {
+    .cinema-mark { display: none; }
+    .gsec li { grid-template-columns: 1fr auto; }
+    .gsec li a { grid-column: 1 / -1; padding-bottom: 0; }
 }

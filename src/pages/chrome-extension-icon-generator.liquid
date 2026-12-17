@@ -88,57 +88,29 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+    <script defer src="/assets/vendor/jszip-3.10.1.min.js"></script>
 
     {% bundledCss %}
     {% pageCss "chrome-extension-icon-generator" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
-    <a href="#tool" class="skip">Skip to the tool</a>
+<body data-tool="chrome-extension-icon-generator">
 
     {% include header.liquid %}
     {% include tool-hero.liquid %}
 {% raw %}
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
-            <!-- Sketch: sparkle top-right -->
-            <div class="sketch-note sketch-float" aria-hidden="true" style="top: -12px; right: -3%; --sketch-rotate: 8deg;">
-                {% include journal-mark.liquid, drawing: 'stars', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: small cross, far left of the heading -->
-            <div class="sketch-note sketch-wiggle" aria-hidden="true" style="top: 4px; left: -3.5%; --sketch-rotate: -12deg;">
-                {% include journal-mark.liquid, drawing: 'rays', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: squiggle under the heading, left edge -->
-            <div class="sketch-note" aria-hidden="true" style="top: 52%; left: -3%;">
-                {% include journal-mark.liquid, drawing: 'beans', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: dashed circle, right of the lede -->
-            <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: 58%; right: -2.5%; --sketch-rotate: -6deg;">
-                {% include journal-mark.liquid, drawing: 'love', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: "drop it here" pointing down at step 1 -->
-            <div class="sketch-note text-base" aria-hidden="true" style="bottom: 10px; right: 3%; transform: rotate(-4deg);">
-                drop it here
-                {% include journal-arrow.liquid, arrowStyle: 'nudge', arrowClass: 'sketch-pointer-inline' %}
-            </div>
-        </header>
 
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
         <!-- ===== Step 1: upload ===== -->
         <section class="cf-step" aria-labelledby="h-pick">
-            <h2 class="step-label" id="h-pick">1, Pick your icon</h2>
+            <h2 class="step-label" id="h-pick">1. Pick your icon</h2>
 
             <label v-if="!image" for="icon-file" class="drop" :class="{ drag: dragging }"
                    @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
@@ -172,7 +144,7 @@
 
         <!-- ===== Step 2: generate ===== -->
         <section class="cf-step" aria-labelledby="h-make">
-            <h2 class="step-label" id="h-make">2, Make every size</h2>
+            <h2 class="step-label" id="h-make">2. Make every size</h2>
             <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="generate" :disabled="!image || generating">
                 <span v-if="generating" class="spin" aria-hidden="true"></span>
                 {{ generating ? 'Generating…' : 'Generate all icon sizes' }}
@@ -183,7 +155,7 @@
 
         <!-- ===== Step 3: download ===== -->
         <section class="cf-step" aria-labelledby="h-download">
-            <h2 class="step-label" id="h-download">3, Download your sizes</h2>
+            <h2 class="step-label" id="h-download">3. Download your sizes</h2>
 
             <template v-if="icons.length">
                 <ul class="icon-grid">
@@ -213,7 +185,7 @@
 
         <!-- ===== Step 4: manifest snippet ===== -->
         <section class="cf-step" aria-labelledby="h-manifest">
-            <h2 class="step-label" id="h-manifest">4, Paste into your manifest</h2>
+            <h2 class="step-label" id="h-manifest">4. Paste into your manifest</h2>
 
             <template v-if="icons.length">
                 <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="copyManifest">

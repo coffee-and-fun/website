@@ -6,7 +6,7 @@
   --surface: #fffcf7;
   --ink: var(--color-cocoa);
   --muted: #6b6259;
-  --faint: #8a7f74;
+  --faint: #74695e;
   --line: #ece0d4;
   --line-strong: #dbcab8;
   --radius: 14px;
@@ -103,10 +103,11 @@ h1 {
      height, is what keeps the whole grid on screen. The allowance covers the
      sticky header, the heading block and the card padding. max() stops the grid
      collapsing to nothing on very short windows. */
-  --grid: max(230px, min(92vw, calc(100svh - 235px)));
+  --grid: max(230px, min(calc(100vw - 4.25rem), calc(100svh - 235px)));
   width: var(--grid);
+  max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(11, 1fr);
+  grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: calc(var(--grid) / 150);
   font-family: var(--mono);
   user-select: none;
@@ -130,7 +131,7 @@ h1 {
   letter-spacing: 0.02em;
   color: var(--faint); /* decorative, aria-hidden, the one place faint is fine */
 }
-.letter.on { color: var(--ink); }
+.letter.on { color: var(--ink); background: #ffe39d; font-weight: 800; border-radius: .35rem; }
 .letters.smooth .letter { transition: color 0.6s ease; }
 
 .plain-time {

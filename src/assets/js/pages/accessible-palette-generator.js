@@ -193,6 +193,31 @@
       (onBlack.length ? onBlack.join(', ') : 'none') + '.</p>';
   }
 
+  // One tab stop for the entire table. Keep the focused pair in view on narrow screens.
+  if (els.matrix) {
+    els.matrix.addEventListener('focusin', function (event) {
+      if (!event.target.matches('.apg-cell')) return;
+      var previous = els.matrix.querySelector('.apg-cell[tabindex="0"]');
+      if (previous) previous.tabIndex = -1;
+      event.target.tabIndex = 0;
+      event.target.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+    els.matrix.addEventListener('keydown', function (event) {
+      if (!event.target.matches('.apg-cell')) return;
+      var cell = event.target.parentElement;
+      var row = cell.parentElement;
+      var next = {
+        ArrowLeft: cell.previousElementSibling,
+        ArrowRight: cell.nextElementSibling,
+        ArrowUp: row.previousElementSibling?.cells[cell.cellIndex],
+        ArrowDown: row.nextElementSibling?.cells[cell.cellIndex]
+      };
+      if (!Object.hasOwn(next, event.key)) return;
+      event.preventDefault();
+      next[event.key]?.querySelector('button')?.focus();
+    });
+  }
+
   function renderMatrix() {
     if (!els.matrix) return;
     var need = state.level === 'AAA' ? 7 : 4.5;
@@ -218,6 +243,11 @@
     });
     html += '</tbody></table>';
     els.matrix.innerHTML = html;
+    var buttons = els.matrix.querySelectorAll('.apg-cell');
+    buttons.forEach(function (button, index) {
+      button.tabIndex = index === 0 ? 0 : -1;
+      button.setAttribute('aria-describedby', 'pair-help');
+    });
   }
 
   function renderCode() {

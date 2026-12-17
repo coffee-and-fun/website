@@ -64,31 +64,26 @@
 
     </head>
 
-<body>
+<body class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'main-content' %}
 {% include header.liquid %}
-
-    <a href="#tool" class="skip">Skip to the search</a>
+{% pageCss "tool-controls" %}
 
     <main tabindex="-1" id="main-content" class="wrap">
 
-        <div class="topbar">
-            <a href="/" class="home-link" aria-label="Back to coffeeandfun.com">
-                <img src="/assets/images/brand/coffee-and-fun-logo.png" alt="" width="40" height="40" decoding="async" />
-                <span class="tip" aria-hidden="true">Back to coffeeandfun.com</span>
-            </a>
-        </div>
-
-        <header>
-            <h1>Every hidden Netflix category, in one list</h1>
-            <p class="lede">Netflix sorts its catalog into numbered micro-genres, most never appear in its menus, but each one has a page you can open directly. Search all {{ netflixCatalog.totalText }} codes below, then jump straight to any of them on Netflix.</p>
+        <header class="cinema-heading">
+            <div>
+                <h1>Netflix categories</h1>
+                <p class="lede">Search {{ netflixCatalog.totalText }} categories by genre or code. Open a result on Netflix or copy its link.</p>
+            </div>
+            {% include journal-mark.liquid, drawing: 'film', markClass: 'cinema-mark' %}
         </header>
 
         <!-- Live status for screen readers (copy feedback) -->
         <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
 
-        <div class="searchbar" id="tool">
+        <div class="searchbar" id="tool" tabindex="-1">
             <label class="sr-only" for="code-search">Search the categories</label>
             <input type="search" id="code-search" class="search"
                    placeholder="Try horror, british, 1980s, or a code like 1365"
@@ -100,7 +95,7 @@
             <noscript><p class="count">Searching needs JavaScript, but the full list below works without it.</p></noscript>
         </div>
 
-        <div class="chipbar" id="chipbar" role="group" aria-label="Popular filters">
+        <div class="chipbar" hidden id="chipbar" role="group" aria-label="Popular filters">
             <span class="chip-label" aria-hidden="true">Popular</span>
             {%- for tag in netflixCatalog.popularTags %}
             <button type="button" class="chip" data-tag="{{ tag }}">{{ tag }}</button>
@@ -118,18 +113,24 @@
             <button type="button" class="linkish" id="clear-search-2">Clear the search</button>
         </div>
 
-        <div id="catalog">
-            {%- for group in netflixCatalog.groups %}
-            <section class="gsec" id="sec-{{ group.slug }}" aria-labelledby="h-{{ group.slug }}">
-                <h2 id="h-{{ group.slug }}"><span class="sr-only">Categories starting with </span>{{ group.label }} <span class="gcount">{{ group.items | size }}<span class="sr-only"> categories</span></span></h2>
+        <div id="catalog" class="gsec">
+            <h2 tabindex="-1" id="list-title">All categories</h2>
+            <ul id="results"></ul>
+            <button type="button" id="more" class="chip" hidden>Show more</button>
+        </div>
+        <noscript>
+            {% for group in netflixCatalog.groups %}
+            <section id="sec-{{ group.slug }}" class="gsec">
+                <h2>{{ group.label }}</h2>
                 <ul>
-                    {%- for item in group.items %}
-                    <li><a href="https://www.netflix.com/browse/genre/{{ item.id }}" target="_blank" rel="noopener">{{ item.name | escape }}</a><code>{{ item.id }}</code><button type="button" class="copy">Copy link</button></li>
-                    {%- endfor %}
+                    {% for item in group.items %}
+                    <li><a href="https://www.netflix.com/browse/genre/{{ item.id }}" target="_blank" rel="noopener">{{ item.name | escape }}</a><code>{{ item.id }}</code></li>
+                    {% endfor %}
                 </ul>
             </section>
-            {%- endfor %}
-        </div>
+            {% endfor %}
+        </noscript>
+        <script id="genres" type="application/json">{{ netflixCatalog.groups | json | replace: '<', '\u003c' }}</script>
 
         <p class="backtop"><a href="#tool">Back to the search {% include journal-arrow.liquid, arrowStyle: 'up', arrowClass: 'cf-inline-arrow' %}</a></p>
 

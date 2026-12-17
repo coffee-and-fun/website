@@ -185,7 +185,12 @@ test('the Liquid raw editor compiles as valid Vue, including long interpolations
 		require('node:path').join(__dirname, '../../src/pages/receipt-generator.liquid'),
 		'utf8'
 	);
-	const template = source.match(/\{% raw %\}([\s\S]*?)\{% endraw %\}/)[1];
+	// Render each raw segment and the shared arrows between them, as Eleventy does.
+	const { Liquid } = require('liquidjs');
+	const engine = new Liquid({ root: require('node:path').join(__dirname, '../../src/_includes'), dynamicPartials: false });
+	const template = engine.parseAndRenderSync(source.match(/\{% raw %\}[\s\S]*\{% endraw %\}/)[0]);
+	assert.doesNotMatch(template, /\{%/);
+	assert.match(template, /<svg/);
 	const { code } = compile(template, { mode: 'function', prefixIdentifiers: true });
 	assert.doesNotThrow(() => new Function('Vue', code));
 });

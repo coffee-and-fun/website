@@ -1,0 +1,93 @@
+body[data-tool] {
+    --tool-tint: #ffdfcf;
+    --tool-ink: #36251e;
+    background-color: var(--cf-paper);
+}
+body:has(.tool-hero[data-tone="mint"]) { --tool-tint: #d6efdf; }
+body:has(.tool-hero[data-tone="butter"]) { --tool-tint: #ffe9ad; }
+body:has(.tool-hero[data-tone="lilac"]) { --tool-tint: #e9e0fc; }
+body:has(.tool-hero[data-tone="blue"]) { --tool-tint: #d8ebfc; }
+
+.tool-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    width: min(100% - 2rem, 55rem);
+    margin: 1rem auto 1.75rem;
+    padding: 1.375rem clamp(1.25rem, 4vw, 2.25rem);
+    background: var(--tool-tint);
+    color: var(--tool-ink);
+    border-radius: 1.75rem 1.375rem 1.75rem 1.5rem;
+    text-align: left;
+}
+.tool-hero #tool-title {
+    font: 400 clamp(1.85rem, 3.2vw, 2.625rem)/1.4 Pacifico, cursive;
+    letter-spacing: normal;
+    margin: 0;
+    color: inherit;
+    text-wrap: balance;
+}
+.tool-hero .tool-hero__copy p {
+    margin: .6rem 0 0;
+    max-width: 56ch;
+    font: 500 1.0625rem/1.5 system-ui, sans-serif;
+    text-wrap: pretty;
+    color: inherit;
+}
+.tool-hero .tool-hero__drawing { width: 9rem; height: auto; flex: none; }
+body[data-tool] main { padding-block-start: 0; min-width: 0; }
+body[data-tool] main :is(.step-label:not(.sr-only), .cc-step-label) {
+    margin: 0 0 .7rem;
+    font: 700 1.125rem/1.4 system-ui, sans-serif;
+    color: var(--tool-ink);
+    letter-spacing: -.015em;
+    text-transform: none;
+}
+body[data-tool] main .drop {
+    border-radius: 1.25rem;
+    border: 2px dashed #896956;
+    padding: 2rem 1rem;
+    background: var(--cf-paper-soft);
+    transition: background .15s;
+}
+body[data-tool] main .drop:is(:hover, .drag, :focus-within) { background: var(--tool-tint); }
+body[data-tool] main .drop .main { font-size: 1.125rem; color: var(--tool-ink); }
+body[data-tool] main .drop .sub { font-size: .9375rem; color: #56463f; }
+body[data-tool] main .drop .ico { color: #8d4537; display: grid; justify-items: center; margin-inline: auto; }
+body[data-tool] main :is(.field, .msg, .cc-hex) { background-color: white; border-radius: .8rem; }
+body[data-tool] main .cf-step { margin-bottom: 1.5rem; }
+body[data-tool] main .btn-primary:not(:disabled) {
+    color: #fff;
+    background: var(--tool-ink);
+    border-color: var(--tool-ink);
+    box-shadow: none;
+}
+body[data-tool] main .btn-primary:not(:disabled):hover { background: #71412f; }
+body[data-tool] main :is(.cf-related, .card-brand, .clock-card, .cc-panel, .rep-card) {
+    border-radius: 1.25rem;
+    border: 1px solid var(--cf-line);
+    box-shadow: none;
+}
+body[data-tool] .cf-related { margin-top: 3rem; }
+@media (max-width: 640px) {
+    .tool-hero {
+        position: relative;
+        margin-block: .5rem 1.25rem;
+        padding: 1.1rem 1.2rem;
+        border-radius: 1.25rem;
+    }
+    .tool-hero #tool-title { padding-right: 4.25rem; font-size: 1.7rem; }
+    .tool-hero .tool-hero__copy p { font-size: 1rem; }
+    .tool-hero .tool-hero__drawing { position: absolute; right: .5rem; top: .6rem; width: 4.75rem; }
+}
+@media (max-width: 360px) {
+    .tool-hero #tool-title { padding-right: 0; }
+    .tool-hero .tool-hero__drawing { display: none; }
+}
+
+/* Align the header with wider two-column workspaces. */
+body:is([data-tool="emoji"], [data-tool="accessible-palette-generator"], [data-tool="dyslexia-font-tester"], [data-tool="email-signature-generator"], [data-tool="forgotten-cards"], [data-tool="contrast-checker"]) .tool-hero {
+    max-width: 76rem;
+    width: calc(100% - 3rem);
+}

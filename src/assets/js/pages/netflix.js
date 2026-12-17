@@ -12,75 +12,83 @@
     var announceEl = document.getElementById('announce');
     var catalog = document.getElementById('catalog');
 
-    /* Build the search index once from the server-rendered rows. */
-    var sections = [];
-    var total = 0;
-    var sectionEls = catalog.querySelectorAll('.gsec');
-    for (var s = 0; s < sectionEls.length; s++) {
-        var rowEls = sectionEls[s].querySelectorAll('li');
-        var rows = [];
-        for (var r = 0; r < rowEls.length; r++) {
-            var li = rowEls[r];
-            var link = li.querySelector('a');
-            var code = li.querySelector('code');
-            rows.push({
-                el: li,
-                text: (link.textContent + ' ' + (code ? code.textContent : '')).toLowerCase(),
-                hidden: false
-            });
+    // Only create controls for the current batch, including when searching.
+    const groups = JSON.parse(document.getElementById('genres').textContent);
+    const entries = groups.flatMap(group => group.items.map(item => ({
+        ...item, letter: group.slug, search: (item.name + ' ' + item.id).toLowerCase()
+    })));
+    const list = document.getElementById('results');
+    const title = document.getElementById('list-title');
+    const more = document.getElementById('more');
+    const batchSize = 20;
+    let matches = entries;
+
+    function showBatch(moveFocus) {
+        const start = list.childElementCount;
+        const batch = document.createDocumentFragment();
+        for (const item of matches.slice(start, start + batchSize)) {
+            const row = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = 'https://www.netflix.com/browse/genre/' + item.id;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = item.name;
+            const code = document.createElement('code');
+            code.textContent = item.id;
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'copy';
+            copy.textContent = 'Copy link';
+            copy.setAttribute('aria-label', 'Copy link for ' + item.name);
+            row.append(link, code, copy);
+            batch.append(row);
         }
-        total += rows.length;
-        sections.push({ el: sectionEls[s], rows: rows, hidden: false });
+        list.append(batch);
+        const left = matches.length - list.childElementCount;
+        more.hidden = left === 0;
+        more.textContent = 'Show ' + Math.min(left, batchSize) + ' more';
+        countEl.textContent = matches.length ? 'Showing ' + list.childElementCount + ' of ' +
+            matches.length.toLocaleString('en-US') + ' categories' : 'No matching categories';
+        if (moveFocus) list.children[start]?.querySelector('a').focus();
     }
-    var totalText = total.toLocaleString('en-US');
 
-    function applyFilter(rawQuery) {
-        var query = rawQuery.replace(/\s+/g, ' ').trim().toLowerCase();
-        var words = query ? query.split(' ') : [];
-        var shown = 0;
-
-        for (var s = 0; s < sections.length; s++) {
-            var sec = sections[s];
-            var visible = 0;
-            for (var r = 0; r < sec.rows.length; r++) {
-                var row = sec.rows[r];
-                var match = true;
-                for (var w = 0; w < words.length; w++) {
-                    if (row.text.indexOf(words[w]) === -1) { match = false; break; }
-                }
-                if (match) visible++;
-                if (row.hidden !== !match) {
-                    row.hidden = !match;
-                    row.el.hidden = !match;
-                }
-            }
-            var secHidden = visible === 0;
-            if (sec.hidden !== secHidden) {
-                sec.hidden = secHidden;
-                sec.el.hidden = secHidden;
-            }
-            shown += visible;
-        }
-
-        var searching = words.length > 0;
-        chipbar.hidden = searching;
-        lettersNav.hidden = searching;
-        clearBtn.hidden = !searching;
-        noResults.hidden = shown !== 0;
-
-        var quoted = '“' + query + '”';
-        if (!searching) {
-            countEl.textContent = 'Showing all ' + totalText + ' categories';
-        } else if (shown === 0) {
-            noResultsQ.textContent = quoted;
-            countEl.textContent = 'No categories match ' + quoted;
-        } else {
-            countEl.textContent = shown.toLocaleString('en-US') + ' of ' + totalText + ' categories match ' + quoted;
-        }
+    function applyFilter(rawQuery, letter = '') {
+        const query = rawQuery.trim().toLowerCase();
+        const words = query.split(/\s+/);
+        matches = entries.filter(item => (!letter || item.letter === letter) &&
+            words.every(word => item.search.includes(word)));
+        const filtering = Boolean(query || letter);
+        chipbar.hidden = filtering;
+        lettersNav.hidden = filtering;
+        clearBtn.hidden = !filtering;
+        noResults.hidden = matches.length !== 0;
+        noResultsQ.textContent = rawQuery.trim();
+        title.textContent = letter ? 'Starting with ' + letter : query ? 'Search results' : 'All categories';
+        catalog.hidden = !matches.length;
+        list.replaceChildren();
+        showBatch(false);
     }
+
+    function readLetter() {
+        const slug = location.hash.slice(5);
+        const group = groups.find(entry => '#sec-' + entry.slug === location.hash);
+        clearTimeout(debounceTimer);
+        input.value = '';
+        applyFilter('', group ? slug : '');
+        if (group) title.focus();
+    }
+
+    function resetLetter() {
+        if (location.hash.startsWith('#sec-')) history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    more.addEventListener('click', () => showBatch(true));
+    window.addEventListener('hashchange', readLetter);
+    readLetter();
 
     var debounceTimer = null;
     input.addEventListener('input', function () {
+        resetLetter();
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function () { applyFilter(input.value); }, 120);
     });
@@ -94,6 +102,7 @@
     });
 
     function clearSearch() {
+        resetLetter();
         clearTimeout(debounceTimer);
         input.value = '';
         applyFilter('');
@@ -179,13 +188,4 @@
         }
     });
 
-    /* Give a copy button a specific accessible name once it's reachable 
-       done lazily so 1,900+ aria-labels don't have to ship in the HTML. */
-    catalog.addEventListener('focusin', function (e) {
-        var btn = e.target;
-        if (!btn.classList || !btn.classList.contains('copy') || btn.hasAttribute('aria-label')) return;
-        var li = btn.closest('li');
-        var link = li && li.querySelector('a');
-        if (link) btn.setAttribute('aria-label', 'Copy the Netflix link for ' + link.textContent);
-    });
 })();

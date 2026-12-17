@@ -123,10 +123,10 @@
 
     {% bundledCss %}
     {% pageCss "accessible-palette-generator" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 </head>
 
-<body class="bg-cream">
+<body data-tool="accessible-palette-generator" class="bg-cream">
     {% include header.liquid %}
 
     {% include tool-hero.liquid %}
@@ -150,8 +150,8 @@
             </defs>
         </svg>
 
-        <section class="px-4 py-10 sm:px-6 sm:py-14" data-apg>
-            <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[20rem_1fr] lg:items-start">
+        <section class="px-4 pb-10 sm:px-6 sm:pb-14" data-apg>
+            <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
 
                 <!-- Controls -->
                 <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm lg:sticky lg:top-32">
@@ -211,7 +211,7 @@
                 </div>
 
                 <!-- Output -->
-                <div class="space-y-6">
+                <div class="min-w-0 space-y-6">
                     <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
                         <h2 class="text-lg font-bold text-cocoa">Your scale</h2>
                         <p class="mt-1 text-sm text-[#5c4a3a]">Every step is solved to hit a target contrast against white. Select any swatch to copy its hex.</p>
@@ -232,6 +232,7 @@
                     <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
                         <h2 class="text-lg font-bold text-cocoa">Every pair</h2>
                         <p class="mt-1 text-sm text-[#5c4a3a]">Rows are the text colour, columns the background. Select a cell to open that pair in the contrast checker with this palette loaded.</p>
+                        <p class="mt-2 text-sm text-stone-700" id="pair-help">Use the arrow keys to move between colors. Press Enter to check a pair.</p>
                         <div class="apg-matrix-wrap mt-4" data-apg-matrix></div>
                         <div class="mt-4 flex flex-wrap gap-4 text-xs text-[#5c4a3a]">
                             <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#dcfce7"></span> passes</span>

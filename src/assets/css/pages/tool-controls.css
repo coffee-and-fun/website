@@ -1,0 +1,60 @@
+/* Included by tools and games only. A two-tone ring works over user-selected colors too. */
+body main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+body main label:has(input.sr-only:focus-visible) {
+    outline: 3px solid #37251d;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white, 0 0 0 7px white;
+}
+body main :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 5rem;
+}
+body .cf-related-all a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+}
+body main :is(input[type="checkbox"], input[type="radio"]):not(.sr-only, .toggle) {
+    min-width: 24px;
+    min-height: 24px;
+    flex: none;
+}
+/* A visually custom label still has a full-size native click and focus area. */
+body main label:has(input.sr-only:is([type="radio"], [type="file"])) { position: relative; }
+body main label input.sr-only:is([type="radio"], [type="file"]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    clip-path: none;
+    opacity: 0;
+    cursor: pointer;
+}
+body main :is(button, .btn):disabled:not(.coin-inner) {
+    opacity: 1;
+    color: #574942;
+    background: #e8e1dc;
+    border-color: #c4b8b3;
+    text-shadow: none;
+    cursor: not-allowed;
+}
+@media (max-width: 640px) {
+    body main :is(input:not([type="range"]), select, textarea) { font-size: max(1rem, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+#load-fallback[hidden] { display: none; }
+body.dark-tool main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+body.dark-tool main label:has(input.sr-only:focus-visible) {
+    outline-color: white;
+    box-shadow: 0 0 0 3px #271b16, 0 0 0 7px #271b16;
+}
+/* An invisible native control delegates the visible ring to its label. */
+body main label input.sr-only:is([type="radio"], [type="file"]):focus-visible { outline: none; }

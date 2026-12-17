@@ -86,56 +86,28 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
     {% bundledCss %}
     {% pageCss "meta-videos" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body data-tool="meta-videos">
     {% include header.liquid %}
     {% include tool-hero.liquid %}
 {% raw %}
-    <a href="#tool" class="skip">Skip to the tool</a>
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
-            <!-- Sketch: sparkle, top right -->
-            <div class="sketch-note sketch-float" aria-hidden="true" style="top: -16px; right: -4%; --sketch-rotate: 8deg;">
-                {% include journal-mark.liquid, drawing: 'stars', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: "drop it here" pointing at the drop zone -->
-            <div class="sketch-note text-base" aria-hidden="true" style="bottom: -12px; right: 3%; transform: rotate(-4deg);">
-                drop it here
-                {% include journal-arrow.liquid, arrowStyle: 'nudge', arrowClass: 'sketch-pointer-inline' %}
-            </div>
-
-            <!-- Sketch: squiggle under the heading, left edge -->
-            <div class="sketch-note" aria-hidden="true" style="top: 44%; left: -3%;">
-                {% include journal-mark.liquid, drawing: 'beans', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: dashed circle, right of the lede -->
-            <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: 54%; right: -2%; --sketch-rotate: -6deg;">
-                {% include journal-mark.liquid, drawing: 'love', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: small cross, far left -->
-            <div class="sketch-note sketch-wiggle" aria-hidden="true" style="top: 6px; left: -4%; --sketch-rotate: -12deg;">
-                {% include journal-mark.liquid, drawing: 'rays', markClass: 'sketch-detail' %}
-            </div>
-        </header>
 
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
         <!-- ===== Step 1: pick a video ===== -->
         <section class="cf-step" aria-labelledby="h-pick">
-            <h2 class="step-label" id="h-pick">1, Pick a video</h2>
+            <h2 class="step-label" id="h-pick">1. Pick a video</h2>
 
             <label v-if="!file" for="vid-file" class="drop" :class="{ drag: dragOver }"
                    @dragover.prevent="dragOver = true" @dragleave="dragOver = false" @drop.prevent="onDrop">
@@ -187,7 +159,7 @@
 
         <!-- ===== Step 2: what's inside ===== -->
         <section v-if="hasResults" class="cf-step" aria-labelledby="h-inside">
-            <h2 class="step-label" id="h-inside">2, What&rsquo;s inside</h2>
+            <h2 class="step-label" id="h-inside">2. What&rsquo;s inside</h2>
 
             <div class="chip-row">
                 <span class="chip-stat">{{ fieldCount }} field{{ fieldCount === 1 ? '' : 's' }} read from this file</span>
@@ -226,7 +198,7 @@
 
         <!-- ===== Step 3: clean it ===== -->
         <section v-if="hasResults" class="cf-step" aria-labelledby="h-clean">
-            <h2 class="step-label" id="h-clean">3, Clean it</h2>
+            <h2 class="step-label" id="h-clean">3. Clean it</h2>
 
             <template v-if="!cleaned">
                 <p class="hint-p">{{ cleanExplainer }}</p>

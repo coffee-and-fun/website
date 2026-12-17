@@ -71,21 +71,20 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://cdn.jsdelivr.net/npm/exifreader@4/dist/exif-reader.min.js"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+    <script defer src="/assets/vendor/exif-reader-4.58.0.js"></script>
 
     {% bundledCss %}
     {% pageCss "meta-images" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body data-tool="meta-images">
     <!-- First in the DOM on purpose. Below the header include it made a keyboard
          user walk the logo and the whole nav before reaching the control whose
          only job is skipping them. -->
-    <a href="#tool" class="skip">Skip to the tool</a>
 
     {% include header.liquid %}
     {% include tool-hero.liquid %}
@@ -99,40 +98,13 @@
     </noscript>
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
-            <!-- Sketch: sparkle top-right -->
-            <div class="sketch-note sketch-float" aria-hidden="true" style="top: -12px; right: 0; --sketch-rotate: 8deg;">
-                {% include journal-mark.liquid, drawing: 'stars', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: "drop it here" pointing down at the drop zone -->
-            <div class="sketch-note text-base" aria-hidden="true" style="bottom: 8px; right: 3%; transform: rotate(-4deg);">
-                drop it here
-                {% include journal-arrow.liquid, arrowStyle: 'nudge', arrowClass: 'sketch-pointer-inline' %}
-            </div>
-
-            <!-- Sketch: squiggle under the heading, left edge -->
-            <div class="sketch-note" aria-hidden="true" style="top: 44%; left: -2%;">
-                {% include journal-mark.liquid, drawing: 'beans', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: dashed circle, right of the lede -->
-            <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: 50%; right: 1%; --sketch-rotate: -6deg;">
-                {% include journal-mark.liquid, drawing: 'love', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: small cross, far left -->
-            <div class="sketch-note sketch-wiggle" aria-hidden="true" style="top: 6px; left: -3%; --sketch-rotate: -12deg;">
-                {% include journal-mark.liquid, drawing: 'rays', markClass: 'sketch-detail' %}
-            </div>
-        </header>
 
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
         <!-- ===== Step 1: the photo ===== -->
         <section class="step" aria-labelledby="h-photo">
-            <h2 class="step-label" id="h-photo">1, Drop in a photo</h2>
+            <h2 class="step-label" id="h-photo">1. Drop in a photo</h2>
 
             <label v-if="!img" for="mi-file" class="drop" :class="{ drag: dragging }"
                    @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
@@ -173,7 +145,7 @@
 
         <!-- ===== Step 2: the reveal ===== -->
         <section v-if="img" class="step" aria-labelledby="h-reveal">
-            <h2 class="step-label" id="h-reveal">2, What it reveals</h2>
+            <h2 class="step-label" id="h-reveal">2. What it reveals</h2>
 
             <div class="result">
                 <p class="verdict-head">{{ verdictHead }}</p>
@@ -218,7 +190,7 @@
 
         <!-- ===== Step 3: the clean copy ===== -->
         <section v-if="img" class="step" aria-labelledby="h-clean">
-            <h2 class="step-label" id="h-clean">3, Make a clean copy</h2>
+            <h2 class="step-label" id="h-clean">3. Make a clean copy</h2>
 
             <template v-if="!cleaned">
                 <button type="button" class="btn btn-block cf-make" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="makeClean">

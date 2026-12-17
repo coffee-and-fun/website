@@ -82,23 +82,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet" />
 
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+    <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
 
     {% pageCss "drop-dungeon" %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'app' %}
 {% include header.liquid %}
+{% pageCss "tool-controls" %}
 
     <div class="torch l" aria-hidden="true"></div>
     <div class="torch r" aria-hidden="true"></div>
 {% raw %}
-    <a href="#tool" class="skip">Skip to the game</a>
 
     <!-- Shown only if the CDN scripts fail, the app stays v-cloak-hidden. -->
     <div id="load-fallback" class="wrap" hidden>
@@ -111,10 +111,7 @@
     <main tabindex="-1" v-cloak id="app" class="wrap">
 
         <div class="topbar">
-            <a href="/" class="home-link" aria-label="Back to coffeeandfun.com">
-                <img src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="40" height="40" decoding="async" />
-                <span class="tip" aria-hidden="true">Back to coffeeandfun.com</span>
-            </a>
+            <span class="play-note">Four in a row</span>
             <button type="button" class="mute-btn" @click="toggleMute" :aria-pressed="muted ? 'true' : 'false'"
                     :aria-label="muted ? 'Sound is off, turn it on' : 'Sound is on, turn it off'">
                 <span aria-hidden="true">{{ muted ? '🔇' : '🔊' }}</span>
@@ -127,27 +124,27 @@
         <!-- ===================== MENU ===================== -->
         <section v-if="screen === 'menu'" id="tool">
             <h1>Drop Dungeon</h1>
-            <p class="lede">Connect four to clear the floor. Win, grab a relic, and descend, the dungeon fights dirtier the deeper you go. Seven floors stand between you and the bottom.</p>
+            <p class="lede">Connect four pieces to clear a floor. Pick a relic after each win and try to reach floor seven.</p>
 
             <div class="menu-choices">
                 <button type="button" class="menu-card" @click="startSolo">
                     <span class="mc-ico" aria-hidden="true">🕯️</span>
                     <span>
-                        <span class="mc-title">Descend alone</span>
+                        <span class="mc-title">Play solo</span>
                         <span class="mc-sub">You against the dungeon. It gets smarter every floor.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" @click="startHost" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">⚔️</span>
                     <span>
-                        <span class="mc-title">Duel a friend, host</span>
+                        <span class="mc-title">Invite a friend</span>
                         <span class="mc-sub">Get an invite link. First to win 4 floors takes the run.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" @click="screen = 'join'" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">🔗</span>
                     <span>
-                        <span class="mc-title">Duel a friend, join</span>
+                        <span class="mc-title">Join a duel</span>
                         <span class="mc-sub">Got a link or a game code? Jump into their dungeon.</span>
                     </span>
                 </button>
@@ -190,7 +187,7 @@
             <div v-if="netError" class="banner warn" role="alert">
                 <span>{{ netError }}</span>
             </div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToMenu">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Back</button></p>
+            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToMenu">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Back</button></p>
         </section>
 
         <!-- ===================== LOBBY (host waiting) ===================== -->
@@ -214,7 +211,7 @@
                 </div>
             </div>
             <div v-if="netError" class="banner warn" role="alert"><span>{{ netError }}</span></div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToMenu">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Cancel and go back</button></p>
+            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToMenu">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Cancel and go back</button></p>
         </section>
 
         <!-- ===================== GAME ===================== -->

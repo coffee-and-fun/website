@@ -87,6 +87,7 @@
   {% include schema-org.liquid %}
 
     {% bundledCss %}
+  {% pageCss "reading" %}
   {% pageCss "post" %}
 
   <!-- Service Worker -->
@@ -103,8 +104,9 @@
 
 <body class="cf-post-page">
   {% include header.liquid %}
+  {% assign reading = content | readingContent %}
   <main tabindex="-1" id="main-content" class="mx-auto max-w-7xl">
-    <div class="po-reading-column mx-auto max-w-4xl pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20 px-4 sm:px-6 lg:px-8">
+    <div class="po-reading-column mx-auto max-w-4xl pt-4 pb-12 sm:pt-6 sm:pb-16 lg:pt-8 lg:pb-20 px-4 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" class="po-breadcrumb breadcrumbs text-sm mb-4 text-stone-600">
         <ul>
           <li><a href="/">Home</a></li>
@@ -144,16 +146,22 @@
             </div>
             {% if time %}<span class="po-reading-time">{{ time }}<span class="sr-only"> read</span></span>{% endif %}
           </div>
-          <div class="po-cover relative mt-8 sm:mt-12">
+          {% if reading.headings.size > 2 %}
+          <details class="reading-jump">
+            <summary>Jump to a section</summary>
+            {% include reading-links.liquid %}
+          </details>
+          {% endif %}
+          <div class="po-cover relative mt-6">
             <picture>
               <source srcset="{{ img | replace: '.png', '.webp' | replace: '.jpg', '.webp' }}" type="image/webp">
-              <img src="{{ img }}" alt="{{ title | escape }}" width="1200" height="630" class="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-2xl mb-8 border-stone-200 border" title="{{ title | escape }}" fetchpriority="high" decoding="async">
+              <img src="{{ img }}" alt="{{ title | escape }}" width="1200" height="630" class="w-full h-auto rounded-2xl border-stone-200 border" fetchpriority="high" decoding="async">
             </picture>
           </div>
         </header>
         <div class="relative article-content mt-8 sm:mt-12">
           {% include post-doodles.liquid, place: 'body' %}
-          {{ content | safe }}
+          {{ reading.html | safe }}
         </div>
         <footer class="po-article-footer relative not-prose mt-12 sm:mt-16 pt-8 border-t">
           {% include post-doodles.liquid, place: 'footer' %}

@@ -48,31 +48,28 @@
     }
   </script>
 
-  <script src="https://unpkg.com/vue@3"></script>
+  <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
   {% bundledCss %}
-{% include schema-org.liquid %}
+  {% include schema-org.liquid %}
+  {% include tool-styles.liquid %}
 </head>
 
-<body class="bg-base-200 min-h-dvh">
+<body data-tool="craigslist-feed-builder" class="min-h-dvh">
 {% assign toolPage = true %}
 {% assign skipTarget = 'main-content' %}
 {% include header.liquid %}
+{% include tool-hero.liquid %}
 
   <div v-cloak id="app">
    <div :class="{ 'text-sm': settings.size === 0, 'text-base': settings.size === 1, 'text-lg': settings.size === 2, 'text-xl': settings.size === 3 }">
 
-    <a href="#main-content" class="btn btn-primary sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">Skip to your watches</a>
-
-    <div class="mx-auto max-w-3xl px-4 py-6 sm:py-10">
-      <div class="bg-base-100 rounded-[2rem] px-5 py-8 sm:px-12 sm:py-14">
+    <main id="main-content" tabindex="-1" class="mx-auto max-w-4xl px-4 pb-10">
+      <div class="bg-base-100 rounded-[2rem] p-5 sm:p-8 border border-stone-300">
 
         <!-- Chrome, kept to two controls -->
-        <div class="mb-10 flex items-center justify-between">
-          <a href="/" class="btn btn-sm btn-ghost rounded-full gap-1 px-3 font-semibold">
-            <svg viewBox="0 -960 960 960" class="size-4" fill="currentColor" aria-hidden="true"><path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z"/></svg>
-            Coffee &amp; Fun
-          </a>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-bold">Watching</h2>
           <div class="flex items-center gap-1">
             <button class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
               <span v-if="checking" class="loading loading-spinner loading-xs"></span>
@@ -84,26 +81,12 @@
           </div>
         </div>
 
-        <main tabindex="-1" id="main-content">
-
-          <!-- Masthead -->
-          <div class="text-center">
-            <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Listing Watcher</h1>
-            <p class="mx-auto mt-4 max-w-md leading-relaxed opacity-60">
-              Searches you are keeping an eye on.<br class="hidden sm:inline" />
-              Anything new gets flagged when you open this page.
-            </p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button class="btn btn-primary rounded-full px-4" @click="newWatch('craigslist')">Add a Craigslist search</button>
+            <button class="btn btn-ghost btn-sm border-current rounded-full px-4" @click="newWatch('feed')">Add an RSS feed</button>
           </div>
 
-          <!-- Watches -->
-          <div class="mt-12 flex flex-wrap items-center gap-3">
-            <h2 class="text-primary text-xs font-bold tracking-widest uppercase">Watching</h2>
-            <span class="bg-base-300 h-px flex-1"></span>
-            <button class="btn btn-primary btn-sm rounded-full px-4" @click="newWatch('craigslist')">Add a search</button>
-            <button class="btn btn-secondary btn-sm btn-outline rounded-full px-4" @click="newWatch('feed')">Add a feed</button>
-          </div>
-
-          <p v-if="!watches.length" class="py-12 text-center leading-relaxed opacity-60">
+          <p v-if="!watches.length" class="py-12 text-center leading-relaxed ">
             Nothing yet. Build a Craigslist search for any city, or paste an RSS feed.
           </p>
 
@@ -119,7 +102,7 @@
               <button class="min-w-0 flex-1 text-left" @click="active = active === w.id ? 'all' : w.id"
                 :aria-pressed="active === w.id ? 'true' : 'false'">
                 <span class="block truncate font-bold">{% raw %}{{ w.name }}{% endraw %}</span>
-                <span class="block truncate text-sm opacity-50">{% raw %}{{ source(w) }}{% endraw %}</span>
+                <span class="block truncate text-sm ">{% raw %}{{ source(w) }}{% endraw %}</span>
               </button>
 
               <a v-if="(status[w.id] || {}).state === 'blocked'" class="badge badge-warning badge-sm gap-1 font-semibold whitespace-nowrap"
@@ -127,7 +110,7 @@
               <span v-else-if="(counts[w.id] || {}).fresh" class="badge badge-primary badge-sm font-bold">{% raw %}{{ counts[w.id].fresh }}{% endraw %} new</span>
               <span v-else class="badge badge-ghost badge-sm">{% raw %}{{ (counts[w.id] || {}).total || 0 }}{% endraw %}</span>
 
-              <button class="btn btn-ghost btn-sm btn-circle opacity-40 hover:opacity-100" @click="editWatch(w)"
+              <button class="btn btn-ghost btn-sm btn-circle  hover:opacity-100" @click="editWatch(w)"
                 :aria-label="'Edit ' + w.name">
                 <svg viewBox="0 -960 960 960" class="size-4" fill="currentColor" aria-hidden="true"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Z"/></svg>
               </button>
@@ -145,7 +128,7 @@
               <button v-if="freshCount" class="link link-primary text-sm font-semibold no-underline" @click="markSeen">Mark all seen</button>
             </div>
 
-            <p v-if="!shown.length" class="mx-auto max-w-md py-12 text-center leading-relaxed opacity-60">
+            <p v-if="!shown.length" class="mx-auto max-w-md py-12 text-center leading-relaxed ">
               Craigslist blocks reading its searches from a browser, so those open in a tab
               instead. Feeds that allow it will fill this in.
             </p>
@@ -161,8 +144,8 @@
                       <span class="font-bold">{% raw %}{{ i.title }}{% endraw %}</span>
                       <span v-if="i.fresh" class="badge badge-primary badge-xs font-bold">New</span>
                     </span>
-                    <span v-if="i.desc" class="mt-1 line-clamp-2 block text-sm opacity-60">{% raw %}{{ i.desc }}{% endraw %}</span>
-                    <span class="mt-1 block text-xs opacity-40">{% raw %}{{ i.watchName }}{{ i.time ? ' · ' + ago(i.time) : '' }}{% endraw %}</span>
+                    <span v-if="i.desc" class="mt-1 line-clamp-2 block text-sm ">{% raw %}{{ i.desc }}{% endraw %}</span>
+                    <span class="mt-1 block text-xs ">{% raw %}{{ i.watchName }}{{ i.time ? ' · ' + ago(i.time) : '' }}{% endraw %}</span>
                   </span>
                   <span v-if="i.price" class="badge badge-success badge-outline shrink-0 font-bold">{% raw %}{{ i.price }}{% endraw %}</span>
                 </a>
@@ -170,15 +153,15 @@
             </ul>
           </template>
 
-          <p class="mt-12 text-center text-xs opacity-40">
+          <p class="mt-12 text-center text-xs ">
             {% raw %}{{ checkedAt ? 'Checked ' + ago(checkedAt) : 'Not checked yet' }}{% endraw %} · Everything stays in this browser
           </p>
-        </main>
       </div>
-    </div>
+    </main>
 
     <!-- Watch editor -->
-    <div v-if="editing" class="modal modal-open" role="dialog">
+    <dialog ref="watchEditor" class="modal" aria-label="Edit a watch" @close="editing = null">
+      <template v-if="editing">
       <div class="modal-box max-w-lg rounded-[1.75rem] p-8">
         <h3 class="text-2xl font-extrabold tracking-tight">
           {% raw %}{{ editing.id ? 'Edit watch' : (editing.kind === 'craigslist' ? 'New search' : 'New feed') }}{% endraw %}
@@ -186,14 +169,14 @@
 
         <fieldset class="fieldset">
           <legend class="fieldset-legend">Name</legend>
-          <input v-model="editing.name" class="input w-full" placeholder="Cheap couches" />
+          <input aria-label="Name" v-model="editing.name" class="input w-full" placeholder="Cheap couches" />
         </fieldset>
 
         <template v-if="editing.kind === 'craigslist'">
           <div class="grid gap-3 sm:grid-cols-2">
             <fieldset class="fieldset">
               <legend class="fieldset-legend">City</legend>
-              <input v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
+              <input aria-label="City" v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
               <datalist id="cl-sites">
                 <option v-for="s in sites" :key="s[0]" :value="s[0]">{% raw %}{{ s[1] }}{{ s[2] ? ', ' + s[2] : '' }}{{ s[3] ? ' (' + s[3] + ')' : '' }}{% endraw %}</option>
               </datalist>
@@ -201,7 +184,7 @@
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">Category</legend>
-              <select v-model="editing.category" class="select w-full">
+              <select aria-label="Category" v-model="editing.category" class="select w-full">
                 <optgroup v-for="(list, group) in categoryGroups" :key="group" :label="group">
                   <option v-for="c in list" :key="c[0]" :value="c[0]">{% raw %}{{ c[1] }}{% endraw %}</option>
                 </optgroup>
@@ -211,14 +194,14 @@
 
           <fieldset class="fieldset">
             <legend class="fieldset-legend">Search terms</legend>
-            <input v-model="editing.query" class="input w-full" placeholder="couch, playstation, bike" />
+            <input aria-label="Search terms" v-model="editing.query" class="input w-full" placeholder="couch, playstation, bike" />
           </fieldset>
 
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <fieldset class="fieldset"><legend class="fieldset-legend">Min $</legend><input v-model="editing.minPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
-            <fieldset class="fieldset"><legend class="fieldset-legend">Max $</legend><input v-model="editing.maxPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
-            <fieldset class="fieldset"><legend class="fieldset-legend">Postcode</legend><input v-model="editing.postal" inputmode="numeric" class="input w-full" /></fieldset>
-            <fieldset class="fieldset"><legend class="fieldset-legend">Miles</legend><input v-model="editing.distance" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Min $</legend><input aria-label="Min $" v-model="editing.minPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Max $</legend><input aria-label="Max $" v-model="editing.maxPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Postcode</legend><input aria-label="Postcode" v-model="editing.postal" inputmode="numeric" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Miles</legend><input aria-label="Miles" v-model="editing.distance" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
           </div>
 
           <label class="label cursor-pointer justify-start gap-3 py-3">
@@ -229,10 +212,10 @@
 
         <fieldset v-else class="fieldset">
           <legend class="fieldset-legend">Feed address</legend>
-          <input v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
+          <input aria-label="Feed address" v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
         </fieldset>
 
-        <p class="mt-4 font-mono text-xs break-all opacity-40">{% raw %}{{ preview || '—' }}{% endraw %}</p>
+        <p class="mt-4 font-mono text-xs break-all ">{% raw %}{{ preview || '—' }}{% endraw %}</p>
 
         <div class="modal-action mt-8">
           <button v-if="editing.id" class="btn btn-ghost text-error mr-auto rounded-full" @click="removeWatch(editing)">Delete</button>
@@ -240,11 +223,13 @@
           <button class="btn btn-primary rounded-full px-6" :disabled="!canSave" @click="saveWatch">Save</button>
         </div>
       </div>
-      <div class="modal-backdrop bg-neutral/30" @click="editing = null"></div>
-    </div>
+      <form method="dialog" class="modal-backdrop"><button type="submit">Close</button></form>
+      </template>
+    </dialog>
 
     <!-- Settings -->
-    <div v-if="showSettings" class="modal modal-open" role="dialog">
+    <dialog ref="watchSettings" class="modal" aria-label="Watcher settings" @close="showSettings = false">
+      <template v-if="showSettings">
       <div class="modal-box max-w-lg rounded-[1.75rem] p-8">
         <h3 class="text-2xl font-extrabold tracking-tight">Settings</h3>
 
@@ -279,7 +264,7 @@
 
         <fieldset class="fieldset">
           <legend class="fieldset-legend">Read through a proxy (optional)</legend>
-          <input v-model="settings.proxy" @change="persist" class="input w-full" placeholder="https://your-proxy.example/?url={url}" autocapitalize="off" spellcheck="false" />
+          <input aria-label="Read through a proxy (optional)" v-model="settings.proxy" @change="persist" class="input w-full" placeholder="https://your-proxy.example/?url={url}" autocapitalize="off" spellcheck="false" />
           <p class="label whitespace-normal">Browsers refuse to read another site's feed unless that site allows it, and almost none do. Craigslist blocks it outright and dropped RSS, so its searches open in a tab. Put your own proxy here and use {url} for the address. Nothing is sent anywhere until you fill this in.</p>
         </fieldset>
 
@@ -288,8 +273,9 @@
           <button class="btn btn-primary rounded-full px-6" @click="showSettings = false">Done</button>
         </div>
       </div>
-      <div class="modal-backdrop bg-neutral/30" @click="showSettings = false"></div>
-    </div>
+      <form method="dialog" class="modal-backdrop"><button type="submit">Close</button></form>
+      </template>
+    </dialog>
 
     <div v-if="note" class="toast toast-center z-50">
       <div class="alert alert-info rounded-full">{% raw %}{{ note }}{% endraw %}</div>

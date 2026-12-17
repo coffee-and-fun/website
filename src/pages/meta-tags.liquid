@@ -64,51 +64,21 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
     {% bundledCss %}
     {% pageCss "meta-tags" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body data-tool="meta-tags">
     {% include header.liquid %}
     {% include tool-hero.liquid %}
 {% raw %}
-    <a href="#tool" class="skip">Skip to the tool</a>
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
-            <!-- Sketch: sparkle top-right -->
-            <div class="sketch-note sketch-float" aria-hidden="true" style="top: -16px; right: 2%; --sketch-rotate: 8deg;">
-                {% include journal-mark.liquid, drawing: 'stars', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: squiggle under the heading, left edge -->
-            <div class="sketch-note" aria-hidden="true" style="top: 44%; left: -3%;">
-                {% include journal-mark.liquid, drawing: 'beans', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: "watch it change" pointing down at the previews.
-                 aria-hidden in markup, not left to the partial's script, because
-                 this one carries readable text and script runs late. -->
-            <div class="sketch-note text-base" aria-hidden="true" style="bottom: -18px; right: 6%; transform: rotate(-4deg);">
-                watch it change
-                {% include journal-arrow.liquid, arrowStyle: 'nudge', arrowClass: 'sketch-pointer-inline' %}
-            </div>
-
-            <!-- Sketch: dashed circle, right of the lede -->
-            <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: 58%; right: -2%; --sketch-rotate: -6deg;">
-                {% include journal-mark.liquid, drawing: 'love', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: small cross, far left -->
-            <div class="sketch-note sketch-wiggle" aria-hidden="true" style="top: 6px; left: -4%; --sketch-rotate: -12deg;">
-                {% include journal-mark.liquid, drawing: 'rays', markClass: 'sketch-detail' %}
-            </div>
-        </header>
 
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
@@ -117,7 +87,7 @@
 
             <!-- ===== Step 1: the form ===== -->
             <section aria-labelledby="h-form">
-                <h2 class="step-label" id="h-form">1, Tell people about your page</h2>
+                <h2 class="step-label" id="h-form">1. Tell people about your page</h2>
 
                 <div class="field-group">
                     <label class="f-label" for="mt-title">Page title</label>
@@ -208,7 +178,7 @@
 
             <!-- ===== Step 2: previews ===== -->
             <section aria-labelledby="h-preview" class="sticky-col">
-                <h2 class="step-label" id="h-preview">2, See how your link will look</h2>
+                <h2 class="step-label" id="h-preview">2. See how your link will look</h2>
 
                 <div class="tabs tabs-box cf-preview-tabs" role="tablist" aria-label="Choose a preview" @keydown="onTabKey">
                     <button class="tab" role="tab" id="tab-google" aria-controls="panel-google" :aria-selected="previewTab === 'google' ? 'true' : 'false'"
@@ -268,7 +238,7 @@
 
         <!-- ===== Step 3: the code ===== -->
         <section class="code-section" aria-labelledby="h-code">
-            <h2 class="step-label" id="h-code">3, Copy the code into your page</h2>
+            <h2 class="step-label" id="h-code">3. Copy the code into your page</h2>
 
             <p class="paste-hint">Paste it near the top of your page&rsquo;s <code>&lt;head&gt;</code>, the invisible section before your content. That&rsquo;s everything Google, Facebook, and X need.</p>
 

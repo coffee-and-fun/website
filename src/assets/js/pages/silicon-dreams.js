@@ -413,14 +413,11 @@
         });
       } else if (scene.choices) {
         renderChoices(scene.choices);
-        // Focus the first choice for keyboard users
-        const first = els.choices.querySelector('button');
-        if (first) first.focus();
       }
     });
 
-    // Scroll the new scene into view on mobile
-    try { els.text.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    // Leave the browser's initial focus and scroll position alone.
+    if (state.scenesVisited > 1) els.text.focus();
   }
 
   function resetGame() {

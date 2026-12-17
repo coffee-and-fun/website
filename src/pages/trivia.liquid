@@ -92,42 +92,37 @@
 
     {% bundledCss %}
 
-    {% pageCss "trivia" %}
+  {% pageCss "trivia" %}
 
-  <script src="https://unpkg.com/vue@3"></script>
-  <script src="https://unpkg.com/hotkeys-js/dist/hotkeys.min.js"></script>
+  <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
-    {% pageJs "trivia" %}
+  {% pageJs "trivia" %}
 
   {% include scripts.html %}
-    {% include sketch-styles.liquid %}
+  {% include tool-styles.liquid %}
 </head>
 
-<body>
+<body data-tool="trivia">
   {% assign showDonation = false %}
   {% assign showKeyboardModal = false %}
   {% assign showMiddleBadge = false %}
   {% include header.liquid %}
+  {% include tool-hero.liquid %}
 
-  <main tabindex="-1" v-cloak id="main-content" class="mx-auto max-w-7xl mb-12 p-6">
-    <!-- Clean header (no logo) -->
-    <header class="max-w-md mx-auto mb-8 text-center">
-      <h1 class="brand-heading text-3xl sm:text-4xl leading-[1.3] sm:leading-[1.3]">Daily Trivia</h1>
-      <p class="mt-2 text-base text-stone-600">10 quick questions a day. No account needed.</p>
-    </header>
+  <main tabindex="-1" v-cloak id="main-content" data-packs="{{ triviaPacks.count }}" data-version="{{ triviaPacks.version }}" class="mx-auto max-w-7xl mb-12 p-6">
+    <p v-if="isLoading" role="status" class="text-center">Getting today’s questions…</p>
+    <div v-else-if="loadError" class="text-center">
+      <p role="alert">We couldn’t load today’s questions. Check your connection and try again.</p>
+      <button class="btn btn-primary mt-4" @click="initQuiz">Try again</button>
+    </div>
 
-    <div v-if="isLoading" class="max-w-md mx-auto skeleton h-full" aria-busy="true" aria-live="polite"></div>
-
-    <div
-      v-else
-      class="card max-w-md mx-auto bg-base-100/80 backdrop-blur border border-base-300 shadow-md rounded-2xl p-8"
-    >
+    <div v-else class="card max-w-md mx-auto bg-base-100/80 border border-base-300 rounded-2xl p-5 sm:p-7">
       <!-- QUESTION -->
       {% raw %}
       <h2
         v-if="!quizFinished"
         class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3 text-center"
-        aria-live="polite"
+        ref="question" tabindex="-1"
       >
         {{ currentQuestion?.question }}
       </h2>
@@ -135,7 +130,7 @@
 
       <!-- Progress -->
       <div v-if="!quizFinished" class="w-full mb-8">
-        <progress class="progress progress-primary w-full" :value="currentCardIndex" :max="cards.length - 1"></progress>
+        <progress aria-label="Quiz progress" class="progress progress-primary w-full" :value="answers.length" :max="cards.length"></progress>
         <div class="mt-2 text-xs opacity-70 text-center">
           {% raw %}Question {{ currentCardIndex + 1 }}/{{ cards.length }}{% endraw %}
         </div>
@@ -148,90 +143,57 @@
           :key="idx"
           type="button"
           @click="selectOption(idx)"
-          class="btn btn-lg btn-block font-semibold lowercase first-letter:uppercase"
+          class="btn btn-lg btn-block quiz-choice"
           :class="optionClass(idx)"
-          :disabled="answers[currentCardIndex] !== undefined"
+          :disabled="answered"
         >
           {% raw %}{{ opt }}{% endraw %}
         </button>
       </div>
 
-      <!-- NAVIGATION -->
-      <div v-if="!quizFinished" class="flex justify-between items-center">
-        <button
-          type="button"
-          @click="prevQuestion"
-          class="btn btn-circle btn-soft btn-info"
-          :disabled="currentCardIndex === 0"
-          aria-label="Previous question"
-        >
-          ◀
-        </button>
-
-        <span class="text-sm opacity-70">Answer to continue</span>
-
-        <button
-          type="button"
-          @click="nextQuestion"
-          class="btn btn-circle btn-soft btn-info"
-          :disabled="answers[currentCardIndex] === undefined"
-          aria-label="Next question"
-        >
-          ▶
-        </button>
+      <div v-if="!quizFinished">
+        <p role="status" class="quiz-feedback" ref="feedback" tabindex="-1">
+          {% raw %}
+          <template v-if="answered">
+            {{ isCorrect ? 'Correct!' : 'Not quite.' }} The answer is {{ currentQuestion.answer }}.
+          </template>
+          {% endraw %}
+        </p>
+        <div class="flex justify-between flex-wrap gap-3">
+          <button v-if="currentCardIndex > 0" type="button" @click="prevQuestion" class="btn btn-ghost">
+            {% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Previous
+          </button>
+          <button v-if="answered" type="button" @click="nextQuestion" class="btn btn-primary ml-auto">
+            {% raw %}{{ currentCardIndex === cards.length - 1 ? 'See results' : 'Next question' }}{% endraw %}
+            {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}
+          </button>
+        </div>
       </div>
 
-      <!-- SUMMARY -->
-      <div v-if="quizFinished" class="w-full max-w-md mx-auto space-y-6" aria-live="polite">
-        <h2 class="text-3xl font-extrabold text-center">Quiz Complete!</h2>
-        <p class="text-center text-lg opacity-80">Come back tomorrow for 10 more questions</p>
-
-        <div class="divider my-4"></div>
-
-        <div class="flex justify-center items-center gap-3 flex-wrap">
-          <span class="inline-flex items-center gap-2 px-4 py-2 bg-success text-primary-content rounded-full font-semibold">
-            <span class="text-2xl">🟢</span>
-            {% raw %}
-            <span>Correct: <strong>{{ correctCount }}/{{ cards.length }}</strong></span>
-            {% endraw %}
-          </span>
-
-          <span class="inline-flex items-center gap-2 px-4 py-2 bg-info text-primary-content rounded-full font-semibold">
-            <span class="text-2xl">🔴</span>
-            {% raw %}
-            <span>Wrong: <strong>{{ cards.length - correctCount }}</strong></span>
-            {% endraw %}
-          </span>
-        </div>
-
-        <div class="flex justify-center items-center gap-3 flex-wrap">
-          <span class="inline-block px-4 py-2 bg-primary text-primary-content rounded-full font-semibold">
-            {% raw %}📈 Accuracy: {{ accuracy }}{% endraw %}
-          </span>
-          <span class="inline-block px-4 py-2 bg-primary text-primary-content rounded-full font-semibold">
-            {% raw %}Score: {{ score }}{% endraw %}
-          </span>
-          <span class="inline-block px-4 py-2 bg-primary text-primary-content rounded-full font-semibold">
-            {% raw %}Rank: {{ rank }}{% endraw %}
-          </span>
-        </div>
-
-        <h3 class="text-2xl font-bold text-left mt-10">Results Breakdown</h3>
-        <div class="divider my-4"></div>
-
-        <div class="flex justify-center gap-4 mt-4 flex-wrap">
-          <div v-for="r in results" :key="r.index" class="flex flex-col items-center">
-            <span class="text-2xl" :class="r.correct ? 'text-success' : 'text-error'" v-text="r.correct ? '🟢' : '🔴'"></span>
-            <span class="text-sm mt-1 opacity-80" v-text="r.index"></span>
-          </div>
-        </div>
-
-        <button type="button" @click="copyShareText" class="btn btn-block btn-primary btn-lg font-extrabold">
-          SHARE YOUR SCORE
-        </button>
+      <div v-else class="space-y-5">
+        {% raw %}
+        <h2 ref="summary" tabindex="-1" class="text-3xl font-bold text-center">{{ correctCount }} of {{ cards.length }} correct</h2>
+        <p class="text-center">{{ rank }} · {{ score }} points · {{ accuracy }} accuracy</p>
+        <details>
+          <summary class="cursor-pointer font-bold py-3">Review your answers</summary>
+          <ol>
+            <li v-for="(card, i) in cards" :key="i" class="py-3 border-t">
+              <strong>{{ i + 1 }}. {{ card.question }}</strong>
+              <p v-if="card.options[answers[i]] === card.answer">Correct! {{ card.answer }}</p>
+              <template v-else>
+                <p>You chose {{ card.options[answers[i]] }}.</p>
+                <p>Correct answer: {{ card.answer }}</p>
+              </template>
+            </li>
+          </ol>
+        </details>
+        <button type="button" @click="copyShareText" class="btn btn-block btn-primary btn-lg">Copy your score</button>
+        <p role="status" class="text-center">{{ copyMessage }}</p>
+        {% endraw %}
+        <p class="text-center">Come back tomorrow for 10 more questions.</p>
       </div>
     </div>
-      {% include related-tools.liquid %}
+    {% include related-tools.liquid %}
   </main>
 
   {% include footer.liquid %}

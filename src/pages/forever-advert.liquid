@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
+
     <!-- Primary Meta Tags -->
     <title>Mystery Rank (Closed) - Coffee & Fun LLC</title>
     <meta name="title" content="Mystery Rank (Closed) - Coffee & Fun LLC" />
@@ -13,7 +13,7 @@
     <meta name="publisher" content="Coffee & Fun LLC" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="rating" content="general" />
-    
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.coffeeandfun.com/forever-advert/" />
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="Coffee & Fun cup logo with the tagline Crafting software, one brew at a time" />
     <meta property="og:site_name" content="Coffee & Fun" />
     <meta property="og:locale" content="en_US" />
-    
+
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.coffeeandfun.com/forever-advert/" />
@@ -35,15 +35,15 @@
     <meta name="twitter:image:alt" content="Coffee & Fun cup logo with the tagline Crafting software, one brew at a time" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:creator" content="@bycoffeeandfun" />
-    
+
     <!-- Canonical URL -->
     <link rel="canonical" href="https://www.coffeeandfun.com/forever-advert/" />
-    
+
     <!-- Favicon & Icons -->
     <link rel="icon" href="/assets/images/brand/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
     <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
-    
+
     <!-- PWA & Mobile -->
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#000000" />
@@ -51,7 +51,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Mystery Rank" />
-    
+
     <!-- Structured Data -->
     <script type="application/ld+json">
       {
@@ -78,131 +78,50 @@
         "inLanguage": "en"
       }
     </script>
-    
+
     {% include schema-org.liquid %}
 
     {% bundledCss %}
     {% include scripts.html %}
-    
+
     <!-- External Scripts -->
-    <script src="https://unpkg.com/vue@3"></script>
-    
-    
-    {% pageCss "forever-advert" %}
-    {% include sketch-styles.liquid %}
+
+
+
+
+    {% include tool-styles.liquid %}
 </head>
 
-<body style="background-color: black;">
+<body data-tool="forever-advert" class="brand-color-background">
     {% assign showDonation = false %}
     {% assign showMysteryApp = true %}
     {% assign showKeyboardModal = false %}
-    {% assign skipTarget = 'app' %}
+    {% assign skipTarget = 'main-content' %}
     {% include header.liquid %}
-    
-    <main tabindex="-1" id="app" class="mx-auto max-w-5xl mb-12 bg-black text-white overflow-hidden">
-        <div class="flex flex-col min-h-screen">
-            <!-- Header Section -->
-            <div class="text-center py-12 px-8">
-                <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                    Mystery Rank
-                </h1>
-                <p role="status" class="max-w-2xl mx-auto mb-6 rounded-2xl border-2 border-yellow-400/60 bg-yellow-400/10 px-6 py-4 text-lg text-yellow-200">
-                    <strong class="block text-yellow-300 mb-1">This experiment has ended.</strong>
-                    Mystery Rank is closed and no longer taking contributions. The rankings below are kept as a record of everyone who took part. Thank you, genuinely.
-                </p>
-                <p class="text-xl text-gray-300 max-w-2xl mx-auto">
-                    How it worked: you climbed the board by contributing, but nobody ever saw what anyone else paid.
-                </p>
-                <div class="mt-6 flex justify-center gap-4">
-                    <button @click="toggleAutoScroll" class="btn btn-sm btn-outline btn-primary">
-                        {% raw %}{{ isScrolling ? 'Pause' : 'Resume' }}{% endraw %} Auto-Scroll
-                    </button>
-                    <button @click="scrollToTop" class="btn btn-sm btn-outline">
-                        Back to Top
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Scrollable Rankings Container -->
-            <div class="flex-grow overflow-auto px-8 pb-8 scroll-container"
-                 ref="scrollContainer"
-                 @scroll="handleUserScroll"
-                 @mouseenter="pauseScroll"
-                 @mouseleave="resumeScroll">
-                
-                {% for category in credits.list %}
-                <div class="category-card my-12">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-3 text-center text-yellow-400">
-                        {{ category.title }}
-                    </h2>
-                    <h3 class="text-lg md:text-xl font-semibold mb-8 text-center text-gray-400">
-                        {{ category.description }}
-                    </h3>
-                    
-                    {% assign sorted_items = category.list | sort: 'rank' %}
-                    
-                    {% if sorted_items.size > 0 %}
-                    <!-- Rankings Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-center max-w-4xl mx-auto mb-8">
-                        {% for item in sorted_items %}
-                        <a href="{{ item.link }}"
-                           title="Visit {{ item.text }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="rank-link text-lg md:text-xl">
-                            {% assign position = forloop.index0 %}
-                            <span class="medal">
-                                {% if position == 0 %}
-                                    🥇
-                                {% elsif position == 1 %}
-                                    🥈
-                                {% elsif position == 2 %}
-                                    🥉
-                                {% else %}
-                                    🏆
-                                {% endif %}
-                            </span>
-                            <span class="font-bold">#{{ position | plus: 1 }}</span>
-                            <span class="ml-2">{{ item.text }}</span>
-                        </a>
-                        {% endfor %}
-                    </div>
-                    
-                    {% else %}
-                    <!-- Empty State -->
-                    <div class="empty-state">
-                        <div class="empty-state-icon">🎯</div>
-                        <p class="text-xl text-gray-400">Nobody claimed a spot in this category before the experiment closed.</p>
-                    </div>
-                    {% endif %}
-                </div>
+{% include tool-hero.liquid %}
+    <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-4 pb-12">
+        {% for category in credits.list %}
+        {% assign entries = category.list | sort: 'rank' %}
+        {% if entries.size > 0 %}
+        <section class="mb-5 rounded-3xl border border-stone-300 bg-white p-6">
+            <h2 class="text-2xl font-bold">{{ category.title | escape }}</h2>
+            <p class="mt-1 text-stone-700">{{ category.description | escape }}</p>
+            <ol class="mt-3 divide-y divide-stone-200" role="list">
+                {% for entry in entries %}
+                <li>
+                    <a class="flex items-center gap-4 py-3 font-bold underline" href="{{ entry.link | escape }}">
+                        <span class="rounded-full bg-amber-100 px-3 py-2">#{{ forloop.index }}</span>
+                        {{ entry.text | escape }}
+                        {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}
+                    </a>
+                </li>
                 {% endfor %}
-                
-                <!-- Footer Info -->
-                <div class="text-center py-12 border-t border-gray-800 mt-12">
-                    <p class="text-gray-500 mb-4">How Mystery Rank Works:</p>
-                    <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
-                        <div class="flex items-center gap-2">
-                            <span>💰</span>
-                            <span>Higher contribution = Higher rank</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span>🎭</span>
-                            <span>Amounts stay secret</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span>♾️</span>
-                            <span>Rankings are permanent</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            </ol>
+        </section>
+        {% endif %}
+        {% endfor %}
+        <p>Supporters moved up the rankings by contributing. Each amount stayed private. Thank you to everyone who took part.</p>
     </main>
-    
-
     {% include footer.liquid %}
-    
-    {% pageJs "forever-advert" %}
 </body>
 </html>

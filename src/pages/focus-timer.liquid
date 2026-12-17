@@ -178,17 +178,16 @@
     {% pageCss "focus-timer" %}
 </head>
 
-<body>
+<body class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'timer' %}
 {% include header.liquid %}
-
-    <a href="#timer" class="skip-link">Skip to the timer</a>
+{% pageCss "tool-controls" %}
 
     <div class="app theme-focus" id="app-root">
         <div class="top-progress" id="top-progress" aria-hidden="true"></div>
 
-        <header class="topbar">
+        <div class="topbar" role="region" aria-label="Timer settings">
             <a href="/" class="brand" aria-label="Focus Timer, back to coffeeandfun.com home">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 3"/></svg>
                 <h1 class="brand-name">Focus Timer</h1>
@@ -197,7 +196,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Settings
             </button>
-        </header>
+        </div>
 
         <main tabindex="-1" id="timer" class="stage">
             <!-- Live region for discrete announcements only -->
@@ -228,7 +227,7 @@
 
             <div class="session">
                 <p class="count" id="sprint-count">#1</p>
-                <p class="msg" id="session-msg">Time to focus!</p>
+                <p class="msg" id="session-msg">Choose a duration and press Start.</p>
                 <p class="sub" id="session-sub">Press start when you&rsquo;re ready</p>
                 <p class="cadence" id="beans-caption">Long break after 4 sprints</p>
             </div>
@@ -343,7 +342,7 @@
         </div>
     </div>
 
-    <p class="foot-note">Free &amp; private, a web app by <a href="https://www.coffeeandfun.com/">Coffee &amp; Fun</a>.</p>
+
 
     <!-- Settings dialog -->
     <dialog class="settings" id="settings-dialog" aria-labelledby="settings-title">

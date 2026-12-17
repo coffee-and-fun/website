@@ -52,16 +52,6 @@ a.skip {
 }
 a.skip:focus { left: 0; }
 
-/* The grid of emoji IS the page, so it gets the screen. Everything above it is
-   chrome and stays short: one line of heading, the search, the category row.
-   The description that carries this page's search terms sits BELOW the grid,
-   where it keeps every word of its value without pushing the emoji off the
-   first screen.
-
-   min-height subtracts a fixed allowance for the sticky header rather than
-   taking a percentage of the viewport, so a short window never overflows. The
-   header is 108px below 640px and 124px above, matching coco.css. 100svh, not
-   100vh, so mobile browser chrome that comes and goes never clips the fold. */
 .wrap {
     width: 100%;
     /* 1280px, style.md's width for a full-width grid. The old 880px reading
@@ -77,30 +67,8 @@ a.skip:focus { left: 0; }
     .wrap { min-height: calc(100svh - 124px); }
 }
 
-/* Compact, one line. Deliberately not .brand-heading: Pacifico is a connected
-   script that branding.md reserves for large headings, and this one is small
-   on purpose so the grid starts higher. */
-header#tool {
-    position: relative;
-    margin-bottom: 1rem;
-}
-h1 {
-    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    margin: 0;
-    font-weight: 650;
-}
-
-/* Sits under the grid now, so it never competes for height. */
-.lede {
-    color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.55;
-    margin: 2.25rem auto 0;
-    max-width: 60ch;
-    text-align: center;
-}
+.grid-tip { color: var(--muted); margin: 0 0 .75rem; font-size: .9375rem; }
+@media (hover: none) and (pointer: coarse) { .grid-tip { display: none; } }
 
 h2.step-label {
     font-size: 0.78rem;

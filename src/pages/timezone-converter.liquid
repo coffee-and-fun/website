@@ -72,21 +72,20 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+    <script defer src="/assets/vendor/luxon-3.4.4.min.js"></script>
 
     {% bundledCss %}
     {% pageCss "timezone-converter" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body data-tool="timezone-converter">
     {% include header.liquid %}
     {% include tool-hero.liquid %}
 {% raw %}
-    <a href="#tool" class="skip">Skip to the tool</a>
 
     <!-- Shown only if the CDN scripts fail, the app stays v-cloak-hidden. -->
     <div id="load-fallback" class="wrap" hidden>
@@ -97,36 +96,6 @@
     </noscript>
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
-            <!-- Sketch: sparkle in the gutter right of the heading. Offsets are
-                 positive, so the doodle never reaches past the column padding
-                 and the page cannot scroll sideways at any width. -->
-            <div class="sketch-note sketch-float" aria-hidden="true" style="top: -12px; right: 8%; --sketch-rotate: 8deg;">
-                {% include journal-mark.liquid, drawing: 'stars', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: small cross, far left -->
-            <div class="sketch-note sketch-wiggle" aria-hidden="true" style="top: 6px; left: -3%; --sketch-rotate: -12deg;">
-                {% include journal-mark.liquid, drawing: 'rays', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: squiggle down the left edge -->
-            <div class="sketch-note" aria-hidden="true" style="top: 58%; left: -6%;">
-                {% include journal-mark.liquid, drawing: 'beans', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: dashed circle in the gutter beside the lede -->
-            <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: 46%; right: 4%; --sketch-rotate: -6deg;">
-                {% include journal-mark.liquid, drawing: 'love', markClass: 'sketch-detail' %}
-            </div>
-
-            <!-- Sketch: "any city on earth" pointing down at the picker. It sits
-                 below the header block, in the space the your-time line leaves. -->
-            <div class="sketch-note text-base" aria-hidden="true" style="bottom: -62px; right: 0; transform: rotate(-4deg);">
-                any city on earth
-                {% include journal-arrow.liquid, arrowStyle: 'nudge', arrowClass: 'sketch-pointer-inline' %}
-            </div>
-        </header>
 
         <p class="your-line">
             It&rsquo;s <strong><time :datetime="myNow.toISO()">{{ fmtTime(myNow) }}</time> on {{ fmtWeekday(myNow) }}</strong> for you in {{ cityName(fromZone) }}.
@@ -155,7 +124,7 @@
         <!-- ===== Step 1: pick their city ===== -->
         <section class="cf-step" aria-labelledby="h-city">
             <fieldset class="cities">
-                <legend><h2 class="step-label" id="h-city">1, Pick their city</h2></legend>
+                <legend><h2 class="step-label" id="h-city">1. Pick their city</h2></legend>
                 <div class="chips">
                     <label class="chip" v-for="c in cities" :key="c.zone" :class="{ on: toZone === c.zone }">
                         <input type="radio" class="sr-only" name="place" :value="c.zone" v-model="toZone" @change="announcePick" />
@@ -178,7 +147,7 @@
 
         <!-- ===== Step 2: the answer ===== -->
         <section class="cf-step" aria-labelledby="h-there">
-            <h2 class="step-label" id="h-there">2, The time there</h2>
+            <h2 class="step-label" id="h-there">2. The time there</h2>
 
             <div class="result">
                 <span v-if="!pinned" class="live-tag"><span class="live-dot" aria-hidden="true"></span> live</span>

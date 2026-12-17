@@ -68,21 +68,21 @@
       }
     </script>
 
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+    <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
 
     {% pageCss "private-line" %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body>
+<body class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'app' %}
 {% include header.liquid %}
+{% pageCss "tool-controls" %}
 
 {% raw %}
-    <a href="#tool" class="skip">Skip to the chat</a>
 
     <div id="load-fallback" class="wrap" hidden>
         <p class="lede">Private Line needs a secure connection and a couple of files that didn&rsquo;t load. Make sure you&rsquo;re on <strong>https</strong>, check your connection, and refresh.</p>
@@ -94,10 +94,7 @@
     <main tabindex="-1" v-cloak id="app" class="wrap">
 
         <div class="topbar">
-            <a href="/" class="home-link" aria-label="Back to coffeeandfun.com">
-                <img src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="48" height="48" decoding="async" />
-                <span class="tip" aria-hidden="true">Back to coffeeandfun.com</span>
-            </a>
+            <span class="play-note">Chat for two</span>
             <span class="lock-badge" aria-hidden="true">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 End-to-end encrypted
@@ -110,7 +107,7 @@
         <!-- ===================== START ===================== -->
         <section v-if="screen === 'start'" id="tool">
             <h1>Private Line</h1>
-            <p class="lede">A private chat for exactly two people, encrypted end-to-end right here in your browser. No account, no history, nothing kept, when you both close the tab, it&rsquo;s gone.</p>
+            <p class="lede">Start a room and share the invite with one person, or join with a code. Messages disappear when you both close the room.</p>
 
             <div class="menu-choices">
                 <button type="button" class="menu-card" @click="startHost" :disabled="!ready">
@@ -166,7 +163,7 @@
                 </button>
             </div>
             <div v-if="netError" class="banner warn" role="alert"><span>{{ netError }}</span></div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Back</button></p>
+            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Back</button></p>
         </section>
 
         <!-- ===================== LOBBY (host waiting) ===================== -->
@@ -190,7 +187,7 @@
                 </div>
             </div>
             <div v-if="netError" class="banner warn" role="alert"><span>{{ netError }}</span></div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Cancel</button></p>
+            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Cancel</button></p>
         </section>
 
         <!-- ===================== CHAT ===================== -->

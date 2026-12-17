@@ -131,10 +131,10 @@
 
     {% bundledCss %}
     {% pageCss "contrast-checker" %}
-    {% include sketch-styles.liquid %}
+    {% include tool-styles.liquid %}
 </head>
 
-<body>
+<body data-tool="contrast-checker">
     {% include header.liquid %}
 
     {% include tool-hero.liquid %}
@@ -142,7 +142,7 @@
     <main tabindex="-1" id="main-content" class="cc-wrap">
 
         <!-- ===== The workbench: controls left, results right ===== -->
-        <div class="cc-app">
+        <div id="tool" class="cc-app">
 
             <section class="cc-panel" aria-labelledby="h-colors">
                 <h2 class="cc-panel-title" id="h-colors">Colors</h2>
@@ -261,7 +261,7 @@
         <!-- ===== Preview ===== -->
         <section class="cc-panel cc-panel-full" aria-labelledby="h-preview">
             <h2 class="cc-panel-title" id="h-preview">Preview at every size</h2>
-            <p class="cc-note">Each sample is labelled with its CSS size and whether WCAG counts it as normal or large text.</p>
+            <p class="cc-note">These samples show your exact colors, even when they fail contrast checks. <a class="underline" href="#how-it-works">How we calculate contrast</a></p>
 
             <fieldset class="cc-cvd">
                 <legend class="cc-cvd-legend">Simulate color vision</legend>
@@ -270,26 +270,26 @@
                 <label class="cc-cvd-opt"><input type="radio" class="sr-only" name="cc-cvd" value="deuter" data-name="deuteranopia, no green cones" /><span>Deuteranopia</span></label>
                 <label class="cc-cvd-opt"><input type="radio" class="sr-only" name="cc-cvd" value="trit" data-name="tritanopia, no blue cones" /><span>Tritanopia</span></label>
             </fieldset>
-            <p class="cc-note">The simulation is an approximation, the Machado model at full severity, the same one browser devtools use. A pair can pass its ratio and still be hard to tell apart here, which is exactly what this view is for. Pass and fail always judge the real colors.</p>
+            <p class="cc-note">The simulation only changes the preview. The scores use your original colors.</p>
 
             <div class="cc-preview-grid" id="cc-preview">
                 <p class="cc-size-label">Heading<span>32px / 24pt bold, large text</span></p>
-                <div class="cc-sample"><p class="cc-s-h1">To infinity and beyond!</p></div>
+                <div class="cc-sample"><p class="cc-s-h1">Fresh coffee, anyone?</p></div>
 
                 <p class="cc-size-label">Subheading<span>24px / 18pt bold, large text</span></p>
-                <div class="cc-sample"><p class="cc-s-h2">The toys hold a meeting under the bed</p></div>
+                <div class="cc-sample"><p class="cc-s-h2">The café opens at eight</p></div>
 
                 <p class="cc-size-label">Large text<span>24px / 18pt regular, large text</span></p>
-                <div class="cc-sample"><p class="cc-s-large">A cowboy doll and a space ranger argue about shelf space.</p></div>
+                <div class="cc-sample"><p class="cc-s-large">Two friends share a table by the window.</p></div>
 
                 <p class="cc-size-label">Bold text<span>18.66px / 14pt bold, large text</span></p>
-                <div class="cc-sample"><p class="cc-s-bold">The green aliens have chosen the claw.</p></div>
+                <div class="cc-sample"><p class="cc-s-bold">The last croissant is yours.</p></div>
 
                 <p class="cc-size-label">Body text<span>16px / 12pt regular, normal text</span></p>
-                <div class="cc-sample"><p class="cc-s-body">Every toy in the room freezes when footsteps come up the stairs. The cowboy checks his pull string, the space ranger checks his wrist buttons, and the piggy bank guards the door. New to the numbers? Read <a href="#how-it-works" class="cc-pv-link">how the ratio is calculated</a> further down.</p></div>
+                <div class="cc-sample"><p class="cc-s-body">A cup of coffee, a good book and a seat in the sun. Here is how a <span class="cc-pv-link">sample link</span> looks in a sentence.</p></div>
 
                 <p class="cc-size-label">Small text<span>12px / 9pt regular, normal text</span></p>
-                <div class="cc-sample"><p class="cc-s-small">No toy gets left behind, not even at 12 pixels.</p></div>
+                <div class="cc-sample"><p class="cc-s-small">Oat milk is available on request.</p></div>
             </div>
         </section>
 
@@ -349,7 +349,7 @@
                 <h2 class="cc-step-label" id="h-how">How this color contrast checker calculates the ratio</h2>
                 <p class="cc-prose">Every color has a relative luminance, a number between 0 for black and 1 for white that describes how bright it looks to the human eye. Green counts far more than blue, which is why a mid green and a mid blue with the same hex brightness do not read the same.</p>
                 <p class="cc-prose">The contrast ratio compares the luminance of the lighter color with the darker one:</p>
-                <pre class="cc-formula"><code>ratio = (L_lighter + 0.05) / (L_darker + 0.05)</code></pre>
+                <pre class="cc-formula" tabindex="0"><code>ratio = (L_lighter + 0.05) / (L_darker + 0.05)</code></pre>
                 <p class="cc-prose">The result runs from 1:1, identical colors, up to 21:1, pure black on pure white. WCAG 2.1 draws its pass lines at 3, 4.5 and 7 depending on the text size and the level you are aiming for. This tool uses the exact formula from the specification, including the piecewise sRGB conversion, so its numbers match what an auditor's tooling will report.</p>
             </section>
 

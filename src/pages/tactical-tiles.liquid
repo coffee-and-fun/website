@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="scroll-smooth antialiased" lang="en" data-theme="retro" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,7 +44,6 @@
     <!-- Resource hints for better performance -->
     <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
     <link rel="dns-prefetch" href="//unpkg.com" />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
     <!-- Site-compiled Tailwind v4 + daisyUI bundle (replaces the Tailwind/daisyUI CDNs) -->
     {% include schema-org.liquid %}
@@ -53,33 +52,33 @@
 
     <!-- Vue 3 with version pinning for stability -->
     <script
-      src="https://unpkg.com/vue@3.4.0/dist/vue.global.prod.js"
+      src="/assets/vendor/vue-3.5.43.global.prod.js"
       defer
     ></script>
 
     <!-- Toast notifications -->
     <link
       rel="preload"
-      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+      href="/assets/vendor/toastify-1.12.0.css"
       as="style"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript
       ><link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+        href="/assets/vendor/toastify-1.12.0.css"
     /></noscript>
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js" defer></script>
+    <script src="/assets/vendor/toastify-1.12.0.js" defer></script>
 
     <!-- PeerJS for multiplayer -->
     <script
-      src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"
+      src="/assets/vendor/peerjs-1.5.5.min.js"
       defer
     ></script>
 
     <!-- Confetti for celebrations -->
     <script
-      src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"
+      src="/assets/vendor/confetti-1.6.0.js"
       defer
     ></script>
 
@@ -188,8 +187,9 @@
 
   <body class="bg-base-100 min-h-screen">
 {% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
+{% assign skipTarget = 'app' %}
 {% include header.liquid %}
+{% pageCss "tool-controls" %}
 
     
     <!-- Loading screen -->
@@ -200,233 +200,34 @@
       </div>
     </div>
 
-    <!-- Skip to main content link for accessibility -->
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-primary-content px-4 py-2 rounded-md z-50"
-    >
-      Skip to main content
-    </a>
-
     <main tabindex="-1" id="app" style="display: none">
-      <!-- Enhanced navbar with better semantics -->
-      <nav
-        class="navbar border-b-2 border-primary text-primary-content"
-        role="navigation"
-        aria-label="Main navigation"
-      >
-        <div class="navbar-start">
-          <h1 class="btn btn-soft btn-ghost text-xl" role="banner">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -960 960 960"
-              fill="currentColor"
-              class="h-5 w-5"
-              aria-hidden="true"
-            >
-              <title>Tactical Tiles</title>
-              <path
-                d="M80-80v-240h240v240H80Zm280 0v-240h240v240H360Zm280 0v-240h240v240H640ZM80-360v-240h240v240H80Zm280 0v-240h240v240H360Zm280 0v-240h240v240H640ZM80-640v-240h240v240H80Zm280 0v-240h240v240H360Zm280 0v-240h240v240H640ZM240-240Zm200 0h80-80Zm280 0ZM240-440v-80 80Zm240-40Zm240 40v-80 80ZM440-720h80-80Zm280 0ZM160-160h80v-80h-80v80Zm280 0h80v-80h-80v80Zm280 0h80v-80h-80v80ZM160-440h80v-80h-80v80Zm280 0h80v-80h-80v80Zm280 0h80v-80h-80v80ZM440-720h80v-80h-80v80Zm280 0h80v-80h-80v80Z"
-              />
-            </svg>
-            Tactical Tiles
-          </h1>
+      <div class="tile-intro">
+        <div>
+          <h1>Tactical Tiles</h1>
+          <p>Take turns placing pieces. Get three in a row to win.</p>
         </div>
+        {% include journal-mark.liquid, drawing: 'tiles', markClass: 'tile-art' %}
+      </div>
+      <div class="tile-controls">
+        <label>Play
+          <select :value="gameMode" @change="setGameMode($event.target.value)">
+            <option value="offline">On this device</option>
+            <option value="ai">Against the computer</option>
+            <option value="multiplayer">Online with a friend</option>
+          </select>
+        </label>
+        <label v-if="gameMode === 'ai'">Difficulty
+          <select :value="aiDifficulty" @change="setAIDifficulty($event.target.value)">
+            <option value="random">Random</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <button v-if="gameMode === 'multiplayer'" class="btn" @click="showMultiplayerModal">Invite or join</button>
+        <button type="button" class="btn" @click="showAboutModal">Rules</button>
+      </div>
 
-        <div class="navbar-center hidden lg:flex">
-          <!-- Better score display with ARIA -->
-          <div
-            class="badge badge-lg gap-2 px-4"
-            :class="{
-      'bg-primary text-primary-content': gameMode === 'ai' && currentPlayer === 'X',
-      'bg-secondary text-secondary-content': gameMode === 'ai' && currentPlayer === 'O',
-      'bg-accent text-accent-content': gameMode === 'multiplayer' && isMyTurn,
-      'bg-base-100 text-base-content': gameMode === 'offline' || (gameMode === 'multiplayer' && !isMyTurn)
-    }"
-            role="status"
-            aria-label="Game score"
-          >
-            <span aria-label="Player X score"
-              >{% raw %}{{ emojiThemes[themeIndex].X }} {{ score.X }}{% endraw
-              %}</span
-            >
-            <span aria-hidden="true">-</span>
-            <span aria-label="Player O score"
-              >{% raw %}{{ score.O }} {{ emojiThemes[themeIndex].O }}{% endraw
-              %}</span
-            >
-          </div>
-        </div>
-
-        <div class="navbar-end gap-2">
-          <button
-            @click="showAboutModal"
-            class="btn btn-soft btn-primary gap-2 hidden sm:flex"
-            aria-label="Open game rules and information"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5"
-              viewBox="0 -960 960 960"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                d="M160-120v-80h480v80H160Zm226-194L160-540l84-86 228 226-86 86Zm254-254L414-796l86-84 226 226-86 86Zm184 408L302-682l56-56 522 522-56 56Z"
-              />
-            </svg>
-            Rules
-          </button>
-
-          <div class="dropdown dropdown-end">
-            <div
-              tabindex="0"
-              role="button"
-              class="btn btn-soft btn-primary gap-2"
-            >
-              <template v-if="gameMode === 'offline'">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-5 w-5"
-                  viewBox="0 -960 960 960"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0 320Zm0-400Z"
-                  />
-                </svg>
-                Local Play</template
-              >
-              <template v-if="gameMode === 'ai'">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-5 w-5"
-                  viewBox="0 -960 960 960"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm200-80q25 0 42.5-17.5T420-500q0-25-17.5-42.5T360-560q-25 0-42.5 17.5T300-500q0 25 17.5 42.5T360-440Zm240 0q25 0 42.5-17.5T660-500q0-25-17.5-42.5T600-560q-25 0-42.5 17.5T540-500q0 25 17.5 42.5T600-440ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"
-                  />
-                </svg>
-                AI
-              </template>
-              <template v-if="gameMode === 'multiplayer'">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-5 w-5"
-                  viewBox="0 -960 960 960"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-7-.5-14.5T799-507q-5 29-27 48t-52 19h-80q-33 0-56.5-23.5T560-520v-40H400v-80q0-33 23.5-56.5T480-720h40q0-23 12.5-40.5T563-789q-20-5-40.5-8t-42.5-3q-134 0-227 93t-93 227h200q66 0 113 47t47 113v40H400v110q20 5 39.5 7.5T480-160Z"
-                  />
-                </svg>
-                Multiplayer</template
-              >
-              {% raw %}{{ gameStatusText }}{% endraw %}
-            </div>
-            <ul
-              tabindex="0"
-              class="dropdown-content z-[1] menu p-2 shadow bg-base-300 rounded-box w-48"
-            >
-              <li>
-                <button
-                  type="button"
-                  @click="setGameMode('offline')"
-                  :class="{'active': gameMode === 'offline'}"
-                  :aria-pressed="gameMode === 'offline' ? 'true' : 'false'"
-                  ><svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    viewBox="0 -960 960 960"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0 320Zm0-400Z"
-                    />
-                  </svg>
-                  Local Play
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  @click="setGameMode('ai')"
-                  :class="{'active': gameMode === 'ai'}"
-                  :aria-pressed="gameMode === 'ai' ? 'true' : 'false'"
-                  >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    viewBox="0 -960 960 960"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm200-80q25 0 42.5-17.5T420-500q0-25-17.5-42.5T360-560q-25 0-42.5 17.5T300-500q0 25 17.5 42.5T360-440Zm240 0q25 0 42.5-17.5T660-500q0-25-17.5-42.5T600-560q-25 0-42.5 17.5T540-500q0 25 17.5 42.5T600-440ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"
-                    />
-                  </svg>
-                  AI
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  @click="setGameMode('multiplayer')"
-                  :class="{'active': gameMode === 'multiplayer'}"
-                  :aria-pressed="gameMode === 'multiplayer' ? 'true' : 'false'"
-                  >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    viewBox="0 -960 960 960"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-7-.5-14.5T799-507q-5 29-27 48t-52 19h-80q-33 0-56.5-23.5T560-520v-40H400v-80q0-33 23.5-56.5T480-720h40q0-23 12.5-40.5T563-789q-20-5-40.5-8t-42.5-3q-134 0-227 93t-93 227h200q66 0 113 47t47 113v40H400v110q20 5 39.5 7.5T480-160Z"
-                    />
-                  </svg>
-                  Multiplayer
-                </button>
-              </li>
-              <div v-if="gameMode === 'ai'" class="divider my-1"></div>
-              <li v-if="gameMode === 'ai'">
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm gap-2"
-                  @click="setAIDifficulty('easy')"
-                  >🟢 Novice</button
-                  >
-              </li>
-              <li v-if="gameMode === 'ai'">
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm gap-2"
-                  @click="setAIDifficulty('medium')"
-                  >🟡 Skilled</button
-                  >
-              </li>
-              <li v-if="gameMode === 'ai'">
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm gap-2"
-                  @click="setAIDifficulty('hard')"
-                  >🔴 Expert</button
-                  >
-              </li>
-              <li v-if="gameMode === 'ai'">
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm gap-2"
-                  @click="setAIDifficulty('random')"
-                  >🎲 Random</button
-                  >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-
-      <!-- Game status announcements for screen readers -->
       <div
         class="sr-only"
         aria-live="polite"
@@ -438,77 +239,38 @@
 
       <!-- Main content with better landmarks -->
       <section
-        id="main-content"
-        class="max-w-xl mx-auto space-y-6 px-4 py-8"
+        id="main-content" tabindex="-1"
+        class="max-w-xl mx-auto space-y-4 px-4 py-4"
         aria-label="Game area"
       >
-        <!-- Game Board with enhanced accessibility -->
-        <div class="card">
-          <div class="card-body">
-            <div
-              role="grid"
-              aria-label="Tic-tac-toe game board"
-              aria-describedby="game-instructions"
-              :style="{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gridTemplateRows: `repeat(${gridRows}, 1fr)`,
-                gap: '1.5rem'
-            }"
-              :class="[
-                'grid-transition',
-                isExpanding ? 'expand-animation' : ''
-            ]"
-            >
-              <button
-                v-for="(cell, index) in cells"
-                :key="index"
-                @click="makeMove(index)"
-                role="gridcell"
-                :aria-label="getCellAriaLabel(index, cell)"
-                :aria-pressed="cell !== null"
-                :tabindex="getTabIndex(index)"
-                :class="[
-  'btn mx-auto text-4xl font-bold transition-all duration-200 hover:scale-105 flex items-center justify-center game-cell relative',
-  {
-    'winning-cell': winner && winningCombo.includes(index),
-    'flash-effect': squareEffects[index],
-    'ring-2 ring-green-400': shieldedSquares[index],
-    'btn-disabled': !canMakeMoveAtIndex(index),
-    'btn-primary': !cell && canMakeMoveAtIndex(index),
-    'btn-ghost': cell && !canMakeMoveAtIndex(index),
-    'btn-outline': !cell && !canMakeMoveAtIndex(index)
-  }
-]"
-                :disabled="!canMakeMoveAtIndex(index)"
-              >
-                {% raw %}{{ getEmoji(cell) }}{% endraw %}
-                <span
-                  v-if="shieldedSquares[index]"
-                  class="absolute top-0 right-0 text-base"
-                  aria-label="Shielded"
-                  role="img"
-                  >🛡️</span
-                >
-              </button>
-            </div>
-          </div>
+        <div class="tile-summary" role="status">
+          {% raw %}
+          <strong>{{ winner ? 'Player ' + winner + ' wins!' : isDraw ? 'Draw' : aiThinking ? 'Thinking…' : 'Player ' + currentPlayer + ' to play' }}</strong>
+          <span>{{ getEmoji('X') }} {{ score.X }} – {{ score.O }} {{ getEmoji('O') }}</span>
+          {% endraw %}
         </div>
-
-        <!-- Hidden instructions for screen readers -->
-        <div id="game-instructions" class="sr-only">
-          Use arrow keys to navigate the grid and Enter or Space to place your
-          piece. Current turn: {% raw %}{{ getEmoji(currentPlayer) }}{% endraw
-          %}
+        <p id="game-instructions" class="sr-only">Use arrow keys to move and Enter or Space to play.</p>
+        <div class="tile-board" role="group" aria-label="Game board" aria-describedby="game-instructions"
+             @keydown="handleKeyDown" :class="{ 'expand-animation': isExpanding }">
+          <button type="button" v-for="(cell, index) in cells" :key="index"
+                  class="game-cell" :class="{
+                    'winning-cell': winner && winningCombo.includes(index),
+                    'flash-effect': squareEffects[index], 'has-piece': cell
+                  }"
+                  :aria-label="getCellAriaLabel(index, cell) + (shieldedSquares[index] ? ', shielded' : '')"
+                  :aria-disabled="!canMakeMoveAtIndex(index)" :tabindex="getTabIndex(index)"
+                  @focus="focusedCellIndex = index" @click="makeMove(index)">
+            {% raw %}{{ getEmoji(cell) }}{% endraw %}
+            <span v-if="shieldedSquares[index]" class="absolute top-0 right-0 text-base" aria-hidden="true">🛡️</span>
+          </button>
         </div>
 
         <!-- Control Buttons -->
-        <div class="flex flex-wrap gap-2 justify-center my-8">
+        <div v-if="gameOver" class="flex flex-wrap gap-2 justify-center my-8">
           <button
-            v-if="gameOver"
             @click="resetGame"
-            class="btn btn-soft btn-success btn-soft btn-wide gap-2"
-            aria-label="Start a New Game"
+            class="btn tile-replay btn-wide gap-2"
+            aria-label="Start a new game"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -520,198 +282,25 @@
                 d="M482-160q-134 0-228-93t-94-227v-7l-64 64-56-56 160-160 160 160-56 56-64-64v7q0 100 70.5 170T482-240q26 0 51-6t49-18l60 60q-38 22-78 33t-82 11Zm278-161L600-481l56-56 64 64v-7q0-100-70.5-170T478-720q-26 0-51 6t-49 18l-60-60q38-22 78-33t82-11q134 0 228 93t94 227v7l64-64 56 56-160 160Z"
               />
             </svg>
-            New Game
+            New game
           </button>
         </div>
 
-        <!-- Power Ups -->
-        <h2
-          class="text-2xl font-bold text-lect mb-1 text-primary-content mt-12 pt-12"
-        >
-          ⭐ Power Ups
-        </h2>
-        <p class="text-base text-neutral mb-4">
-          You get three power-ups per game, so use them wisely.
-        </p>
-
-        <hr class="my-4 border-t-2 border-primary" />
-        <div class="grid grid-cols-4 gap-4 mb-6">
-          <!-- Undo Power-up -->
-          <div class="tooltip" data-tip="Undo Last Move">
-            <button
-              @click="usePowerUp('undo')"
-              class="btn btn-soft btn-secondary btn-soft btn-circle btn-soft btn-lg"
-              aria-label="Undo Last Move"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('undo') }"
-              :disabled="isPowerUpDisabled('undo')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440h80q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-117-81.5-198.5T480-720h-6l62 62-56 58-160-160 160-160 56 58-62 62h6q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Switch Theme">
-            <button
-              @click="usePowerUp('themeSwitch')"
-              aria-label="Switch Theme"
-              class="btn btn-soft btn-primary btn-circle btn-lg"
-              :class="{ 'btn-disabled opacity-50': isPowerUpDisabled('themeSwitch') }"
-              :disabled="isPowerUpDisabled('themeSwitch')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M396-396q-32-32-58.5-67T289-537q-5 14-6.5 28.5T281-480q0 83 58 141t141 58q14 0 28.5-2t28.5-6q-39-22-74-48.5T396-396Zm57-56q51 51 114 87.5T702-308q-40 51-98 79.5T481-200q-117 0-198.5-81.5T201-480q0-65 28.5-123t79.5-98q20 72 56.5 135T453-452Zm290 72q-20-5-39.5-11T665-405q8-18 11.5-36.5T680-480q0-83-58.5-141.5T480-680q-20 0-38.5 3.5T405-665q-8-19-13.5-38T381-742q24-9 49-13.5t51-4.5q117 0 198.5 81.5T761-480q0 26-4.5 51T743-380ZM440-840v-120h80v120h-80Zm0 840v-120h80V0h-80Zm323-706-57-57 85-84 57 56-85 85ZM169-113l-57-56 85-85 57 57-85 84Zm671-327v-80h120v80H840ZM0-440v-80h120v80H0Zm791 328-85-85 57-57 84 85-56 57ZM197-706l-84-85 56-57 85 85-57 57Zm199 310Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Swap Two Pieces">
-            <!-- Swap Power-up -->
-            <button
-              @click="usePowerUp('swap')"
-              aria-label="Swap Two Pieces"
-              class="btn btn-soft btn-info btn-circle btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('swap') }"
-              :disabled="isPowerUpDisabled('swap')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="m320-160-56-57 103-103H80v-80h287L264-503l56-57 200 200-200 200Zm320-240L440-600l200-200 56 57-103 103h287v80H593l103 103-56 57Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Remove a Piece">
-            <!-- Remove Power-up -->
-            <button
-              @click="usePowerUp('remove')"
-              aria-label="Remove a Piece"
-              class="btn btn-soft btn-neutral btn-soft btn-circle btn-soft btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('remove') }"
-              :disabled="isPowerUpDisabled('remove')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Add a New Row">
-            <!-- Expand Grid Power-up -->
-            <button
-              @click="usePowerUp('expand')"
-              aria-label="Add a new Row"
-              class="btn btn-soft btn-warning btn-soft btn-circle btn-soft btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('expand') }"
-              :disabled="isPowerUpDisabled('expand')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M200-200v-160 4-4 160Zm0 80q-33 0-56.5-23.5T120-200v-160q0-33 23.5-56.5T200-440h560q33 0 56.5 23.5T840-360H200v160h400v80H200Zm0-400q-33 0-56.5-23.5T120-600v-160q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v160q0 33-23.5 56.5T760-520H200Zm0-80h560v-160H200v160Zm0 0v-160 160ZM760-40v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Slide a Piece">
-            <!-- Slide Power-up -->
-            <button
-              @click="usePowerUp('slide')"
-              aria-label="Slide a Piece"
-              class="btn btn-soft btn-accent btn-soft btn-circle btn-soft btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('slide') }"
-              :disabled="isPowerUpDisabled('slide')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M80-80v-80h160v-80H120v-600h360v180q0 27 16.5 49t42.5 29l105 29q51 14 83.5 56.5T760-400v160H640v80h80q50 0 85-35t35-85h80q0 83-58.5 141.5T720-80H80Zm120-240h480v-80q0-27-16.5-47.5T621-476l-105-30q-36-11-63-35.5T412-600h-72q-8 0-14-6t-6-14q0-8 6-14t14-6h64q-2-12-2.5-20t-1.5-20h-60q-8 0-14-6t-6-14q0-8 6-14t14-6h60v-40H200v440Zm120 160h240v-80H320v80ZM200-320Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Shield a Piece">
-            <button
-              @click="usePowerUp('shield')"
-              aria-label="Shield a Piece"
-              class="btn btn-soft btn-success btn-soft btn-circle btn-soft btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('shield') }"
-              :disabled="isPowerUpDisabled('shield')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="M420-360h120l-23-129q20-10 31.5-29t11.5-42q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 23 11.5 42t31.5 29l-23 129Zm60 280q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="tooltip" data-tip="Teleport a Piece">
-            <button
-              @click="usePowerUp('teleport')"
-              aria-label="Teleport a Piece"
-              class="btn btn-soft btn-error btn-soft btn-circle btn-soft btn-lg"
-              :class="{ 'btn-soft btn-disabled opacity-50': isPowerUpDisabled('teleport') }"
-              :disabled="isPowerUpDisabled('teleport')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                class="size-[1.2em]"
-                fill="currentColor"
-              >
-                <path
-                  d="m377-80-57-57 184-183 56 56L377-80Zm199 0-56-57 163-163 57 56L576-80ZM137-520l-57-56 164-164 56 57-163 163Zm0 200-57-57 184-183 56 56-183 184Zm623-21-96-239-78 78 19 94-47 48-71-128-127-70 47-48 94 19 78-78-239-95 60-57 287 45 91-90q9-9 20-13.5t22-4.5q11 0 22 4.5t20 13.5q9 8 13.5 19t4.5 22q0 11-4.5 22.5T862-778l-91 90 45 287-56 60Z"
-                />
-              </svg>
-            </button>
-          </div>
+        <h2 class="text-xl font-bold mb-2">Power-ups</h2>
+        <p class="mb-3">Each player gets three. Use each once, on your turn.</p>
+        <div class="tile-powers">
+          <button v-for="power in playerPowerUps[currentPlayer]" :key="power"
+                  :disabled="isPowerUpDisabled(power)" @click="usePowerUp(power)">
+            {% raw %}
+            <span aria-hidden="true">{{ getPowerUpInfo(power).icon }}</span>
+            {{ getPowerUpInfo(power).name }}
+            <small v-if="usedRandomPowerUps[currentPlayer].includes(power)">Used</small>
+            {% endraw %}
+          </button>
         </div>
 
         <!-- Theme Switch Modal -->
-        <dialog id="theme-switch-modal" class="modal">
+        <dialog id="theme-switch-modal" aria-label="Change pieces" class="modal">
           <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">🎨 Switch Theme</h3>
             <p class="text-sm text-base-content/70 mb-4">
@@ -771,58 +360,54 @@
           </form>
         </dialog>
 
-        <!-- All the remaining modals would continue here exactly as in your original code... -->
-        <!-- For brevity, I'm including just the key structure. The full implementation would include all your modals -->
-
-        <!-- Shield Power-up Modal -->
-        <dialog id="shield-modal" class="modal">
-          <div class="modal-box">
-            <h3 class="font-bold text-lg mb-4">🛡️ Shield a Piece</h3>
-            <p class="text-sm text-base-content/70 mb-4">
-              Click on one of your pieces to protect it from removal:
-            </p>
-
-            <div class="grid gap-4 mb-4 grid-cols-4">
-              <button
-                v-for="(cell, index) in cells"
-                :key="index"
-                aria-label="Shield this Piece"
-                @click="shieldPiece(index)"
-                :class="[
-                  'btn mx-auto text-4xl font-bold transition-all duration-200 hover:scale-105 flex items-center justify-center game-cell relative',
-                  {
-                    'btn-soft btn-success': cell === currentPlayer && !shieldedSquares[index],
-                    'btn-soft btn-ghost': !cell || cell !== currentPlayer,
-                    'btn-soft btn-disabled': !cell || cell !== currentPlayer || shieldedSquares[index],
-                    'ring-2 ring-green-400': shieldedSquares[index]
-                  }
-                ]"
-                :disabled="!cell || cell !== currentPlayer || shieldedSquares[index]"
-              >
-                {% raw %}{{ getEmoji(cell) }}{% endraw %}
-                <span
-                  v-if="shieldedSquares[index]"
-                  class="absolute top-0 right-0 text-xs"
-                  >🛡️</span
-                >
+        <dialog class="modal" id="about-modal" aria-label="Rules">
+          <div class="modal-box space-y-4">
+            <h2 class="text-xl font-bold">How to play</h2>
+            <p>Pick an empty square. Line up three pieces across, down or diagonally before your opponent does.</p>
+            <p>Use the arrow keys to move, then Enter or Space to play. Your three power-ups become available as the board changes.</p>
+            <form method="dialog"><button class="btn">Got it</button></form>
+          </div>
+        </dialog>
+        <dialog class="modal" id="multiplayer-modal" aria-label="Play online">
+          <div class="modal-box space-y-4">
+            <h2 class="text-xl font-bold">Play online</h2>
+            <button v-if="!peerId" class="btn" @click="createGame">Create an invite</button>
+            <div v-else>
+              <p>Your game code</p>
+              <code class="break-all">{% raw %}{{ peerId }}{% endraw %}</code>
+              <button class="btn" @click="copyPeerIdToClipboard">Copy invite link</button>
+            </div>
+            <form @submit.prevent="connectToPeer">
+              <label>Friend’s game code
+                <input class="input w-full my-2" v-model.trim="peerIdToConnect" required />
+              </label>
+              <button class="btn" type="submit">Join game</button>
+            </form>
+            <form method="dialog"><button class="btn">Close</button></form>
+          </div>
+        </dialog>
+        {% raw %}
+        <dialog v-for="power in ['remove', 'swap', 'slide', 'teleport', 'shield']"
+                :key="power" :id="power + '-modal'" class="modal" :aria-label="getPowerUpInfo(power).name">
+          <div class="modal-box space-y-4">
+            <h2 class="text-lg font-bold">{{ getPowerUpInfo(power).name }}</h2>
+            <p v-if="power === 'swap'">Choose two occupied squares to swap.</p>
+            <p v-else-if="power === 'slide' && slideSelection.length">Choose a neighboring square.</p>
+            <p v-else-if="power === 'teleport' && teleportSelection.length">Choose a destination.</p>
+            <p v-else-if="power === 'remove'">Pick a piece to remove.</p>
+            <p v-else>Pick one of your pieces.</p>
+            <div class="tile-board">
+              <button v-for="(cell, index) in cells" :key="index" class="game-cell"
+                      :class="{ 'has-piece': cell }" :aria-label="getCellAriaLabel(index, cell)"
+                      :disabled="!canTarget(power, index)" @click="targetPiece(power, index)"
+                      :aria-pressed="power === 'swap' ? swapSelection.includes(index) : null">
+                {{ getEmoji(cell) }}<span v-if="shieldedSquares[index]" aria-hidden="true">🛡️</span>
               </button>
             </div>
-
-            <div class="modal-action">
-              <form method="dialog">
-                <button class="btn" aria-label="Close Modal">Cancel</button>
-              </form>
-            </div>
+            <form method="dialog"><button class="btn">Cancel</button></form>
           </div>
-          <form method="dialog" class="modal-backdrop">
-            <button aria-label="Close Modal">close</button>
-          </form>
         </dialog>
-
-        <!-- Additional modals would continue here... -->
-        <!-- Teleport, Slide, Swap, About, Multiplayer, Remove modals -->
-        <!-- Full implementation includes all your existing modals with the same functionality -->
-
+        {% endraw %}
       </section>
         {% include related-tools.liquid %}
     </main>

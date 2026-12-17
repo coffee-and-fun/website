@@ -167,6 +167,14 @@
       }
     },
 
+    watch: {
+      editing: function (value) {
+        this.$nextTick(() => value ? this.$refs.watchEditor.showModal() : this.$refs.watchEditor.close());
+      },
+      showSettings: function (value) {
+        this.$nextTick(() => value ? this.$refs.watchSettings.showModal() : this.$refs.watchSettings.close());
+      }
+    },
     mounted: function () {
       this.applyTheme();
       this.loadReference();

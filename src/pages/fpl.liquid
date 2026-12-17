@@ -161,30 +161,35 @@
 
     <main tabindex="-1" id="main-content" class="fpl-wrap">
 
+        {% assign latest = fplPicks | last %}
         <section class="fpl-hero">
-            {%- if fplPicks.size > 0 -%}<p class="fpl-status">Live, updated every gameweek</p>{%- else -%}<p class="fpl-status">Coming soon</p>{%- endif -%}
-            <h1>An AI picks a Fantasy Premier League team, every gameweek</h1>
-            <p class="fpl-lede">
-                This page will show the squad an AI has chosen for the 2026/27 season: the starting
-                eleven in formation, the captain, the chip plan, and the reasoning behind every
-                decision. Published before each deadline, never after the results are in.
-            </p>
-            <p class="fpl-when">
-                First picks go live before the opening deadline, <strong>Friday 21 August 2026, 18:30 BST</strong>.
-                <span class="fpl-countdown" data-fpl-countdown="2026-08-21T17:30:00Z"></span>
-            </p>
+            <p class="fpl-status">2026/27 season</p>
+            <h1>AI picks for Fantasy Premier League</h1>
+            <p class="fpl-lede">See the starting eleven, the captain and the reasoning behind each pick.</p>
             <div class="fpl-cta">
                 <a class="fpl-btn" href="#join">Join the free league</a>
                 <a class="fpl-btn fpl-btn-ghost" href="/blog/ai-fantasy-premier-league-experiment/">Read how it works</a>
             </div>
         </section>
 
-        <section class="fpl-section">
-            <h2>What will be on this page</h2>
-            <p>
-                Once the season starts, this becomes the live view of the team. Four things, updated
-                every gameweek.
+        <section class="fpl-section fpl-latest" aria-label="Latest squad">
+            {%- if latest -%}
+            {%- assign week = latest -%}
+            {% include fpl-xi.liquid %}
+            <p class="fpl-team-foot"><a href="/fpl/gameweek-{{ latest.gameweek }}/">View gameweek {{ latest.gameweek }} picks {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a></p>
+            {%- if fplPicks.size > 1 -%}
+            <p class="fpl-team-foot">All gameweeks&nbsp;
+                {%- for w in fplPicks reversed -%}
+                <a href="/fpl/gameweek-{{ w.gameweek }}/">GW{{ w.gameweek }}</a>{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
             </p>
+            {%- endif -%}
+            {%- else -%}
+            <p>The first squad will appear here when it’s published.</p>
+            {%- endif -%}
+        </section>
+        <section class="fpl-section">
+            <h2>How to read the picks</h2>
             <ul class="fpl-grid">
                 <li class="fpl-panel">
                     <h3>The starting eleven</h3>
@@ -203,28 +208,6 @@
                     <p>Triple Captain, Bench Boost, Free Hit and Wildcard, called in advance and aimed at double gameweeks.</p>
                 </li>
             </ul>
-
-{%- assign latest = fplPicks | last -%}
-            {%- if latest -%}
-            {%- assign week = latest -%}
-            {% include fpl-xi.liquid %}
-            {%- if fplPicks.size > 1 -%}
-            <p class="fpl-team-foot">Earlier gameweeks: 
-                {%- for w in fplPicks reversed -%}
-                {%- unless forloop.first %} {% endunless -%}
-                <a href="/fpl/gameweek-{{ w.gameweek }}/">GW{{ w.gameweek }}</a>{% unless forloop.last %},{% endunless %}
-                {%- endfor -%}
-            </p>
-            {%- endif -%}
-            {%- else -%}
-            <div class="fpl-pitch" aria-hidden="true">
-                <div class="fpl-row"><span class="fpl-slot"></span></div>
-                <div class="fpl-row"><span class="fpl-slot"></span><span class="fpl-slot"></span><span class="fpl-slot"></span><span class="fpl-slot"></span></div>
-                <div class="fpl-row"><span class="fpl-slot"></span><span class="fpl-slot"></span><span class="fpl-slot"></span><span class="fpl-slot"></span></div>
-                <div class="fpl-row"><span class="fpl-slot"></span><span class="fpl-slot"></span></div>
-            </div>
-            <p class="fpl-pitch-note">An empty formation. The real eleven appears here from 21 August.</p>
-            {%- endif -%}
         </section>
 
         <section class="fpl-section">
