@@ -1,20 +1,30 @@
 {% pageCss "site-header" %}
-{% pageCss "journal" %}
+{% assign tool = toolInfo[page.url] %}
+{% unless tool %}{% pageCss "journal" %}{% endunless %}
 {% pageJs "site-header" %}
 {% assign cfTool = false %}
 {% for item in apps.tools %}{% if page.url == item.link %}{% assign cfTool = true %}{% endif %}{% endfor %}
 {% assign cfProducts = '/stillkeys/|/markdown-editor/|/immersive-reader/|/procrastinot/|/hide-spoilers-extension/|/instant-incognito/|/flash-cards/' | split: '|' %}
 {% assign cfProduct = false %}
 {% for path in cfProducts %}{% if page.url == path %}{% assign cfProduct = true %}{% endif %}{% endfor %}
-<header class="cf-header{% if cfTool or toolPage %} cf-header-tool{% endif %}" data-site-header>
+<header class="cf-header{% if tool %} tool-bar{% elsif cfTool or toolPage %} cf-header-tool{% endif %}" data-site-header{% if tool.tone %} data-tone="{{ tool.tone }}"{% endif %}>
   <a href="#{{ skipTarget | default: 'main-content' }}" class="cf-skip">Skip to main content</a>
   <div class="cf-header-inner">
     <a class="cf-brand" href="/" aria-label="Coffee &amp; Fun home">
       <img class="cf-logo-on-light" src="/assets/images/brand/coffee-and-fun-logo-dark.png" alt="" width="92" height="92" decoding="async">
       {%- if themeable %}<img class="cf-logo-on-dark" src="/assets/images/brand/coffee-and-fun-logo.png" alt="" width="92" height="92" loading="lazy" decoding="async">{% endif %}
     </a>
+    {% if tool.title %}<h1 id="tool-title">{{ tool.title | escape }}</h1>{% endif %}
     <div class="cf-header-end">
+      {% if tool %}
+        {% if tool.game %}
+          <a class="tool-back" href="/apps/#tools">All tools</a>
+        {% else %}
+          {% include tool-help.liquid %}
+        {% endif %}
+      {% else %}
       <div class="cf-desktop-navigation">{% include navigation.liquid %}</div>
+      {% endif %}
       {%- if themeable %}
       <button type="button" class="cf-theme-toggle" data-theme-toggle aria-pressed="false" hidden>
         <span class="cf-sr-only">Dark mode</span>
@@ -22,10 +32,12 @@
         <svg class="cf-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
       </button>
       {%- endif %}
+      {% unless tool %}
       <details class="cf-mobile-navigation">
         <summary>Menu <span aria-hidden="true">⌄</span></summary>
         <div class="cf-mobile-panel">{% include navigation.liquid %}</div>
       </details>
+      {% endunless %}
     </div>
   </div>
 </header>

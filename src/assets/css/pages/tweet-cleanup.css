@@ -77,24 +77,20 @@ h2.step-label {
 section.cf-step { margin-bottom: 2.25rem; }
 
 /* Step 1: what to remove */
-.target-grid { display: grid; gap: 0.7rem; }
+.target-grid { display: grid; }
 .target {
-    display: flex; gap: 0.75rem; align-items: flex-start;
-    padding: 0.9rem 1rem;
-    border: 1.5px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
+    display: flex; gap: .75rem; align-items: flex-start;
+    padding-block: .875rem;
+    border-bottom: 1px solid var(--cf-line);
     cursor: pointer;
 }
-@media (hover: hover) {
-    .target:hover { background: #faf5ee; }
-}
+.target:hover .t-name { text-decoration: underline; }
 .target:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .target input { margin-top: 0.2rem; width: 1.05rem; height: 1.05rem; flex: none; }
 .target .t-name { font-weight: 600; font-size: 0.95rem; display: block; }
 .target .t-desc { color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.2rem; line-height: 1.45; }
 /* Real selected state, driven by the Vue :data-on binding. */
-.target[data-on='true'] { border-color: var(--ink); background: #faf5ee; }
+.target[data-on='true'] .t-name { color: var(--cf-note); font-weight: 750; }
 
 /* Step 2: tuning */
 .tuning { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -118,6 +114,7 @@ section.cf-step { margin-bottom: 2.25rem; }
 
 /* Step 3: the warning that matters */
 .warn {
+    color: #4c271a;
     padding: 1rem;
     border: 1px solid var(--warn); border-radius: var(--radius);
     background: var(--warn-bg);
@@ -157,7 +154,7 @@ section.cf-step { margin-bottom: 2.25rem; }
 }
 .code-empty code, .hint code, .cf-steps code {
     font-family: var(--mono); font-size: 0.8em;
-    background: #f0e6da; border-radius: 4px; padding: 0.1em 0.35em;
+    color: #332219; background: #f0e6da; border-radius: 4px; padding: 0.1em 0.35em;
 }
 
 .copy-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
@@ -181,3 +178,5 @@ section.cf-step { margin-bottom: 2.25rem; }
     /* Keeps both actions at a 44px touch target on phones. */
     .btn-row > button { min-height: 44px; }
 }
+
+:root[data-scheme="dark"] .copy-note.good { color: #a2edb6; }

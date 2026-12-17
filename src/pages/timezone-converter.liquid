@@ -84,7 +84,6 @@
 
 <body data-tool="timezone-converter">
     {% include header.liquid %}
-    {% include tool-hero.liquid %}
 {% raw %}
 
     <!-- Shown only if the CDN scripts fail, the app stays v-cloak-hidden. -->
@@ -99,7 +98,7 @@
 
         <p class="your-line">
             It&rsquo;s <strong><time :datetime="myNow.toISO()">{{ fmtTime(myNow) }}</time> on {{ fmtWeekday(myNow) }}</strong> for you in {{ cityName(fromZone) }}.
-            <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="showFromPicker = !showFromPicker"
+            <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="showFromPicker = !showFromPicker"
                     :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
                 {{ showFromPicker ? 'Hide the time zone list' : 'Not ' + cityName(fromZone) + '?' }}
             </button>
@@ -114,7 +113,7 @@
             </select>
             <p class="hint">
                 Tip: with the list open, type a city name to jump to it.
-                <button v-if="fromZone !== detectedZone" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="fromZone = detectedZone">Use my detected time zone ({{ cityName(detectedZone) }})</button>
+                <button v-if="fromZone !== detectedZone" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fromZone = detectedZone">Use my detected time zone ({{ cityName(detectedZone) }})</button>
             </p>
         </div>
 
@@ -193,7 +192,7 @@
                 <p v-if="gapNote" class="gap-note">{{ gapNote }}</p>
 
                 <p class="plan-actions">
-                    <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="backToNow">Back to right now</button>
+                    <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="backToNow">Back to right now</button>
                 </p>
             </details>
         </section>

@@ -1,11 +1,5 @@
 /* Color Contrast Checker.
 
-   Laid out as a tool, not an article: a two column workbench (controls left,
-   results right), with the preview and the palette matrix as full width panels
-   underneath, and the reference material demoted to a narrow column at the
-   bottom. Panels are white on the cream page for an app feel; the brand look
-   stays in the chrome around it.
-
    Every class is cc- prefixed because the page loads the full Tailwind and
    daisyUI bundle: bare names like .btn, .input, .badge or .table belong to
    daisyUI and defining them here would restyle its components. Where a real
@@ -86,20 +80,8 @@
     .cc-app { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }
 
-.cc-panel {
-    min-width: 0;
-    background: var(--cc-panel);
-    border: 1px solid var(--cc-line);
-    border-radius: 18px;
-    padding: 1.5rem 1.6rem 1.7rem;
-    box-shadow: 0 1px 2px rgb(61 43 31 / 0.04), 0 14px 34px -24px rgb(61 43 31 / 0.18);
-}
-@media (max-width: 480px) {
-    .cc-wrap { padding-inline: .625rem; }
-    .cc-panel { padding: 1.125rem .875rem; }
-    .cc-label-row { flex-wrap: wrap; }
-}
-.cc-panel-full { margin-top: 1.5rem; }
+.cc-panel { min-width: 0; }
+.cc-panel-full { border-top: 1px solid var(--cc-line); margin-top: 1.75rem; padding-top: 1.75rem; }
 .cc-panel-title {
     font-size: 1.15rem;
     font-weight: 800;
@@ -122,7 +104,7 @@
 }
 .cc-prose {
     font-size: 1rem;
-    color: #44403c;
+    color: var(--cc-ink);
     line-height: 1.7;
     margin: 0 0 1.1rem;
     max-width: 65ch;
@@ -202,7 +184,7 @@
 #cc-text-pick::-moz-color-swatch, #cc-bg-pick::-moz-color-swatch, #cc-link-pick::-moz-color-swatch { border: none; border-radius: 7px; }
 #cc-text-pick:focus-visible, #cc-bg-pick:focus-visible, #cc-link-pick:focus-visible,
 .cc-hex:focus-visible {
-    outline: 2px solid var(--color-espresso);
+    outline: 2px solid var(--tool-action);
     outline-offset: 2px;
 }
 
@@ -226,10 +208,10 @@
 }
 @media (hover: hover) {
     .cc-eye:hover, .cc-swap:hover { background: #f6ece2; color: var(--color-espresso); }
-    .cc-preset:hover { border-color: var(--color-espresso); color: var(--color-espresso); background: var(--cc-panel); }
+    .cc-preset:hover { border-color: var(--color-espresso); color: var(--tool-action); background: var(--cc-panel); }
 }
 .cc-eye:focus-visible, .cc-swap:focus-visible, .cc-preset:focus-visible {
-    outline: 2px solid var(--color-espresso);
+    outline: 2px solid var(--tool-action);
     outline-offset: 2px;
 }
 
@@ -297,7 +279,7 @@
     color: var(--cc-ink);
 }
 .cc-share-url:focus-visible {
-    outline: 2px solid var(--color-espresso);
+    outline: 2px solid var(--tool-action);
     outline-offset: 2px;
 }
 .cc-btn-solid {
@@ -310,9 +292,6 @@
 
 /* ---- Results panel ---- */
 .cc-hero {
-    background: #ffffff;
-    border: 1px solid var(--cc-line);
-    border-radius: 12px;
     text-align: center;
     padding: 1.6rem 1rem 1.3rem;
 }
@@ -327,37 +306,31 @@
 }
 .cc-hero-sub { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--cc-muted); }
 
-.cc-cards {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    padding: 0;
-    margin: 1rem 0 0;
-}
-@media (min-width: 480px) { .cc-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .cc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .cc-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* The whole card wears the verdict: green fill on pass, red on fail, no
-   accent bar. Text on the tints was measured when the tints were chosen:
-   5.71:1 on the pass fill, 6.18:1 on the fail fill. */
+.cc-cards { list-style: none; padding: 0; margin: 1rem 0; }
 .cc-card {
-    border-radius: 12px;
-    padding: 1rem 0.7rem 0.9rem;
-    text-align: center;
-    background: var(--cc-pass-bg);
-    border: 1px solid var(--cc-pass-line);
+    display: grid;
+    grid-template-columns: 3rem 1fr auto auto;
+    align-items: center;
+    gap: .6rem;
+    padding-block: .625rem;
+    border-bottom: 1px solid var(--cc-line);
+}
+.cc-card-level { font-weight: 750; }
+.cc-card-kind, .cc-card-req { font-size: .875rem; }
+.cc-card-verdict {
+    font-size: .875rem;
+    font-weight: 700;
+    padding: .2rem .625rem;
+    border-radius: .5rem;
     color: var(--cc-pass-text);
+    background: var(--cc-pass-bg);
 }
-.cc-card[data-state='fail'] {
-    background: var(--cc-fail-bg);
-    border-color: var(--cc-fail-line);
-    color: var(--cc-fail-text);
+.cc-card[data-state="fail"] .cc-card-verdict { color: var(--cc-fail-text); background: var(--cc-fail-bg); }
+@media (max-width: 460px) {
+    .cc-card { grid-template-columns: 2.5rem 1fr auto; }
+    .cc-card-req { grid-column: 2; }
+    .cc-card-verdict { grid-column: 3; grid-row: 1 / 3; }
 }
-.cc-card-level { display: block; font-weight: 800; font-size: 1rem; letter-spacing: 0.04em; }
-.cc-card-kind { display: block; font-size: 0.78rem; margin-top: 0.1rem; }
-.cc-card-verdict { display: block; font-weight: 800; font-size: 1.05rem; margin-top: 0.35rem; }
-.cc-card-req { display: block; font-size: 0.74rem; margin-top: 0.2rem; opacity: 0.9; }
 
 .cc-links { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--cc-line); }
 .cc-linkstats { margin: 0; }
@@ -409,9 +382,9 @@
     cursor: pointer;
 }
 @media (hover: hover) {
-    .cc-fix:hover { border-color: var(--color-espresso); color: var(--color-espresso); background: var(--cc-panel); }
+    .cc-fix:hover { border-color: var(--color-espresso); color: var(--tool-action); background: var(--cc-panel); }
 }
-.cc-fix:focus-visible { outline: 2px solid var(--color-espresso); outline-offset: 2px; }
+.cc-fix:focus-visible { outline: 2px solid var(--tool-action); outline-offset: 2px; }
 .cc-fix-swatch {
     width: 26px;
     height: 26px;
@@ -454,14 +427,14 @@
 .cc-cvd-opt input:checked + span {
     background: var(--cc-ink);
     border-color: var(--cc-ink);
-    color: #fff;
+    color: var(--tool-field);
 }
 .cc-cvd-opt input:focus-visible + span {
-    outline: 2px solid var(--color-espresso);
+    outline: 2px solid var(--tool-action);
     outline-offset: 2px;
 }
 @media (hover: hover) {
-    .cc-cvd-opt input:not(:checked) + span:hover { border-color: var(--color-espresso); color: var(--color-espresso); background: var(--cc-panel); }
+    .cc-cvd-opt input:not(:checked) + span:hover { border-color: var(--color-espresso); color: var(--tool-action); background: var(--cc-panel); }
 }
 
 /* The filters apply to the samples only, never the size labels, so the page's
@@ -541,12 +514,12 @@
     border-color: var(--cc-line-strong);
     color: var(--cc-ink);
 }
-.cc-palette:focus-visible { outline: 2px solid var(--color-espresso); outline-offset: 2px; }
+.cc-palette:focus-visible { outline: 2px solid var(--tool-action); outline-offset: 2px; }
 
 /* A wide matrix scrolls inside its own container instead of pushing the page
    sideways, same rule as the prose tables. */
 .cc-matrix-scroll { overflow-x: auto; margin-top: 1.25rem; }
-.cc-matrix-scroll:focus-visible { outline: 2px solid var(--color-espresso); outline-offset: 2px; }
+.cc-matrix-scroll:focus-visible { outline: 2px solid var(--tool-action); outline-offset: 2px; }
 .cc-matrix-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -615,7 +588,7 @@
 @media (hover: hover) {
     .cc-cell:hover { box-shadow: inset 0 0 0 2px var(--cc-ink); }
 }
-.cc-cell:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-espresso); }
+body[data-tool] main .cc-cell:focus-visible { outline-offset: -4px; }
 .cc-cell-same {
     display: block;
     text-align: center;
@@ -679,7 +652,7 @@
     background: var(--cc-panel);
 }
 .cc-table thead th {
-    background: #f6ece2;
+    background: var(--tool-tint);
     color: var(--cc-ink);
     font-weight: 700;
     text-align: left;
@@ -688,7 +661,7 @@
 .cc-table tbody th {
     font-weight: 500;
     text-align: left;
-    color: #44403c;
+    color: var(--cc-ink);
 }
 .cc-table tbody th, .cc-table td {
     padding: 0.6rem 0.9rem;
@@ -698,7 +671,7 @@
 .cc-table td { font-family: var(--cc-mono); font-weight: 600; color: var(--cc-ink); white-space: nowrap; }
 
 .cc-formula {
-    background: #f5f5f4;
+    background: var(--tool-field);
     border: 1px solid #e7e5e4;
     border-radius: 0.5em;
     padding: 0.9rem 1.1rem;
@@ -708,7 +681,7 @@
 .cc-formula code {
     font-family: var(--cc-mono);
     font-size: 0.92rem;
-    color: #292524;
+    color: var(--cc-ink);
 }
 
 .cc-foot {

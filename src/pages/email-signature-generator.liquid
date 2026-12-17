@@ -91,7 +91,6 @@
   {% assign showMiddleBadgeWithText = true %}
   {% include header.liquid %}
 
-    {% include tool-hero.liquid %}
 
   <main tabindex="-1" v-cloak id="main-content" class="mx-auto max-w-7xl py-12 px-4 sm:px-6">
 
@@ -117,18 +116,18 @@
         <!-- Template picker -->
         <fieldset class="form-section">
           <legend class="section-title">Template</legend>
-          <div class="grid grid-cols-2 gap-3" role="group" aria-label="Choose a signature template">
+          <div class="grid" role="group" aria-label="Choose a signature template">
             <button v-for="template in templates"
                  :key="template.id"
                  type="button"
                  @click="selectTemplate(template)"
                  :aria-pressed="selectedTemplate && selectedTemplate.id === template.id ? 'true' : 'false'"
                  class="template-card">
-              <span class="block text-2xl mb-1.5" aria-hidden="true">{% raw %}{{ template.icon }}{% endraw %}</span>
-              <span class="block font-bold text-stone-900">{% raw %}{{ template.name }}{% endraw %}</span>
-              <span class="block text-xs text-stone-600 mt-0.5">{% raw %}{{ template.description }}{% endraw %}</span>
+              <span class="text-base" aria-hidden="true">{% raw %}{{ template.icon }}{% endraw %}</span>
+              <span class="font-semibold">{% raw %}{{ template.name }}{% endraw %}</span>
+              <span class="text-xs tool-muted">{% raw %}{{ template.description }}{% endraw %}</span>
               <span v-if="template.premium && !hasPremiumAccess"
-                    class="inline-block mt-2 px-2 py-0.5 bg-amber-100 text-espresso text-xs font-bold rounded-full">
+                    class="px-2 py-0.5 bg-amber-100 text-stone-900 text-xs font-bold rounded-full">
                 Premium<span class="sr-only">, requires upgrade</span>
               </span>
             </button>
@@ -137,10 +136,10 @@
 
         <!-- Premium banner -->
         <div v-if="!hasPremiumAccess" class="signature-upgrade">
-          <div class="flex flex-col sm:flex-row lg:flex-col items-center justify-between gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold mb-1">Unlock all six templates</h2>
-              <p>Corporate, Creative, Elegant and Tech templates plus custom colors, $5 once.</p>
+              <h2 class="font-bold mb-1">Unlock all six templates</h2>
+              <p class="text-sm">Includes custom colors. One payment.</p>
             </div>
             <button
               @click="initializeStripePayment"
@@ -339,7 +338,7 @@
         <div class="lg:sticky lg:top-6 space-y-5">
 
           <!-- Compose window -->
-          <div class="compose-window" role="region" aria-label="Live signature preview, shown inside a sample email">
+          <div class="compose-window tool-light-output" role="region" aria-label="Live signature preview, shown inside a sample email">
             <div class="compose-chrome" aria-hidden="true">
               <span class="compose-dot" style="background:#ff5f57;"></span>
               <span class="compose-dot" style="background:#febc2e;"></span>
@@ -366,7 +365,7 @@
           </div>
 
           <!-- Copy actions -->
-          <div class="form-section" style="background: white; border-radius: 1rem; padding: 1.25rem; border: 1.5px solid #e7e0d8;">
+          <div class="form-section">
             <div class="flex flex-wrap gap-2.5 items-center">
               <button
                 @click="copySignature"
@@ -386,7 +385,7 @@
           </div>
 
           <!-- Setup guide -->
-          <div style="background: white; border-radius: 1rem; padding: 1.25rem 1.5rem; border: 1.5px solid #e7e0d8;">
+          <div>
             <h2 class="text-sm font-bold text-caramel uppercase tracking-wide mb-3">Add it to your email app</h2>
             <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Email client instructions">
               <button v-for="client in setupClients" :key="client.id"
@@ -436,8 +435,8 @@
     </div>
 
     <!-- Mobile action bar -->
-    <div class="mobile-actionbar">
-      <span class="text-sm text-stone-600">{% raw %}{{ isSignatureValid ? 'Signature ready' : 'Add name + email' }}{% endraw %}</span>
+    <div v-if="isSignatureValid" class="mobile-actionbar">
+      <span class="text-sm text-stone-600">Signature ready</span>
       <button @click="copySignature" :disabled="!isSignatureValid" class="btn-brand btn-primary-brand">
         {% include tool-icon.liquid, glyph: 'copy' %}
         {% raw %}{{ copied ? 'Copied!' : 'Copy signature' }}{% endraw %}

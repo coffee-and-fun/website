@@ -121,41 +121,24 @@ fieldset.cases, fieldset.tidy-set { border: 0; padding: 0; margin: 0; }
 fieldset.cases legend, fieldset.tidy-set legend { padding: 0; }
 .chips {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-    gap: .5rem;
-}
-@media (max-width: 450px) {
-    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .chips .chip { padding-inline: .5rem; }
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: .25rem .75rem;
 }
 .chip {
-    min-width: 0; overflow-wrap: anywhere;
-    display: flex; flex-direction: column; gap: 1px;
-    border: 1px solid var(--line-strong);
-    border-radius: 11px;
-    background: var(--surface);
-    padding: 0.5rem 0.85rem;
+    display: flex;
+    gap: .55rem;
+    align-items: center;
+    min-height: 44px;
+    min-width: 0;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-/* Hover and selected live on different channels. They both used to flip
-   border-color to --ink, so while the pointer was anywhere in the grid you
-   could not tell which style was actually applied. */
-.chip:hover { border-color: var(--color-caramel); background: var(--surface); }
-/* .on is a Vue class mirror of :checked, the working path in browsers
-   without :has() support, harmless duplication everywhere else. */
-.chip.on {
-    background: var(--tool-tint);
-    border-color: var(--ink);
-    /* Inset ring, so selected reads as a 2px edge with no layout shift. */
-    box-shadow: inset 0 0 0 1px var(--ink);
+.cases .chip input {
+    accent-color: var(--tool-action);
+    cursor: pointer;
+    margin: 0;
 }
-.chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-@supports not selector(.x:has(a)) {
-    .chip:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-}
+.chip:hover .chip-name { text-decoration: underline; }
 .chip-name { font-weight: 600; font-size: 0.88rem; }
-.chip-eg { font-size: 0.74rem; color: #56473e; font-family: var(--mono); }
 
 /* Element-qualified, so it beats the shared fieldset reset above. */
 fieldset.tidy-set { margin-top: 1.5rem; }

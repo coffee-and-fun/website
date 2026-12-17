@@ -96,13 +96,12 @@
     {% assign showMiddleBadgeWithText = true %} 
     {% include header.liquid %}
 		
-		{% include tool-hero.liquid %}
         <main tabindex="-1" id="main-content" class="mx-auto max-w-4xl px-4 pb-12">
             {% assign labels = 'Coffee|Atmosphere|Service|Food|Seating|Value|Working here' | split: '|' %}
             {% assign keys = 'qualityOfCoffee|atmosphere|service|foodOfferings|seats|value|workability' | split: '|' %}
-            <ol class="grid gap-5" role="list">
+            <ol class="tool-rows" role="list">
                 {% for shop in collections.orderedCoffeeShops %}
-                <li class="rounded-3xl border border-stone-300 bg-white p-5 sm:p-7">
+                <li>
                     <div class="flex items-center gap-3">
                         <span class="text-lg" aria-hidden="true">#{{ forloop.index }}</span>
                         <h2 class="flex-1 text-xl font-bold">{{ shop.name | escape }}</h2>
@@ -112,13 +111,13 @@
                         <a class="inline-block py-2 underline" href="https://www.google.com/maps/search/?api=1&amp;query={{ shop.location | url_encode }}">{{ shop.location | escape }}</a>
                         <a class="inline-block py-2 font-bold underline" href="{{ shop.socialURL | escape }}">Visit {{ shop.name | escape }} {% include journal-arrow.liquid, arrowStyle: 'diagonal', arrowClass: 'cf-inline-arrow' %}</a>
                     </div>
-                    <details class="border-t border-stone-200">
-                        <summary class="cursor-pointer pt-4 pb-2 font-bold">How we rated {{ shop.name | escape }}</summary>
+                    <details class="mt-1">
+                        <summary class="cursor-pointer py-2 font-semibold">How we rated {{ shop.name | escape }}</summary>
                         <dl class="divide-y divide-stone-200">
                             {% for key in keys %}
                             {% assign category = shop.categories[key] %}
                             <div class="flex justify-between gap-4 py-3">
-                                <dt><strong>{{ labels[forloop.index0] }}</strong><span class="block text-sm text-stone-600">{{ category.description | escape }}</span></dt>
+                                <dt><strong>{{ labels[forloop.index0] }}</strong><span class="block text-sm tool-muted">{{ category.description | escape }}</span></dt>
                                 <dd class="shrink-0 font-bold">{{ category.rating }} / 5</dd>
                             </div>
                             {% endfor %}

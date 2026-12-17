@@ -129,7 +129,6 @@
 <body data-tool="accessible-palette-generator" class="bg-cream">
     {% include header.liquid %}
 
-    {% include tool-hero.liquid %}
 
     <main tabindex="-1" id="main-content">
 
@@ -150,11 +149,11 @@
             </defs>
         </svg>
 
-        <section class="px-4 pb-10 sm:px-6 sm:pb-14" data-apg>
+        <section class="px-4 sm:px-6" data-apg>
             <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
 
                 <!-- Controls -->
-                <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm lg:sticky lg:top-32">
+                <div class="tool-sidebar lg:sticky lg:top-6">
                     <h2 class="text-lg font-bold text-cocoa">Your colour</h2>
                     <div class="mt-3 flex items-center gap-3">
                         <label class="sr-only" for="apg-seed">Pick a colour</label>
@@ -212,7 +211,7 @@
 
                 <!-- Output -->
                 <div class="min-w-0 space-y-6">
-                    <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
+                    <div class="tool-output">
                         <h2 class="text-lg font-bold text-cocoa">Your scale</h2>
                         <p class="mt-1 text-sm text-[#5c4a3a]">Every step is solved to hit a target contrast against white. Select any swatch to copy its hex.</p>
                         <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" data-apg-ramp></div>
@@ -224,12 +223,12 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
+                    <div class="tool-output">
                         <h2 class="text-lg font-bold text-cocoa">What is safe for body text</h2>
                         <div class="mt-3 text-sm leading-relaxed" data-apg-summary></div>
                     </div>
 
-                    <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
+                    <div class="tool-output">
                         <h2 class="text-lg font-bold text-cocoa">Every pair</h2>
                         <p class="mt-1 text-sm text-[#5c4a3a]">Rows are the text colour, columns the background. Select a cell to open that pair in the contrast checker with this palette loaded.</p>
                         <p class="mt-2 text-sm text-stone-700" id="pair-help">Use the arrow keys to move between colors. Press Enter to check a pair.</p>
@@ -241,7 +240,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-[#ecdcc7] bg-[#fffcf7] p-6 shadow-sm">
+                    <div class="tool-output">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h2 class="text-lg font-bold text-cocoa">Copy the code</h2>
                             <div class="flex flex-wrap gap-2">
@@ -264,7 +263,8 @@
         </section>
 
         <!-- Reference -->
-        <section class="border-t border-[#ecdcc7] bg-[#fffcf7] px-6 py-16">
+        <details class="tool-reference px-4">
+            <summary>How the palette works</summary>
             <div class="mx-auto max-w-3xl">
                 <h2 class="text-3xl font-bold tracking-tight text-cocoa">How this works, and why it is backwards</h2>
                 <p class="mt-4 text-lg leading-relaxed text-[#4a3a2c]">
@@ -302,36 +302,25 @@
 
                 <h2 class="mt-14 text-3xl font-bold tracking-tight text-cocoa">Questions</h2>
                 <div class="mt-6 space-y-3">
-                    <details class="rounded-xl border border-[#ecdcc7] bg-cream p-5">
+                    <details class="border-t border-[#ecdcc7] py-4">
                         <summary class="cursor-pointer text-lg font-semibold text-cocoa">What makes a palette accessible?</summary>
                         <p class="mt-3 leading-relaxed text-[#4a3a2c]">Strictly, nothing does. A palette cannot pass or fail on its own, only a pairing can: 4.5:1 for normal text at AA, 3:1 for large text, 7:1 for normal text at AAA. That is why this tool gives you a ratio per step and a matrix for every combination rather than a badge on the palette.</p>
                     </details>
-                    <details class="rounded-xl border border-[#ecdcc7] bg-cream p-5">
+                    <details class="border-t border-[#ecdcc7] py-4">
                         <summary class="cursor-pointer text-lg font-semibold text-cocoa">Why did my exact brand hex not appear in the scale?</summary>
                         <p class="mt-3 leading-relaxed text-[#4a3a2c]">Your colour sets the hue and saturation, but every step has to move to the lightness that hits its target ratio. Your hex will usually sit nearest whichever step matches its own contrast. The scale is built around your hue rather than being a list that happens to contain it.</p>
                     </details>
-                    <details class="rounded-xl border border-[#ecdcc7] bg-cream p-5">
+                    <details class="border-t border-[#ecdcc7] py-4">
                         <summary class="cursor-pointer text-lg font-semibold text-cocoa">Does passing contrast mean colour blind safe?</summary>
                         <p class="mt-3 leading-relaxed text-[#4a3a2c]">No, and the two are often confused. Contrast is a luminance measurement, so a red and a green can pass AA and still look the same to a large number of people. Check with the simulation, and make sure colour is never the only signal.</p>
                     </details>
-                    <details class="rounded-xl border border-[#ecdcc7] bg-cream p-5">
+                    <details class="border-t border-[#ecdcc7] py-4">
                         <summary class="cursor-pointer text-lg font-semibold text-cocoa">Is anything uploaded?</summary>
                         <p class="mt-3 leading-relaxed text-[#4a3a2c]">No. Every calculation happens in your browser. Nothing is sent anywhere, logged or stored.</p>
                     </details>
                 </div>
-
-                <div class="mt-14 rounded-2xl border border-[#ecdcc7] bg-cream p-6">
-                    <p class="text-sm leading-relaxed text-[#4a3a2c]">
-                        Checking a specific pair instead? Use the
-                        <a class="font-semibold text-espresso underline underline-offset-2" href="/contrast-checker/">colour contrast checker</a>.
-                        Testing type rather than colour? Try the
-                        <a class="font-semibold text-espresso underline underline-offset-2" href="/dyslexia-font-tester/">dyslexia font tester</a>,
-                        or see all our <a class="font-semibold text-espresso underline underline-offset-2" href="/apps/">free tools</a>.
-                    </p>
-                </div>
             </div>
-        </section>
-
+        </details>
     </main>
 
 

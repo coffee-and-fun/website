@@ -1,0 +1,182 @@
+/* The app uses one continuous canvas. Reserve surfaces for controls and output. */
+body[data-tool] {
+    --tool-ink: #332219;
+    --tool-muted: #665449;
+    --tool-tint: #f7e3de;
+    --tool-field: #fff;
+    --tool-action: #653d27;
+    --tool-action-text: #fffaf5;
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cf-paper-soft);
+    color: var(--tool-ink);
+}
+body:has(.tool-bar[data-tone="mint"]) { --tool-tint: #e3ebdf; }
+body:has(.tool-bar[data-tone="butter"]) { --tool-tint: #f6e7c9; }
+body:has(.tool-bar[data-tone="lilac"]) { --tool-tint: #e9e0f6; }
+body:has(.tool-bar[data-tone="blue"]) { --tool-tint: #e0edf1; }
+body[data-tool] > main, body[data-tool] .watch-panel {
+    width: min(100%, 80rem);
+    min-height: 0;
+    min-width: 0;
+    flex: none;
+    margin: 0 auto;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    color: var(--tool-ink);
+}
+body[data-tool] .tool-guide, body[data-tool] .tool-reference {
+    max-width: 48rem;
+    margin: 1.5rem auto 0;
+    padding: .25rem 0;
+    border-top: 1px solid var(--cf-line);
+}
+body[data-tool] .tool-reference > summary {
+    font-weight: 650;
+    cursor: pointer;
+    padding: .9rem 0;
+}
+body[data-tool] main .tool-icon { flex: none; height: 1.25em; width: 1.25em; }
+body[data-tool] main .tool-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    height: auto;
+    gap: .6rem;
+    padding: .7rem 1.1rem;
+    background: var(--tool-action);
+    color: var(--tool-action-text);
+    border: 2px solid var(--tool-action);
+    border-radius: .8rem;
+    font: 700 .96rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    box-shadow: none;
+    cursor: pointer;
+    text-shadow: none;
+}
+body[data-tool] main .tool-action[hidden] { display: none; }
+body[data-tool] main .tool-action-outline { background: transparent; color: var(--tool-action); }
+@media (hover: hover) {
+    body[data-tool] main .tool-action:hover:not(:disabled) { background: #4c2c1b; color: white; }
+}
+body[data-tool] main :is(.step-label:not(.sr-only), .cc-step-label) {
+    margin: 0 0 .7rem;
+    font: 700 1.125rem/1.4 system-ui, sans-serif;
+    color: var(--tool-ink);
+    letter-spacing: -.015em;
+    text-transform: none;
+}
+body[data-tool] main .drop {
+    border-radius: .75rem;
+    border: 2px dashed #896956;
+    padding: 2rem 1rem;
+    background: var(--tool-field);
+    transition: background .15s;
+}
+body[data-tool] main .drop:is(:hover, .drag, :focus-within) { background: var(--tool-tint); }
+body[data-tool] main .drop .main { font-size: 1.125rem; color: var(--tool-ink); }
+body[data-tool] main .drop .sub { font-size: .9375rem; color: var(--tool-muted); }
+body[data-tool] main .drop .ico { color: #8d4537; display: grid; justify-items: center; margin-inline: auto; }
+body[data-tool] main :is(input.field, textarea.field, textarea.msg, .cc-hex) { background-color: var(--tool-field); border-radius: .8rem; }
+body[data-tool] main .cf-step { margin-bottom: 1.5rem; }
+
+body[data-tool] main .cf-step:last-child { margin-bottom: 0; }
+body[data-tool] main .cf-step > .tool-action { width: 100%; }
+
+/* The watch list has an independent theme preference in its settings. */
+body[data-tool="craigslist-feed-builder"] #app { background: var(--cf-paper-soft); }
+body[data-tool="craigslist-feed-builder"] #app[data-theme="dark"] { background: #191310; }
+body[data-tool="craigslist-feed-builder"] #app[data-theme="light"] {
+    --tool-ink: #332219;
+    --tool-action: #653d27;
+    --tool-action-text: #fffaf5;
+    background: #fffcf7;
+    color-scheme: light;
+}
+.watch-panel .watch-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+.watch-panel .watch-actions > button { flex: 1 1 auto; }
+body[data-tool] [data-theme="dark"] .watch-panel .tool-action:hover { background: #f6e7c9; color: #432b1e; }
+body[data-tool] [data-theme="dark"] .watch-panel {
+    background: transparent;
+    color: #fff4ea;
+    color-scheme: dark;
+}
+body[data-tool] [data-theme="dark"] .watch-panel .tool-action {
+    background: #fff4ea;
+    color: #432b1e;
+    border-color: #fff4ea;
+}
+body[data-tool] [data-theme="dark"] .watch-panel .tool-action-outline {
+    background: transparent;
+    color: #fff4ea;
+}
+body[data-tool] [data-theme="dark"] .watch-panel :focus-visible {
+    outline-color: white;
+    box-shadow: 0 0 0 3px #271b16, 0 0 0 7px #271b16;
+}
+
+@media print {
+    body[data-tool] > main { padding: 0; margin: 0; width: 100%; }
+}
+
+.tool-muted { color: var(--tool-muted); }
+.tool-rows > * { padding-block: 1.25rem; }
+.tool-rows > * + *, .tool-output + .tool-output { border-top: 1px solid var(--cf-line); }
+.tool-output + .tool-output { padding-top: 1.5rem; }
+@media (min-width: 1024px) {
+    .tool-sidebar { padding-right: 1.5rem; border-right: 1px solid var(--cf-line); }
+}
+body[data-tool]:not([data-tool="word-clock"]) > main:is(.rep-wrap, .cc-wrap, .ct-app, .wrap) { padding-inline: clamp(1.125rem, 3vw, 2rem); }
+body[data-tool] main .cf-step:first-child > .step-label:has(+ label.drop) { margin-bottom: .85rem; }
+
+:root[data-scheme="dark"] body[data-tool] {
+    --tool-ink: #fff4e9;
+    --tool-muted: #d5c3b5;
+    --tool-tint: #47352c;
+    --tool-field: #2b211c;
+    --tool-action: #ffbfab;
+    --tool-action-text: #312016;
+    --surface: var(--tool-field);
+    --bg: var(--cf-paper-soft);
+    --ink: var(--tool-ink);
+    --muted: var(--tool-muted);
+    --faint: #c7b5a7;
+    --line: var(--cf-line);
+    --line-strong: #a38776;
+    --strip: var(--tool-tint);
+    --warn: #ffbcb1;
+    --cc-surface: var(--tool-field);
+    --cc-panel: var(--tool-field);
+    --cc-line: var(--cf-line);
+    --cc-line-strong: var(--line-strong);
+    --cc-muted: var(--tool-muted);
+    --cc-ink: var(--tool-ink);
+}
+:root[data-scheme="dark"] body[data-tool] main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+:root[data-scheme="dark"] body[data-tool] main label:has(input.sr-only:focus-visible) {
+    outline-color: var(--tool-ring, #ffcaaf);
+    box-shadow: 0 0 0 3px var(--tool-ring-gap, #271b16), 0 0 0 7px var(--tool-ring-gap, #271b16);
+}
+
+:root[data-scheme="dark"] body[data-tool] main .drop .ico { color: var(--tool-action); }
+:root[data-scheme="dark"] body[data-tool] main :is(.btn-link, .btn-ghost):enabled { color: var(--tool-action); }
+:root[data-scheme="dark"] body[data-tool] main .btn-outline:not(.btn-active, .tool-action, :hover) {
+    color: var(--tool-ink);
+    border-color: var(--line-strong);
+}
+:root[data-scheme="dark"] :is(.tool-sidebar, .tool-output, .tool-reference) :is(.text-cocoa, .text-caramel, .text-espresso, .text-stone-700, [class*="text-[#"]):not(.btn, [class*="bg-[#"]),
+:root[data-scheme="dark"] .dft-sample { color: var(--tool-ink); }
+:root[data-scheme="dark"] .tool-sidebar :is(.input, textarea, select, .bg-white, .bg-cream) {
+    background-color: var(--tool-field);
+    color: var(--tool-ink);
+}
+:root[data-scheme="dark"] body[data-tool] main .tool-sidebar input[type="range"] { accent-color: var(--tool-action); }
+
+/* Keep the ring legible on light output such as a sample email in dark mode. */
+.tool-light-output > * {
+    --tool-ring: #37251d;
+    --tool-ring-gap: white;
+    color-scheme: light;
+}

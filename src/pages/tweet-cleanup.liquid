@@ -81,12 +81,12 @@
 <body data-tool="tweet-cleanup">
 
     {% include header.liquid %}
-    {% include tool-hero.liquid %}
 {% raw %}
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
             <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
+            <p class="mb-4">Build a script to run yourself on X. Deletions are permanent.</p>
             <section class="cf-step" aria-labelledby="what-heading">
                 <h2 class="step-label" id="what-heading">1. What should it remove?</h2>
                 <div class="target-grid">
@@ -115,8 +115,8 @@
                 <p v-if="nothingSelected" class="copy-note bad">Pick at least one thing to remove.</p>
             </section>
 
-            <section class="cf-step" aria-labelledby="tune-heading">
-                <h2 class="step-label" id="tune-heading">2. Tune it (optional)</h2>
+            <details class="tool-reference cf-step">
+                <summary>Advanced settings</summary>
                 <div class="tuning">
                     <div>
                         <label for="cycles">Passes</label>
@@ -140,10 +140,10 @@
                     taking somewhere near <strong>{{ estimate.minutes }}</strong> minutes.
                     X decides the real limits, so treat this as a ballpark.
                 </p>
-            </section>
+             </details>
 
             <section class="cf-step" aria-labelledby="warn-heading">
-                <h2 class="step-label" id="warn-heading">3. Read this before you run it</h2>
+                <h2 class="step-label" id="warn-heading">2. Read this before you run it</h2>
                 <div class="warn">
                     <strong>Deleting is permanent.</strong>
                     There is no undo and no bin to recover from. Download your X archive first if there is
@@ -153,7 +153,7 @@
             </section>
 
             <section class="cf-step" aria-labelledby="steps-heading">
-                <h2 class="step-label" id="steps-heading">4. Run it</h2>
+                <h2 class="step-label" id="steps-heading">3. Run it</h2>
                 <ol class="cf-steps">
                     <li>Open <strong>x.com</strong> on a computer and go to your own profile. For likes, open your <strong>Likes</strong> tab.</li>
                     <li>Open the console: <kbd>F12</kbd>, or <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>J</kbd> on a Mac, then pick the <strong>Console</strong> tab.</li>
@@ -164,7 +164,7 @@
             </section>
 
             <section class="cf-step" aria-labelledby="script-heading">
-                <h2 class="step-label" id="script-heading">5. Your script</h2>
+                <h2 class="step-label" id="script-heading">4. Your script</h2>
                 <template v-if="!nothingSelected">
                     <div class="btn-row">
                         <button type="button" class="btn tool-action" @click="copyScript">{% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %} Copy the script</button>
@@ -183,7 +183,6 @@
             <span>This page only assembles text. It never touches your account, asks for a password, or sends anything anywhere. You run the script yourself, in your own browser, on your own profile.</span>
         </p>
 
-        <p class="foot">A free tool by Coffee &amp; Fun · Works offline once loaded · No sign-up</p>
 {% endraw %}
     </main>
 

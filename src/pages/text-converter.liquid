@@ -87,7 +87,6 @@
 
     {% assign showMiddleBadgeWithText = true %}
     {% include header.liquid %}
-    {% include tool-hero.liquid %}
 {% raw %}
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
@@ -104,9 +103,9 @@
             <div class="io-row">
                 <span class="counter" id="tc-stats">{{ statsLine }}</span>
                 <span>
-                    <button v-if="!inputText && !undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="fillExample">Try an example</button>
-                    <button v-else-if="undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="undoClear">Undo clear</button>
-                    <button v-else type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="clearText">Clear</button>
+                    <button v-if="!inputText && !undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fillExample">Try an example</button>
+                    <button v-else-if="undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="undoClear">Undo clear</button>
+                    <button v-else type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="clearText">Clear</button>
                 </span>
             </div>
         </section>
@@ -117,12 +116,11 @@
                 <legend><h2 class="step-label" id="h-style">2. Pick a style</h2></legend>
                 <div class="chips">
                     <label class="chip" v-for="c in cases" :key="c.key"
-                           :class="[{ on: caseChoice === c.key }, c.desc ? 'tooltip tooltip-top' : '']"
+                           :class="{ tooltip: c.desc, 'tooltip-top': c.desc }"
                            :data-tip="c.desc" style="--tt-bg: var(--color-cocoa)">
-                        <input type="radio" class="sr-only" name="case" :value="c.key" v-model="caseChoice"
+                        <input type="radio" name="case" :value="c.key" v-model="caseChoice"
                                :aria-describedby="c.desc ? 'desc-' + c.key : null" @change="announce(c.name + ' selected.')" />
                         <span class="chip-name">{{ c.name }}</span>
-                        <span class="chip-eg" aria-hidden="true">{{ c.eg }}</span>
                         <!-- aria-hidden, but still the aria-describedby target. A node
                              referenced directly by aria-describedby stays in the
                              description; aria-hidden only removes it from the label's
