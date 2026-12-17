@@ -1,5 +1,6 @@
+{%- assign themeable = true -%}
 <!DOCTYPE html>
-<html class="scroll-smooth antialiased special-red" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -85,6 +86,7 @@
 
 		{% include schema-org.liquid %}
 
+    {% include main-page-head.liquid %}
     {% bundledCss %}
 
 
@@ -92,31 +94,33 @@
 
     {% pageCss "stop-wasting" %}
 	</head>
-	
-	<body>
-{% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
-
-		<main tabindex="-1" id="main-content" class="relative isolate min-h-full special-red">
-			<div class="mx-auto max-w-4xl px-6 py-32 text-center sm:py-40 lg:px-8">
-				<img
-					class="mx-auto block"
-					height="128"
-					width="128"
-					src="/assets/images/apps/procrastinot.png"
-					alt="ProcrastiNOT app icon, a head with a spiral inside"
-				/>
-				<h1 id="blockMessage" class="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-					Blocked! But don't worry, I'm sure cat videos are overrated anyway.
-				</h1>
-				<p class="mt-4 font-semibold sm:mt-6 badge badge-lg badge-outline">
-					You paid for this app after all.
-				</p>
-			</div>
-		</main>
-
-    {% pageJs "stop-wasting" %}
-	{% include footer.liquid %}
+<body class="cf-home-page cf-block-page">
+  {% include header.liquid %}
+  <main id="main-content" tabindex="-1">
+    <div class="home-hero">
+      <div class="home-wrap home-hero-inner">
+        {% include journal-doodles.liquid, journalStyle: 'home' %}
+        <a class="block-app" href="/procrastinot/"><img src="/assets/images/apps/procrastinot-clear.png" alt="" width="44" height="44">ProcrastiNOT</a>
+        <h1><span>Time to focus.</span></h1>
+        <p class="home-intro">ProcrastiNOT blocked this site because it’s on your block list.</p>
+      </div>
+    </div>
+    {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+    <div class="home-wrap block-break">
+      <div class="home-tile home-tile-story">
+        {% include journal-mark.liquid, drawing: 'timer' %}
+        <div>
+          <h2>One small step.</h2>
+          <p id="blockMessage">Pick one thing you can finish in five minutes. Start there.</p>
+        </div>
+      </div>
+      <div class="home-actions">
+        <a class="home-button" href="/focus-timer/">Open the focus timer {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+        <a class="page-link" href="/support/">Need help? {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+      </div>
+    </div>
+  </main>
+  {% pageJs "stop-wasting" %}
+  {% include footer.liquid %}
 </body>
 </html>
