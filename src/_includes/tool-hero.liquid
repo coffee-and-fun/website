@@ -12,8 +12,6 @@
 
   Sits on the cream page background rather than carrying its own, so the doodles
   read as part of the page the way they do on the homepage and in the footer.
-  Every page using this already includes sketch-styles.liquid, which is what
-  positions .sketch-note and hides the doodles below 640px.
 
   The type is styled here rather than with Tailwind utilities on purpose.
   Tailwind v4 emits utilities inside @layer utilities, and unlayered CSS beats
@@ -28,9 +26,7 @@
   stone-600 subtitle 7.08:1. The eyebrow is coral-deep rather than stock coral
   because coral is only 2.78:1 here and it is small text.
 
-  Doodles are decorative and deliberately generic, since this same header runs
-  across every tool. They are aria-hidden both here and again from the script in
-  sketch-styles.liquid, so they stay out of the accessibility tree without JS.
+  The drawings use the wide margins. Keep them clear of tool titles and subtitles.
 {%- endcomment -%}
 {%- assign hero = toolHero[page.url] -%}
 {%- if hero -%}
@@ -76,27 +72,24 @@
     @media (min-width: 1024px) {
         .tool-hero .tool-hero__title { font-size: 3.75rem; }
     }
+    .tool-hero-sketches { display: none; }
+    @media (min-width: 1100px) {
+        .tool-hero-sketches { display: block; color: var(--cf-pen); pointer-events: none; }
+        .tool-hero-sketches svg { position: absolute; height: auto; }
+        .tool-hero-maker { width: 126px; left: -140px; bottom: 2%; transform: rotate(-8deg); }
+        .tool-hero-plane { width: 136px; right: -135px; bottom: -18px; transform: rotate(-10deg); }
+        .tool-hero-stars { width: 42px; left: -62px; top: -24px; }
+        .tool-hero-heart { width: 34px; right: -30px; top: -22px; transform: rotate(10deg); }
+    }
 </style>
 <section class="tool-hero">
     <div class="tool-hero__inner">
 
-        <!-- Sketch: coffee cup, top left -->
-        <div class="sketch-note sketch-float-slow" aria-hidden="true" style="top: -6px; left: 1%; --sketch-rotate: -10deg; transform: rotate(-10deg);">
-            <svg width="28" height="32" viewBox="0 0 28 32">
-                <path d="M4 10 L4 26 C4 28 6 30 10 30 L18 30 C22 30 24 28 24 26 L24 10" class="sketch-arrow" style="opacity: 0.35;"/>
-                <path d="M24 14 C28 14, 28 22, 24 22" class="sketch-arrow" style="opacity: 0.35;"/>
-                <path d="M9 6 C9 2, 11 0, 11 0" class="sketch-arrow" style="opacity: 0.2;"/>
-                <path d="M15 4 C15 0, 17 -2, 17 -2" class="sketch-arrow" style="opacity: 0.2;"/>
-            </svg>
-        </div>
-
-        <!-- Sketch: sparkles, top right -->
-        <div class="sketch-note" aria-hidden="true" style="top: -2px; right: 2%; transform: rotate(8deg);">
-            <svg width="42" height="40" viewBox="0 0 42 40">
-                <path d="M14 2 L14 18 M6 10 L22 10" class="sketch-sparkle"/>
-                <path d="M31 16 L31 28 M25 22 L37 22" class="sketch-sparkle" style="opacity: 0.28;"/>
-                <circle cx="9" cy="30" r="1.8" class="sketch-dots"/>
-            </svg>
+        <div class="tool-hero-sketches" aria-hidden="true">
+            {% include journal-mark.liquid, drawing: 'maker', markClass: 'tool-hero-maker' %}
+            {% include journal-mark.liquid, drawing: 'paper-plane', markClass: 'tool-hero-plane' %}
+            {% include journal-mark.liquid, drawing: 'stars', markClass: 'tool-hero-stars' %}
+            {% include journal-mark.liquid, drawing: 'love', markClass: 'tool-hero-heart' %}
         </div>
 
         {%- if hero.eyebrow %}
@@ -108,22 +101,6 @@
         {%- if heroSub %}
         <p class="tool-hero__sub">{{ heroSub }}</p>
         {%- endif %}
-
-        <!-- Sketch: swirl, bottom left -->
-        <div class="sketch-note sketch-float" aria-hidden="true" style="bottom: -10px; left: 2%; --sketch-rotate: -4deg;">
-            <svg width="34" height="26" viewBox="0 0 34 26">
-                <path d="M2 20 C2 10, 12 4, 20 8 C26 11, 25 20, 19 20 C14 20, 13 13, 18 12 C23 11, 28 15, 30 20" class="sketch-swirl"/>
-            </svg>
-        </div>
-
-        <!-- Sketch: dots and zigzag, bottom right -->
-        <div class="sketch-note" aria-hidden="true" style="bottom: -14px; right: 1%; transform: rotate(-6deg);">
-            <svg width="46" height="28" viewBox="0 0 46 28">
-                <path d="M2 20 L9 11 L16 20 L23 11 L30 20" class="sketch-zigzag"/>
-                <circle cx="37" cy="12" r="2" class="sketch-dots"/>
-                <circle cx="43" cy="19" r="1.5" class="sketch-dots" style="opacity: 0.2;"/>
-            </svg>
-        </div>
 
     </div>
 </section>

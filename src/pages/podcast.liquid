@@ -13,7 +13,7 @@
           {% if podcast.show.tagline != blank %}<p class="pc-tagline">{{ podcast.show.tagline | escape }}</p>{% endif %}
           {% if podcast.show.cadence != blank %}<p class="home-announcement pc-cadence"><span aria-hidden="true">●</span> {{ podcast.show.cadence | escape }}</p>{% endif %}
           {% include podcast/platforms.liquid %}
-          {% if podcast.latest %}<a class="pc-latest-link" href="#latest">Start with the latest episode <span aria-hidden="true">↓</span></a>{% endif %}
+          {% if podcast.latest %}<a class="pc-latest-link" href="#latest">Start with the latest episode <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'down', arrowClass: 'cf-inline-arrow' %}</span></a>{% endif %}
         </div>
       </div>
     </section>
@@ -21,7 +21,7 @@
       {% if podcast.latest %}
       {% assign episode = podcast.latest %}
       <section class="pc-section" id="latest" aria-labelledby="latest-title">
-        <div class="pc-section-heading"><div><p class="pc-eyebrow">freshly brewed</p><h2 id="latest-title">the latest episode</h2></div><a class="pc-text-link" href="{{ episode.path }}">Full show notes <span aria-hidden="true">↗</span></a></div>
+        <div class="pc-section-heading"><div><p class="pc-eyebrow">freshly brewed</p><h2 id="latest-title">the latest episode</h2></div><a class="pc-text-link" href="{{ episode.path }}">Full show notes <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a></div>
         <article class="pc-feature">
           <div class="pc-feature-intro">
             {% include podcast/metadata.liquid %}
@@ -42,7 +42,7 @@
         <div class="pc-episode-grid">{% for episode in podcast.published %}{% include podcast/card.liquid %}{% endfor %}</div>
         <p class="pc-empty" data-no-results hidden>No episodes in this segment yet. Try another filter.</p>
         {% else %}
-        <div class="pc-empty"><p>Episode notes will appear here as they’re added.</p>{% if podcast.show.platforms.youtube != blank %}<a class="pc-text-link" href="{{ podcast.show.platforms.youtube | escape }}">Find our conversations on YouTube <span aria-hidden="true">↗</span></a>{% endif %}</div>
+        <div class="pc-empty"><p>Episode notes will appear here as they’re added.</p>{% if podcast.show.platforms.youtube != blank %}<a class="pc-text-link" href="{{ podcast.show.platforms.youtube | escape }}">Find our conversations on YouTube <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a>{% endif %}</div>
         {% endif %}
       </section>
       {% if podcast.upcoming.size > 0 %}
@@ -64,7 +64,7 @@
       </section>
       {% endif %}
       <section class="pc-section pc-invite" aria-labelledby="invite-title">
-        <p class="pc-eyebrow">there’s always room for one more idea</p><h2 id="invite-title">what should we try?</h2><p>A coffee you love, a gadget you’re curious about, or a question for the team. We’re all ears.</p><a class="home-button home-button-outline" href="/support/">Suggest a coffee or topic <span aria-hidden="true">↗</span></a><p class="pc-signoff">thanks for listening <span aria-hidden="true">♡</span></p>
+        <p class="pc-eyebrow">there’s always room for one more idea</p><h2 id="invite-title">what should we try?</h2><p>A coffee you love, a gadget you’re curious about, or a question for the team. We’re all ears.</p><a class="home-button home-button-outline" href="/support/">Suggest a coffee or topic <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a><p class="pc-signoff">thanks for listening <span aria-hidden="true">♡</span></p>
       </section>
     </div>
   </main>

@@ -82,7 +82,8 @@ test('planned entries stay previews with no invented release, player or feed but
 	assert.equal($('#coming-up .pc-episode-card').length, 3);
 	assert.equal($('#latest, audio, iframe, .pc-video, [data-copy-rss]').length, 0);
 	assert.equal($('.pc-platforms a').length, 2);
-	assert.equal($('.pc-platforms a').first().text().trim(), 'YouTube ↗');
+	assert.equal($('.pc-platforms a').first().text().trim(), 'YouTube');
+	assert.equal($('.pc-platforms a svg.cf-inline-arrow[aria-hidden="true"] path').length, 2);
 	assert.equal($('main').text().includes('every other week'), false);
 	assert.equal($('main').text().includes('Video coming soon'), false);
 	assert.equal(JSON.parse($('script[type="application/ld+json"]').text())['@graph'].length, 1);

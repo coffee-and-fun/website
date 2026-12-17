@@ -9,18 +9,45 @@
 	position: absolute;
 	display: block;
 }
+.cf-corner-start,
+.cf-corner-end {
+	position: absolute;
+	width: min(15%, 66px);
+	height: auto;
+	pointer-events: none;
+}
+.cf-corner-start {
+	top: 10%;
+	left: 5%;
+	transform: rotate(-10deg);
+}
+.cf-corner-end {
+	bottom: 10%;
+	right: 5%;
+	transform: rotate(10deg);
+}
+.cf-inline-arrow {
+	display: inline-block;
+	width: 1.1em;
+	height: 1.1em;
+	vertical-align: -0.17em;
+	flex-shrink: 0;
+}
+.cf-author-arrow {
+	width: 44px;
+	height: 38px;
+}
 .cf-journal-lead {
 	width: 150px;
 	height: 115px;
 }
-/* Ink follows the paper. The pastel cards stay light in both themes. */
-.cf-journal-ink {
-	color: var(--home-ink, #211a16);
-	stroke: currentColor;
+/* Pastel cards use two inks. In the margins the entire sketch follows the page colour. */
+:is(.home-tile-art, .ab-count, .bl-more-art, .rr-card-art, .os-note-art, .ca-tool-art) .cf-journal-lead {
+	color: var(--home-tile-ink, #2b1d15);
+	--sketch-accent: #a65b47;
 }
-.ab-count .cf-journal-ink,
-.bl-more-art .cf-journal-ink {
-	color: var(--home-tile-ink);
+.cf-journal-accent {
+	color: var(--sketch-accent, inherit);
 }
 .cf-journal-stars {
 	width: 44px;
@@ -99,9 +126,6 @@
 .cf-journal-footer .cf-journal-stars {
 	left: 30px;
 	top: 58px;
-}
-.cf-journal-footer .cf-journal-heart {
-	display: none;
 }
 .cf-journal-product .cf-journal-lead {
 	width: 108px;

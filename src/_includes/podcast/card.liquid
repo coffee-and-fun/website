@@ -7,9 +7,9 @@
     {% include podcast/tags.liquid %}
     {% if episode.status == 'published' %}
     <div class="pc-card-actions">
-      {% if episode.watchUrl != blank %}<a href="{{ episode.watchUrl }}" aria-label="Watch {{ episode.title | escape }}">Watch <span aria-hidden="true">↗</span></a>{% endif %}
-      {% if episode.audioUrl != blank %}<a href="{{ episode.path }}#audio" aria-label="Listen to {{ episode.title | escape }}">Listen <span aria-hidden="true">↗</span></a>{% endif %}
-      <a href="{{ episode.path }}" aria-label="Show notes for {{ episode.title | escape }}">Show notes <span aria-hidden="true">↗</span></a>
+      {% if episode.watchUrl != blank %}<a href="{{ episode.watchUrl }}" aria-label="Watch {{ episode.title | escape }}">Watch <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a>{% endif %}
+      {% if episode.audioUrl != blank %}<a href="{{ episode.path }}#audio" aria-label="Listen to {{ episode.title | escape }}">Listen <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a>{% endif %}
+      <a href="{{ episode.path }}" aria-label="Show notes for {{ episode.title | escape }}">Show notes <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a>
     </div>
     {% elsif episode.notes.size > 0 %}
     <details class="pc-preview"><summary>Episode preview<span class="cf-sr-only">: {{ episode.title | escape }}</span></summary><ul>{% for note in episode.notes %}<li>{{ note | escape }}</li>{% endfor %}</ul></details>

@@ -1,35 +1,38 @@
-{%- case arrowStyle -%}
-  {%- when 'margin' -%}
-    <svg viewBox="0 0 100 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M88 4C81 30 49 46 9 49M24 34L9 49L29 57"/>
-    </svg>
-  {%- when 'loop' -%}
-    <svg viewBox="0 0 64 70" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M8 7C36 0 56 21 43 32C29 44 13 30 24 24C36 16 56 36 41 63M30 49L41 63L56 52"/>
-    </svg>
-  {%- when 'across' -%}
-    <svg viewBox="0 0 210 160" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 124C49 67 128 34 119 91C111 144 64 84 118 57Q145 44 191 47M157 25L191 47L158 69"/>
-    </svg>
-  {%- when 'filter' -%}
-    <svg viewBox="0 0 65 35" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M62 4Q32 7 5 27M16 11L5 27L25 28"/>
-    </svg>
-  {%- when 'sweep' -%}
-    <svg viewBox="0 0 100 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- comment -%} Loops for handwritten captions, short strokes for links and buttons. {%- endcomment -%}
+{%- assign arrowBox = '0 0 24 24' -%}
+{%- assign arrowWeight = '2.4' -%}
+{%- capture arrowLines -%}
+  {%- case arrowStyle -%}
+    {%- when 'sweep' -%}
+      {%- assign arrowBox = '0 0 100 64' -%}
+      {%- assign arrowWeight = '2.8' -%}
       <path d="M91 5C89 21 74 33 55 38C30 45 26 20 45 23C66 26 51 56 9 51" stroke-dasharray="5 6"/>
       <path d="M24 39L8 51L21 61"/>
-    </svg>
-  {%- when 'nudge' -%}
-    <svg viewBox="0 0 76 52" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {%- when 'nudge' -%}
+      {%- assign arrowBox = '0 0 76 52' -%}
+      {%- assign arrowWeight = '2.8' -%}
       <path d="M5 6Q48 1 63 45M46 36L63 45L70 27"/>
-    </svg>
-  {%- when 'curl' -%}
-    <svg viewBox="0 0 66 76" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {%- when 'curl' -%}
+      {%- assign arrowBox = '0 0 66 76' -%}
+      {%- assign arrowWeight = '3' -%}
       <path d="M6 8C41 0 60 26 39 34C16 44 10 19 30 22C47 24 55 44 42 69M30 50L42 69L60 56"/>
-    </svg>
-  {%- else -%}
-    <svg class="home-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path{% if arrowStyle == 'down' %} transform="rotate(90 12 12)"{% endif %} d="M3 12Q10 11.5 21 12M13 5L21 12L13 19"/>
-    </svg>
-{%- endcase -%}
+    {%- when 'across', 'back' -%}
+      {%- assign arrowBox = '0 0 125 60' -%}
+      {%- assign arrowWeight = '3.8' -%}
+      <path{% if arrowStyle == 'back' %} transform="translate(125 0) scale(-1 1)"{% endif %} d="M5 42C19 11 71 5 65 31C60 53 32 31 55 21C73 13 94 25 118 25M101 11L118 25L99 38"/>
+    {%- when 'filter' -%}
+      {%- assign arrowBox = '0 0 65 35' -%}
+      {%- assign arrowWeight = '2.8' -%}
+      <path d="M61 5Q25 0 6 29M14 11L6 29L27 29"/>
+    {%- when 'trail' -%}
+      {%- assign arrowBox = '0 0 100 64' -%}
+      {%- assign arrowWeight = '3' -%}
+      <path d="M5 13C34 5 70 32 48 39C33 44 32 20 55 25Q73 28 90 56" stroke-dasharray="5 6"/>
+      <path d="M70 50L91 57L94 37"/>
+    {%- when 'external' -%}
+      <path d="M5 19Q10 12 19 5M8 5H19V16"/>
+    {%- else -%}
+      <path{% case arrowStyle %}{% when 'down' %} transform="rotate(90 12 12)"{% when 'up' %} transform="rotate(-90 12 12)"{% when 'left' %} transform="translate(24 0) scale(-1 1)"{% endcase %} d="M3 13Q10 11 21 12M13 5L21 12L13 19"/>
+  {%- endcase -%}
+{%- endcapture -%}
+<svg{% if arrowClass %} class="{{ arrowClass }}"{% elsif arrowBox == '0 0 24 24' %} class="home-arrow"{% endif %} viewBox="{{ arrowBox }}" fill="none" stroke="currentColor" stroke-width="{{ arrowWeight }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ arrowLines }}</svg>

@@ -90,168 +90,24 @@
         position: absolute;
         overflow: visible;
     }
-    .sketch-arrow {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+    .sketch-detail { width: 30px; height: 23px; color: var(--cf-pen); }
+    .sketch-vertical { width: 28px; height: 21px; transform: rotate(90deg); }
+    .sketch-note .sketch-inline,
+    .sketch-note .sketch-pointer-inline {
+        position: relative;
+        display: inline-block;
+        vertical-align: middle;
+        width: 21px;
+        height: 16px;
+        margin-right: 3px;
     }
-    .sketch-arrow-coral {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-    .sketch-circle {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-dasharray: 6 4;
-        opacity: 0.6;
-    }
-    .sketch-underline {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        opacity: 0.5;
-    }
-    .sketch-bracket {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.4;
-    }
-    .sketch-heart {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.5;
-    }
-    .sketch-heart-filled {
-        fill: var(--color-coral);
-        stroke: none;
-        opacity: 0.25;
-    }
-    .sketch-squiggle {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        opacity: 0.35;
-    }
-    .sketch-dots {
-        fill: var(--color-mocha);
-        opacity: 0.3;
-    }
-    .sketch-arrow-brown-light {
-        fill: none;
-        stroke: var(--color-toffee);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.5;
-    }
-    .sketch-cross {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2;
-        stroke-linecap: round;
-        opacity: 0.3;
-    }
-
-    .sketch-zigzag {
-        fill: none;
-        stroke: var(--color-toffee);
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.3;
-    }
-    .sketch-sparkle {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        opacity: 0.4;
-    }
-
-    /* Swirl / spiral */
-    .sketch-swirl {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        opacity: 0.3;
-    }
-    /* Checkmark / tick */
-    .sketch-check {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.45;
-    }
-    /* Lightning bolt */
-    .sketch-lightning {
-        fill: none;
-        stroke: var(--color-toffee);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.35;
-    }
-    /* Leaf / nature */
-    .sketch-leaf {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.3;
-    }
-    /* Loop arrow (curly) */
-    .sketch-loop {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.35;
-    }
-    /* Dashed line */
-    .sketch-dash {
-        fill: none;
-        stroke: var(--color-mocha);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-dasharray: 8 5;
-        opacity: 0.25;
-    }
-    /* Double underline */
-    .sketch-double-underline {
-        fill: none;
-        stroke: var(--color-toffee);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        opacity: 0.35;
-    }
-    /* Exclamation mark */
-    .sketch-exclaim {
-        fill: none;
-        stroke: var(--color-coral);
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        opacity: 0.4;
-    }
+    .sketch-note .sketch-pointer-inline { width: 30px; height: 22px; margin-left: 2px; }
+    .sketch-pointer-policy { width: 86px; height: 84px; bottom: -80px; left: -44px; }
+    .sketch-pointer-back { width: 40px; height: 30px; bottom: 4px; left: -38px; }
+    .sketch-pointer-left { width: 52px; height: 28px; bottom: -10px; left: -38px; }
+    .sketch-pointer-contact { width: 44px; height: 40px; bottom: -34px; right: -38px; }
+    .sketch-pointer-help { width: 76px; height: 46px; bottom: -38px; right: -34px; }
+    .sketch-pointer-guides { width: 92px; height: 44px; top: 6px; right: -88px; }
 
     /* Gentle float animation for select doodles */
     @keyframes sketch-float {
@@ -292,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Draw-in: sketch strokes hand-draw themselves when scrolled into view.
     // Progressive enhancement, without JS or with reduced motion, sketches
-    // are simply visible. Dashed styles (sketch-circle, sketch-dash) are
+    // are simply visible. Dashed trails are
     // skipped so their dash pattern survives.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window)) return;
