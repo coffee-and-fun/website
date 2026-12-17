@@ -36,7 +36,7 @@
 
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#fef5ec" />
-    {% include theme-script.liquid %}
+    {% include main-page-head.liquid %}
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -45,7 +45,6 @@
 
     {% bundledCss %}
     {% include scripts.html %}
-    {% pageCss "home" %}
     {% pageCss "support" %}
 
 
@@ -69,33 +68,40 @@
 <body class="cf-home-page cf-support-page">
     {% include header.liquid %}
     <main id="main-content" tabindex="-1">
-      <section class="sp-support" aria-labelledby="support-title">
-        <div class="sp-background" aria-hidden="true">
-          <span class="sp-sketch sp-envelope">{% include journal-mark.liquid, drawing: 'envelope' %}</span>
-          <span class="sp-sketch sp-chat">{% include journal-mark.liquid, drawing: 'embrace' %}</span>
-          <span class="sp-sketch sp-cup">{% include journal-mark.liquid, drawing: 'brew' %}</span>
-          <span class="sp-sketch sp-star">{% include journal-mark.liquid, drawing: 'stars' %}</span>
-          <span class="sp-sketch sp-plane">{% include journal-mark.liquid, drawing: 'paper-plane' %}</span>
-          <span class="sp-margin-note">straight to<br>the humans.</span>
+      <section class="home-hero" aria-labelledby="support-title">
+        <div class="home-wrap home-hero-inner">
+          {% include page-sketch.liquid, subject: 'embrace', caption: 'we’ve got you.', aside: 'straight to<br>the humans.' %}
+          <h1 id="support-title"><span>How can we help?</span></h1>
+          <p class="home-intro">Questions, ideas, or a little app trouble?<br> We usually reply in a day or two.</p>
         </div>
-        <div class="sp-intro">
-          <h1 id="support-title">How can we help?</h1>
-          <p>Questions, ideas, or a little app trouble?<br> Leave us a note. We’re here to help.</p>
-        </div>
-        <div class="sp-contact" id="contact">
+      </section>
+      <div class="sp-support">
+        {% include section-wave.liquid, waveFrom: 'var(--cf-paper)', waveTo: 'var(--cf-paper-soft)' %}
+        <div class="home-tile home-tile-support sp-contact" id="contact">
+          <p id="support-form-status" class="sp-form-status" role="status"></p>
           <div id="support-form-slot">
             <div class="sp-form-preview">
+              {% include journal-mark.liquid, drawing: 'coffee-stamp', markClass: 'sp-stamp' %}
+              {% include journal-mark.liquid, drawing: 'letter', markClass: 'sp-letter' %}
               <h2>Leave us a note.</h2>
-              <p>Our contact form is hosted on Google Forms.<br> Load it here whenever you’re ready.</p>
-              <button type="button" id="load-support-form" class="sp-button" aria-controls="support-form-slot" hidden>Load contact form</button>
+              <p>Tell us which app you’re using and what you need a hand with.</p>
+              <button type="button" id="load-support-form" class="home-button" aria-controls="support-form-slot" hidden>
+                Load contact form {% include journal-arrow.liquid, arrowStyle: 'right' %}
+              </button>
               <noscript><p>You can open the form below or email us directly.</p></noscript>
             </div>
           </div>
-          <p id="support-form-status" class="sp-form-status" role="status"></p>
-          <a class="sp-form-external" href="https://docs.google.com/forms/d/e/1FAIpQLSeOBpyxmu3enhScTOuJtYAx2jNK2wr9scFKtbQrj0AjqJfdEQ/viewform">Open in Google Forms</a>
+          <div class="sp-form-options">
+            <a class="sp-form-external" href="https://docs.google.com/forms/d/e/1FAIpQLSeOBpyxmu3enhScTOuJtYAx2jNK2wr9scFKtbQrj0AjqJfdEQ/viewform">Open directly in Google Forms {% include journal-arrow.liquid, arrowStyle: 'external' %}</a>
+            <a href="#support-email" hidden>Skip to email {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
+          </div>
         </div>
-        <p class="sp-email">More of an email person?<br><a href="mailto:hello@coffeeandfun.com">hello@coffeeandfun.com</a></p>
-      </section>
+        <p class="sp-email">
+          <span class="home-kicker">More of an email person?</span>
+          <a id="support-email" href="mailto:hello@coffeeandfun.com">hello@coffeeandfun.com</a>
+          {% include journal-arrow.liquid, arrowStyle: 'filter', arrowClass: 'sp-email-arrow' %}
+        </p>
+      </div>
     </main>
     {% include footer.liquid %}
     {% pageJs "support" %}
