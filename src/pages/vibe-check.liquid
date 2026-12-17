@@ -97,7 +97,7 @@
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
         <header id="tool">
-            <p class="puzzle-meta"><span aria-hidden="true">📅</span> Puzzle #{{ puzzleNumber }}</p>
+            <p class="puzzle-meta">{% endraw %}{% include tool-icon.liquid, glyph: 'calendar' %}{% raw %} Puzzle #{{ puzzleNumber }}</p>
         </header>
 
         <!-- Live status for screen readers -->
@@ -116,7 +116,7 @@
                 </div>
 
                 <p class="tries">
-                    <span v-for="i in maxAttempts" :key="i" class="try-dot" aria-hidden="true">{{ attempts >= i ? '❌' : '💚' }}</span>
+                    <span v-for="i in maxAttempts" :key="i" class="try-dot" :class="{ spent: attempts >= i }" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'heart' %}{% raw %}</span>
                     <span class="tries-text">{{ maxAttempts - attempts }} {{ maxAttempts - attempts === 1 ? 'try' : 'tries' }} left</span>
                 </p>
 

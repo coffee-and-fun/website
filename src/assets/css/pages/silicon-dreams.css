@@ -24,7 +24,7 @@ html, body {
 /* Subtle CRT scanlines */
 .terminal-shell::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   background: repeating-linear-gradient(
@@ -40,7 +40,7 @@ html, body {
 
 .terminal-shell::after {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
@@ -248,7 +248,11 @@ html, body {
 @media(max-width: 680px) {
   .ascii-banner { display: none; }
   .terminal-shell h1.cf-sr-only {
-    position: static; clip: auto; clip-path: none; width: auto; height: auto;
+    position: static; clip: auto; clip-path: none; width: auto; height: auto; white-space: normal; overflow-wrap: anywhere; text-wrap: balance;
     font: 700 1.4rem/1.5 monospace; color: #ffcb74;
   }
 }
+
+.terminal-shell { position: relative; isolation: isolate; }
+#skip-btn, #restart-btn { min-height: 44px; }
+@media (max-width: 640px) { .terminal-shell .play-hint { line-height: 1.5; } }

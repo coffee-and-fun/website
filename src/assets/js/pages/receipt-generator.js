@@ -143,7 +143,7 @@
 				if (raw) {
 					this.receipt = Core.normalize(JSON.parse(raw));
 					restored = true;
-					this.showToast('Your draft is ready where you left it.');
+					this.saveStatus = 'Draft restored';
 				} else if (this.hasSavedBusinessInfo) this.loadBusinessInfo(true);
 			} catch {
 				this.saveStatus = 'Device storage is unavailable';

@@ -148,87 +148,90 @@
                         class="textarea mt-3 w-full rounded-xl border-[#ddc9ae] bg-white text-sm text-cocoa"
                         placeholder="Paste any text to preview it"></textarea>
 
-                    <h2 class="mt-8 text-lg font-bold text-cocoa">Spacing</h2>
-                    <p class="mt-1 text-sm text-[#5c4a3a]">Applied to all four typefaces at once, so the only thing that differs between the panels is the typeface itself.</p>
+                    <details class="tool-options">
+                        <summary>{% include tool-icon.liquid, glyph: 'tune' %}Spacing and typefaces</summary>
+                        <p class="mt-1 text-sm text-[#5c4a3a]">Applied to all four typefaces at once, so the only thing that differs between the panels is the typeface itself.</p>
 
-                    <div class="mt-5 space-y-5">
-                        <div>
-                            <div class="flex items-baseline justify-between gap-3">
-                                <label class="text-sm font-semibold text-cocoa" for="dft-size">Text size</label>
-                                <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="size" for="dft-size">18px</output>
+                        <div class="mt-5 space-y-5">
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label class="text-sm font-semibold text-cocoa" for="dft-size">Text size</label>
+                                    <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="size" for="dft-size">18px</output>
+                                </div>
+                                <input id="dft-size" class="range dft-range mt-2 w-full" data-dft-slider="size"
+                                    type="range" min="12" max="40" step="1" value="18" />
                             </div>
-                            <input id="dft-size" class="range dft-range mt-2 w-full" data-dft-slider="size"
-                                type="range" min="12" max="40" step="1" value="18" />
+
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label class="text-sm font-semibold text-cocoa" for="dft-letter">Letter spacing</label>
+                                    <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="letter" for="dft-letter">0em</output>
+                                </div>
+                                <input id="dft-letter" class="range dft-range mt-2 w-full" data-dft-slider="letter"
+                                    type="range" min="0" max="0.4" step="0.01" value="0" />
+                            </div>
+
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label class="text-sm font-semibold text-cocoa" for="dft-word">Word spacing</label>
+                                    <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="word" for="dft-word">0em</output>
+                                </div>
+                                <input id="dft-word" class="range dft-range mt-2 w-full" data-dft-slider="word"
+                                    type="range" min="0" max="0.6" step="0.01" value="0" />
+                            </div>
+
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label class="text-sm font-semibold text-cocoa" for="dft-line">Line height</label>
+                                    <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="line" for="dft-line">1.5</output>
+                                </div>
+                                <input id="dft-line" class="range dft-range mt-2 w-full" data-dft-slider="line"
+                                    type="range" min="1" max="3" step="0.05" value="1.5" />
+                            </div>
+
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label class="text-sm font-semibold text-cocoa" for="dft-measure">Line length</label>
+                                    <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="measure" for="dft-measure">65 characters</output>
+                                </div>
+                                <input id="dft-measure" class="range dft-range mt-2 w-full" data-dft-slider="measure"
+                                    type="range" min="20" max="120" step="1" value="65" />
+                                <p class="mt-2 text-xs text-[#5c4a3a]">The indigo bar above each sample shows where the line breaks.</p>
+                            </div>
                         </div>
 
-                        <div>
-                            <div class="flex items-baseline justify-between gap-3">
-                                <label class="text-sm font-semibold text-cocoa" for="dft-letter">Letter spacing</label>
-                                <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="letter" for="dft-letter">0em</output>
-                            </div>
-                            <input id="dft-letter" class="range dft-range mt-2 w-full" data-dft-slider="letter"
-                                type="range" min="0" max="0.4" step="0.01" value="0" />
+                        <div class="mt-6 flex flex-wrap gap-2">
+                            <button type="button" data-dft-wcag
+                                class="btn btn-sm rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso hover:bg-[#efe0cb]">
+                                Apply WCAG 1.4.12 spacing
+                            </button>
+                            <button type="button" data-dft-reset
+                                class="btn btn-sm btn-ghost rounded-full text-espresso">Reset</button>
                         </div>
 
-                        <div>
-                            <div class="flex items-baseline justify-between gap-3">
-                                <label class="text-sm font-semibold text-cocoa" for="dft-word">Word spacing</label>
-                                <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="word" for="dft-word">0em</output>
-                            </div>
-                            <input id="dft-word" class="range dft-range mt-2 w-full" data-dft-slider="word"
-                                type="range" min="0" max="0.6" step="0.01" value="0" />
+                        <div class="mt-8">
+                            <label class="text-sm font-semibold text-cocoa" for="dft-focus">Show</label>
+                            <select id="dft-focus" data-dft-focus
+                                class="select mt-2 w-full rounded-xl border-[#ddc9ae] bg-white text-sm text-cocoa">
+                                <option value="">All four typefaces</option>
+                                <option value="system">Standard sans only</option>
+                                <option value="opendyslexic">OpenDyslexic only</option>
+                                <option value="lexend">Lexend only</option>
+                                <option value="atkinson">Atkinson Hyperlegible only</option>
+                            </select>
                         </div>
-
+                    </details>
+                    <details class="tool-options">
+                        <summary>{% include tool-icon.liquid, glyph: 'share' %}Share settings</summary>
                         <div>
-                            <div class="flex items-baseline justify-between gap-3">
-                                <label class="text-sm font-semibold text-cocoa" for="dft-line">Line height</label>
-                                <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="line" for="dft-line">1.5</output>
-                            </div>
-                            <input id="dft-line" class="range dft-range mt-2 w-full" data-dft-slider="line"
-                                type="range" min="1" max="3" step="0.05" value="1.5" />
+                            <label class="text-sm font-semibold text-cocoa" for="dft-share">Share these settings</label>
+                            <input id="dft-share" data-dft-share readonly
+                                class="input mt-2 w-full rounded-xl border-[#ddc9ae] bg-cream font-mono text-xs text-[#4a3a2c]" />
+                            <button type="button" data-dft-copy
+                                class="btn btn-sm mt-2 rounded-full bg-espresso text-cream hover:bg-cocoa">Copy link</button>
+                            <span class="ml-2 text-sm font-medium text-emerald-700" data-dft-share-msg role="status"></span>
                         </div>
-
-                        <div>
-                            <div class="flex items-baseline justify-between gap-3">
-                                <label class="text-sm font-semibold text-cocoa" for="dft-measure">Line length</label>
-                                <output class="text-sm font-mono text-[#5c4a3a]" data-dft-out="measure" for="dft-measure">65 characters</output>
-                            </div>
-                            <input id="dft-measure" class="range dft-range mt-2 w-full" data-dft-slider="measure"
-                                type="range" min="20" max="120" step="1" value="65" />
-                            <p class="mt-2 text-xs text-[#5c4a3a]">The indigo bar above each sample shows where the line breaks.</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 flex flex-wrap gap-2">
-                        <button type="button" data-dft-wcag
-                            class="btn btn-sm rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso hover:bg-[#efe0cb]">
-                            Apply WCAG 1.4.12 spacing
-                        </button>
-                        <button type="button" data-dft-reset
-                            class="btn btn-sm btn-ghost rounded-full text-espresso">Reset</button>
-                    </div>
-
-                    <div class="mt-8">
-                        <label class="text-sm font-semibold text-cocoa" for="dft-focus">Show</label>
-                        <select id="dft-focus" data-dft-focus
-                            class="select mt-2 w-full rounded-xl border-[#ddc9ae] bg-white text-sm text-cocoa">
-                            <option value="">All four typefaces</option>
-                            <option value="system">Standard sans only</option>
-                            <option value="opendyslexic">OpenDyslexic only</option>
-                            <option value="lexend">Lexend only</option>
-                            <option value="atkinson">Atkinson Hyperlegible only</option>
-                        </select>
-                    </div>
-
-                    <div class="mt-8 border-t border-[#ecdcc7] pt-6">
-                        <label class="text-sm font-semibold text-cocoa" for="dft-share">Share these settings</label>
-                        <input id="dft-share" data-dft-share readonly
-                            class="input mt-2 w-full rounded-xl border-[#ddc9ae] bg-cream font-mono text-xs text-[#4a3a2c]" />
-                        <button type="button" data-dft-copy
-                            class="btn btn-sm mt-2 rounded-full bg-espresso text-cream hover:bg-cocoa">Copy link</button>
-                        <span class="ml-2 text-sm font-medium text-emerald-700" data-dft-share-msg role="status"></span>
-                    </div>
-
+                    </details>
                     <p class="sr-only" data-dft-status role="status"></p>
                 </div>
 

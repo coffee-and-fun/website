@@ -116,7 +116,14 @@
     </div>
 
     <div v-else class="mx-auto max-w-md">
-      <!-- QUESTION -->
+      <!-- Progress -->
+      <div v-if="!quizFinished" class="quiz-meter">
+        <progress aria-label="Quiz progress" class="progress progress-primary w-full" :value="answers.length" :max="cards.length"></progress>
+        <div class="quiz-count">
+          {% raw %}Question {{ currentCardIndex + 1 }} of {{ cards.length }}{% endraw %}
+        </div>
+      </div>
+
       {% raw %}
       <h2
         v-if="!quizFinished"
@@ -126,14 +133,6 @@
         {{ currentQuestion?.question }}
       </h2>
       {% endraw %}
-
-      <!-- Progress -->
-      <div v-if="!quizFinished" class="w-full mb-8">
-        <progress aria-label="Quiz progress" class="progress progress-primary w-full" :value="answers.length" :max="cards.length"></progress>
-        <div class="mt-2 text-xs opacity-70 text-center">
-          {% raw %}Question {{ currentCardIndex + 1 }}/{{ cards.length }}{% endraw %}
-        </div>
-      </div>
 
       <!-- OPTIONS -->
       <div v-if="!quizFinished" class="grid grid-cols-1 gap-3 mb-6">
@@ -146,7 +145,8 @@
           :class="optionClass(idx)"
           :disabled="answered"
         >
-          {% raw %}{{ opt }}{% endraw %}
+          <span class="answer-key" aria-hidden="true">{% raw %}{{ 'ABCD'[idx] }}{% endraw %}</span>
+          <span>{% raw %}{{ opt }}{% endraw %}</span>
         </button>
       </div>
 

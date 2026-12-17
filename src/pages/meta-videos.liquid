@@ -106,17 +106,14 @@
 
         <!-- ===== Step 1: pick a video ===== -->
         <section class="cf-step" aria-labelledby="h-pick">
-            <h2 class="step-label" id="h-pick">1. Pick a video</h2>
+            <h2 class="step-label" :class="{ 'sr-only': !file }" id="h-pick">1. Pick a video</h2>
 
-            <label v-if="!file" for="vid-file" class="drop" :class="{ drag: dragOver }"
+            <label v-if="!file" for="vid-file" class="drop tool-pick" :class="{ drag: dragOver }"
                    @dragover.prevent="dragOver = true" @dragleave="dragOver = false" @drop.prevent="onDrop">
-                <div class="ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 10 6-4v12l-6-4"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div>
-                <!-- The wrapping label names the input. No aria-labelledby on the
-                     input itself: it would win over the label and collapse the
-                     accessible name to "1, Pick a video", losing both this line and
-                     the supported-format list below it. -->
-                <div class="main">Drop a video here, or click to choose</div>
-                <div class="sub">MP4, MOV, WebM, MKV, AVI, most video formats work</div>
+                {% endraw %}{% include journal-mark.liquid, drawing: 'film', markClass: 'tool-sketch' %}{% raw %}
+                <span class="tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'video' %}{% raw %} Choose a video</span>
+                <span class="sub">MP4, MOV, WebM, MKV or AVI</span>
+                <span class="drop-hint" aria-hidden="true">or drop it here</span>
                 <input id="vid-file" ref="fileInput" type="file" accept="video/*,.mp4,.mov,.m4v,.3gp,.webm,.mkv,.avi" class="sr-only" @change="onFileChange" />
             </label>
 
@@ -222,7 +219,7 @@
             </div>
         </section>
 
-        <p class="note" style="margin-top: 2.5rem;">
+        <p class="note">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Your video stays on this device.</span>
         </p>

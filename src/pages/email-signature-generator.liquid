@@ -96,12 +96,9 @@
 
     <!-- Header -->
     <header class="text-center mb-4">
-      <div class="flex gap-3 justify-center flex-wrap items-center">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Everything stays in your browser
-        </span>
-        <button @click="loadExample" class="btn-brand btn-ghost-brand btn-sm-brand">Try an example</button>
+      <div class="signature-tools">
+        <span>{% include tool-icon.liquid, glyph: 'lock' %} Private to this browser</span>
+        <button @click="loadExample" class="btn-brand btn-ghost-brand">{% include tool-icon.liquid, glyph: 'spark' %} Try an example</button>
       </div>
     </header>
 
@@ -113,48 +110,51 @@
       <!-- LEFT: Form -->
       <div class="space-y-6">
 
-        <!-- Template picker -->
-        <fieldset class="form-section">
-          <legend class="section-title">Template</legend>
-          <div class="grid" role="group" aria-label="Choose a signature template">
-            <button v-for="template in templates"
-                 :key="template.id"
-                 type="button"
-                 @click="selectTemplate(template)"
-                 :aria-pressed="selectedTemplate && selectedTemplate.id === template.id ? 'true' : 'false'"
-                 class="template-card">
-              <span class="text-base" aria-hidden="true">{% raw %}{{ template.icon }}{% endraw %}</span>
-              <span class="font-semibold">{% raw %}{{ template.name }}{% endraw %}</span>
-              <span class="text-xs tool-muted">{% raw %}{{ template.description }}{% endraw %}</span>
-              <span v-if="template.premium && !hasPremiumAccess"
-                    class="px-2 py-0.5 bg-amber-100 text-stone-900 text-xs font-bold rounded-full">
-                Premium<span class="sr-only">, requires upgrade</span>
-              </span>
-            </button>
-          </div>
-        </fieldset>
-
-        <!-- Premium banner -->
-        <div v-if="!hasPremiumAccess" class="signature-upgrade">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-bold mb-1">Unlock all six templates</h2>
-              <p class="text-sm">Includes custom colors. One payment.</p>
+        <!-- Keep the chosen template visible while editing the signature. -->
+        <details class="tool-options signature-options">
+          <summary>{% include tool-icon.liquid, glyph: 'tune' %} Template<span class="template-value">{% raw %}{{ selectedTemplate?.name }}{% endraw %}</span></summary>
+          <fieldset class="form-section">
+            <legend class="section-title">Template</legend>
+            <div class="grid" role="group" aria-label="Choose a signature template">
+              <button v-for="template in templates"
+                   :key="template.id"
+                   type="button"
+                   @click="selectTemplate(template)"
+                   :aria-pressed="selectedTemplate && selectedTemplate.id === template.id ? 'true' : 'false'"
+                   class="template-card">
+                <span class="text-base" aria-hidden="true">{% raw %}{{ template.icon }}{% endraw %}</span>
+                <span class="font-semibold">{% raw %}{{ template.name }}{% endraw %}</span>
+                <span class="text-xs tool-muted">{% raw %}{{ template.description }}{% endraw %}</span>
+                <span v-if="template.premium && !hasPremiumAccess"
+                      class="px-2 py-0.5 bg-amber-100 text-stone-900 text-xs font-bold rounded-full">
+                  Premium<span class="sr-only">, requires upgrade</span>
+                </span>
+              </button>
             </div>
-            <button
-              @click="initializeStripePayment"
-              :disabled="isProcessingPayment"
-              class="px-5 py-3 bg-espresso text-white rounded-full font-bold hover:bg-cocoa transition-colors whitespace-nowrap disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">
-              <span v-if="!isProcessingPayment">Get premium, $5</span>
-              <span v-else>Redirecting…</span>
-            </button>
+          </fieldset>
+
+          <!-- Premium banner -->
+          <div v-if="!hasPremiumAccess" class="signature-upgrade">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold mb-1">Unlock all six templates</h2>
+                <p class="text-sm">Includes custom colors. One payment.</p>
+              </div>
+              <button
+                @click="initializeStripePayment"
+                :disabled="isProcessingPayment"
+                class="px-5 py-3 bg-espresso text-white rounded-full font-bold hover:bg-cocoa transition-colors whitespace-nowrap disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">
+                <span v-if="!isProcessingPayment">Get premium, $5</span>
+                <span v-else>Redirecting…</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div v-else class="bg-emerald-50 border-l-4 border-emerald-400 p-5 rounded-xl mb-8">
-          <h2 class="text-lg font-bold text-emerald-900">Premium unlocked, all templates and colors are yours.</h2>
-        </div>
+          <div v-else class="bg-emerald-50 border-l-4 border-emerald-400 p-5 rounded-xl mb-8">
+            <h2 class="text-lg font-bold text-emerald-900">Premium unlocked, all templates and colors are yours.</h2>
+          </div>
 
+        </details>
         <!-- About you -->
         <fieldset class="form-section">
           <legend class="section-title">About You <span class="optional-tag" aria-hidden="true">, saved automatically</span></legend>

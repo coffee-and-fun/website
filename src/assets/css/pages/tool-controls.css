@@ -127,3 +127,23 @@ body .cf-inline-arrow { display: inline-block; width: 1.1em; height: 1.1em; vert
 @media print {
     .cf-header.tool-bar, .cf-site-footer.tool-footer { display: none; }
 }
+
+/* Touch feedback without motion, including on the games' own controls. */
+.tool-bar .cf-brand { display: inline-flex; flex-shrink: 0; }
+.tool-bar .cf-brand img { object-fit: contain; }
+.tool-bar .tool-help-content { line-height: 1.5; box-shadow: 0 10px 36px #26100915; }
+.tool-bar .tool-help-content a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+.tool-bar :is(summary, button, a), .tool-footer a, main :is(button, select, summary, label[for]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.tool-bar :is(summary, button, a):active, .tool-footer a:active,
+main :is(button:enabled, summary, label[for]):active { filter: brightness(.9); }
+.tool-icon { display: inline-block; width: 1.2em; height: 1.2em; flex: none; vertical-align: -.2em; }
+.tool-footer nav a { padding-inline: .375rem; min-width: 44px; justify-content: center; }
+.tool-footer nav { column-gap: 1rem; }
+body.dark-tool:not([data-tool]) .tool-bar { background: transparent; color: #fff8ee; border-color: #ffffff30; }
+body.dark-tool:not([data-tool]) .tool-bar .tool-back { color: inherit; }
+body.dark-tool:not([data-tool]) .tool-bar a:focus-visible { outline-color: white; }
+body.dark-tool .mute-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; }
+body.dark-tool .mute-btn .tool-icon { display: block; width: 20px; height: 20px; }

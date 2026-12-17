@@ -76,9 +76,8 @@ body[data-tool] main .drop {
     transition: background .15s;
 }
 body[data-tool] main .drop:is(:hover, .drag, :focus-within) { background: var(--tool-tint); }
-body[data-tool] main .drop .main { font-size: 1.125rem; color: var(--tool-ink); }
-body[data-tool] main .drop .sub { font-size: .9375rem; color: var(--tool-muted); }
-body[data-tool] main .drop .ico { color: #8d4537; display: grid; justify-items: center; margin-inline: auto; }
+body[data-tool] main .drop .sub { display: block; font-size: .9375rem; color: var(--tool-muted); }
+
 body[data-tool] main :is(input.field, textarea.field, textarea.msg, .cc-hex) { background-color: var(--tool-field); border-radius: .8rem; }
 body[data-tool] main .cf-step { margin-bottom: 1.5rem; }
 
@@ -160,7 +159,7 @@ body[data-tool] main .cf-step:first-child > .step-label:has(+ label.drop) { marg
     box-shadow: 0 0 0 3px var(--tool-ring-gap, #271b16), 0 0 0 7px var(--tool-ring-gap, #271b16);
 }
 
-:root[data-scheme="dark"] body[data-tool] main .drop .ico { color: var(--tool-action); }
+
 :root[data-scheme="dark"] body[data-tool] main :is(.btn-link, .btn-ghost):enabled { color: var(--tool-action); }
 :root[data-scheme="dark"] body[data-tool] main .btn-outline:not(.btn-active, .tool-action, :hover) {
     color: var(--tool-ink);
@@ -180,3 +179,116 @@ body[data-tool] main .cf-step:first-child > .step-label:has(+ label.drop) { marg
     --tool-ring-gap: white;
     color-scheme: light;
 }
+
+/* The paper is the workspace. Use colour for the active choice and primary action. */
+body[data-tool] main { -webkit-font-smoothing: antialiased; }
+body[data-tool] main :is(.input, .select, .file-input, .textarea, .btn:not(.btn-xs), .field, summary) { min-height: 44px; }
+body[data-tool] main .btn-circle { min-width: 44px; }
+body[data-tool] main :is(.field, .input, .select, .textarea, .file-input, .msg) {
+    border-radius: .8rem;
+    box-shadow: none;
+}
+body[data-tool] main :is(.input, .field, .msg, .select, .textarea):not(:focus, [aria-invalid="true"]) {
+    border-color: color-mix(in srgb, var(--tool-muted) 68%, var(--tool-field));
+}
+body[data-tool] main .btn-link { font-weight: 600; font-size: .9rem; text-underline-offset: .2em; }
+body[data-tool] main .tool-action:not(.tool-action-outline) { border-radius: .95rem; }
+body[data-tool] main .tool-action:active:enabled { filter: brightness(.87); }
+body[data-tool] main .tool-action:focus-visible { outline-offset: 3px; }
+body[data-tool] main .tool-action-outline { border-width: 1.5px; border-radius: .95rem; }
+.tool-sketch {
+    display: block;
+    width: clamp(6rem, 32vw, 9rem);
+    margin: 0 auto 1rem;
+    color: var(--tool-ink);
+}
+body[data-tool] main .tool-options { margin: 1rem 0 0; border-block-start: 1px solid var(--cf-line); }
+body[data-tool] main .tool-options > summary {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    min-height: 50px;
+    list-style: none;
+    cursor: pointer;
+    font: 650 .96rem/1.4 system-ui,sans-serif;
+    color: var(--tool-action);
+}
+.tool-options > summary::-webkit-details-marker { display: none; }
+.tool-options > summary::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    margin-left: auto;
+    margin-right: .4rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translateY(-.12rem);
+}
+.tool-options[open] > summary::after { transform: rotate(225deg) translateY(-.12rem); }
+body[data-tool] .tool-options > :nth-child(2) { margin-top: .5rem; }
+@media (max-width: 640px) {
+    body[data-tool] > main:is(.cc-wrap,.rep-wrap,.ct-app,.wrap):not(.clock-card) { padding-top: 1.15rem; }
+    body[data-tool] main :is(input:not([type="color"],[type="range"]), select, textarea) { font-size: 1rem; }
+    body[data-tool] main .tool-action { min-height: 50px; }
+    body[data-tool] main .btn-link { white-space: normal; height: auto; line-height: 1.35; }
+    body[data-tool] main :is(.cf-step,.step-label) { scroll-margin-top: 1rem; }
+}
+
+/* A single large file target works by touch, keyboard or dropping a file. */
+body[data-tool] main label.tool-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(2.5rem, 9svh, 6rem) 1rem 1.25rem;
+    border-color: transparent;
+    background: transparent;
+    gap: .8rem;
+}
+body[data-tool] main .tool-pick .tool-sketch {
+    width: clamp(8rem, min(46vw, 27svh), 13rem);
+    margin: 0 auto .75rem;
+}
+body[data-tool] main .tool-pick .sub { margin: 0; max-width: 30ch; text-wrap: balance; }
+.tool-pick :is(svg, span) { pointer-events: none; }
+.tool-pick .tool-action { min-width: min(100%, 14rem); }
+body[data-tool] main .tool-pick.drag { border-color: var(--tool-action); background: var(--tool-tint); }
+.tool-pick .drop-hint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+    .tool-pick .drop-hint { display: block; font: bold 1.3rem/1.25 Caveat, cursive; color: var(--cf-note); }
+    .tool-pick:hover .tool-action { filter: brightness(.88); }
+}
+body[data-tool] main:has(.tool-pick) .note {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 1.5rem;
+    gap: .45rem;
+    color: var(--tool-muted);
+}
+
+.watch-empty { margin: clamp(2rem, 7svh, 4rem) auto 1.5rem; max-width: 28ch; text-align: center; text-wrap: balance; }
+.watch-empty + .watch-actions { max-width: 24rem; margin-inline: auto; }
+.watch-empty + .watch-actions > button { width: 100%; }
+
+.tool-sidebar .tool-options + .tool-options { margin-top: 0; }
+.tool-sidebar .tool-options[open] { padding-bottom: 1rem; }
+.tool-sidebar :is(.btn, .select, .input), .tool-output .btn { min-height: 44px; height: auto; }
+.tool-sidebar .btn, .tool-output .btn { font-size: .875rem; }
+.tool-sidebar :is(.range, label[for="apg-neutral"]) { min-height: 44px; }
+.tool-sidebar label[for="apg-neutral"] { display: inline-flex; align-items: center; }
+.palette-name h2 { margin-top: 0; }
+@media (max-width: 640px) {
+    .tool-sidebar .mt-8 { margin-top: 1.25rem; }
+    .tool-sidebar [data-apg-level] { font-size: 1rem; }
+    .tool-sidebar [data-apg-sim] { flex: 1 1 auto; }
+}
+
+.tool-rows .shop-link { display: inline-flex; min-height: 44px; gap: .4rem; align-items: center; font-size: .94rem; color: var(--tool-action); text-underline-offset: .2em; }
+.tool-rows .visit-shop { font-weight: 650; }
+.tool-rows .shop-link:hover { text-decoration: underline; }
+.tool-rows details summary { padding-block: .7rem; font-size: .94rem; }
+.tool-rows li:first-child { padding-top: 0; }
+
+.rank-number { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; border-radius: 50%; background: var(--tool-tint); font-variant-numeric: tabular-nums; }
+.rank-link .cf-inline-arrow { margin-left: auto; color: var(--tool-action); }
+.rank-link:hover { text-decoration: underline; }

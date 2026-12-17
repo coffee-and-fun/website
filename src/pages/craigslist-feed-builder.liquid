@@ -70,7 +70,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-xl font-bold">Watching</h2>
           <div class="flex items-center gap-1">
-            <button class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
+            <button v-if="watches.length" class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
               <span v-if="checking" class="loading loading-spinner loading-xs"></span>
               <span>{% raw %}{{ checking ? 'Checking' : 'Check' }}{% endraw %}</span>
             </button>
@@ -80,16 +80,16 @@
           </div>
         </div>
 
+          <div v-if="!watches.length" class="watch-empty">
+            {% include journal-mark.liquid, drawing: 'feed', markClass: 'tool-sketch' %}
+            <p>Save a search or feed to see new listings here.</p>
+          </div>
           <div class="watch-actions">
             <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>
             <button class="btn tool-action tool-action-outline" @click="newWatch('feed')">{% include tool-icon.liquid, glyph: 'feed' %} Add an RSS feed</button>
           </div>
 
-          <p v-if="!watches.length" class="py-8 text-center leading-relaxed">
-            No saved searches or feeds yet.
-          </p>
-
-          <ul v-else class="mt-2">
+          <ul v-if="watches.length" class="mt-2">
             <li v-for="w in watches" :key="w.id" class="border-base-200 flex items-center gap-4 border-b py-5 last:border-0">
               <div class="avatar avatar-placeholder shrink-0" aria-hidden="true">
                 <div class="w-11 rounded-full text-gray-900"
@@ -152,7 +152,7 @@
             </ul>
           </template>
 
-          <p class="mt-12 text-center text-xs ">
+          <p v-if="watches.length" class="mt-12 text-center text-sm">
             {% raw %}{{ checkedAt ? 'Checked ' + ago(checkedAt) : 'Not checked yet' }}{% endraw %} · Everything stays in this browser
           </p>
       </div>

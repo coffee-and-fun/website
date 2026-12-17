@@ -97,7 +97,7 @@
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
         <p class="your-line">
-            It&rsquo;s <strong><time :datetime="myNow.toISO()">{{ fmtTime(myNow) }}</time> on {{ fmtWeekday(myNow) }}</strong> for you in {{ cityName(fromZone) }}.
+            {% endraw %}{% include tool-icon.liquid, glyph: 'map' %}{% raw %} <strong><time :datetime="myNow.toISO()">{{ fmtTime(myNow) }}</time> on {{ fmtWeekday(myNow) }}</strong> for you in {{ cityName(fromZone) }}.
             <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="showFromPicker = !showFromPicker"
                     :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
                 {{ showFromPicker ? 'Hide the time zone list' : 'Not ' + cityName(fromZone) + '?' }}
@@ -123,7 +123,7 @@
         <!-- ===== Step 1: pick their city ===== -->
         <section class="cf-step" aria-labelledby="h-city">
             <fieldset class="cities">
-                <legend><h2 class="step-label" id="h-city">1. Pick their city</h2></legend>
+                <legend><h2 class="step-label" id="h-city">Choose their city</h2></legend>
                 <div class="chips">
                     <label class="chip" v-for="c in cities" :key="c.zone" :class="{ on: toZone === c.zone }">
                         <input type="radio" class="sr-only" name="place" :value="c.zone" v-model="toZone" @change="announcePick" />
@@ -134,7 +134,7 @@
             </fieldset>
 
             <div class="elsewhere">
-                <label class="f-label" for="tz-to">Somewhere else, all 400+ places</label>
+                <label class="f-label" for="tz-to">All cities and time zones</label>
                 <select id="tz-to" class="field" v-model="toZone" aria-describedby="tz-to-hint" @change="announcePick">
                     <optgroup v-for="g in zoneGroups" :key="g.label" :label="g.label">
                         <option v-for="z in g.items" :key="z.value" :value="z.value">{{ z.label }}</option>
@@ -146,7 +146,7 @@
 
         <!-- ===== Step 2: the answer ===== -->
         <section class="cf-step" aria-labelledby="h-there">
-            <h2 class="step-label" id="h-there">2. The time there</h2>
+            <h2 class="step-label" id="h-there">Time in {{ cityName(toZone) }}</h2>
 
             <div class="result">
                 <span v-if="!pinned" class="live-tag"><span class="live-dot" aria-hidden="true"></span> live</span>
@@ -170,7 +170,7 @@
 
             <!-- Planning -->
             <details class="more" ref="plan" @toggle="onPlanToggle">
-                <summary>Planning a call? Check a different time</summary>
+                <summary>{% endraw %}{% include tool-icon.liquid, glyph: 'calendar' %}{% raw %} Plan for a different time</summary>
 
                 <fieldset class="whose">
                     <legend>The time you type below is&hellip;</legend>

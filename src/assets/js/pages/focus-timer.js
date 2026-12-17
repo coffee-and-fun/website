@@ -126,7 +126,7 @@
             : leftCount <= 0 ? 'Long break is next!'
             : 'Long break after ' + leftCount + (leftCount === 1 ? ' more sprint' : ' more sprints');
 
-        els.startBtn.textContent = s.running ? 'Pause' : (s.started ? 'Resume' : 'Start');
+        $('run-label').textContent = s.running ? 'Pause' : (s.started ? 'Resume' : 'Start');
         els.startBtn.classList.toggle('is-running', s.running);
 
         presetBtns.forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.mins) === s.focusMin ? 'true' : 'false'); });

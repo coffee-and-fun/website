@@ -149,13 +149,14 @@
             <span class="play-note">Blackjack practice</span>
             <button type="button" class="mute-btn" @click="toggleMute" :aria-pressed="muted ? 'true' : 'false'"
                     :aria-label="muted ? 'Sound is off, turn it on' : 'Sound is on, turn it off'">
-                <span aria-hidden="true">{{ muted ? '🔇' : '🔊' }}</span>
+                <span v-if="muted">{% endraw %}{% include tool-icon.liquid, glyph: 'mute' %}{% raw %}</span>
+                <span v-else>{% endraw %}{% include tool-icon.liquid, glyph: 'sound' %}{% raw %}</span>
             </button>
         </div>
 
         <header id="tool">
             <h1>Hit or stand?</h1>
-            <p class="lede">Choose a move for your hand. See how it compares with basic strategy, then deal again.</p>
+            <p class="lede">Choose a move to compare it with basic strategy.</p>
         </header>
 
         <!-- Live status for screen readers -->
@@ -167,15 +168,15 @@
             <div class="views">
                 <label class="view-chip" :class="{ on: view === 'play' }">
                     <input type="radio" class="sr-only" name="view" value="play" v-model="view" />
-                    🃏 Practice
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'card' %}{% raw %} Practice
                 </label>
                 <label class="view-chip" :class="{ on: view === 'chart' }">
                     <input type="radio" class="sr-only" name="view" value="chart" v-model="view" />
-                    📋 The chart
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'book' %}{% raw %} Chart
                 </label>
                 <label class="view-chip" :class="{ on: view === 'stats' }">
                     <input type="radio" class="sr-only" name="view" value="stats" v-model="view" />
-                    📈 Your stats
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'chart' %}{% raw %} Stats
                 </label>
             </div>
         </fieldset>
@@ -377,7 +378,7 @@
             </p>
         </section>
 
-        <p class="foot">A learning table, not a casino, no bets, no chips, no accounts, and your stats never leave this device. If you play for real money, set a limit and keep it fun.<br>Dealt by <a href="https://www.coffeeandfun.com/">Coffee &amp; Fun</a>.</p>
+        <p class="foot">A learning table, not a casino, no bets, no chips, no accounts, and your stats never leave this device. If you play for real money, set a limit and keep it fun.</p>
     </main>
 {% endraw %}
 

@@ -114,7 +114,8 @@
             <span class="play-note">Four in a row</span>
             <button type="button" class="mute-btn" @click="toggleMute" :aria-pressed="muted ? 'true' : 'false'"
                     :aria-label="muted ? 'Sound is off, turn it on' : 'Sound is on, turn it off'">
-                <span aria-hidden="true">{{ muted ? '🔇' : '🔊' }}</span>
+                <span v-if="muted">{% endraw %}{% include tool-icon.liquid, glyph: 'mute' %}{% raw %}</span>
+                <span v-else>{% endraw %}{% include tool-icon.liquid, glyph: 'sound' %}{% raw %}</span>
             </button>
         </div>
 
@@ -128,21 +129,21 @@
 
             <div class="menu-choices">
                 <button type="button" class="menu-card" @click="startSolo">
-                    <span class="mc-ico" aria-hidden="true">🕯️</span>
+                    <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'play' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Play solo</span>
                         <span class="mc-sub">You against the dungeon. It gets smarter every floor.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" @click="startHost" :disabled="!peerOk">
-                    <span class="mc-ico" aria-hidden="true">⚔️</span>
+                    <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'plus' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Invite a friend</span>
                         <span class="mc-sub">Get an invite link. First to win 4 floors takes the run.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" @click="screen = 'join'" :disabled="!peerOk">
-                    <span class="mc-ico" aria-hidden="true">🔗</span>
+                    <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'link' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Join a duel</span>
                         <span class="mc-sub">Got a link or a game code? Jump into their dungeon.</span>
@@ -352,7 +353,7 @@
             </div>
         </div>
 
-        <p class="foot">Runs entirely in your browser. Duels connect you and your friend directly, no accounts, no servers keeping score. Forged by <a href="https://www.coffeeandfun.com/">Coffee &amp; Fun</a>.</p>
+        <p class="foot">Runs entirely in your browser. Duels connect you and your friend directly, no accounts, no servers keeping score.</p>
     </main>
 {% endraw %}
 

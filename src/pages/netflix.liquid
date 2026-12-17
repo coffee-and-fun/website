@@ -76,9 +76,11 @@
 
         <div class="searchbar" id="tool" tabindex="-1">
             <label class="sr-only" for="code-search">Search the categories</label>
+            <div class="genre-search">{% include tool-icon.liquid, glyph: 'search' %}
             <input type="search" id="code-search" class="search"
-                   placeholder="Try “comedy” or 1365"
+                   placeholder="Search by genre or code"
                    autocomplete="off" spellcheck="false" aria-describedby="result-count" />
+            </div>
             <div class="meta-row">
                 <p class="count" id="result-count" role="status" aria-live="polite">Showing all {{ netflixCatalog.totalText }} categories</p>
                 <button type="button" class="linkish" id="clear-search" hidden>Clear search</button>
@@ -87,7 +89,7 @@
         </div>
 
         <details hidden id="chipbar">
-            <summary>Popular genres</summary>
+            <summary>{% include tool-icon.liquid, glyph: 'star' %} Popular genres</summary>
             <div class="chipbar">
                 {%- for tag in netflixCatalog.popularTags %}
                 <button type="button" class="chip" data-tag="{{ tag }}">{{ tag }}</button>

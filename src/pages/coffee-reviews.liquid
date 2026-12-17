@@ -108,11 +108,11 @@
                         <span class="rounded-2xl bg-amber-100 px-3 py-2 font-bold text-stone-900">{{ shop.totalScore }} / 5</span>
                     </div>
                     <div class="my-3 flex flex-wrap justify-between gap-x-4">
-                        <a class="inline-block py-2 underline" href="https://www.google.com/maps/search/?api=1&amp;query={{ shop.location | url_encode }}">{{ shop.location | escape }}</a>
-                        <a class="inline-block py-2 font-bold underline" href="{{ shop.socialURL | escape }}">Visit {{ shop.name | escape }} {% include journal-arrow.liquid, arrowStyle: 'diagonal', arrowClass: 'cf-inline-arrow' %}</a>
+                        <a class="shop-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ shop.location | url_encode }}">{% include tool-icon.liquid, glyph: 'map' %} {{ shop.location | escape }}</a>
+                        <a class="shop-link visit-shop" href="{{ shop.socialURL | escape }}">Visit<span class="cf-sr-only"> {{ shop.name | escape }}</span> {% include tool-icon.liquid, glyph: 'external' %}</a>
                     </div>
                     <details class="mt-1">
-                        <summary class="cursor-pointer py-2 font-semibold">How we rated {{ shop.name | escape }}</summary>
+                        <summary class="cursor-pointer py-2 font-semibold">Ratings breakdown<span class="cf-sr-only"> for {{ shop.name | escape }}</span></summary>
                         <dl class="divide-y divide-stone-200">
                             {% for key in keys %}
                             {% assign category = shop.categories[key] %}

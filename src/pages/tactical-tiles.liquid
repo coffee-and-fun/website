@@ -217,7 +217,7 @@
           </select>
         </label>
         <button v-if="gameMode === 'multiplayer'" class="btn" @click="showMultiplayerModal">Invite or join</button>
-        <button type="button" class="btn" @click="showAboutModal">Rules</button>
+        <button type="button" class="btn" @click="showAboutModal">{% include tool-icon.liquid, glyph: 'info' %} Rules</button>
       </div>
 
       <div
@@ -284,7 +284,7 @@
           <button v-for="power in playerPowerUps[currentPlayer]" :key="power"
                   :disabled="isPowerUpDisabled(power)" @click="usePowerUp(power)">
             {% raw %}
-            <span aria-hidden="true">{{ getPowerUpInfo(power).icon }}</span>
+            {% endraw %}<span v-if="power === 'undo'">{% include tool-icon.liquid, glyph: 'undo' %}</span><span v-if="power === 'remove'">{% include tool-icon.liquid, glyph: 'trash' %}</span><span v-if="power === 'swap'">{% include tool-icon.liquid, glyph: 'reset' %}</span><span v-if="power === 'expand'">{% include tool-icon.liquid, glyph: 'expand' %}</span><span v-if="power === 'slide'">{% include tool-icon.liquid, glyph: 'move' %}</span><span v-if="power === 'shield'">{% include tool-icon.liquid, glyph: 'shield' %}</span><span v-if="power === 'teleport'">{% include tool-icon.liquid, glyph: 'bolt' %}</span><span v-if="power === 'themeSwitch'">{% include tool-icon.liquid, glyph: 'paint' %}</span>{% raw %}
             {{ getPowerUpInfo(power).name }}
             <small v-if="usedRandomPowerUps[currentPlayer].includes(power)">Used</small>
             {% endraw %}
