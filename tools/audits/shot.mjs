@@ -69,7 +69,7 @@ try {
     const page = await browser.newPage();
     await page.setViewport(viewport);
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }]);
-    const url = slug === 'home' ? '/' : `/${slug}/`;
+    const url = slug === 'home' ? '/' : '/' + slug + (slug.endsWith('.html') ? '' : '/');
     await page.goto(`http://localhost:${port}${url}`, { waitUntil: 'networkidle0' });
     // fonts settle, and the sketch draw-in IntersectionObserver gets a chance to fire
     await page.evaluate(() => document.fonts.ready);

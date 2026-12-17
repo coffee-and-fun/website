@@ -160,6 +160,7 @@
         KeyC: 'block', KeyL: 'block'
     };
     addEventListener('keydown', (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || !e.target.closest?.('.fight-room')) return;
         if (e.code === 'KeyP' || e.code === 'Escape') {
             if (state === 'play' || state === 'pause') { togglePause(); e.preventDefault(); }
             return;
@@ -411,12 +412,14 @@
     function show(name) {
         const hadFocus = ui.contains(document.activeElement);
         ui.hidden = !name;
+        pauseBtn.disabled = true;
+        if (name) clearKeys();
         for (const k of Object.keys(scr)) scr[k].hidden = k !== name;
         if (name && (hadFocus || name !== 'start')) {
             const target = scr[name].querySelector('button:not(:disabled)');
             if (target) target.focus({ preventScroll: true });
-        } else if (!name && hadFocus && document.activeElement && document.activeElement.blur) {
-            document.activeElement.blur();   // focus falls to body, not a hidden node
+        } else if (!name) {
+            cv.focus({ preventScroll: true });
         }
     }
 
@@ -430,9 +433,10 @@
         p2 = mkFighter(cpuFor(pickKey), W - 180, -1, true);
         cv.setAttribute('aria-label', '404 Tournament fighting game: ' + p1.name +
             ' versus ' + p2.name + ' on a rooftop under a giant 404 sign. ' +
-            'The home link below works without playing.');
+            'The home link above works without playing.');
         round = 0;
         nextRound();
+        cv.scrollIntoView({block: 'center'});
     }
     function nextRound() {
         round++;
@@ -455,6 +459,7 @@
                 setBanner('FIGHT!', 0.55, () => {
                     inputLock = false;
                     state = 'play';
+                    pauseBtn.disabled = false;
                     if (pendingPause || !document.hasFocus()) { pendingPause = false; togglePause(true); }
                 });
             });
@@ -479,6 +484,7 @@
     function endRound(winner) {
         if (state !== 'play') return;
         state = 'roundend';
+        pauseBtn.disabled = true;
         inputLock = true;
         winner.rounds++;
         const matchOver = winner.rounds >= 2;
@@ -527,7 +533,7 @@
         state = 'select';
         show('select');
     });
-    document.querySelectorAll('.slot[data-pick]').forEach((b) =>
+    document.querySelectorAll('.fighter-slot[data-pick]').forEach((b) =>
         b.addEventListener('click', () => {
             if (b.disabled) return;
             sfx.select();
@@ -541,6 +547,7 @@
     });
     pauseBtn.addEventListener('click', () => togglePause());
     showRecords();
+    document.querySelector('.fight-room').hidden = false;
     show('start');
 
     /* ============================== drawing ============================== */
@@ -565,18 +572,20 @@
         cx.fillStyle = '#e2d2ae';
         cx.fillRect(556, 46, 8, 6);
         cx.fillRect(572, 60, 10, 6);
-        // the 404 sign hanging over the arena
-        cx.textAlign = 'center';
-        cx.font = '44px "Press Start 2P", monospace';
-        cx.fillStyle = '#2f0d12';
-        cx.fillText('404', W / 2 + 4, 102 + 4);
-        cx.fillStyle = '#c22a33';
-        cx.fillText('404', W / 2, 102);
-        cx.font = '17px "Press Start 2P", monospace';
-        cx.fillStyle = '#3a2405';
-        cx.fillText('TOURNAMENT', W / 2 + 3, 130 + 3);
-        cx.fillStyle = '#e8b13a';
-        cx.fillText('TOURNAMENT', W / 2, 130);
+        // Leave the menu legible over the skyline.
+        if (ui.hidden) {
+            cx.textAlign = 'center';
+            cx.font = '44px "Press Start 2P", monospace';
+            cx.fillStyle = '#2f0d12';
+            cx.fillText('404', W / 2 + 4, 102 + 4);
+            cx.fillStyle = '#c22a33';
+            cx.fillText('404', W / 2, 102);
+            cx.font = '17px "Press Start 2P", monospace';
+            cx.fillStyle = '#3a2405';
+            cx.fillText('TOURNAMENT', W / 2 + 3, 130 + 3);
+            cx.fillStyle = '#e8b13a';
+            cx.fillText('TOURNAMENT', W / 2, 130);
+        }
         // skyline
         cx.fillStyle = '#171020';
         const bl = [[0,150,70],[60,120,54],[110,170,80],[185,135,60],[240,180,70],[305,120,80],[380,160,66],[440,130,90],[525,150,70],[590,120,50]];
@@ -748,7 +757,7 @@
         requestAnimationFrame(loop);
         let dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
-        const t = now / 1000;
+        const t = reduceMotion || state === 'pause' ? 0 : now / 1000;
 
         if (hitstop > 0) { hitstop -= dt; dt = 0; }
         if (slowmo > 0) { slowmo -= dt; dt *= 0.3; }    // KO slow-mo (never set with reduced motion)

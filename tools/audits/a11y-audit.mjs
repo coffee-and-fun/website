@@ -46,7 +46,11 @@ const MIME = {
 };
 
 const slugs = process.argv.slice(2).length ? process.argv.slice(2) : ['home'];
-const urlFor = (slug) => (slug === 'home' ? '/' : `/${slug.replace(/^\/|\/$/g, '')}/`);
+const urlFor = (slug) => {
+	if (slug === 'home') return '/';
+	const name = slug.replace(/^\/|\/$/g, '');
+	return '/' + name + (name.endsWith('.html') ? '' : '/');
+};
 
 const server = http.createServer((req, res) => {
 	const p = decodeURIComponent(req.url.split('?')[0]);

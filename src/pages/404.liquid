@@ -2,13 +2,14 @@
 permalink: /404.html
 eleventyExcludeFromCollections: true
 ---
+{%- assign themeable = true -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>404 Tournament: Page Not Found - Coffee & Fun LLC</title>
+    <title>404 Tournament: Page Not Found - Coffee &amp; Fun LLC</title>
     <meta name="title" content="404 Tournament: Page Not Found - Coffee & Fun LLC" />
     <meta name="description" content="This page is missing, so settle it in the 404 Tournament: a tiny pixel cat fighting game starring Crash and Coco. Then head back to the good stuff." />
     <meta name="robots" content="noindex, nofollow" />
@@ -32,7 +33,7 @@ eleventyExcludeFromCollections: true
 
     <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
-    <meta name="theme-color" content="#0b0710" />
+    <meta name="theme-color" content="#fef5ec" />
 
     <script type="application/ld+json">
       {
@@ -50,18 +51,31 @@ eleventyExcludeFromCollections: true
 
     <link rel="preload" href="/assets/fonts/PressStart2P-latin.woff2" as="font" type="font/woff2" crossorigin>
 
+    {% include main-page-head.liquid %}
     {% pageCss "404" %}
 </head>
-<body>
-{% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
-
-    <a class="skip" href="#home-link">Skip to home link</a>
-    <h1 class="sr-only">404 Tournament: Page Not Found</h1>
-
-    <main tabindex="-1" id="main-content" class="stage">
-        <canvas id="game" width="640" height="360" role="img" aria-label="404 Tournament: a small pixel-art fighting game where two cats, Crash and Coco, battle on a rooftop under a giant 404 sign. Playable with keyboard or touch. The home link below works without playing."></canvas>
+<body class="cf-home-page cf-missing-page">
+  {% include header.liquid %}
+  <main id="main-content" tabindex="-1">
+    <div class="home-hero">
+      <div class="home-wrap home-hero-inner">
+        {% include page-sketch.liquid, subject: 'search-cat', caption: 'still looking.', aside: 'back this way' %}
+        <h1><span>Page not found.</span></h1>
+        <p class="home-intro">The page you wanted is missing. Head home or take a break with Crash and Coco.</p>
+        <div class="home-actions">
+          <a class="home-button" id="home-link" href="/">Take me home {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+          <a class="page-link" href="/apps/">Explore apps and tools {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+        </div>
+      </div>
+    </div>
+    {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+    <section class="home-wrap fight-room" aria-labelledby="game-title" hidden>
+      <div class="home-heading">
+        <p class="home-kicker">a little detour</p>
+        <h2 id="game-title">404 Tournament</h2>
+      </div>
+      <div class="stage">
+        <canvas id="game" tabindex="-1" width="640" height="360" role="img" aria-label="404 Tournament: a small pixel-art fighting game where two cats, Crash and Coco, battle on a rooftop under a giant 404 sign. Playable with keyboard or touch. The home link above works without playing."></canvas>
         <div class="scanlines" aria-hidden="true"></div>
         <div class="vignette" aria-hidden="true"></div>
 
@@ -72,29 +86,29 @@ eleventyExcludeFromCollections: true
                 <p>A very small fighting game about a very missing page.</p>
                 <p>Best of 3 rounds. 60 seconds each.</p>
                 <p class="rec" id="rec-start" hidden></p>
-                <p style="margin-top: 1.2rem"><button class="btn" id="btn-start" type="button">PRESS START</button></p>
+                <p class="fight-actions"><button class="fight-button" id="btn-start" type="button">PRESS START</button></p>
             </section>
 
             <!-- choose fighter -->
             <section class="scr" id="scr-select" hidden>
                 <h2>CHOOSE YOUR FIGHTER</h2>
                 <div class="roster">
-                    <button class="slot" type="button" data-pick="crash">
+                    <button class="fighter-slot" type="button" data-pick="crash">
                         <span class="face" id="face-crash" aria-hidden="true"></span>
                         <span class="nm">CRASH</span>
                         <span class="rl">HEAD OF SECURITY</span>
                     </button>
-                    <button class="slot" type="button" data-pick="coco">
+                    <button class="fighter-slot" type="button" data-pick="coco">
                         <span class="face" id="face-coco" aria-hidden="true"></span>
                         <span class="nm">COCO</span>
                         <span class="rl">HEAD OF SEARCH</span>
                     </button>
-                    <button class="slot locked" type="button" data-pick="konami" id="slot-konami" disabled>
+                    <button class="fighter-slot locked" type="button" data-pick="konami" id="slot-konami" disabled>
                         <span class="face" id="face-konami" aria-hidden="true">?</span>
                         <span class="nm" id="nm-konami">???</span>
                         <span class="rl" id="rl-konami">PAGE NOT FOUND</span>
                     </button>
-                    <div class="slot locked" aria-hidden="true">
+                    <div class="fighter-slot locked" aria-hidden="true">
                         <span class="face">?</span>
                         <span class="nm">???</span>
                         <span class="rl">PAGE NOT FOUND</span>
@@ -109,22 +123,22 @@ eleventyExcludeFromCollections: true
                 <p id="end-quip">The page is still missing. But honor is restored.</p>
                 <p class="rec" id="rec-end"></p>
                 <p class="hint" id="konami-hint" hidden>PSST... UP UP DOWN DOWN LEFT RIGHT LEFT RIGHT B A</p>
-                <p style="margin-top: 1.2rem">
-                    <button class="btn" id="btn-rematch" type="button">REMATCH</button>
-                    <button class="btn ghost" id="btn-reselect" type="button">CHANGE FIGHTER</button>
+                <p class="fight-actions">
+                    <button class="fight-button" id="btn-rematch" type="button">REMATCH</button>
+                    <button class="fight-button ghost" id="btn-reselect" type="button">CHANGE FIGHTER</button>
                 </p>
             </section>
         </div>
-    </main>
+      </div>
 
-    <div class="console">
+    <div class="fight-console">
         <div class="deck">
-            <p class="keys">
+            <p class="keys" id="game-keys">
                 <b>ARROWS</b> MOVE &nbsp; <b>UP</b> JUMP &nbsp; <b>Z</b> PUNCH &nbsp; <b>X</b> ROLL &nbsp; <b>C</b> BLOCK &nbsp; <b>P</b> PAUSE
             </p>
             <div>
                 <button class="iconbtn" id="btn-sound" type="button" aria-pressed="true">SOUND: ON</button>
-                <button class="iconbtn" id="btn-pause" type="button" aria-pressed="false">PAUSE</button>
+                <button class="iconbtn" id="btn-pause" type="button" aria-pressed="false" disabled>PAUSE</button>
             </div>
         </div>
 
@@ -142,26 +156,20 @@ eleventyExcludeFromCollections: true
         </div>
     </div>
 
-    <div class="exitwrap">
-        <a class="exit" id="home-link" href="/">TAKE ME HOME</a>
-    </div>
 
-    <p class="credits">
+    <p class="fight-credits">
         Cat fighters: <a href="https://pixelfight.itch.io/cat-pack" rel="noopener">Pixel Cats! by PixelFight</a> (CC0).
         Font: Press Start 2P (SIL OFL). Crash and Coco are real cats. No cats were harmed; one page was lost.
     </p>
 
-    <div class="toast" id="toast" role="status"></div>
-    <div class="sr-only" role="status" aria-live="polite" id="announcer-live"></div>
+    <div class="fight-toast" id="toast" role="status"></div>
+    <div class="cf-sr-only" role="status" aria-live="polite" id="announcer-live"></div>
 
-    <noscript>
-        <p style="max-width: 60ch; text-align: center; font-size: 11px; line-height: 2; padding: 0 1rem 2rem">
-            The tournament needs JavaScript, but the important part doesn't:
-            this page wasn't found. Use the TAKE ME HOME link above to get back to the site.
-        </p>
-    </noscript>
 
-    {% pageJs "404" %}
-{% include footer.liquid %}
+    </section>
+    <noscript><p class="home-wrap fight-credits">The optional 404 Tournament needs JavaScript. You can still use the links above.</p></noscript>
+  </main>
+  {% pageJs "404" %}
+  {% include footer.liquid %}
 </body>
 </html>
