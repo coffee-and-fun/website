@@ -7,6 +7,15 @@ permalink: "authors/{{ person.slug }}/"
 eleventyComputed:
   title: "{{ person.name }}, {{ person.title }} at Coffee & Fun LLC"
 ---
+{%- assign themeable = true -%}
+{%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
+{%- assign postCount = 0 -%}
+    {%- for item in collections.all -%}
+      {%- if item.data.isBlog -%}
+        {%- assign itemAuthor = item.data.author | default: authors.default -%}
+        {%- if itemAuthor == person.slug -%}{%- assign postCount = postCount | plus: 1 -%}{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
 <!DOCTYPE html>
 <html class="antialiased" lang="en">
 <head>
@@ -15,7 +24,7 @@ eleventyComputed:
 
     <title>{{ person.name }} - Coffee &amp; Fun LLC</title>
     <meta name="title" content="{{ person.name }} - Coffee &amp; Fun LLC" />
-    <meta name="description" content="{% if person.bio %}{{ person.bio | escape }}{% else %}{{ person.name }} is {{ person.title }} at Coffee &amp; Fun LLC.{% endif %}" />
+    <meta name="description" content="{{ person.description | default: person.bio | escape }}" />
     <meta name="author" content="{{ person.name }}" />
     <meta name="robots" content="index, follow" />
 
@@ -25,14 +34,16 @@ eleventyComputed:
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Coffee &amp; Fun" />
     <meta property="og:title" content="{{ person.name }} - Coffee &amp; Fun LLC" />
-    <meta property="og:description" content="{{ person.name }} is {{ person.title }} at Coffee &amp; Fun LLC." />
+    <meta property="og:description" content="{{ person.description | default: person.bio | escape }}" />
     <meta property="og:url" content="https://www.coffeeandfun.com/authors/{{ person.slug }}/" />
     <meta property="og:image" content="https://www.coffeeandfun.com{{ person.photo }}" />
+    <meta property="og:image:alt" content="{{ person.alt | escape }}">
+    <meta name="twitter:image:alt" content="{{ person.alt | escape }}">
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:title" content="{{ person.name }} - Coffee &amp; Fun LLC" />
-    <meta name="twitter:description" content="{{ person.name }} is {{ person.title }} at Coffee &amp; Fun LLC." />
+    <meta name="twitter:description" content="{{ person.description | default: person.bio | escape }}" />
     <meta name="twitter:image" content="https://www.coffeeandfun.com{{ person.photo }}" />
 
     <meta name="theme-color" content="#fef5ec" />
@@ -54,6 +65,7 @@ eleventyComputed:
           "@type": "Person",
           {% if person.slug == 'robert-james-gabriel' %}"@id": "https://www.coffeeandfun.com/#founder",{% endif %}
           "name": {{ person.name | json }},
+          "description": {{ person.bio | json }},
           "jobTitle": {{ person.title | json }},
           "url": "https://www.coffeeandfun.com/authors/{{ person.slug }}/",
           "image": "https://www.coffeeandfun.com{{ person.photo }}",
@@ -71,7 +83,7 @@ eleventyComputed:
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.coffeeandfun.com/" },
-          { "@type": "ListItem", "position": 2, "name": "About", "item": "https://www.coffeeandfun.com/about/" },
+          { "@type": "ListItem", "position": 2, "name": "Authors", "item": "https://www.coffeeandfun.com/authors/" },
           { "@type": "ListItem", "position": 3, "name": {{ person.name | json }} }
         ]
       }
@@ -79,99 +91,100 @@ eleventyComputed:
 
     {% include schema-org.liquid %}
 
+    {% include main-page-head.liquid %}
     {% bundledCss %}
-    {% include sketch-styles.liquid %}
+    {% pageCss "authors" %}
+    {% if postCount > 12 %}{% pageCss "collection" %}{% pageJs "collection" %}{% pageJs "blog" %}{% endif %}
 </head>
 
-<body class="brand-color-background">
-  {% include header.liquid %}
-
-  <main tabindex="-1" id="main-content" class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-
-    <nav aria-label="Breadcrumb" class="mb-8 text-sm text-stone-600">
-      <a href="/" class="hover:text-espresso underline underline-offset-2">Home</a>
-      <span aria-hidden="true" class="mx-2">/</span>
-      <a href="/about/" class="hover:text-espresso underline underline-offset-2">About</a>
-      <span aria-hidden="true" class="mx-2">/</span>
-      <span aria-current="page" class="text-stone-800">{{ person.name }}</span>
-    </nav>
-
-    <header class="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-5 sm:gap-7 mb-10">
-      <span class="aura aura-lg {{ person.aura }} inline-block shrink-0" style="--aura-radius: 1.5rem;">
-        <img
-          class="block w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-3xl"
-          src="{{ person.photo }}"
-          alt="{{ person.alt }}"
-          width="420" height="420"
-          decoding="async"
-        />
-      </span>
-      <div>
-        <h1 class="brand-heading text-3xl sm:text-4xl leading-tight mb-1">{{ person.name }}</h1>
-        <p class="text-lg text-caramel" style="font-family: 'Caveat', cursive;">{{ person.title }} at Coffee &amp; Fun LLC</p>
+<body class="cf-home-page cf-writer-page">
+{% include header.liquid %}
+<main tabindex="-1" id="main-content">
+  <header class="home-hero">
+    <div class="home-wrap">
+      <nav aria-label="Breadcrumb" class="byline-path">
+        <a href="/">Home</a> {{ arrow }} <a href="/authors/">Authors</a> {{ arrow }} <span aria-current="page">{{ person.name | escape }}</span>
+      </nav>
+      <div class="byline-intro">
+        <div class="byline-photo">
+          <div class="home-tile home-tile-{{ person.paper | default: 'story' }}">
+            <img src="{{ person.photo }}" alt="{{ person.alt | escape }}" width="420" height="420" fetchpriority="high">
+          </div>
+          {% include journal-mark.liquid, drawing: person.sketch %}
+        </div>
+        <div>
+          <p class="home-kicker">{{ person.title | escape }}</p>
+          <h1><span>{{ person.name | escape }}</span></h1>
+          <p class="byline-bio">{{ person.bio | escape }}</p>
+          <div class="home-actions">
+            {% if postCount > 0 %}
+              <a class="home-button" href="#articles">Browse {{ postCount }} {% if postCount == 1 %}article{% else %}articles{% endif %} {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
+            {% endif %}
+            {% if person.related %}<a class="home-button" href="{{ person.related.href }}">{{ person.related.label | escape }} {{ arrow }}</a>{% endif %}
+            {% if person.slug == 'anna-brown' %}<a class="page-link" href="/help/">Browse help guides {{ arrow }}</a>{% else %}<a class="page-link" href="/about/">About the studio {{ arrow }}</a>{% endif %}
+          </div>
+        </div>
       </div>
-    </header>
-
-    {% if person.bio %}
-    <p class="text-stone-700 leading-relaxed mb-10 max-w-2xl">{{ person.bio }}</p>
-    {% endif %}
-
-    {%- comment -%}
-      Posts are matched on the article's own front matter, not on a duplicated
-      list, so an author page can never drift from what the articles actually
-      say. A post with no `author` key counts as the default author, which is
-      how fifty existing posts land here without being edited.
-    {%- endcomment -%}
-    {%- assign postCount = 0 -%}
-    {%- for item in collections.all -%}
-      {%- if item.data.isBlog -%}
-        {%- assign itemAuthor = item.data.author | default: authors.default -%}
-        {%- if itemAuthor == person.slug -%}{%- assign postCount = postCount | plus: 1 -%}{%- endif -%}
-      {%- endif -%}
-    {%- endfor -%}
-
-    <section aria-labelledby="articles-heading">
-      <h2 id="articles-heading" class="text-xl font-bold text-stone-900 mb-1">
-        Articles by {{ person.shortName }}
-      </h2>
-      <p class="text-sm text-stone-600 mb-6">
-        {% if postCount == 1 %}1 article{% else %}{{ postCount }} articles{% endif %}
-      </p>
-
-      {% if postCount > 0 %}
-      <ul class="not-prose flex flex-col gap-4">
+    </div>
+  </header>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+  {% if postCount > 0 %}
+    <section class="byline-stories home-wrap" id="articles" tabindex="-1" aria-labelledby="articles-heading">
+      <div class="home-heading">
+        <p class="home-kicker">from the blog</p>
+        <h2 id="articles-heading">Articles by {{ person.shortName | escape }}</h2>
+      </div>
+      {% if postCount > 12 %}
+        {% include collection-search.liquid, label: 'Search articles by this author', inputId: 'blogSearchInput', placeholder: 'Search these articles…', statusId: 'blogStatus', clearId: 'clearBlog' %}
+      {% endif %}
+      <div id="blogGrid">
         {%- for item in collections.all reversed -%}
           {%- if item.data.isBlog -%}
             {%- assign itemAuthor = item.data.author | default: authors.default -%}
             {%- if itemAuthor == person.slug -%}
-        <li>
-          <a href="{{ item.url }}" class="block rounded-2xl border border-stone-200 bg-white/70 p-5 transition hover:border-mocha focus:outline-none focus-visible:ring-2 focus-visible:ring-espresso focus-visible:ring-offset-2">
-            <h3 class="text-lg font-bold text-stone-900 mb-1">{{ item.data.cardTitle | default: item.data.title }}</h3>
-            <p class="text-sm text-stone-600 mb-2">{{ item.data.description }}</p>
-            <p class="text-xs text-stone-500">
-              <time datetime="{{ item.data.date | date: '%Y-%m-%d' }}">{{ item.data.date | formatDateWithOrdinal }}</time>
-              {% if item.data.time %}<span aria-hidden="true"> &middot; </span>{{ item.data.time }} read{% endif %}
-            </p>
-          </a>
-        </li>
+              {% assign storyTitle = item.data.cardTitle | default: item.data.title %}
+              <a href="{{ item.url }}" class="blog-card-item byline-story" data-title="{{ storyTitle | strip_html | downcase | escape }}" data-description="{{ item.data.description | downcase | escape }}" data-platforms="">
+                <div>
+                  <span class="bl-card-category">
+                    <time datetime="{{ item.data.date | date: '%Y-%m-%d' }}">{{ item.data.date | formatDateWithOrdinal }}</time>
+                    {% if item.data.time %} · {{ item.data.time | escape }} read{% endif %}
+                  </span>
+                  <h3>{{ storyTitle | strip_html | escape }}</h3>
+                  <p>{{ item.data.description | escape }}</p>
+                </div>
+                {{ arrow }}
+              </a>
             {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
-      </ul>
-      {% else %}
-      <p class="text-stone-600">{{ person.shortName }} has not published an article yet.</p>
+      </div>
+      {% if postCount > 12 %}
+        <p id="noResults" hidden>No articles match. Try another word or clear the search.</p>
+        <div class="byline-more" id="blogPagination" hidden><p id="blogProgress" role="status"></p><button type="button" class="home-button home-button-outline" id="loadMoreStories" aria-controls="blogGrid">Load more articles {% include journal-arrow.liquid, arrowStyle: 'down' %}</button></div>
       {% endif %}
     </section>
-
-    <p class="mt-10 text-sm">
-      <a href="/authors/" class="text-caramel underline underline-offset-2 hover:text-espresso">All authors</a>
-      <span aria-hidden="true" class="mx-2 text-stone-400">&middot;</span>
-      <a href="/about/" class="text-caramel underline underline-offset-2 hover:text-espresso">Meet the rest of the team</a>
-    </p>
-
-  </main>
-
-
-  {% include footer.liquid %}
+    {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
+  {% endif %}
+  <section class="byline-others{% if postCount > 0 %} page-warm{% endif %}" aria-labelledby="team-heading">
+    <div class="home-wrap">
+      <div class="page-heading">
+        <div class="home-heading"><p class="home-kicker">behind the bylines</p><h2 id="team-heading">Meet the rest of the team.</h2></div>
+        <a class="page-link" href="/blog/">Read the blog {{ arrow }}</a>
+      </div>
+      <div class="home-bento">
+        {% for other in authors.people %}
+          {% unless other.slug == person.slug %}
+            <a href="{{ other.url }}" class="home-tile home-tile-{{ other.paper | default: 'story' }} byline-person">
+              <img src="{{ other.photo }}" alt="" width="90" height="90" loading="lazy" decoding="async">
+              <div><h3>{{ other.name | escape }}</h3><p>{{ other.title | escape }}</p></div>
+              <span class="home-tile-go" aria-hidden="true">{{ arrow }}</span>
+            </a>
+          {% endunless %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</main>
+{% include footer.liquid %}
 </body>
 </html>
