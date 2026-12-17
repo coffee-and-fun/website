@@ -20,18 +20,19 @@ score has one decimal; sorting retains the average's precision.
 Prices are numeric amounts per bag in USD (not price per gram). Omit the price or use null when
 unknown. Tasting notes, origin choices, counts, and last-updated dates derive from the entries. The
 `episode` object is optional; when present, supply its number, title, and real episode URL. Gifted
-entries show a disclosure. `methodology` holds the host and recipe placeholders to replace with the
-actual tasting process.
+entries show a disclosure. The optional `methodology.tasters` field introduces the hosts. Each
+recipe uses the corresponding brew key for its drawing. Replace the general brewing descriptions
+with your recipes when ready.
 
-The podcast promo reads `podcast.latest`, which is the newest published episode. Until there is one,
-it links to `/podcast/#episodes`.
+The podcast promo points to the newest published episode or, before launch, the upcoming episodes when available. Sample cards label fictional episode numbers and omit shop and episode links.
 
 ## Submission endpoint
 
 The support page embeds Google Forms; it does not expose a custom form handler for these fields.
 `/api/coffee-submissions` is a **placeholder endpoint**, not an implemented API.
-`submission.configured` stays `false` until a real handler is deployed. The current UI offers email,
-preserves entered data, and never claims a message was sent.
+`submission.configured` stays `false` until a real handler is deployed. With that setting, the form
+prepares a draft in the sender’s email app and keeps their entries on the page. They can also use the
+direct email link. Without JavaScript, “Send us coffee” opens the same email address.
 
 Configure `submission.endpoint` with the deployed handler and set `configured` to `true`. The
 handler must accept a JSON POST with name, roaster, email, website, coffees, roastLevel, brewStyle,

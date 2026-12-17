@@ -79,7 +79,10 @@ test('search, combined filters, price boundaries, and sorting', () => {
 });
 for (const view of data.views) {
 	test(`static HTML, metadata, and disclosure content: ${view.path}`, () => {
-		const html = fs.readFileSync(path.join(__dirname, '../../docs', view.path, 'index.html'), 'utf8');
+		const html = fs.readFileSync(
+			path.join(__dirname, '../../docs', view.path, 'index.html'),
+			'utf8'
+		);
 		const $ = load(html);
 		assert.equal($('h1').length, 1);
 		assert.equal($('link[rel="canonical"]').attr('href'), view.canonical);
@@ -124,3 +127,49 @@ for (const view of data.views) {
 		);
 	});
 }
+
+test('the active brew, podium and named disclosures match each static ranking', () => {
+	for (const view of data.views) {
+		const $ = load(
+			fs.readFileSync(path.join(__dirname, '../../docs', view.path, 'index.html'), 'utf8')
+		);
+		assert.equal($('[data-brew][aria-current=page]').length, 1);
+		assert.equal($('[data-brew][aria-current=page]').attr('href'), view.path);
+		assert.deepEqual(
+			$('#coffee-podium [data-podium-slug]')
+				.map((_, item) => $(item).attr('href'))
+				.get(),
+			view.podium.map((coffee) => '#coffee-' + coffee.slug)
+		);
+		for (const coffee of source.coffees) {
+			const card = $('#coffee-' + coffee.slug);
+			assert.ok(card.find('summary').text().includes(coffee.name));
+			if (coffee.placeholder) {
+				assert.equal(card.find('.cr-sample-label').length, 1);
+				assert.equal(
+					card.find('a').length,
+					0,
+					'sample entries never send visitors to a fake shop or episode'
+				);
+			} else {
+				if (coffee.buyUrl) assert.equal(card.find('.cr-buy-row a').attr('href'), coffee.buyUrl);
+				if (coffee.episode)
+					assert.equal(card.find('.cr-card-copy a').attr('href'), coffee.episode.url);
+			}
+		}
+	}
+});
+
+test('the coffee page shares the show artwork and links to an existing podcast section', () => {
+	const page = (slug) =>
+		load(fs.readFileSync(path.join(__dirname, '../../docs', slug, 'index.html'), 'utf8'));
+	const coffee = page('coffee');
+	const podcast = page('podcast');
+	const album = coffee('.cr-podcast .pc-album');
+	assert.equal(album.attr('href'), podcast('.pc-album').attr('href'));
+	assert.equal(album.find('img').attr('src'), podcast('.pc-album img').attr('src'));
+	const href = coffee('.cr-podcast .page-link').attr('href');
+	if (href.startsWith('/podcast/#'))
+		assert.equal(podcast(href.slice('/podcast/'.length)).length, 1);
+	else assert.equal(href, require('../../src/_data/podcast.js')().latest.url);
+});

@@ -1,0 +1,53 @@
+.pc-album {
+	position: relative;
+	flex: 0 0 auto;
+	display: block;
+	width: min(242px, 86%);
+	isolation: isolate;
+	aspect-ratio: 1.2;
+	border-radius: 15px;
+}
+.pc-album .pc-vinyl {
+	position: absolute;
+	height: auto;
+	animation: none;
+	width: 78%;
+	top: 3%;
+	right: 2%;
+}
+.pc-album .pc-vinyl circle:first-child {
+	stroke: #856552;
+	stroke-width: 1.5;
+}
+.pc-cover {
+	display: block;
+	width: 83.33%;
+	height: auto;
+	border-radius: 12px;
+	transform: rotate(-4deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pc-album .pc-vinyl {
+		transition: transform 0.5s ease;
+	}
+	.pc-cover {
+		transition: transform 0.38s ease;
+	}
+	.pc-album:hover .pc-cover {
+		transform: translateX(-8%) rotate(-8deg);
+	}
+	.pc-album:hover .pc-vinyl {
+		transform: translateX(14%) rotate(42deg);
+	}
+	/* Keep the entire focus outline clear of the moving sleeve. */
+	.pc-album:focus-visible .pc-cover {
+		transform: translateX(-2%) rotate(-1deg);
+	}
+	.pc-album:focus-visible .pc-vinyl {
+		transform: translateX(6%) rotate(42deg);
+	}
+}
+.cf-home-page main .pc-album:focus-visible {
+	outline: 3px solid var(--home-ink);
+	outline-offset: 12px;
+}

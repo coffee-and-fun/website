@@ -10,16 +10,16 @@
 			label: 'all brews',
 			path: '/coffee/',
 			title: 'Best Coffee Brands & Coffee Roaster Reviews',
-			heading: 'the coffee leaderboard.',
+			heading: 'Coffee rankings',
 			description:
 				'The best coffee we’ve tried, ranked. Explore our coffee roaster reviews across pour over, flat white, and cold brew, with scores and notes from the Coffee & Fun podcast.'
 		},
 		{
 			key: 'pour-over',
-			label: 'pour over',
+			label: 'pour-over',
 			path: '/coffee/pour-over/',
 			title: 'Best Pour Over Coffee — Our Coffee Rankings',
-			heading: 'pour over coffee, ranked.',
+			heading: 'Pour-over rankings',
 			description:
 				'Find our best pour over coffee, tasted black and ranked by the Coffee & Fun team. Read scores, tasting notes, and our coffee roaster reviews.'
 		},
@@ -28,7 +28,7 @@
 			label: 'flat white',
 			path: '/coffee/flat-white/',
 			title: 'Best Coffee for Flat White — Our Coffee Rankings',
-			heading: 'flat white coffee, ranked.',
+			heading: 'Flat white rankings',
 			description:
 				'Explore our best coffee for flat white, ranked by how it tastes with milk. Coffee roaster reviews, scores, and tasting notes from Coffee & Fun.'
 		},
@@ -37,7 +37,7 @@
 			label: 'cold brew',
 			path: '/coffee/cold-brew/',
 			title: 'Best Cold Brew Coffee — Our Coffee Rankings',
-			heading: 'cold brew coffee, ranked.',
+			heading: 'Cold brew rankings',
 			description:
 				'Find our best cold brew coffee, with scores and tasting notes from the Coffee & Fun team. Compare coffee brands and read our honest roaster reviews.'
 		}

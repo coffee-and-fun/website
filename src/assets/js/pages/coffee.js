@@ -64,33 +64,23 @@
 			history[mode === 'replace' ? 'replaceState' : 'pushState']({}, '', url);
 	}
 	const verdict = (coffee) =>
-		(style.key === 'all' ? Object.values(coffee.reviews)[0] : coffee.reviews[style.key])?.verdict ||
-		'';
+		(style.key === 'all' ? coffee.reviewList[0] : coffee.reviews[style.key])?.verdict || '';
 	function updatePodium(ranked) {
 		const podium = byId('coffee-podium');
 		const template = byId('coffee-podium-template');
 		podium.replaceChildren(
 			...ranked.slice(0, 3).map((coffee, index) => {
 				const node = template.content.firstElementChild.cloneNode(true);
-				node.className = `cr-podium-card cr-place-${index + 1}`;
 				node.href = `#coffee-${coffee.slug}`;
 				node.dataset.podiumSlug = coffee.slug;
-				node.querySelector('.cr-medal').textContent = index + 1;
-				node.querySelector('[data-podium-label]').textContent = [
-					'top of the pot',
-					'a very close sip',
-					'good company'
-				][index];
-				const bag = node.querySelector('[data-podium-image]');
-				bag.src = coffee.image;
-				bag.alt = `${coffee.name}${coffee.placeholder ? ' fictional sample bag' : ' coffee bag'}`;
+				node.querySelector('[data-place]').textContent = index + 1;
+				node.querySelector('[data-podium-image]').src = coffee.image;
 				node.querySelector('[data-podium-roaster]').textContent = coffee.roaster;
 				node.querySelector('[data-podium-name]').textContent = coffee.name;
 				node.querySelector('[data-podium-score]').textContent = model
 					.score(coffee, style.key)
 					.toFixed(1);
 				node.querySelector('[data-podium-sample]').hidden = !coffee.placeholder;
-				node.querySelector('.cr-certified').hidden = index !== 0;
 				return node;
 			})
 		);
@@ -129,19 +119,18 @@
 			const card = cards.get(coffee.slug);
 			card.hidden = false;
 			card.querySelector('[data-rank]').textContent = ranks.get(coffee.slug);
-			card.querySelector('[data-last]').hidden = ranks.get(coffee.slug) !== ranked.length;
 			const score = model.score(coffee, style.key);
 			card.querySelector('[data-score]').textContent = score.toFixed(1);
-			card
-				.querySelector('[data-score-label]')
-				.setAttribute('aria-label', `${score.toFixed(1)} out of 10`);
 			card.querySelector('[data-score-caption]').textContent =
 				style.key === 'all' ? 'overall' : style.label;
 			card.querySelector('.cr-coffee-fill').style.setProperty('--fill', `${score * 10}%`);
 			card.querySelector('[data-verdict]').textContent = verdict(coffee);
 			byId('coffee-list').append(card);
 		});
-		byId('coffee-count').textContent = `showing ${visible.length} of ${ranked.length} coffees`;
+		byId('coffee-count').textContent =
+			`Showing ${visible.length} of ${ranked.length} ${ranked.length === 1 ? 'coffee' : 'coffees'} · ${style.label}`;
+		byId('apply-coffee-filters').textContent =
+			`Show ${visible.length} ${visible.length === 1 ? 'coffee' : 'coffees'}`;
 		byId('coffee-empty').hidden = visible.length > 0;
 		byId('coffee-surprise').disabled = visible.length === 0;
 		byId('coffee-clear').hidden = !filterKeys.some((key) =>
@@ -290,7 +279,7 @@
 	function closeSheet() {
 		if (!sheet.hasAttribute('data-open')) return;
 		sheet.removeAttribute('data-open');
-		sheet.removeAttribute('role');
+		sheet.setAttribute('role', 'group');
 		sheet.removeAttribute('aria-modal');
 		scrim.hidden = true;
 		inertElements.forEach(([element, value]) => {
@@ -337,7 +326,8 @@
 	const status = byId('coffee-form-status');
 	let opener;
 	let dialogOverflow;
-	document.querySelectorAll('[data-open-coffee]').forEach((trigger) =>
+	document.querySelectorAll('[data-open-coffee]').forEach((trigger) => {
+		if (typeof dialog.showModal === 'function') trigger.setAttribute('aria-haspopup', 'dialog');
 		trigger.addEventListener('click', (event) => {
 			if (typeof dialog.showModal !== 'function') return; // The mailto link is the fallback.
 			event.preventDefault();
@@ -350,8 +340,8 @@
 					'#coffee-form-success:not([hidden]) h2, #coffee-form-content:not([hidden]) h2'
 				)
 				?.focus();
-		})
-	);
+		});
+	});
 	dialog
 		.querySelectorAll('[data-close-dialog]')
 		.forEach((button) => button.addEventListener('click', () => dialog.close()));
@@ -406,13 +396,30 @@
 		status.textContent = '';
 		const invalid = [...form.elements].filter((field) => !validate(field));
 		if (invalid.length) {
-			status.textContent = 'A couple of details need a second sip. Check the marked fields.';
+			status.textContent = 'Please check the highlighted fields.';
 			invalid[0].focus();
 			return;
 		}
 		if (form.dataset.configured !== 'true') {
+			// Until the handler is ready, let the sender review the draft in their email app.
+			const details = new FormData(form);
+			const lines = [
+				`Coffee: ${details.get('coffees')}`,
+				`Roaster: ${details.get('roaster')}`,
+				details.get('website'),
+				`Roast: ${details.get('roastLevel')}`,
+				`Best brew: ${details.get('brewStyle')}`,
+				`Ships from: ${details.get('country')}`,
+				details.get('message'),
+				'I agree to an honest review.',
+				details.get('name'),
+				details.get('email')
+			];
 			status.textContent =
-				'The form isn’t taking submissions yet. Nothing was sent. Please email hello@coffeeandfun.com and we’ll take it from there.';
+				'Review and send the draft in your email app. If it didn’t open, email hello@coffeeandfun.com directly.';
+			const contact = byId('coffee-contact');
+			location.href =
+				contact.href + '&body=' + encodeURIComponent(lines.filter(Boolean).join('\r\n'));
 			return;
 		}
 		const submit = form.querySelector('[type="submit"]');

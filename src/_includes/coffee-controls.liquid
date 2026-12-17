@@ -1,0 +1,51 @@
+<div id="coffee-controls" hidden>
+  <div class="cr-search-row">
+    <label class="cr-search">
+      {% include coffee-icon.liquid, icon: 'search' %}
+      <span class="cf-sr-only">Search by coffee, roaster or tasting note</span>
+      <input type="search" id="coffee-search" placeholder="Coffee, roaster or tasting note" autocomplete="off">
+    </label>
+    <label class="cr-sort">Sort by
+      <select id="coffee-sort">
+        <option value="rating">Top rated</option><option value="newest">Newest tried</option>
+        <option value="price">Lowest price</option><option value="az">A–Z</option>
+      </select>
+    </label>
+    <button type="button" id="open-coffee-filters" aria-haspopup="dialog">{% include coffee-icon.liquid, icon: 'filter' %}Filters</button>
+  </div>
+  <div class="cr-filter-scrim" id="coffee-filter-scrim" hidden></div>
+  <div class="cr-filter-panel" id="coffee-filter-panel" role="group" aria-label="Coffee filters" tabindex="-1">
+    <div class="cr-filter-heading">
+      <h3>Filter coffees</h3>
+      <button id="close-coffee-filters" type="button" aria-label="Close filters">×</button>
+    </div>
+    <div class="cr-select-filters">
+      <label>Roast level
+        <select id="coffee-filter-roast">
+          <option value="">Any roast</option><option value="light">Light</option><option value="medium">Medium</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label>Origin
+        <select id="coffee-filter-origin">
+          <option value="">Any origin</option>
+          {% for origin in coffeeRankings.origins %}<option value="{{ origin | escape }}">{{ origin | escape }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Price per bag ({{ coffeeRankings.currency }})
+        <select id="coffee-filter-price">
+          <option value="">Any price</option><option value="under-15">Under $15</option><option value="15-20">$15–$20</option><option value="over-20">Over $20</option>
+        </select>
+      </label>
+      <label class="cr-check"><input type="checkbox" id="coffee-filter-podcast"> {% if coffeeRankings.isSampleOnly %}Has a sample episode{% else %}On the podcast{% endif %}</label>
+    </div>
+    <fieldset class="cr-note-filters">
+      <legend>Tasting notes <span>(match all selected)</span></legend>
+      <div>
+        {% for note in coffeeRankings.notes %}
+          <label class="cr-check"><input type="checkbox" name="tasting-note" value="{{ note | escape }}">{{ note | capitalize | escape }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button type="button" id="apply-coffee-filters" class="home-button">Show results</button>
+  </div>
+</div>

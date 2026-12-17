@@ -46,10 +46,9 @@ const lastUpdated = coffees
 	.sort()
 	.at(-1);
 const views = model.styles.map((style) => {
-	const ranked = model.rank(coffees, style.key).map((coffee, index, list) => ({
+	const ranked = model.rank(coffees, style.key).map((coffee, index) => ({
 		...coffee,
 		rank: index + 1,
-		last: index === list.length - 1,
 		scoreDisplay: model.score(coffee, style.key).toFixed(1),
 		fill: model.score(coffee, style.key) * 10,
 		verdict: (style.key === 'all' ? coffee.reviewList[0] : coffee.reviews[style.key]).verdict
