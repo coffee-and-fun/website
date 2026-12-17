@@ -1,5 +1,7 @@
+{%- assign themeable = true -%}
+{%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
 <!DOCTYPE html>
-<html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,6 +37,7 @@
 
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#fef5ec" />
+    {% include main-page-head.liquid %}
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -42,10 +45,10 @@
     {% include schema-org.liquid %}
 
     {% bundledCss %}
+    {% pageCss "collection" %}
+    {% pageJs "collection" %}
 
-
-
-    {% pageCss "product" %}{% pageCss "apps" %}
+    {% pageCss "apps" %}
 
     <script type="application/ld+json">
       {
@@ -69,48 +72,71 @@
     {% include apps-itemlist.liquid %}
 </head>
 
-<body class="cf-catalog-page">
+<body class="cf-home-page cf-catalog-page">
 {% include header.liquid %}
 <main tabindex="-1" id="main-content">
-  <section class="ca-hero" aria-labelledby="catalog-title">
-    <div class="ca-wrap ca-intro">
-      <div class="ca-page-doodles" aria-hidden="true">
-        {% include journal-mark.liquid, drawing: 'paper-plane', markClass: 'ca-doodle-plane' %}
-        {% include journal-mark.liquid, drawing: 'cursor', markClass: 'ca-doodle-cursor' %}
-        {% include journal-mark.liquid, drawing: 'stars', markClass: 'ca-doodle-spark' %}
-        {% include journal-mark.liquid, drawing: 'love', markClass: 'ca-doodle-heart' %}
-        <span class="ca-love-note">made with love</span>
+  <section class="home-hero" aria-labelledby="catalog-title">
+    <div class="home-wrap home-hero-inner">
+      {% include page-sketch.liquid, subject: 'app-builder', caption: 'made with<br>care.', aside: 'try something<br>new!' %}
+      <h1 id="catalog-title"><span>Apps &amp; Tools</span></h1>
+      <p class="home-intro">Find an extension for your browser, an app for your device or a free tool for the task at hand.</p>
+      {% include collection-search.liquid, label: 'Search apps and tools', inputId: 'appSearchInput', placeholder: 'Search apps &amp; tools…', filterLabel: 'Filter by platform', filters: 'Web|Chrome|Safari|macOS|iOS|Open Source', icons: true, statusId: 'catalogueStatus', clearId: 'clearCatalogue' %}
+    </div>
+  </section>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+  <div id="noResults" class="home-wrap page-section" role="region" aria-labelledby="empty-title" hidden>
+    <h2 id="empty-title">No matching projects.</h2><p>Try a different word or clear your filters.</p>
+  </div>
+  <section class="page-section home-wrap" id="our-apps" aria-labelledby="apps-heading">
+    <div class="page-heading">
+      <div class="home-heading"><p class="home-kicker">from the studio</p><h2 id="apps-heading">Apps &amp; extensions.</h2></div>
+      <span class="home-collection-note" aria-hidden="true">pick a favorite {% include journal-arrow.liquid, arrowStyle: 'curl' %}</span>
+    </div>
+    <div class="page-grid ca-app-grid" id="appGrid">
+      {% for app in apps.apps %}{% include catalog-card.liquid %}{% endfor %}
+    </div>
+  </section>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
+  <section class="page-warm" id="tools" aria-labelledby="tools-heading" tabindex="-1">
+    <div class="page-section home-wrap">
+      <div class="home-heading"><p class="home-kicker">no download needed</p><h2 id="tools-heading">Free web tools.</h2></div>
+      <div class="page-grid ca-tools-grid" id="toolsGrid">
+        {% for app in apps.tools %}
+          <a class="app-card home-tile page-paper ca-tool" href="{{ app.link | escape }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase | escape }}">
+            <div class="ca-tool-art" aria-hidden="true">{% include catalog-tool-art.liquid %}</div>
+            <div class="home-tile-copy">
+              <h3>{{ app.name | remove: '🔍 ' | replace: 'Hit or Stand?: Blackjack Trainer', 'Blackjack Trainer' | escape }}<span class="home-tile-go">{{ arrow }}</span></h3>
+              <p>{{ app.shortDescription | default: app.description | escape }}</p>
+            </div>
+          </a>
+        {% endfor %}
       </div>
-      <h1 id="catalog-title">Our Apps &amp; Tools</h1>
-      <p>Tools, extensions, and experiments, built with care.</p>
-    </div>
-    <div class="ca-controls ca-wrap" role="search" aria-label="Search the collection">
-      <label class="ca-search" for="appSearchInput"><span class="ca-sr-only">Search apps &amp; tools</span><span class="ca-search-field"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/></svg><input id="appSearchInput" type="search" placeholder="Search apps &amp; tools…" autocomplete="off"></span></label>
-      <div class="ca-filter-area"><div id="filterTabs" class="ca-filters" role="group" aria-label="Filter by platform"><button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">All</button>{% assign platforms = 'Web,Chrome,Safari,macOS,iOS,Open Source' | split: ',' %}{% for platform in platforms %}<button class="filter-tab" type="button" data-filter="{{ platform }}" aria-pressed="false">{% include platform-icon.liquid %}{{ platform }}</button>{% endfor %}</div><span class="ca-filter-note" aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'filter' %}find your kind of thing</span></div>
-      <div class="ca-results-line"><p id="catalogueStatus" class="ca-sr-only" role="status" aria-live="polite">{{ apps.apps.size }} apps and {{ apps.tools.size }} free tools to explore.</p><button type="button" id="clearCatalogue" hidden>Clear search &amp; filters</button></div>
     </div>
   </section>
-  <div id="noResults" class="ca-empty ca-wrap hidden"><span aria-hidden="true">{% include journal-mark.liquid, drawing: 'idea' %}</span><h2>No bright ideas by that name.</h2><p>Try another search, or clear the filters above.</p></div>
-  <section class="ca-section ca-wrap" id="our-apps" aria-labelledby="apps-heading">
-    <div class="ca-section-title"><div><h2 id="apps-heading">Apps &amp; extensions</h2><p>Little helpers. Big personalities.</p></div><span class="ca-margin-note" aria-hidden="true">pick a favorite {% include journal-arrow.liquid, arrowStyle: 'curl' %}</span></div>
-    <div class="ca-app-grid" id="appGrid">{% assign featuredApps = 'Stillkeys|Immersive Reader for Safari|ProcrastiNOT|Markdown Editor|Hide Spoilers|Confetti Cannon|Incognito Bear|Simple Screenshot Pro' | split: '|' %}{% for appName in featuredApps %}{% assign app = apps.apps | where: 'name', appName | first %}{% if app %}{% include catalog-card.liquid %}{% endif %}{% endfor %}{% for app in apps.apps %}{% unless featuredApps contains app.name %}{% include catalog-card.liquid %}{% endunless %}{% endfor %}</div>
-  </section>
-  {% include section-wave.liquid, waveFrom: '#fef5ec', waveTo: '#f6ebe1' %}
-  <section class="ca-section ca-tools" id="tools" aria-labelledby="tools-heading">
-    <div class="ca-wrap"><div class="ca-section-title"><div><h2 id="tools-heading">Free tools</h2><p>No download. Just open and go.</p></div><span class="ca-tools-doodle" aria-hidden="true">{% include journal-mark.liquid, drawing: 'tools', markClass: 'ca-tools-mark' %}<span>help yourself!</span></span></div>
-    <div class="ca-tools-grid" id="toolsGrid">{% for app in apps.tools %}<a class="app-card ca-tool" href="{{ app.link }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }} {{ app.shortDescription | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase }}"><div class="ca-tool-art ca-tool-{{ app.link | remove: "/" }}" aria-hidden="true">{% include catalog-tool-art.liquid %}</div><div class="ca-tool-copy"><h3>{{ app.name }}</h3><p>{{ app.shortDescription | default: app.description }}</p><span class="ca-tool-label">Free web tool</span></div></a>{% endfor %}</div>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper-warm)", waveTo: "var(--cf-paper-soft)" %}
+  <section class="page-section home-wrap" id="open-source" aria-labelledby="source-heading">
+    <div class="page-heading">
+      <div class="home-heading"><p class="home-kicker">make it your own</p><h2 id="source-heading">Open source.</h2></div>
+      <a class="page-link" href="/open-source/">How to contribute {{ arrow }}</a>
+    </div>
+    <div class="page-grid" id="opensourceGrid">
+      {% for pkg in apps.opensource %}{% include project-card.liquid %}{% endfor %}
     </div>
   </section>
-  {% include section-wave.liquid, waveFrom: '#f6ebe1', waveTo: '#fef5ec' %}
-  <section class="ca-section ca-wrap" id="open-source" aria-labelledby="source-heading">
-    <div class="ca-section-title"><div><h2 id="source-heading">Open source</h2><p>A few good starting points for your next idea.</p></div><span class="ca-margin-note" aria-hidden="true">make it your own.</span></div>
-    <div class="ca-source-grid" id="opensourceGrid">{% for app in apps.opensource %}<a class="app-card ca-source" href="{{ app.link }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }}" data-platforms="open source"><div class="ca-source-art ca-source-art-{{ forloop.index }}" aria-hidden="true"><img src="{{ app.image }}" alt="" width="800" height="420" loading="lazy" decoding="async">{% include catalog-source-doodles.liquid %}</div><div class="ca-source-copy"><h3>{{ app.name }}</h3><p>{% case forloop.index %}{% when 1 %}An open word list for your next project.{% when 2 %}Remove personal information from text.{% when 3 %}A tiny maths challenge for your forms.{% endcase %}</p><span class="ca-source-link">Explore project</span></div></a>{% endfor %}</div>
-  </section>
-  <section class="ca-section ca-wrap" id="archive" aria-labelledby="archive-heading">
-    <details class="ca-archive-notebook" open><summary><h2 class="ca-archive-title" id="archive-heading">The graveyard</h2><span class="ca-archive-summary">{{ apps.graveyard.size }} retired projects <span class="ca-archive-toggle" aria-hidden="true">+</span></span></summary><div class="ca-graveyard-intro"><p class="ca-archive-note">Retired projects from our sketchbook.</p>{% include journal-mark.liquid, drawing: 'archive', markClass: 'ca-graveyard-doodle' %}</div>
-    <div class="ca-archive-grid" id="graveyardGrid">{% for app in apps.graveyard %}{% include catalog-graveyard-card.liquid %}{% endfor %}</div></details>
+  <section class="page-section home-wrap" id="archive" aria-labelledby="archive-heading">
+    <details class="ca-archive-notebook">
+      <summary>
+        {% include journal-mark.liquid, drawing: 'archive' %}
+        <h2 id="archive-heading">The graveyard<span>{{ apps.graveyard.size }} retired projects</span></h2>
+        {% include journal-arrow.liquid, arrowStyle: 'down' %}
+      </summary>
+      <div class="page-grid" id="graveyardGrid">
+        {% for app in apps.graveyard %}{% include catalog-graveyard-card.liquid %}{% endfor %}
+      </div>
+    </details>
   </section>
 </main>
 {% include footer.liquid %}
 {% pageJs "apps" %}
-</body></html>
+</body>
+</html>

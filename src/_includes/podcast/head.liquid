@@ -17,6 +17,7 @@
 <link rel="canonical" href="{{ metaUrl | escape }}">
 <link rel="icon" href="/assets/images/brand/favicon.png">
 <meta name="theme-color" content="#fef5ec">
+{% if themeable %}{% include main-page-head.liquid %}{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Coffee &amp; Fun">
 <meta property="og:title" content="{{ metaTitle | escape }}">
@@ -33,7 +34,7 @@
 <meta name="twitter:image:alt" content="{{ metaAlt | escape }}">
 {% endif %}
 {% if podcast.feedUrl != blank %}<link rel="alternate" type="application/rss+xml" title="{{ podcast.show.title | escape }}" href="{{ podcast.feedUrl | escape }}">{% endif %}
-{% pageCss "home" %}
+{% if episode %}{% pageCss "home" %}{% endif %}
 {% pageCss "podcast" %}
 {% pageJs "podcast" %}
 <script type="application/ld+json">{% if episode %}{{ episode.schema }}{% else %}{{ podcast.schema }}{% endif %}</script>

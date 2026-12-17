@@ -2,7 +2,7 @@
  * Blog index. Built from the homepage's pieces: hero, doodles and margin
  * sketches (journal.css), tiles, buttons and section headings (home.css), and
  * the shared tokens in site-header.css, so light and dark mode come for free.
- * Only the search, filters and story grid live here. blog.js relies on the
+ * Search and filters live in collection.css. blog.js relies on the
  * ids, .filter-tab, .blog-card-item and .is-filtered, so keep those names.
  */
 .cf-blog-page {
@@ -11,13 +11,10 @@
 	--bl-tile-pen: #a8644f;
 	--bl-pastel-frame: #33221930;
 }
-.cf-blog-page [hidden] {
-	display: none !important;
-}
 
 /* "Our Blog" is two short words, so its pen underline is shorter than the homepage's. */
 @media (min-width: 641px) {
-	.cf-blog-page .home-hero h1 > span:last-child::after {
+	.cf-blog-page .bl-hero h1 > span:last-child::after {
 		width: min(340px, 80%);
 	}
 }
@@ -26,143 +23,6 @@
 .bl-hero {
 	padding-bottom: 60px;
 }
-.bl-controls {
-	position: relative;
-	max-width: 640px;
-	margin: 34px auto 0;
-}
-.bl-search {
-	display: block;
-	max-width: 540px;
-	margin-inline: auto;
-}
-.bl-search-field {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-height: 58px;
-	padding-inline: 18px;
-	border: 1.5px solid var(--cf-pen);
-	border-radius: 17px 13px 16px 12px / 13px 16px 12px 17px;
-	background: var(--cf-surface);
-	box-shadow: 0 12px 26px -20px var(--cf-shadow);
-}
-.bl-search-field svg {
-	flex: 0 0 20px;
-	width: 20px;
-	height: 20px;
-	stroke: var(--cf-pen-strong);
-	stroke-width: 2;
-	stroke-linecap: round;
-}
-.bl-search input {
-	flex: 1;
-	min-width: 0;
-	min-height: 54px;
-	border: 0;
-	background: transparent;
-	color: var(--home-ink);
-	font: inherit;
-	font-size: 1rem;
-	outline: none;
-}
-.bl-search input::placeholder {
-	color: var(--cf-note);
-	opacity: 1;
-}
-.bl-search-field:focus-within {
-	outline: 3px solid var(--home-ink);
-	outline-offset: 4px;
-}
-.bl-filter-area {
-	position: relative;
-	width: fit-content;
-	max-width: 100%;
-	margin: 18px auto 0;
-}
-.bl-filters {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 8px;
-}
-.cf-blog-page .filter-tab {
-	min-height: 40px;
-	padding: 8px 17px;
-	border: 1.5px solid var(--cf-line);
-	border-radius: 99px;
-	background: var(--cf-surface);
-	color: var(--home-ink);
-	font-size: 0.875rem;
-	font-weight: 650;
-	line-height: 1.2;
-	cursor: pointer;
-	transition:
-		background 0.18s,
-		border-color 0.18s,
-		box-shadow 0.18s,
-		transform 0.18s;
-}
-/* The same lift as the homepage buttons, in miniature. */
-@media (hover: hover) {
-	.cf-blog-page .filter-tab:hover {
-		border-color: var(--cf-pen);
-		transform: translate(-1px, -1px);
-		box-shadow: 2px 2px 0 var(--home-button-shadow);
-	}
-}
-.cf-blog-page .filter-tab.active {
-	border-color: var(--home-button);
-	background: var(--home-button);
-	color: var(--home-button-ink);
-}
-.bl-filter-note {
-	position: absolute;
-	top: 4px;
-	left: calc(100% + 12px);
-	display: flex;
-	flex-direction: row-reverse;
-	align-items: center;
-	gap: 6px;
-	white-space: nowrap;
-	font:
-		600 1.35rem/1 'Caveat',
-		cursive;
-	color: var(--cf-note);
-	transform: rotate(-3deg);
-	pointer-events: none;
-}
-.bl-filter-note svg {
-	width: 46px;
-	height: 25px;
-	color: var(--cf-pen-strong);
-}
-.bl-results-line {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: center;
-	gap: 4px 14px;
-	margin-top: 14px;
-}
-.bl-results-line p {
-	margin: 0;
-	font-size: 0.9375rem;
-}
-#clearBlog {
-	min-height: 32px;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--cf-accent);
-	font: inherit;
-	font-size: 0.9375rem;
-	font-weight: 700;
-	text-decoration: underline 1.5px;
-	text-underline-offset: 5px;
-	cursor: pointer;
-}
-
 /* Stories: homepage tiles. The three newest are pastel; the rest are paper. */
 .bl-stories {
 	position: relative;
@@ -485,11 +345,6 @@
 		display: none;
 	}
 }
-@media (max-width: 1100px) {
-	.bl-filter-note {
-		display: none;
-	}
-}
 @media (max-width: 1000px) {
 	.bl-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -510,12 +365,6 @@
 @media (max-width: 640px) {
 	.bl-hero {
 		padding-bottom: 44px;
-	}
-	.bl-controls {
-		margin-top: 26px;
-	}
-	.bl-search-field {
-		min-height: 54px;
 	}
 	.bl-stories {
 		padding: 36px 0 60px;
@@ -556,24 +405,14 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.cf-blog-page .filter-tab,
 	.bl-card-art img,
 	.bl-more-art .cf-journal-lead,
 	#loadMoreStories .home-arrow {
 		transition: none;
 	}
-	.cf-blog-page .filter-tab:hover,
 	.bl-card:hover .bl-card-art img,
 	.bl-more-grid a.home-tile:hover .cf-journal-lead,
 	#loadMoreStories:hover .home-arrow {
 		transform: none !important;
-	}
-}
-@media (forced-colors: active) {
-	.bl-search-field {
-		border-color: CanvasText;
-	}
-	.cf-blog-page .filter-tab.active {
-		border: 2px solid Highlight;
 	}
 }

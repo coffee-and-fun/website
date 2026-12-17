@@ -1,0 +1,14 @@
+{% assign tone = 'apps' %}
+{% if forloop.index == 2 %}{% assign tone = 'reading' %}{% elsif forloop.index == 3 %}{% assign tone = 'story' %}{% endif %}
+<a class="app-card home-tile home-tile-{{ tone }} page-project" href="{{ pkg.link | escape }}"
+   data-title="{{ pkg.name | downcase | escape }}" data-description="{{ pkg.description | downcase | escape }}" data-platforms="open source">
+  <div class="page-art" aria-hidden="true">
+    <img src="{{ pkg.image }}" alt="" width="800" height="420" loading="lazy" decoding="async">
+    {% include catalog-source-doodles.liquid %}
+  </div>
+  <div class="home-tile-copy">
+    <h3>{{ pkg.name | escape }}<span class="home-tile-go">{% include journal-arrow.liquid, arrowStyle: 'external' %}</span></h3>
+    <p>{{ pkg.shortDescription | default: pkg.description | escape }}</p>
+    <span class="page-label">{% if pkg.link contains 'npmjs.com' %}View on npm{% else %}View on GitHub{% endif %}</span>
+  </div>
+</a>

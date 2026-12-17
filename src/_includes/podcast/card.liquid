@@ -1,7 +1,7 @@
-<article class="pc-episode-card" id="episode-{{ episode.slug }}" {% if episode.status == 'published' %}data-episode data-segments="{{ episode.segments | join: ' ' | escape }}"{% endif %} aria-labelledby="title-{{ episode.slug }}">
+<article class="home-tile page-paper pc-episode-card" id="episode-{{ episode.slug }}" {% if episode.status == 'published' %}data-episode data-segments="{{ episode.segments | join: ' ' | escape }}"{% endif %} aria-labelledby="title-{{ episode.slug }}">
   {% if episode.artwork != blank %}<img class="pc-episode-art" src="{{ episode.artwork | escape }}" alt="{{ episode.artworkAlt | default: episode.title | escape }}" width="{{ episode.artworkWidth }}" height="{{ episode.artworkHeight }}" loading="lazy" decoding="async">{% endif %}
   <div class="pc-episode-copy">
-    {% include podcast/metadata.liquid %}
+    {% if episode.status == 'published' %}{% include podcast/metadata.liquid %}{% endif %}
     <h3 id="title-{{ episode.slug }}">{% if episode.status == 'published' %}<a href="{{ episode.path }}">{{ episode.title | escape }}</a>{% else %}{{ episode.title | escape }}{% endif %}</h3>
     {% if episode.summary != blank %}<p class="pc-card-summary">{{ episode.summary | escape }}</p>{% endif %}
     {% include podcast/tags.liquid %}

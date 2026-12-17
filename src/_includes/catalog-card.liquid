@@ -9,7 +9,12 @@
 {% when 'Simple Screenshot Pro' %}{% assign cardStyle = 'screenshot' %}
 {% else %}{% assign cardStyle = 'other' %}
 {% endcase %}
-<a class="app-card ca-card ca-card-{{ cardStyle }}" href="{{ app.link }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }} {{ app.shortDescription | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase }}">
+<a class="app-card ca-card home-tile {% cycle 'home-tile-apps', 'home-tile-reading', 'home-tile-support', 'home-tile-story' %}" href="{{ app.link }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }} {{ app.shortDescription | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase }}">
   <div class="ca-card-art ca-art-{{ cardStyle }}" aria-hidden="true">{% include catalog-art.liquid %}</div>
-  <div class="ca-card-copy"><div class="ca-card-heading"><h3>{% if cardStyle == 'reader' %}Immersive Reader{% else %}{{ app.name }}{% endif %}</h3>{% if app.status %}<span class="ca-card-status">{{ app.status }}</span>{% endif %}</div><p>{{ app.shortDescription | default: app.description }}</p><span class="ca-card-platform">{% for platform in app.platform %}<span>{% include platform-icon.liquid %}{{ platform }}</span>{% endfor %}</span></div>
+  <div class="home-tile-copy">
+    <h3>{% if cardStyle == 'reader' %}Immersive Reader{% else %}{{ app.name | escape }}{% endif %}<span class="home-tile-go">{{ arrow }}</span></h3>
+    <p>{{ app.shortDescription | default: app.description | escape }}</p>
+    {% if app.status %}<span class="page-label ca-status">{{ app.status }}</span>{% endif %}
+    <div class="ca-platforms">{% for platform in app.platform %}<span>{% include platform-icon.liquid %}{{ platform }}</span>{% endfor %}</div>
+  </div>
 </a>

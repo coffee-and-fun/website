@@ -1,0 +1,28 @@
+{%- comment -%}The cards are all links in the HTML. Reveal the controls only when filtering is available.{%- endcomment -%}
+<div class="collection-controls" role="search" aria-label="{{ label }}" hidden>
+  <label class="collection-search" for="{{ inputId }}">
+    <span class="cf-sr-only">{{ label }}</span>
+    <span class="collection-search-field">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+      <input id="{{ inputId }}" type="search" placeholder="{{ placeholder }}" autocomplete="off">
+    </span>
+  </label>
+  {% if filters %}
+  <div class="collection-filter-area">
+    <div class="collection-filters" id="filterTabs" role="group" aria-label="{{ filterLabel }}">
+      <button class="filter-tab" type="button" data-filter="all" aria-pressed="true">All</button>
+      {% assign options = filters | split: '|' %}
+      {% for option in options %}
+        {% assign pair = option | split: '=' %}
+        {% assign platform = pair | last %}
+        <button class="filter-tab" type="button" data-filter="{{ pair | first }}" aria-pressed="false">{% if icons %}{% include platform-icon.liquid %}{% endif %}{{ platform }}</button>
+      {% endfor %}
+    </div>
+    {% if hint %}<span class="collection-filter-note" aria-hidden="true">{{ hint }}{% include journal-arrow.liquid, arrowStyle: 'filter' %}</span>{% endif %}
+  </div>
+  {% endif %}
+  <div class="collection-results-line">
+    <p id="{{ statusId }}" role="status" aria-live="polite" class="cf-sr-only"></p>
+    <button type="button" id="{{ clearId }}" hidden>Clear search{% if filters %} &amp; filters{% endif %}</button>
+  </div>
+</div>

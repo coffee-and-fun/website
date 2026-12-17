@@ -1,60 +1,61 @@
 {%- assign themeable = true -%}
 {%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
 <!DOCTYPE html>
-<html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
+
     <!-- Primary Meta Tags -->
-    <title>Coffee & Fun Blog - Research, Announcements, and Guides</title>
-    <meta name="title" content="Coffee & Fun Blog - Research, Announcements, and Guides" />
-    <meta name="description" content="The Coffee & Fun blog: build notes, product guides, research deep dives, and honest reviews from a tiny studio making accessible apps and free web tools." />
+    <title>Coffee & Fun Blog | Guides, Research & Studio News</title>
+    <meta name="title" content="Coffee & Fun Blog | Guides, Research & Studio News" />
+    <meta name="description" content="Read Coffee &amp; Fun’s practical guides, accessibility research, app updates and stories about building software in a small independent studio." />
     <meta name="keywords" content="Coffee & Fun blog, product updates, app guides, announcements, research, digital experiences, software development" />
     <meta name="author" content="Coffee & Fun LLC" />
     <meta name="robots" content="index, follow" />
     <meta name="rating" content="safe for kids" />
-    
+
     <!-- Canonical URL -->
     <link rel="canonical" href="https://www.coffeeandfun.com/blog/" />
-    
+
     <!-- Favicon -->
     <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
     <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
-    
+
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee & Fun" />
-    <meta property="og:title" content="Coffee & Fun Blog - Research, Announcements, and Guides" />
-    <meta property="og:description" content="The Coffee & Fun blog: build notes, product guides, research deep dives, and honest reviews from a tiny studio making accessible apps and free web tools." />
+    <meta property="og:title" content="Coffee & Fun Blog | Guides, Research & Studio News" />
+    <meta property="og:description" content="Read Coffee &amp; Fun’s practical guides, accessibility research, app updates and stories about building software in a small independent studio." />
     <meta property="og:url" content="https://www.coffeeandfun.com/blog/" />
     <meta property="og:image" content="https://www.coffeeandfun.com/assets/images/social/pages/blog.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Coffee & Fun Blog - Latest Updates and Guides" />
     <meta property="og:locale" content="en_US" />
-    
+
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:creator" content="@bycoffeeandfun" />
-    <meta name="twitter:title" content="Coffee & Fun Blog - Research, Announcements, and Guides" />
-    <meta name="twitter:description" content="The Coffee & Fun blog: build notes, product guides, research deep dives, and honest reviews from a tiny studio making accessible apps and free web tools." />
+    <meta name="twitter:title" content="Coffee & Fun Blog | Guides, Research & Studio News" />
+    <meta name="twitter:description" content="Read Coffee &amp; Fun’s practical guides, accessibility research, app updates and stories about building software in a small independent studio." />
     <meta name="twitter:image" content="https://www.coffeeandfun.com/assets/images/social/pages/blog.png" />
     <meta name="twitter:image:alt" content="Coffee & Fun Blog - Latest Updates and Guides" />
     <meta name="twitter:domain" content="coffeeandfun.com" />
     <meta name="twitter:url" content="https://www.coffeeandfun.com/blog/" />
-    
+
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#fef5ec" />
-    {% include theme-script.liquid %}
+    {% include main-page-head.liquid %}
+
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Coffee & Fun Blog" />
-    
+
     <!-- Structured Data -->
     <script type="application/ld+json">
       {
@@ -62,7 +63,7 @@
         "@type": "Blog",
         "@id": "https://www.coffeeandfun.com/blog/",
         "name": "Coffee & Fun Blog",
-        "description": "Official blog featuring research, announcements, guides, and updates from Coffee & Fun LLC",
+        "description": "Practical guides, accessibility research, app updates and stories about building software at Coffee & Fun.",
         "url": "https://www.coffeeandfun.com/blog/",
         "image": "https://www.coffeeandfun.com/assets/images/social/pages/blog.png",
         "publisher": {
@@ -78,16 +79,15 @@
         }
       }
     </script>
-    
+
     {% include schema-org.liquid %}
 
     {% bundledCss %}
-    {% pageCss "home" %}
+    {% pageCss "collection" %}
+    {% pageJs "collection" %}
 
     {% pageCss "blog" %}
-    <link rel="preload" href="/assets/fonts/Pacifico-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    
-    
+
     {% include scripts.html %}
 </head>
 
@@ -96,16 +96,10 @@
 <main tabindex="-1" id="main-content">
   <section class="home-hero bl-hero" aria-labelledby="blog-title">
     <div class="home-wrap home-hero-inner">
-      {% include journal-doodles.liquid, journalStyle: "home" %}
-      <div class="home-workbench-sketch" aria-hidden="true">{% include journal-mark.liquid, drawing: 'bookworm' %}<span>one more<br>page…</span><svg class="home-sketch-squiggle" viewBox="0 0 120 18" fill="none" focusable="false"><path d="M4 9C22 1 31 17 49 8S78 16 96 7S111 8 117 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
-      <span class="home-margin-note" aria-hidden="true">a little light<br>reading.{% include journal-arrow.liquid, arrowStyle: 'sweep' %}</span>
+      {% include page-sketch.liquid, subject: 'bookworm', caption: 'one more<br>page…', aside: 'a little light<br>reading.' %}
       <h1 id="blog-title"><span>Our Blog</span></h1>
       <p class="home-intro">Build notes, how-to guides and research from a small software studio. Plus the occasional rabbit hole.</p>
-      <div class="bl-controls" role="search" aria-label="Search the blog">
-        <label class="bl-search" for="blogSearchInput"><span class="cf-sr-only">Search blog posts</span><span class="bl-search-field"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/></svg><input id="blogSearchInput" type="search" placeholder="Search stories…" autocomplete="off"></span></label>
-        <div class="bl-filter-area"><div class="bl-filters" id="filterTabs" role="group" aria-label="Filter stories by topic"><button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">All</button><button class="filter-tab" type="button" data-filter="guide" aria-pressed="false">Guides</button><button class="filter-tab" type="button" data-filter="hack" aria-pressed="false">Research</button><button class="filter-tab" type="button" data-filter="update" aria-pressed="false">Updates</button><button class="filter-tab" type="button" data-filter="company" aria-pressed="false">News</button><button class="filter-tab" type="button" data-filter="web" aria-pressed="false">Web</button></div><span class="bl-filter-note" aria-hidden="true">follow your curiosity{% include journal-arrow.liquid, arrowStyle: 'filter' %}</span></div>
-        <div class="bl-results-line"><p id="blogStatus" class="cf-sr-only" role="status" aria-live="polite">{{ blog.posts.size }} stories to explore.</p><button type="button" id="clearBlog" hidden>Clear search &amp; filters</button></div>
-      </div>
+      {% include collection-search.liquid, label: 'Search blog posts', inputId: 'blogSearchInput', placeholder: 'Search stories…', filterLabel: 'Filter stories by topic', filters: 'guide=Guides|hack=Research|update=Updates|company=News|web=Web', hint: 'follow your curiosity', statusId: 'blogStatus', clearId: 'clearBlog' %}
     </div>
   </section>
   {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
@@ -113,10 +107,10 @@
   <section class="bl-stories home-wrap" aria-labelledby="stories-heading">
     <div class="home-shelf-sketch bl-sketch-left" aria-hidden="true">{% include journal-mark.liquid, drawing: 'pencil' %}<span>notes, mostly.</span></div>
     <div class="home-shelf-sketch bl-sketch-right" aria-hidden="true">{% include journal-mark.liquid, drawing: 'idea' %}<span>bright ideas</span></div>
-    <div class="home-heading"><p class="home-kicker">fresh from the notebook</p><h2 id="stories-heading">Latest stories.</h2><p>Things we’ve built, tried and figured out.</p></div>
+    <div class="page-heading"><div class="home-heading"><p class="home-kicker">fresh from the notebook</p><h2 id="stories-heading">Latest stories.</h2><p>Things we’ve built, tried and figured out.</p></div><a class="page-link" href="/authors/">Meet the authors {{ arrow }}</a></div>
     <div class="bl-grid" id="blogGrid">{% for post in blog.posts %}{% include blog-card.liquid %}{% endfor %}</div>
-    <div class="bl-empty" id="noResults" hidden><span aria-hidden="true">{% include journal-mark.liquid, drawing: 'book' %}</span><h3>No stories found just yet.</h3><p>Try another word or clear the filters above.</p></div>
-    <div class="bl-pagination" id="blogPagination" hidden><p id="blogProgress"></p><button class="home-button home-button-outline" type="button" id="loadMoreStories" aria-controls="blogGrid">Load more stories <svg class="home-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12"/></svg></button></div>
+    <div class="bl-empty" id="noResults" hidden><span aria-hidden="true">{% include journal-mark.liquid, drawing: 'book' %}</span><h3>No matching stories.</h3><p>Try another word or clear the filters above.</p></div>
+    <div class="bl-pagination" id="blogPagination" hidden><p id="blogProgress" role="status"></p><button class="home-button home-button-outline" type="button" id="loadMoreStories" aria-controls="blogGrid">Load more stories <svg class="home-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12"/></svg></button></div>
   </section>
   {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
 
@@ -124,7 +118,7 @@
     <div class="home-wrap">
       <div class="home-heading"><p class="home-kicker">stay a little longer</p><h2 id="more-title">Keep exploring.</h2></div>
       <ul class="home-bento bl-more-grid" role="list">
-        <li><a class="home-tile home-tile-reading" href="/resources/"><div class="bl-more-art">{% include journal-mark.liquid, drawing: 'headphones' %}</div><div class="home-tile-copy"><h3>The reading room<span class="home-tile-go" aria-hidden="true">{{ arrow }}</span></h3><p>Guides, experiments and research, with a podcast on the way.</p></div></a></li>
+        <li><a class="home-tile home-tile-reading" href="/resources/"><div class="bl-more-art">{% include journal-mark.liquid, drawing: 'book' %}</div><div class="home-tile-copy"><h3>The reading room<span class="home-tile-go" aria-hidden="true">{{ arrow }}</span></h3><p>Explore the guides and experiments we keep coming back to.</p></div></a></li>
         <li><a class="home-tile home-tile-apps" href="/apps/"><div class="bl-more-art">{% include journal-mark.liquid, drawing: 'maker' %}</div><div class="home-tile-copy"><h3>Apps &amp; free tools<span class="home-tile-go" aria-hidden="true">{{ arrow }}</span></h3><p>Put a little curiosity to work.</p></div></a></li>
       </ul>
     </div>

@@ -1,57 +1,71 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('helpSearchInput');
-    const filterTabs = document.querySelectorAll('.filter-tab');
-    const noResults = document.getElementById('noResults');
-    const helpCards = document.querySelectorAll('.help-card-item');
+const groups = [...document.querySelectorAll('.guide-group')].map((group) => {
+	const name = group.querySelector('.guide-name').textContent;
+	const links = [...group.querySelectorAll('.guide-link')].map((link) => ({
+		link,
+		text: normalize([name, link.textContent, link.dataset.keywords].join(' '))
+	}));
+	return { group, links, count: group.querySelector('.guide-count'), wasOpen: false };
+});
+const guideHeading = document.getElementById('guides-title');
+const shortcuts = document.querySelector('.help-shortcuts');
+const field = document.getElementById('helpSearchInput');
+let searching = false;
 
-    let activeFilter = 'all';
+function normalize(text) {
+	return text
+		.toLowerCase()
+		.replace(/[’']/g, '')
+		.replace(/[^a-z0-9]+/g, ' ')
+		.trim();
+}
 
-    function applyFilters() {
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        let visibleCount = 0;
+function openLinkedApp() {
+	const target = document.getElementById(location.hash.slice(1));
+	if (target?.matches('.guide-group')) target.open = true;
+}
+openLinkedApp();
+window.addEventListener('hashchange', openLinkedApp);
 
-        helpCards.forEach(card => {
-            const title = card.dataset.title || '';
-            const description = card.dataset.description || '';
-            const category = card.dataset.category || '';
-            const platforms = card.dataset.platforms || '';
-            const app = card.dataset.app || '';
-            const content = title + ' ' + description + ' ' + category + ' ' + platforms + ' ' + app;
+// The same guide links work with or without scripts. Remember which apps the
+// reader had open so clearing a query returns them to their place.
+setUpCollection(({ query, filtering }) => {
+	const tokens = normalize(query).split(' ');
+	const meaningful = tokens.filter(
+		(word) => !/^(how|to|do|i|a|an|the|my|can|in|on|from|is|why|wont|cant)$/.test(word)
+	);
+	const words = meaningful.length ? meaningful : tokens;
+	let total = 0;
+	for (const entry of groups) {
+		const { group, links, count } = entry;
+		if (!searching && filtering) entry.wasOpen = group.open;
+		let matches = 0;
+		for (const { link, text } of links) {
+			link.hidden = !words.every((word) => text.includes(word));
+			if (!link.hidden) matches++;
+		}
+		count.textContent = matches + (matches === 1 ? ' guide' : ' guides');
+		group.hidden = !matches;
+		if (filtering) group.open = matches > 0;
+		else if (searching) group.open = entry.wasOpen;
+		total += matches;
+	}
+	searching = filtering;
+	shortcuts.hidden = filtering;
+	guideHeading.textContent = filtering
+		? total
+			? 'Matching guides.'
+			: 'No matching guides.'
+		: 'Browse by app.';
+	return { count: total, message: total + (total === 1 ? ' guide' : ' guides') };
+});
 
-            const matchesSearch = searchTerm === '' || content.includes(searchTerm);
-            const matchesFilter = activeFilter === 'all'
-                || category.includes(activeFilter.toLowerCase())
-                || app.includes(activeFilter.toLowerCase());
-
-            if (matchesSearch && matchesFilter) {
-                card.classList.remove('hidden-card');
-                visibleCount++;
-            } else {
-                card.classList.add('hidden-card');
-            }
-        });
-
-        if (visibleCount === 0) {
-            noResults.classList.remove('hidden');
-        } else {
-            noResults.classList.add('hidden');
-        }
-    }
-
-    filterTabs.forEach(tab => {
-        tab.addEventListener('click', function() {
-            filterTabs.forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            activeFilter = this.dataset.filter;
-            applyFilters();
-        });
-    });
-
-    searchInput.addEventListener('input', applyFilters);
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            searchInput.value = '';
-            applyFilters();
-        }
-    });
+// Enter moves to the first match without opening a guide unexpectedly.
+field.addEventListener('keydown', (event) => {
+	if (event.key !== 'Enter' || event.isComposing || !searching) return;
+	event.preventDefault();
+	const first = document.querySelector('.guide-group:not([hidden]) .guide-link:not([hidden])');
+	if (first) {
+		first.closest('details').open = true;
+		first.focus();
+	}
 });

@@ -1,60 +1,78 @@
 ---
 layout: templates/editorial.liquid
 title: The Reading Room — Guides, Research & Experiments
-description: Explore Coffee & Fun research, practical guides, free web tools, open-source projects, and the Coffee & Fun Podcast. A little something for curious minds.
+description: Browse Coffee & Fun’s software guides, accessibility research, experiments and open source projects. Find a free tool or explore the podcast.
 permalink: /resources/
-bodyClass: cf-reading-page
+themeable: true
+bodyClass: cf-home-page cf-reading-page
 pageStyle: reading-room
 ---
-<header class="rr-hero">
-  <div class="rr-wrap rr-intro">
-    <div class="rr-doodles" aria-hidden="true">
-      <span class="rr-doodle-book">{% include journal-mark.liquid, drawing: 'book' %}</span>
-      <span class="rr-doodle-glasses">{% include journal-mark.liquid, drawing: 'glasses' %}</span>
-      <span class="rr-doodle-pencil">{% include journal-mark.liquid, drawing: 'pencil' %}</span>
-      <span class="rr-doodle-spark">{% include journal-mark.liquid, drawing: 'stars' %}</span>
-      <span class="rr-margin-note">for curious minds.</span>
+{%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
+<section class="home-hero" aria-labelledby="reading-title">
+  <div class="home-wrap home-hero-inner">
+    {% include page-sketch.liquid, subject: 'coffee-stack', caption: 'refills<br>welcome.', aside: 'for curious<br>minds.' %}
+    <h1 id="reading-title"><span>The Reading Room</span></h1>
+    <p class="home-intro">Pull up a chair. We’ve collected our guides, research and experiments for your next coffee break.</p>
+    <div class="home-actions">
+      <a class="home-button" href="#read">See our picks {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
+      <a class="home-button home-button-outline" href="/blog/">Browse the blog {{ arrow }}</a>
     </div>
-    <h1>The Reading Room</h1>
-    <p>Research, guides, and experiments.<br>A little something for your next coffee break.</p>
   </div>
-</header>
-{% include section-wave.liquid, waveFrom: '#fef5ec', waveTo: '#fffaf5' %}
-<section class="rr-wrap rr-collection" aria-labelledby="rr-collection-title">
-  <h2 id="rr-collection-title" class="cf-sr-only">Explore our resources</h2>
-  <div class="rr-bento">
-    <a class="rr-card rr-blog-card" href="/blog/">
-      <div class="rr-card-art rr-blog-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'bookworm' %}</div>
-      <div class="rr-card-copy"><span class="rr-hand">notes from the notebook</span><h3>The blog</h3><p>Things we’ve tried, built, and stayed up figuring out.</p><span class="rr-card-link">Find a good read</span></div>
+</section>
+{% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+<section class="home-wrap page-section" aria-labelledby="shelves-title">
+  <div class="page-heading">
+    <div class="home-heading"><p class="home-kicker">on the shelves</p><h2 id="shelves-title">Where to start.</h2></div>
+    <span class="home-collection-note" aria-hidden="true">take your pick {% include journal-arrow.liquid, arrowStyle: 'curl' %}</span>
+  </div>
+  <div class="home-bento">
+    <a class="home-tile home-tile-reading" href="/blog/">
+      <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'bookworm' %}</div>
+      <div class="home-tile-copy"><h3>The blog<span class="home-tile-go">{{ arrow }}</span></h3><p>What we’ve built, tried and stayed up late figuring out.</p></div>
     </a>
-    <a class="rr-card rr-guide-card" href="/help/">
-      <div class="rr-card-art rr-guide-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'guide' %}</div>
-      <div class="rr-card-copy"><span class="rr-hand">one step at a time</span><h3>Guides &amp; help</h3><p>A little help getting the most from our apps.</p><span class="rr-card-link">Find your guide</span></div>
+    <a class="home-tile home-tile-apps" href="/help/">
+      <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'guide' %}</div>
+      <div class="home-tile-copy"><h3>Guides &amp; help<span class="home-tile-go">{{ arrow }}</span></h3><p>Follow a walkthrough or fix a problem with one of our apps.</p></div>
     </a>
-    <a class="rr-card rr-tools-card" href="/apps/#tools" id="make">
-      <div class="rr-card-art rr-tools-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'app-builder' %}</div>
-      <div class="rr-card-copy"><h3>Free tools</h3><p>Little helpers. Ready when you are.</p><span class="rr-card-link">Try something useful</span></div>
+    <a class="home-tile home-tile-story" href="/apps/#tools" id="make">
+      <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'app-builder' %}</div>
+      <div class="home-tile-copy"><h3>Free tools<span class="home-tile-go">{{ arrow }}</span></h3><p>Check color contrast, resize an icon or take a break with a game.</p></div>
     </a>
-    <a class="rr-card rr-source-card" href="/open-source/">
-      <div class="rr-card-art rr-source-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'maker' %}</div>
-      <div class="rr-card-copy"><h3>Open source</h3><p>A few good starting points for your next idea.</p><span class="rr-card-link">Make it your own</span></div>
-    </a>
-    <a class="rr-card rr-podcast-card" href="/podcast/" id="podcast">
-      <div class="rr-card-art rr-podcast-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'headphones' %}</div>
-      <div class="rr-card-copy"><span class="rr-release">Coming October 31, 2026</span><h3>The podcast</h3><p>Coffee, apps, and a catch-up. Every other week.</p><span class="rr-card-link">Pull up a chair</span></div>
+    <a class="home-tile home-tile-support" href="/open-source/">
+      <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'maker' %}</div>
+      <div class="home-tile-copy"><h3>Open source<span class="home-tile-go">{{ arrow }}</span></h3><p>Explore the code and borrow a few pieces for your own project.</p></div>
     </a>
   </div>
 </section>
-{% include section-wave.liquid, waveFrom: '#fffaf5', waveTo: '#f3ece4' %}
-<section class="rr-picks" id="read" aria-labelledby="rr-read-title" tabindex="-1">
-  <div class="rr-wrap">
-    <div class="rr-section-heading"><div><span class="rr-hand">a few from the shelf</span><h2 id="rr-read-title">Good rabbit holes.</h2></div><a class="rr-button" href="/blog/">All our stories</a></div>
-    <div class="rr-picks-grid">
-      <a class="rr-story rr-story-peach" href="/blog/how-psa-grades-pokemon-cards-research-guide/"><div class="rr-story-art"><img src="/assets/images/blog/psa-grading-research.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div><div class="rr-story-copy"><span class="rr-category">Research</span><h3>What makes a perfect ten?</h3><p>Inside the world of Pokémon card grading.</p></div></a>
-      <a class="rr-story rr-story-lilac" href="/blog/how-we-score-game-accessibility/"><div class="rr-story-art"><img src="/assets/images/blog/how-we-score-game-accessibility.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div><div class="rr-story-copy"><span class="rr-category">Accessibility</span><h3>Who gets to play?</h3><p>How we score game accessibility.</p></div></a>
-      <a class="rr-story rr-story-sage" href="/blog/ai-fantasy-premier-league-experiment/"><div class="rr-story-art"><img src="/assets/images/blog/ai-fantasy-premier-league-experiment.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div><div class="rr-story-copy"><span class="rr-category">Experiments</span><h3>Can AI pick a better team?</h3><p>A season of fantasy football, with a twist.</p></div></a>
+{% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
+<div class="page-warm">
+  <section id="read" class="home-wrap page-section" aria-labelledby="picks-title" tabindex="-1">
+    <div class="page-heading">
+      <div class="home-heading"><p class="home-kicker">three staff picks</p><h2 id="picks-title">Good rabbit holes.</h2></div>
+      <a class="page-link" href="/blog/">All our stories {{ arrow }}</a>
     </div>
-    <div class="rr-shelf-note" aria-hidden="true">{% include journal-mark.liquid, drawing: 'brew' %}<span>something to read.<br>something to sip.</span></div>
+    <div class="page-grid">
+      <a class="home-tile page-paper" href="/blog/how-psa-grades-pokemon-cards-research-guide/">
+        <div class="page-art"><img src="/assets/images/blog/psa-grading-research.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div>
+        <div class="home-tile-copy"><span class="page-label">Research</span><h3>What makes a perfect ten?<span class="home-tile-go">{{ arrow }}</span></h3><p>Inside the world of Pokémon card grading.</p></div>
+      </a>
+      <a class="home-tile page-paper" href="/blog/how-we-score-game-accessibility/">
+        <div class="page-art"><img src="/assets/images/blog/how-we-score-game-accessibility.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div>
+        <div class="home-tile-copy"><span class="page-label">Accessibility</span><h3>Who gets to play?<span class="home-tile-go">{{ arrow }}</span></h3><p>How we score game accessibility settings.</p></div>
+      </a>
+      <a class="home-tile page-paper" href="/blog/ai-fantasy-premier-league-experiment/">
+        <div class="page-art"><img src="/assets/images/blog/ai-fantasy-premier-league-experiment.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></div>
+        <div class="home-tile-copy"><span class="page-label">Experiments</span><h3>Can AI pick a better team?<span class="home-tile-go">{{ arrow }}</span></h3><p>A season of fantasy football with a twist.</p></div>
+      </a>
+    </div>
+  </section>
+</div>
+<section class="home-closing" id="podcast" aria-labelledby="listen-title">
+  <div class="home-wrap">
+    {% include journal-doodles.liquid, journalStyle: "closing", journalLead: "headphones" %}
+    <p class="home-handwritten">{% if podcast.latest %}Prefer to listen?{% else %}Our first episode is brewing.{% endif %}</p>
+    <h2 id="listen-title">The <span>podcast.</span></h2>
+    <p>Coffee tastings, app updates and conversations about our latest experiments.</p>
+    <div class="home-actions"><a class="home-button" href="/podcast/">{% if podcast.latest %}Browse episodes{% else %}Preview the podcast{% endif %} {{ arrow }}</a></div>
   </div>
 </section>
-{% include section-wave.liquid, waveFrom: '#f3ece4', waveTo: '#fffaf5' %}

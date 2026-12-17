@@ -1,12 +1,15 @@
+{%- assign themeable = true -%}
+{%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
+{%- capture arrowDown -%}{% include journal-arrow.liquid, arrowStyle: 'down' %}{%- endcapture -%}
 <!doctype html>
-<html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Primary Meta Tags -->
-    <title>Open Source - Coffee &amp; Fun LLC</title>
-    <meta name="title" content="Open Source - Coffee &amp; Fun LLC" />
+    <title>Open Source Libraries &amp; Tools | Coffee &amp; Fun</title>
+    <meta name="title" content="Open Source Libraries &amp; Tools | Coffee &amp; Fun" />
     <meta name="description" content="Small open-source tools from Coffee &amp; Fun. Explore Google Profanity Words, Remove PII, and Maths Captcha, with code and examples for your next project." />
     <meta name="keywords" content="open source, free software, MIT license, npm packages, Coffee &amp; Fun LLC, google profanity words, remove pii, maths captcha" />
     <meta name="author" content="Coffee &amp; Fun LLC" />
@@ -19,7 +22,7 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee &amp; Fun" />
-    <meta property="og:title" content="Open Source - Coffee &amp; Fun LLC" />
+    <meta property="og:title" content="Open Source Libraries &amp; Tools | Coffee &amp; Fun" />
     <meta property="og:description" content="Small open-source tools from Coffee &amp; Fun. Explore Google Profanity Words, Remove PII, and Maths Captcha, with code and examples for your next project." />
     <meta property="og:url" content="https://www.coffeeandfun.com/open-source/" />
     <meta property="og:image" content="https://www.coffeeandfun.com/assets/images/social/pages/open-source.png" />
@@ -31,13 +34,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:creator" content="@bycoffeeandfun" />
-    <meta name="twitter:title" content="Open Source - Coffee &amp; Fun LLC" />
+    <meta name="twitter:title" content="Open Source Libraries &amp; Tools | Coffee &amp; Fun" />
     <meta name="twitter:description" content="Small open-source tools from Coffee &amp; Fun. Explore Google Profanity Words, Remove PII, and Maths Captcha, with code and examples for your next project." />
     <meta name="twitter:image" content="https://www.coffeeandfun.com/assets/images/social/pages/open-source.png" />
     <meta name="twitter:image:alt" content="Coffee &amp; Fun cup logo above a red badge reading Open Source" />
 
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#fef5ec" />
+    {% include main-page-head.liquid %}
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -86,71 +90,60 @@
 
     {% bundledCss %}
 
-
     {% include scripts.html %}
-    {% pageCss "product" %}
-    {% pageCss "open-source" %}
+
   </head>
 
-  <body class="cf-source-page">
-    {% include header.liquid %}
-    <main tabindex="-1" id="main-content">
-      <section class="os-hero" aria-labelledby="source-title">
-        <div class="os-wrap os-intro">
-          <div class="os-margin-doodles" aria-hidden="true">
-            <span class="os-doodle-code">{% include journal-mark.liquid, drawing: 'code' %}</span>
-            <span class="os-doodle-branch">{% include journal-mark.liquid, drawing: 'branch' %}</span>
-            <span class="os-doodle-puzzle">{% include journal-mark.liquid, drawing: 'puzzle' %}</span>
-            <span class="os-margin-note">good things, shared.</span>
-          </div>
-          <h1 id="source-title">Open Source</h1>
-          <p>Small tools to build on.<br>Room for your own bright ideas.</p>
-          <div class="os-hero-links">
-            <a class="os-button" href="#projects">Explore the projects</a>
-            <a class="os-text-link" href="https://github.com/coffee-and-fun">Find us on GitHub</a>
-          </div>
-        </div>
-      </section>
-      {% include section-wave.liquid, waveFrom: '#fef5ec', waveTo: '#fffaf5' %}
-      <section class="os-wrap os-projects" id="projects" aria-labelledby="projects-title" tabindex="-1">
-        <div class="os-section-heading">
-          <div><h2 id="projects-title">From our desk to yours.</h2><p>A few useful pieces for whatever you’re making.</p></div>
-          <span aria-hidden="true">a little head start{% include journal-arrow.liquid, arrowStyle: 'nudge' %}</span>
-        </div>
-        <div class="os-bento">
-          {% for pkg in apps.opensource %}
-          <a class="os-project os-project-{{ forloop.index }}" href="{{ pkg.link }}">
-            <div class="os-project-art" aria-hidden="true"><img src="{{ pkg.image }}" alt="" width="800" height="420" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% include catalog-source-doodles.liquid %}</div>
-            <div class="os-project-copy">
-              <span class="os-category">{% case forloop.index %}{% when 1 %}Text tools{% when 2 %}Privacy{% when 3 %}Form helpers{% endcase %}</span>
-              <h3>{{ pkg.name }}</h3>
-              <p>{% case forloop.index %}{% when 1 %}A word list and library for finding profanity in your app’s text.{% when 2 %}Find and remove personal information from text.{% when 3 %}Generate simple maths questions and check the answers.{% endcase %}</p>
-              <span class="os-project-link">{% if pkg.link contains 'npmjs.com' %}View on npm{% else %}View on GitHub{% endif %}</span>
-            </div>
-          </a>
-          {% endfor %}
-          <aside class="os-note-card" aria-labelledby="sharing-title">
-            <span class="os-note-label" aria-hidden="true">a note from us</span>
-            <div class="os-note-art" aria-hidden="true">{% include journal-mark.liquid, drawing: 'maker' %}</div>
-            <h3 id="sharing-title">Good code gets<br>passed around.</h3>
-            <p>We build on work people share. These are a few useful pieces we’re passing on, with more to come.</p>
-            <a class="os-text-link" href="/blog/">Read our build notes</a>
-          </aside>
-        </div>
-      </section>
-      {% include section-wave.liquid, waveFrom: '#fffaf5', waveTo: '#eef0df' %}
-      <section class="os-sharing" aria-labelledby="sharing-heading">
-        <div class="os-wrap">
-          <div class="os-sharing-intro"><span aria-hidden="true">{% include journal-mark.liquid, drawing: 'sprout' %}</span><div><h2 id="sharing-heading">Make it your own.</h2><p>Start small. Try something. Share what you learn.</p></div></div>
-          <div class="os-help-grid">
-            <article class="os-help-card"><span class="os-help-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'book' %}</span><h3>A good place to start.</h3><p>Each project’s README has setup steps and examples. Check its licence before you build on it.</p></article>
-            <article class="os-help-card"><span class="os-help-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'pencil' %}</span><h3>Leave it a little better.</h3><p>Spotted a bug or have an idea? Open an issue or send a pull request on the project’s repository.</p></article>
-            <article class="os-help-card os-help-community"><span class="os-help-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'chat' %}</span><h3>Show us what you made.</h3><p>We’d love to see where you take it.</p><a class="os-text-link" href="https://discord.com/invite/J6EeMvSBYg">Say hello on Discord</a></article>
-          </div>
-        </div>
-      </section>
-      {% include section-wave.liquid, waveFrom: '#eef0df', waveTo: '#fffaf5' %}
-    </main>
-    {% include footer.liquid %}
-  </body>
+<body class="cf-home-page cf-source-page">
+{% include header.liquid %}
+<main id="main-content" tabindex="-1">
+  <section class="home-hero" aria-labelledby="source-title">
+    <div class="home-wrap home-hero-inner">
+      {% include page-sketch.liquid, subject: 'maker', caption: 'built to<br>be shared.', aside: 'peek inside!' %}
+      <h1 id="source-title"><span>Open Source</span></h1>
+      <p class="home-intro">A few pieces of our code you can use in your own projects, from text filters to a tiny maths challenge.</p>
+      <div class="home-actions">
+        <a class="home-button" href="#projects">Explore the projects {{ arrowDown }}</a>
+        <a class="home-button home-button-outline" href="https://github.com/coffee-and-fun">Find us on GitHub {% include journal-arrow.liquid, arrowStyle: 'external' %}</a>
+      </div>
+    </div>
+  </section>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+  <section class="page-section home-wrap" id="projects" aria-labelledby="projects-title" tabindex="-1">
+    <div class="page-heading">
+      <div class="home-heading"><p class="home-kicker">from our desk to yours</p><h2 id="projects-title">Our projects.</h2></div>
+      <span class="home-collection-note" aria-hidden="true">a little head start {% include journal-arrow.liquid, arrowStyle: 'curl' %}</span>
+    </div>
+    <div class="page-grid">{% for pkg in apps.opensource %}{% include project-card.liquid %}{% endfor %}</div>
+  </section>
+  <section class="page-section home-wrap" aria-labelledby="sharing-title">
+    <div class="home-heading"><p class="home-kicker">pull up a chair</p><h2 id="sharing-title">Make it your own.</h2></div>
+    <div class="page-grid">
+      <article class="home-tile page-paper">
+        <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'book' %}</div>
+        <div class="home-tile-copy"><h3>Start with the README.</h3><p>Look for setup steps and examples. Check the project’s license before you build on it.</p></div>
+      </article>
+      <article class="home-tile page-paper">
+        <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'branch' %}</div>
+        <div class="home-tile-copy"><h3>Send a fix.</h3><p>Found a bug? Open an issue in the project’s repository. If you’ve fixed it, send a pull request.</p></div>
+      </article>
+      <article class="home-tile page-paper">
+        <div class="home-tile-art">{% include journal-mark.liquid, drawing: 'chat' %}</div>
+        <div class="home-tile-copy"><h3>Show us what you made.</h3><p>We’d love to see where you take it.</p><a class="page-link" href="https://discord.com/invite/J6EeMvSBYg">Say hello on Discord {{ arrow }}</a></div>
+      </article>
+    </div>
+  </section>
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
+  <section class="home-closing" aria-labelledby="notes-title">
+    <div class="home-wrap">
+      {% include journal-doodles.liquid, journalStyle: "closing", journalLead: "sprout" %}
+      <p class="home-handwritten">A note from us</p>
+      <h2 id="notes-title">Good code gets <span>shared.</span></h2>
+      <p>Other people’s work helps us build our apps. Here’s what we learned along the way.</p>
+      <div class="home-actions"><a class="home-button" href="/blog/">Read our build notes {{ arrow }}</a></div>
+    </div>
+  </section>
+</main>
+{% include footer.liquid %}
+</body>
 </html>
