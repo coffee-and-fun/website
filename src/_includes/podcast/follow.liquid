@@ -1,0 +1,12 @@
+<section class="pc-subscribe home-tile page-paper" id="subscribe" aria-labelledby="subscribe-title">
+  {% if podcast.show.artwork != blank %}
+    <img class="pc-cover" src="{{ podcast.show.artwork | escape }}" alt="{{ podcast.show.artworkAlt | default: podcast.show.title | escape }}" width="{{ podcast.show.artworkWidth }}" height="{{ podcast.show.artworkHeight }}" loading="lazy" decoding="async">
+  {% endif %}
+  <div>
+    <p class="page-label">from the studio</p>
+    <h2 id="subscribe-title">{% if podcast.platforms.size > 0 %}Follow the show.{% else %}{{ podcast.show.title | escape }}{% endif %}</h2>
+    {% if podcast.show.tagline != blank %}<p class="pc-tagline">{{ podcast.show.tagline | escape }}</p>{% endif %}
+    {% include podcast/platforms.liquid %}
+    {% if podcast.feedUrl != blank %}<div class="pc-rss"><button class="pc-copy" type="button" data-copy-rss="{{ podcast.feedUrl | escape }}" hidden>Copy RSS link</button><span role="status" data-copy-status></span></div>{% endif %}
+  </div>
+</section>

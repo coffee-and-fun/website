@@ -1,0 +1,31 @@
+<div class="pc-audio" id="audio" data-player data-seconds="{{ episode.durationSeconds }}">
+  <audio id="episode-audio" controls preload="none" aria-label="Listen to {{ episode.title | escape }}" src="{{ episode.audioUrl | escape }}"></audio>
+  <div class="pc-transport" hidden>
+    <div class="pc-track">
+      <div class="pc-waveform" aria-hidden="true"></div>
+      <input type="range" class="pc-scrub" step="1" min="0" max="{{ episode.durationSeconds }}" value="0" aria-label="Playback position">
+    </div>
+    <div class="pc-controls">
+      <button class="pc-toggle" type="button" aria-label="Play {{ episode.title | escape }}" data-title="{{ episode.title | escape }}">
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M8 6Q8 3 11 5L27 14Q30 16 27 18L11 27Q8 29 8 26Z"/></svg>
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" hidden><rect x="7" y="5" width="6" height="22" rx="2"/><rect x="19" y="5" width="6" height="22" rx="2"/></svg>
+      </button>
+      {% for direction in (1..2) %}
+      <button class="pc-skip" type="button" data-jump="{% if direction == 1 %}-{% endif %}10" aria-label="{% if direction == 1 %}Back{% else %}Forward{% endif %} 10 seconds">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path {% if direction == 2 %}transform="translate(32 0) scale(-1 1)"{% endif %} d="M11 6A12 12 0 1 1 5 13M14 2L10 6L15 10"/>
+          <path d="M10 15L12.5 13V21M17 17Q17 13 19.5 13Q22 13 22 17Q22 21 19.5 21Q17 21 17 17Z" stroke-width="1.7"/>
+        </svg>
+      </button>
+      {% endfor %}
+      <span class="pc-time" role="timer">0:00</span>
+      <button class="pc-speed" type="button" aria-label="Playback speed, 1 times" title="Change playback speed">1×</button>
+      <button class="pc-mute" type="button" aria-label="Mute">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 11H9L16 5V27L9 21H3ZM22 11Q27 16 22 21M26 6Q35 16 26 26"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <p role="status" class="pc-player-status"></p>
+</div>

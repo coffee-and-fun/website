@@ -33,6 +33,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
 	const { request } = event;
 	if (request.method !== 'GET') return;
+	// A cached whole file cannot answer a player's request for a specific byte range.
+	if (request.headers.has('range') || ['audio', 'video'].includes(request.destination)) return;
 
 	const url = new URL(request.url);
 	if (url.origin !== self.location.origin) return;

@@ -1,72 +1,93 @@
 {%- assign themeable = true -%}
 {%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
-{%- capture arrowDown -%}{% include journal-arrow.liquid, arrowStyle: 'down' %}{%- endcapture -%}
 <!doctype html>
 <html lang="en">
 <head>{% include podcast/head.liquid %}</head>
 <body class="cf-home-page cf-podcast-page">
   {% include header.liquid %}
   <main id="main-content" tabindex="-1">
-    <section class="home-hero" aria-labelledby="podcast-title">
+    <section class="home-hero pc-masthead" aria-labelledby="podcast-title">
       <div class="home-wrap home-hero-inner">
-        {% include page-sketch.liquid, subject: 'headphones', caption: 'listening<br>in.', aside: 'mic check!' %}
+        {% include journal-doodles.liquid, journalStyle: 'home' %}
         <h1 id="podcast-title"><span>{{ podcast.show.title | escape }}</span></h1>
-        <p class="home-intro">Join the team behind Helperbird for coffee tastings, stories from the studio and a look at the apps we’re building.</p>
+        <p class="home-intro">{{ podcast.show.intro | default: podcast.show.description | escape }}</p>
+      </div>
+    </section>
+    <div class="pc-desk">
+      {% include section-wave.liquid, waveFrom: 'var(--cf-paper)', waveTo: 'var(--cf-paper-soft)' %}
+      <div class="home-wrap">
+        {% if podcast.latest or podcast.theme %}
+          <section class="pc-feature" id="{% if podcast.latest %}latest{% else %}theme{% endif %}" aria-labelledby="latest-title">
+            <h2 id="latest-title" class="cf-sr-only">{% if podcast.latest %}Latest episode{% else %}Show theme{% endif %}</h2>
+            {% if podcast.latest %}
+              {% assign episode = podcast.latest %}
+              {% include podcast/studio.liquid %}
+              {% if episode.hasCoffee or episode.description != blank or episode.notes.size > 0 or episode.chapters.size > 0 or episode.links.size > 0 %}
+                <details class="pc-details"><summary>Episode details {% include journal-arrow.liquid, arrowStyle: 'down' %}</summary>{% include podcast/notes.liquid %}</details>
+              {% endif %}
+            {% else %}
+              {% include podcast/studio.liquid, episode: podcast.theme, isTheme: true %}
+            {% endif %}
+          </section>
+        {% endif %}
         <div class="home-actions">
-          {% if podcast.latest %}
-            <a class="home-button" href="#latest">Latest episode {{ arrowDown }}</a>
-          {% elsif podcast.upcoming.size > 0 %}
-            <a class="home-button" href="#coming-up">Preview the episodes {{ arrowDown }}</a>
+          {% if podcast.latest or podcast.upcoming.size > 0 %}
+            <a class="home-button" href="{% if podcast.latest %}#episodes{% else %}#coming-up{% endif %}">{% if podcast.latest %}All episodes{% else %}Coming up{% endif %} {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
           {% endif %}
           {% include podcast/platforms.liquid, secondary: true %}
         </div>
-        {% if podcast.latest and podcast.show.cadence != blank %}
-          <p class="home-handwritten">{{ podcast.show.cadence | escape }}</p>
-        {% elsif podcast.upcoming.size > 0 %}
-          <p class="home-handwritten">Our first episode is brewing.</p>
-        {% endif %}
       </div>
-    </section>
-    {% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+    </div>
     <div class="home-wrap pc-content">
-      {% if podcast.latest %}
-      {% assign episode = podcast.latest %}
-      <section class="pc-section" id="latest" tabindex="-1" aria-labelledby="latest-title">
-        <div class="pc-section-heading"><div><p class="pc-eyebrow">freshly brewed</p><h2 id="latest-title">The latest episode.</h2></div><a class="pc-text-link" href="{{ episode.path }}">Full show notes <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a></div>
-        <article class="pc-feature">
-          <div class="pc-feature-intro">
-            {% include podcast/metadata.liquid %}
-            <h3><a href="{{ episode.path }}">{{ episode.title | escape }}</a></h3>
-            {% if episode.summary != blank %}<p>{{ episode.summary | escape }}</p>{% endif %}
-            {% include podcast/tags.liquid %}
-          </div>
-          {% include podcast/media.liquid %}
-          {% include podcast/notes.liquid %}
-        </article>
-      </section>
-      {% endif %}
       {% if podcast.published.size > 0 or podcast.upcoming.size == 0 %}
-      <section class="pc-section" id="episodes" aria-labelledby="episodes-title">
-        <div class="pc-section-heading"><div><p class="pc-eyebrow">a little listening room</p><h2 id="episodes-title">All episodes.</h2></div>{% if podcast.published.size > 0 %}<p>{{ podcast.published.size }} {% if podcast.published.size == 1 %}episode{% else %}episodes{% endif %}</p>{% endif %}</div>
+      <section class="pc-section" id="episodes" aria-labelledby="episodes-title" tabindex="-1">
+        <div class="pc-section-heading"><div><p class="pc-eyebrow">the listening room</p><h2 id="episodes-title">All episodes.</h2></div>{% if podcast.published.size > 0 %}<p>{{ podcast.published.size }} {% if podcast.published.size == 1 %}episode{% else %}episodes{% endif %}</p>{% endif %}</div>
         {% if podcast.published.size > 0 %}
-        <div class="pc-filters" data-filters role="group" aria-label="Filter episodes by segment" hidden><button type="button" aria-pressed="true" data-filter="all">All episodes</button>{% for segment in podcast.segments %}<button type="button" aria-pressed="false" data-filter="{{ segment.id }}">{{ segment.label | escape }}</button>{% endfor %}</div>
-        <p class="cf-sr-only" data-filter-status role="status" aria-live="polite"></p>
-        <div class="pc-episode-grid">{% for episode in podcast.published %}{% include podcast/card.liquid %}{% endfor %}</div>
-        <p class="pc-empty" data-no-results hidden>No episodes in this segment yet. Try another filter.</p>
+          {% if podcast.published.size > 1 %}
+          <div class="pc-filters" data-filters role="group" aria-label="Filter episodes by segment" hidden>
+            <button type="button" aria-pressed="true" data-filter="all">All episodes</button>
+            {% for segment in podcast.segments %}<button type="button" aria-pressed="false" data-filter="{{ segment.id | escape }}">{{ segment.label | escape }}</button>{% endfor %}
+          </div>
+          <p class="cf-sr-only" data-filter-status role="status"></p>
+          {% endif %}
+          <div class="pc-episode-grid">{% for episode in podcast.published %}{% include podcast/card.liquid %}{% endfor %}</div>
+          <p class="pc-empty" data-no-results hidden>No episodes in this segment yet. Try another filter.</p>
         {% else %}
-        <div class="pc-empty"><p>Episode notes will appear here as they’re added.</p>{% if podcast.show.platforms.youtube != blank %}<a class="pc-text-link" href="{{ podcast.show.platforms.youtube | escape }}">Find our conversations on YouTube <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'external', arrowClass: 'cf-inline-arrow' %}</span></a>{% endif %}</div>
+          <p>Episode notes will appear here as they’re added.</p>
         {% endif %}
       </section>
       {% endif %}
       {% if podcast.upcoming.size > 0 %}
       <section class="pc-section" id="coming-up" tabindex="-1" aria-labelledby="upcoming-title">
-        <div class="pc-section-heading"><div><p class="pc-eyebrow">from the notebook</p><h2 id="upcoming-title">Coming up.</h2></div></div>
+        <div class="pc-section-heading">
+          <div><p class="pc-eyebrow">from the notebook</p><h2 id="upcoming-title">Coming up.</h2></div>
+          <span aria-hidden="true" class="home-collection-note">a little sneak peek {% include journal-arrow.liquid, arrowStyle: 'nudge' %}</span>
+        </div>
         <div class="pc-episode-grid">{% for episode in podcast.upcoming %}{% include podcast/card.liquid %}{% endfor %}</div>
       </section>
       {% endif %}
-      <section class="pc-section" aria-labelledby="segments-title">
+
+      <div class="pc-extra">
+        {% if blog.posts.size > 0 %}
+          <section aria-labelledby="posts-title" class="pc-posts">
+            <div class="home-heading"><p class="home-kicker">between recordings</p><h2 id="posts-title">Latest posts.</h2></div>
+            {% for post in blog.posts limit:3 %}
+              <a class="pc-post" href="{{ post.link | escape }}">
+                <div><h3>{{ post.name | strip | escape }}</h3><p>{{ post.description | escape }}</p></div>
+                {{ arrow }}
+              </a>
+            {% endfor %}
+            <a class="page-link" href="/blog/">Read the blog {{ arrow }}</a>
+          </section>
+        {% endif %}
+        {% if podcast.platforms.size > 0 or podcast.show.artwork != blank %}
+          {% include podcast/follow.liquid %}
+        {% endif %}
+      </div>
+      {% if podcast.segments.size > 0 %}
+      <section class="pc-section pc-topics" aria-labelledby="segments-title">
         <div class="home-heading"><p class="home-kicker">coffee is just the beginning</p><h2 id="segments-title">What we talk about.</h2></div>
-        <div class="home-bento pc-segment-grid">
+        <div class="pc-segments">
           {% for segment in podcast.segments %}
             {% case segment.id %}
               {% when 'coffee-tasting' %}{% assign sketch = 'morning' %}
@@ -74,24 +95,13 @@
               {% when 'research' %}{% assign sketch = 'bookworm' %}
               {% else %}{% assign sketch = 'liftoff' %}
             {% endcase %}
-            <article class="home-tile pc-segment {% cycle 'home-tile-apps', 'home-tile-reading', 'home-tile-story', 'home-tile-support' %}">
-              <div class="home-tile-art">{% include journal-mark.liquid, drawing: sketch %}</div>
-              <div class="home-tile-copy"><h3>{{ segment.label | escape }}</h3><p>{{ segment.description | escape }}</p></div>
-            </article>
+            <div>
+              {% include journal-mark.liquid, drawing: sketch %}
+              <h3>{{ segment.label | escape }}</h3><p>{{ segment.description | escape }}</p>
+            </div>
           {% endfor %}
         </div>
       </section>
-      {% if podcast.platforms.size > 0 or podcast.show.artwork != blank %}
-        <section class="pc-section pc-subscribe home-tile page-paper" id="subscribe" aria-labelledby="subscribe-title">
-          {% if podcast.show.artwork != blank %}<img class="pc-cover" src="{{ podcast.show.artwork | escape }}" alt="{{ podcast.show.artworkAlt | default: podcast.show.title | escape }}" width="{{ podcast.show.artworkWidth }}" height="{{ podcast.show.artworkHeight }}" loading="lazy" decoding="async">{% endif %}
-          <div>
-            <p class="home-kicker">from the studio</p>
-            <h2 id="subscribe-title">{% if podcast.platforms.size > 0 %}Follow the show.{% else %}{{ podcast.show.title | escape }}{% endif %}</h2>
-            {% if podcast.show.tagline != blank %}<p class="pc-tagline">{{ podcast.show.tagline | escape }}</p>{% endif %}
-            {% include podcast/platforms.liquid %}
-            {% if podcast.feedUrl != blank %}<div class="pc-rss"><button class="pc-copy" type="button" data-copy-rss="{{ podcast.feedUrl | escape }}" hidden>Copy RSS link</button><span role="status" data-copy-status aria-live="polite"></span></div>{% endif %}
-          </div>
-        </section>
       {% endif %}
     </div>
     {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}

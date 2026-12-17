@@ -6,26 +6,26 @@ pagination:
   addAllPagesToCollections: true
 permalink: "/podcast/{{ episode.slug }}/"
 ---
+{% assign themeable = true %}
+{% capture arrow %}{% include journal-arrow.liquid, arrowStyle: 'right' %}{% endcapture %}
 <!doctype html>
 <html lang="en">
 <head>{% include podcast/head.liquid %}</head>
-<body class="cf-podcast-page">
+<body class="cf-home-page cf-podcast-page">
   {% include header.liquid %}
   <main id="main-content" tabindex="-1" class="home-wrap pc-detail">
-    <a class="pc-text-link" href="/podcast/">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} All episodes</a>
+    <a class="page-link" href="/podcast/">{% include journal-arrow.liquid, arrowStyle: 'left' %} All episodes</a>
     <article>
-      <header class="pc-detail-heading">
-        <p class="pc-eyebrow">{{ podcast.show.title | escape }}</p>
-        {% include podcast/metadata.liquid %}
-        <h1>{{ episode.title | escape }}</h1>
-        {% if episode.summary != blank %}<p class="pc-tagline">{{ episode.summary | escape }}</p>{% endif %}
-        {% include podcast/tags.liquid %}
-      </header>
-      {% if episode.artwork != blank and episode.youtubeId == blank %}<img class="pc-detail-art" src="{{ episode.artwork | escape }}" alt="{{ episode.artworkAlt | default: episode.title | escape }}" width="{{ episode.artworkWidth }}" height="{{ episode.artworkHeight }}" fetchpriority="high">{% endif %}
-      {% include podcast/media.liquid %}
-      {% if episode.hasCoffee or episode.description != blank or episode.notes.size > 0 or episode.chapters.size > 0 or episode.links.size > 0 %}<section class="pc-detail-notes" aria-labelledby="notes-heading"><h2 id="notes-heading">a little more from this episode</h2>{% include podcast/notes.liquid %}</section>{% endif %}
+      {% include podcast/studio.liquid, isDetail: true %}
+      {% include podcast/tags.liquid %}
+      {% if episode.hasCoffee or episode.description != blank or episode.notes.size > 0 or episode.chapters.size > 0 or episode.links.size > 0 %}
+        <section class="pc-detail-notes" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">About this episode.</h2>
+          {% include podcast/notes.liquid %}
+        </section>
+      {% endif %}
     </article>
-    {% if podcast.platforms.size > 0 %}<section class="pc-section pc-subscribe" aria-labelledby="follow-title"><h2 id="follow-title">make it a weekly thing.</h2>{% include podcast/platforms.liquid %}</section>{% endif %}
+    {% if podcast.platforms.size > 0 %}{% include podcast/follow.liquid %}{% endif %}
   </main>
   {% include footer.liquid %}
 </body>

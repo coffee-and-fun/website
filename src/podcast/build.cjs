@@ -64,17 +64,21 @@ function schemaForEpisode(episode, show) {
 					}
 				}
 			: {}),
-		...(episode.youtubeId
+		...(episode.videoUrl
 			? {
-					video: {
-						'@type': 'VideoObject',
-						...media,
-						'thumbnailUrl': `https://i.ytimg.com/vi/${episode.youtubeId}/hqdefault.jpg`,
-						'embedUrl': `https://www.youtube-nocookie.com/embed/${episode.youtubeId}`,
-						'url': episode.watchUrl
-					}
+					video: { '@type': 'VideoObject', ...media, 'contentUrl': absolute(episode.videoUrl) }
 				}
-			: {})
+			: episode.youtubeId
+				? {
+						video: {
+							'@type': 'VideoObject',
+							...media,
+							'thumbnailUrl': `https://i.ytimg.com/vi/${episode.youtubeId}/hqdefault.jpg`,
+							'embedUrl': `https://www.youtube-nocookie.com/embed/${episode.youtubeId}`,
+							'url': episode.watchUrl
+						}
+					}
+				: {})
 	};
 }
 
@@ -88,6 +92,13 @@ function buildPodcast(source) {
 	for (const [key, value] of Object.entries(show.platforms))
 		checkUrl(value, `show.platforms.${key}`);
 	checkUrl(show.artwork, 'show.artwork');
+	// The short instrumental is a pre-launch listen, never an episode or feed item.
+	let theme = null;
+	if (show.theme?.audioUrl) {
+		checkUrl(show.theme.audioUrl, 'show.theme.audioUrl');
+		if (!clean(show.theme.title)) throw new Error('Podcast: the show theme needs a title.');
+		theme = { ...show.theme, durationSeconds: durationSeconds(show.theme.duration) };
+	}
 	const segments = source.segments || [];
 	const ids = new Set();
 	const episodes = (source.episodes || [])
@@ -111,13 +122,15 @@ function buildPodcast(source) {
 				throw new Error(`Podcast: invalid date for ${episode.slug}`);
 			if (episode.youtubeId && !/^[\w-]{11}$/.test(episode.youtubeId))
 				throw new Error(`Podcast: invalid YouTube ID for ${episode.slug}`);
+			if (episode.videoUrl && episode.youtubeId)
+				throw new Error(`Podcast: use either videoUrl or youtubeId for ${episode.slug}.`);
 			if (
-				(episode.youtubeId || episode.audioUrl) &&
+				(episode.youtubeId || episode.videoUrl || episode.audioUrl) &&
 				episode.status === 'published' &&
 				!episode.date
 			)
 				throw new Error(`Podcast: published media needs a date for ${episode.slug}`);
-			for (const field of ['audioUrl', 'artwork', 'transcriptUrl'])
+			for (const field of ['audioUrl', 'videoUrl', 'captionsUrl', 'artwork', 'transcriptUrl'])
 				checkUrl(episode[field], `${episode.slug}.${field}`);
 			if (
 				episode.status === 'published' &&
@@ -143,7 +156,7 @@ function buildPodcast(source) {
 			episode.path = `/podcast/${episode.slug}/`;
 			episode.watchUrl = episode.youtubeId
 				? `https://www.youtube.com/watch?v=${episode.youtubeId}`
-				: '';
+				: episode.videoUrl || '';
 			episode.segmentDetails = (episode.segments || []).map((id) => {
 				const segment = segments.find((item) => item.id === id);
 				if (!segment) throw new Error(`Podcast: unknown segment ${id}`);
@@ -160,10 +173,11 @@ function buildPodcast(source) {
 						.reduce((total, part) => total * 60 + Number(part), 0);
 					return {
 						...chapter,
-						url: episode.watchUrl
+						seconds,
+						url: episode.youtubeId
 							? `${episode.watchUrl}&t=${seconds}s`
-							: episode.audioUrl
-								? `${absolute(episode.audioUrl)}#t=${seconds}`
+							: episode.audioUrl || episode.videoUrl
+								? `${absolute(episode.audioUrl || episode.videoUrl)}#t=${seconds}`
 								: ''
 					};
 				});
@@ -218,6 +232,7 @@ function buildPodcast(source) {
 		published,
 		upcoming,
 		latest: published[0] || null,
+		theme: published.length ? null : theme,
 		audioEpisodes,
 		feedUrl,
 		externalFeed: Boolean(show.platforms.rss),

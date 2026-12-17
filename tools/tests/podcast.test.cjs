@@ -76,7 +76,11 @@ async function render(source) {
 
 // Synthetic data is isolated in temporary builds and never changes the real JSON.
 test('planned entries stay previews with no invented release, player or feed button', async () => {
-	const result = await render(clone());
+	const planned = clone();
+	delete planned.show.theme;
+	planned.episodes = ['one', 'two', 'three'].map((slug) => episode({ slug, status: 'upcoming' }));
+	planned.show.platforms = { youtube: 'https://www.youtube.com/@CoffeeFunLLC' };
+	const result = await render(planned);
 	const { $ } = result;
 	assert.equal($('h1').length, 1);
 	assert.equal($('#coming-up .pc-episode-card').length, 3);
@@ -88,6 +92,23 @@ test('planned entries stay previews with no invented release, player or feed but
 	assert.equal($('main').text().includes('Video coming soon'), false);
 	assert.equal(JSON.parse($('script[type="application/ld+json"]').text())['@graph'].length, 1);
 	await fs.rm(result.folder, { recursive: true });
+});
+
+test('optional music is playable before launch but never enters the archive, RSS or schema as an episode', async () => {
+	const data = clone();
+	data.show.theme = { title: 'Sound check', audioUrl: '/sounds/check.mp3', duration: 'PT22S' };
+	data.episodes = [episode({ status: 'upcoming' })];
+	const { $, model, folder } = await render(data);
+	assert.equal($('#theme audio[controls]').attr('src'), '/sounds/check.mp3');
+	assert.equal($('#theme [data-player]').attr('data-seconds'), '22');
+	assert.equal($('#latest, [data-episode]').length, 0);
+	assert.equal(JSON.parse(model.schema)['@graph'].length, 1);
+	assert.equal(renderFeed(model).includes('check.mp3'), false);
+	data.episodes = [episode()];
+	assert.equal(buildPodcast(data).theme, null);
+	data.show.theme.audioUrl = 'javascript:alert(1)';
+	assert.throws(() => buildPodcast(data), /HTTPS/);
+	await fs.rm(folder, { recursive: true });
 });
 
 test('one JSON renders ordering, full media, show notes, episode routes, sitemap and RSS', async () => {
@@ -208,6 +229,29 @@ test('empty optional fields hide their UI and external RSS replaces the generate
 	);
 	assert.equal(detail('.pc-detail-notes, .pc-meta, img.pc-detail-art').length, 0);
 	await assert.rejects(fs.stat(path.join(folder, 'docs/podcast/feed.xml')));
+	await fs.rm(folder, { recursive: true });
+});
+
+test('a hosted video includes captions, chapter times and a direct video URL without a YouTube request', async () => {
+	const data = clone();
+	data.episodes = [
+		episode({
+			videoUrl: '/assets/video/first.mp4',
+			captionsUrl: '/assets/video/first.vtt',
+			chapters: [{ time: '01:30', title: 'Coffee' }]
+		})
+	];
+	const { $, model, folder } = await render(data);
+	assert.equal($('video[controls]').attr('src'), '/assets/video/first.mp4');
+	assert.equal($('video track[kind="captions"]').attr('src'), '/assets/video/first.vtt');
+	assert.equal($('[data-chapter]').attr('data-chapter'), '90');
+	assert.equal($('[data-video], iframe, audio').length, 0);
+	assert.equal(
+		JSON.parse(model.schema)['@graph'][1].video.contentUrl,
+		'https://www.coffeeandfun.com/assets/video/first.mp4'
+	);
+	data.episodes[0].youtubeId = 'abcdefghijk';
+	assert.throws(() => buildPodcast(data), /either videoUrl/);
 	await fs.rm(folder, { recursive: true });
 });
 

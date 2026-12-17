@@ -1,0 +1,30 @@
+<div class="home-tile home-tile-apps pc-studio">
+  <div class="pc-stage">
+    {% include podcast/media.liquid %}
+    <div class="pc-track-info">
+      {% if isTheme %}
+        <p class="page-label">listen to the theme</p>
+      {% else %}
+        <p class="page-label">{% if isDetail %}{{ podcast.show.title | escape }}{% else %}latest episode{% endif %}</p>
+        {% include podcast/metadata.liquid %}
+      {% endif %}
+      {% if isDetail %}
+        <h1>{{ episode.title | escape }}</h1>
+      {% else %}
+        <h3>{% if isTheme %}{{ episode.title | escape }}{% else %}<a href="{{ episode.path }}">{{ episode.title | escape }}</a>{% endif %}</h3>
+      {% endif %}
+      {% if episode.summary != blank %}<p class="pc-summary">{{ episode.summary | escape }}</p>{% endif %}
+      {% if episode.audioUrl != blank %}{% include podcast/player.liquid %}{% endif %}
+      {% if isTheme %}
+        <span class="cf-sr-only">{{ episode.description | escape }}</span>
+      {% else %}
+        <div class="pc-links-row">
+          {% unless isDetail %}<a href="{{ episode.path }}">Show notes {{ arrow }}</a>{% endunless %}
+          {% if episode.audioUrl != blank %}<a href="{{ episode.audioUrl | escape }}" download>Download audio {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>{% endif %}
+          {% if episode.watchUrl != blank %}<a href="{{ episode.watchUrl | escape }}">{% if episode.youtubeId != blank %}Watch on YouTube{% else %}Open video{% endif %} {% include journal-arrow.liquid, arrowStyle: 'external' %}</a>{% endif %}
+          {% if episode.transcriptUrl != blank %}<a href="{{ episode.transcriptUrl | escape }}">Read the transcript {{ arrow }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
