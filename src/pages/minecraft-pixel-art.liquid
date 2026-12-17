@@ -111,11 +111,6 @@
   <main tabindex="-1" id="main-content">
     <div v-cloak id="app" class="mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-14">
 
-      <!-- Skip link -->
-      <a href="#upload-section" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-espresso text-white px-4 py-2 rounded-lg z-50">
-        Skip to main content
-      </a>
-
       <!-- Back link -->
       <a href="/" class="mc-backlink font-px text-2xl text-white/80 hover:text-white inline-flex items-center gap-2 mb-8" aria-label="Coffee & Fun home">
         <span aria-hidden="true" class="mc-backlink-arrow" style="text-shadow: 2px 2px 0 rgba(0,0,0,.6);">&larr;</span>
@@ -140,13 +135,7 @@
              @dragover.prevent="isDragging = true"
              @dragleave="isDragging = false"
              :class="{ dragging: isDragging }"
-             class="mc-slot p-10 sm:p-14 text-center cursor-pointer select-none"
-             @click="$refs.fileInput.click()"
-             role="button"
-             tabindex="0"
-             @keydown.enter="$refs.fileInput.click()"
-             @keydown.space.prevent="$refs.fileInput.click()"
-             aria-label="Upload an image. Click, drag and drop, or paste from clipboard.">
+             class="mc-slot p-10 sm:p-14 text-center cursor-pointer select-none">
 
           <div class="mx-auto mb-5 w-16 h-16 pixelated" aria-hidden="true">
             <svg viewBox="0 0 16 16" class="w-full h-full">
@@ -158,9 +147,11 @@
             </svg>
           </div>
 
-          <h2 class="font-mc text-sm text-white mb-3" style="text-shadow: 2px 2px 0 rgba(0,0,0,.6);">DROP IMAGE HERE</h2>
-          <p class="font-px text-2xl text-stone-100">click to browse &bull; or paste with Ctrl+V</p>
-          <p class="font-px text-xl text-stone-300 mt-1">PNG, JPG, or WEBP, any size</p>
+          <h2 class="font-mc text-sm text-white mb-3">
+            <button type="button" class="mc-upload" @click="$refs.fileInput.click()" aria-describedby="upload-hint upload-types">DROP IMAGE HERE</button>
+          </h2>
+          <p id="upload-hint" class="font-px text-2xl text-stone-100">click to browse &bull; or paste with Ctrl+V</p>
+          <p id="upload-types" class="font-px text-xl text-stone-100 mt-1">PNG, JPG, or WEBP, any size</p>
 
           <button type="button" @click.stop="loadSample" class="mc-btn mc-btn-gold mt-6">
             NO IMAGE? TRY A SAMPLE
