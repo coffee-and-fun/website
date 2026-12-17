@@ -203,21 +203,20 @@
 	color: var(--cf-pen);
 	pointer-events: none;
 }
-.home-doodle-croissant {
-	width: 74px;
-	height: 60px;
+.home-doodle .cf-journal-lead {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.home-doodle-beans {
+	width: 64px;
 	top: 80px;
 	left: -10px;
 	transform: rotate(-12deg);
 }
-.home-doodle-croissant .cf-journal-lead {
-	width: 100%;
-	height: 100%;
-}
-.home-doodle-star {
-	width: 42px;
-	height: 42px;
-	top: 220px;
+.home-doodle-love {
+	width: 48px;
+	top: 46%;
 	right: -6px;
 	transform: rotate(12deg);
 }
@@ -286,17 +285,16 @@
 	justify-content: center;
 	padding: 18px 0 0;
 }
-.home-tile-art img {
+.home-tile-art .cf-journal-lead {
 	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
+	width: min(88%, 286px);
+	height: auto;
+	max-height: 92%;
 	transition: transform 0.25s;
 }
-.home-tile-apps .home-tile-art img {
-	width: 115%;
-	max-width: none;
-	object-fit: cover;
+/* The paper cards stay light in both themes. */
+.home-tile-art .home-sketch-accent {
+	color: #a65b47;
 }
 .home-tile-copy {
 	padding: 22px 32px 30px;
@@ -352,7 +350,7 @@ a.home-tile::before {
 			inset 0 0 0 1px var(--home-tile-edge),
 			0 24px 38px -22px var(--cf-shadow);
 	}
-	a.home-tile:hover img {
+	a.home-tile:hover :is(img, .home-tile-art .cf-journal-lead) {
 		transform: scale(1.03);
 	}
 	a.home-tile:hover::before {
@@ -406,11 +404,11 @@ a.home-tile::before {
 	.home-hero h1 {
 		font-size: clamp(3.3rem, 7.5vw, 5rem);
 	}
-	.home-doodle-croissant {
+	.home-doodle-beans {
 		left: -6px;
 		width: 54px;
 	}
-	.home-doodle-star {
+	.home-doodle-love {
 		right: -8px;
 		width: 32px;
 	}
@@ -422,10 +420,6 @@ a.home-tile::before {
 	}
 	.home-tile-copy {
 		padding: 22px 24px 26px;
-	}
-	.home-tile-story .home-tile-art img {
-		width: 250px;
-		height: 250px;
 	}
 }
 @media (max-width: 640px) {
@@ -488,19 +482,11 @@ a.home-tile::before {
 		height: 220px;
 		padding: 16px 12px 0;
 	}
-	.home-tile-apps .home-tile-art img {
-		width: 100%;
-		object-fit: contain;
-	}
 	.home-tile h2 {
 		font-size: 1.5rem;
 	}
 	.home-tile-copy {
 		padding: 18px 22px 24px;
-	}
-	.home-tile-story .home-tile-art img {
-		height: 220px;
-		width: 220px;
 	}
 	.home-closing {
 		padding: 46px 0 72px;
@@ -521,6 +507,7 @@ a.home-tile::before {
 	.home-tile,
 	a.home-tile::before,
 	.home-tile img,
+	.home-tile-art .cf-journal-lead,
 	.home-tile-go {
 		transition: none;
 	}
@@ -528,7 +515,7 @@ a.home-tile::before {
 	.home-button:is(:hover, :focus-visible, :active),
 	.home-button:hover .home-arrow,
 	.home-tile:is(:hover, :focus-visible),
-	.home-tile:hover img,
+	.home-tile:hover :is(img, .home-tile-art .cf-journal-lead),
 	.home-tile:is(:hover, :focus-visible)::before,
 	.home-tile:is(:hover, :focus-visible) .home-tile-go {
 		transform: none !important;
