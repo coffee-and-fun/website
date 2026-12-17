@@ -3,13 +3,14 @@
   <div class="pc-transport" hidden>
     <div class="pc-track">
       <div class="pc-waveform" aria-hidden="true"></div>
+      <span class="pc-peek" aria-hidden="true" hidden></span>
       <input type="range" class="pc-scrub" step="1" min="0" max="{{ episode.durationSeconds }}" value="0" aria-label="Playback position">
     </div>
     <div class="pc-controls">
-      <button class="pc-toggle" type="button" aria-label="Play {{ episode.title | escape }}" data-title="{{ episode.title | escape }}">
+      {% capture playButton %}<button class="pc-toggle" type="button" aria-label="Play {{ episode.title | escape }}" data-title="{{ episode.title | escape }}">
         <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M8 6Q8 3 11 5L27 14Q30 16 27 18L11 27Q8 29 8 26Z"/></svg>
         <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" hidden><rect x="7" y="5" width="6" height="22" rx="2"/><rect x="19" y="5" width="6" height="22" rx="2"/></svg>
-      </button>
+      </button>{% endcapture %}{{ playButton }}
       {% for direction in (1..2) %}
       <button class="pc-skip" type="button" data-jump="{% if direction == 1 %}-{% endif %}10" aria-label="{% if direction == 1 %}Back{% else %}Forward{% endif %} 10 seconds">
         <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -28,4 +29,14 @@
     </div>
   </div>
   <p role="status" class="pc-player-status"></p>
+</div>
+<div class="pc-mini" role="group" aria-label="Mini player" hidden>
+  {{ playButton }}
+  <a href="#audio" aria-label="Back to the player for {{ episode.title | escape }}">
+    <strong>{{ episode.title | escape }}</strong>
+    <span class="pc-mini-time"></span>
+  </a>
+  <button class="pc-dismiss" type="button" aria-label="Dismiss mini player" title="Dismiss mini player">
+    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg>
+  </button>
 </div>

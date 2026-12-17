@@ -225,7 +225,8 @@
 	display: block;
 	margin: 22px 20px 0;
 	width: calc(100% - 40px);
-	height: auto;
+	height: 160px;
+	object-fit: contain;
 	border-radius: 14px;
 }
 .pc-episode-copy {
@@ -322,18 +323,18 @@
 	margin-top: 28px;
 	max-width: 51ch;
 }
-.pc-masthead .cf-journal-home .cf-journal-heart {
-	display: none;
-}
+
 .cf-podcast-page .pc-masthead .cf-journal-lead {
 	right: -12px;
 	bottom: 0;
 	width: 126px;
 	height: auto;
 }
-.pc-masthead .cf-journal-stars {
-	left: 0;
-	top: 38%;
+.pc-masthead .pc-melody {
+	left: 1%;
+	top: 22%;
+	width: 106px;
+	transform: rotate(-10deg);
 }
 .pc-desk {
 	position: relative;
@@ -382,7 +383,14 @@
 	height: auto;
 	animation: pc-spin 9s linear infinite paused;
 }
+.pc-vinyl, .pc-sleeve {
+	transition: translate .5s ease;
+}
+.pc-stage.is-playing .pc-sleeve {
+	translate: -3% 0;
+}
 .pc-stage.is-playing .pc-vinyl {
+	translate: 6% 0;
 	animation-play-state: running;
 }
 @keyframes pc-spin {
@@ -500,6 +508,7 @@
 	padding-bottom: 10px;
 }
 .pc-audio {
+	scroll-margin-block: 110px;
 	margin-top: 15px;
 	container-type: inline-size;
 }
@@ -517,6 +526,18 @@
 	height: 44px;
 	background: linear-gradient(to right, #963e2c var(--played), #95735c var(--played));
 	mask: url('/assets/images/podcast/waveform.svg') center/100% 100% no-repeat;
+}
+.pc-peek {
+	position: absolute;
+	top: 0;
+	translate: -50% -96%;
+	padding: 3px 8px;
+	color: #fffaf5;
+	font: 650 .85rem/1.5 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	background: #4e2c1c;
+	border-radius: 7px;
+	pointer-events: none;
 }
 .pc-scrub {
 	position: absolute;
@@ -682,6 +703,15 @@
 	border-top: 1px solid var(--cf-line);
 	text-decoration: none;
 }
+.pc-post img {
+	flex: 0 0 auto;
+	width: min(24%, 128px);
+	height: auto;
+	border-radius: 10px;
+}
+@media (max-width: 540px) {
+	.pc-post img {display: none;}
+}
 .pc-post h3,
 .pc-segments h3 {
 	font-size: 1.15rem;
@@ -712,8 +742,22 @@
 .pc-subscribe .pc-platforms {
 	justify-content: center;
 }
+.pc-album {
+	position: relative;
+	flex: 0 0 auto;
+	width: min(200px, 78%);
+}
+.pc-album-notes {
+	position: absolute;
+	width: 33%;
+	top: -10%;
+	right: -18%;
+	color: var(--cf-pen-strong);
+	transform: rotate(14deg);
+	z-index: 1;
+}
 .pc-cover {
-	width: min(200px, 80%);
+	width: 100%;
 	height: auto;
 	border-radius: 16px;
 	transform: rotate(-3deg);
@@ -811,7 +855,8 @@
 		right: -15px;
 		width: 95px;
 	}
-	.pc-masthead .cf-journal-stars {
+	.pc-masthead .pc-melody {
+		width: 82px;
 		top: 8px;
 	}
 }
@@ -840,6 +885,14 @@
 		margin-top: 28px;
 	}
 }
+@media (max-width: 760px) {
+	.pc-masthead .pc-melody {
+		width: 50px;
+		top: auto;
+		bottom: -39px;
+		left: 4px;
+	}
+}
 @media (max-width: 640px) {
 	.cf-podcast-page .pc-masthead h1 {
 		font-size: clamp(1.85rem, 8.6vw, 3rem);
@@ -848,6 +901,10 @@
 		width: 69px;
 		bottom: -55px;
 		right: 4px;
+	}
+	.pc-masthead .pc-melody {
+		width: 42px;
+		bottom: -46px;
 	}
 	.pc-masthead {
 		padding: 28px 0 52px;
@@ -951,11 +1008,6 @@
 		grid-column: 2;
 	}
 }
-@media (max-width: 360px) {
-	.cf-podcast-page .pc-masthead .cf-journal-stars {
-		top: -32px;
-	}
-}
 @media (prefers-reduced-motion: reduce) {
 	.cf-podcast-page *,
 	.cf-podcast-page *::before,
@@ -981,4 +1033,77 @@
 	.pc-filters button[aria-pressed='true'] {
 		outline: 2px solid Highlight;
 	}
+}
+
+/* Keep transport controls within reach while reading the notes. */
+.pc-mini {
+	position: fixed;
+	z-index: 20;
+	inset: auto 0 max(14px, env(safe-area-inset-bottom));
+	margin-inline: auto;
+	background: #39231b;
+	color: #fffaf5;
+	border: 2px solid #efb091;
+	border-radius: 38px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px;
+	width: min(420px, 94vw);
+	box-shadow: 0 5px 22px #23120930;
+}
+html:has(.pc-mini:not([hidden])) {
+	scroll-padding-bottom: 105px;
+}
+.pc-mini button {
+	display: grid;
+	place-items: center;
+	border: 0;
+	padding: 0;
+	width: 44px;
+	height: 44px;
+	flex: 0 0 auto;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+}
+.pc-mini button svg {
+	width: 23px;
+	height: 23px;
+}
+.pc-mini .pc-toggle {
+	background: #ffb6a5;
+	color: #39231b;
+}
+.pc-mini a {
+	min-width: 0;
+	flex: 1;
+	color: inherit;
+	font-size: .9375rem;
+	line-height: 1.45;
+	text-decoration: none;
+}
+.pc-mini a strong {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.pc-mini a:hover strong {
+	text-decoration: underline;
+}
+.pc-mini-time {
+	font-size: .825rem;
+	color: #ffd9ba;
+	font-variant-numeric: tabular-nums;
+}
+.cf-podcast-page .pc-mini :focus-visible {
+	outline: 3px solid white;
+	outline-offset: 2px;
+}
+.pc-chapters li:has([aria-current="time"]) {
+	border-left: 4px solid var(--pc-accent);
+	padding-left: 12px;
+	font-weight: 700;
+	background-color: var(--cf-paper-warm);
 }

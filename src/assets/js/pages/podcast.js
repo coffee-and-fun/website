@@ -36,6 +36,32 @@
 		const mute = player.querySelector('.pc-mute');
 		const clock = player.querySelector('.pc-time');
 		const status = player.querySelector('.pc-player-status');
+		const peek = player.querySelector('.pc-peek');
+		const mini = document.querySelector('.pc-mini');
+		const miniToggle = mini.querySelector('.pc-toggle');
+		const miniTime = mini.querySelector('.pc-mini-time');
+		document.querySelector('main').append(mini);
+		let above = false;
+		let dismissed = false;
+		function showMini() {
+			mini.hidden = !above || dismissed || audio.ended || (mini.hidden && audio.paused);
+		}
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(([entry]) => {
+				above = entry.boundingClientRect.bottom <= 0;
+				if (entry.isIntersecting) dismissed = false;
+				showMini();
+			}).observe(player);
+		}
+		mini.querySelector('a').addEventListener('click', (event) => {
+			event.preventDefault();
+			toggle.focus({ preventScroll: true });
+			player.scrollIntoView({ block: 'center' });
+		});
+		mini.querySelector('.pc-dismiss').addEventListener('click', () => {
+			dismissed = true;
+			showMini();
+		});
 		const rates = [1, 1.25, 1.5, 1.75, 2, 0.75];
 		const pad = (value) => String(Math.floor(value)).padStart(2, '0');
 		const format = (time) => {
@@ -43,6 +69,18 @@
 			const prefix = minutes < 60 ? minutes : Math.floor(minutes / 60) + ':' + pad(minutes % 60);
 			return prefix + ':' + pad(time % 60);
 		};
+		seek.addEventListener('pointermove', (event) => {
+			if (seek.disabled || event.pointerType !== 'mouse') return;
+			const x = event.clientX - seek.getBoundingClientRect().left;
+			const width = seek.clientWidth;
+			peek.textContent = format(Math.round(Number(seek.max) * Math.min(1, Math.max(0, x / width))));
+			peek.style.left = Math.min(width - 36, Math.max(36, x)) + 'px';
+			peek.hidden = false;
+		});
+		seek.addEventListener('pointerleave', () => { peek.hidden = true; });
+		seek.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') peek.hidden = true;
+		});
 		function sync() {
 			const duration = Number.isFinite(audio.duration)
 				? audio.duration
@@ -55,15 +93,19 @@
 				'--played',
 				(duration ? Math.min(current / duration, 1) * 100 : 0) + '%'
 			);
-			clock.textContent = format(current) + (duration ? ' / ' + format(duration) : '');
+			miniTime.textContent = clock.textContent = format(current) + (duration ? ' / ' + format(duration) : '');
 			seek.setAttribute('aria-valuetext', clock.textContent.replace(' / ', ' of '));
 		}
 		function reflectPlayback() {
 			const playing = !audio.paused && !audio.ended;
 			player.closest('.pc-stage').classList.toggle('is-playing', playing);
-			toggle.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + toggle.dataset.title);
-			toggle.children[0].toggleAttribute('hidden', playing);
-			toggle.children[1].toggleAttribute('hidden', !playing);
+			for (const button of [toggle, miniToggle]) {
+				const label = playing ? 'Pause ' : audio.ended ? 'Replay ' : 'Play ';
+				button.setAttribute('aria-label', label + toggle.dataset.title);
+				button.children[0].toggleAttribute('hidden', playing);
+				button.children[1].toggleAttribute('hidden', !playing);
+			}
+			showMini();
 		}
 		function play() {
 			status.textContent = '';
@@ -80,7 +122,8 @@
 		for (const event of ['pause', 'ended']) audio.addEventListener(event, reflectPlayback);
 		for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked'])
 			audio.addEventListener(event, sync);
-		toggle.addEventListener('click', () => (audio.paused ? play() : audio.pause()));
+		for (const button of [toggle, miniToggle])
+			button.addEventListener('click', () => (audio.paused ? play() : audio.pause()));
 		seek.addEventListener('input', () => {
 			audio.currentTime = Number(seek.value);
 			sync();
@@ -104,6 +147,7 @@
 		audio.addEventListener('error', () => {
 			audio.controls = true;
 			ui.hidden = true;
+			mini.hidden = true;
 			status.textContent = 'Audio couldn’t load. Please try again later.';
 		});
 		sync();
@@ -112,7 +156,18 @@
 	}
 
 	if (film || audio) {
-		document.querySelectorAll('[data-chapter]').forEach((link) => {
+		const chapters = [...document.querySelectorAll('[data-chapter]')];
+		for (const media of [audio, film].filter(Boolean)) {
+			media.addEventListener('timeupdate', () => {
+				if (media.paused && (media === film ? audio : film)?.paused === false) return;
+				const current = chapters.findLast((link) => Number(link.dataset.chapter) <= media.currentTime);
+				for (const link of chapters) {
+					if (link === current) link.setAttribute('aria-current', 'time');
+					else link.removeAttribute('aria-current');
+				}
+			});
+		}
+		chapters.forEach((link) => {
 			link.addEventListener('click', (event) => {
 				if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
 				event.preventDefault();

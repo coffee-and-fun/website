@@ -8,7 +8,10 @@
   <main id="main-content" tabindex="-1">
     <section class="home-hero pc-masthead" aria-labelledby="podcast-title">
       <div class="home-wrap home-hero-inner">
-        {% include journal-doodles.liquid, journalStyle: 'home' %}
+        <div class="cf-journal cf-journal-home" aria-hidden="true">
+          {% include journal-mark.liquid, drawing: 'paper-plane' %}
+          {% include journal-mark.liquid, drawing: 'melody', markClass: 'pc-melody' %}
+        </div>
         <h1 id="podcast-title"><span>{{ podcast.show.title | escape }}</span></h1>
         <p class="home-intro">{{ podcast.show.intro | default: podcast.show.description | escape }}</p>
       </div>
@@ -73,6 +76,7 @@
             <div class="home-heading"><p class="home-kicker">between recordings</p><h2 id="posts-title">Latest posts.</h2></div>
             {% for post in blog.posts limit:3 %}
               <a class="pc-post" href="{{ post.link | escape }}">
+                {% if post.image != blank %}<img src="{{ post.image | escape }}" alt="" width="120" height="68" loading="lazy" decoding="async">{% endif %}
                 <div><h3>{{ post.name | strip | escape }}</h3><p>{{ post.description | escape }}</p></div>
                 {{ arrow }}
               </a>
