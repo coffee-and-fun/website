@@ -745,22 +745,42 @@
 .pc-album {
 	position: relative;
 	flex: 0 0 auto;
-	width: min(200px, 78%);
+	display: block;
+	width: min(242px, 86%);
+	isolation: isolate;
+	aspect-ratio: 1.2;
+	border-radius: 15px;
 }
-.pc-album-notes {
-	position: absolute;
-	width: 33%;
-	top: -10%;
-	right: -18%;
-	color: var(--cf-pen-strong);
-	transform: rotate(14deg);
-	z-index: 1;
+.pc-album .pc-vinyl {
+	animation: none;
+	width: 78%;
+	top: 3%;
+	right: 2%;
+	transition: transform .5s ease;
+}
+.pc-album .pc-vinyl circle:first-child {
+	stroke: #856552;
+	stroke-width: 1.5;
 }
 .pc-cover {
-	width: 100%;
+	display: block;
+	width: 83.33%;
 	height: auto;
-	border-radius: 16px;
-	transform: rotate(-3deg);
+	border-radius: 12px;
+	transform: rotate(-4deg);
+	transition: transform .38s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pc-album:is(:hover, :focus-visible) .pc-cover {
+		transform: translateX(-8%) rotate(-8deg);
+	}
+	.pc-album:is(:hover, :focus-visible) .pc-vinyl {
+		transform: translateX(14%) rotate(42deg);
+	}
+}
+.cf-podcast-page .pc-album:focus-visible {
+	outline: 3px solid var(--home-ink);
+	outline-offset: 12px;
 }
 .pc-subscribe:only-child,
 .pc-detail .pc-subscribe {
