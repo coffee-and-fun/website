@@ -1,10 +1,12 @@
 <div class="pc-record" aria-hidden="true">
   {% include podcast/vinyl.liquid %}
   <div class="pc-sleeve">
-    {% if episode.artwork != blank and episode.sketch == blank %}
-      <img src="{{ episode.artwork | escape }}" alt="" width="{{ episode.artworkWidth }}" height="{{ episode.artworkHeight }}">
+    {% assign sleeve = episode %}
+    {% if isTheme %}{% assign sleeve = podcast.show %}{% endif %}
+    {% if sleeve.artwork != blank and sleeve.sketch == blank %}
+      <img src="{{ sleeve.artwork | escape }}" alt="" width="{{ sleeve.artworkWidth }}" height="{{ sleeve.artworkHeight }}">
     {% else %}
-      {% assign coverDrawing = episode.sketch | default: 'on-air' %}
+      {% assign coverDrawing = sleeve.sketch | default: 'on-air' %}
       {% include journal-mark.liquid, drawing: coverDrawing %}
     {% endif %}
   </div>

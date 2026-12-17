@@ -96,9 +96,11 @@ test('planned entries stay previews with no invented release, player or feed but
 
 test('optional music is playable before launch but never enters the archive, RSS or schema as an episode', async () => {
 	const data = clone();
+	data.show.artwork = '/show.webp';
 	data.show.theme = { title: 'Sound check', audioUrl: '/sounds/check.mp3', duration: 'PT22S' };
 	data.episodes = [episode({ status: 'upcoming' })];
 	const { $, model, folder } = await render(data);
+	assert.equal($('#theme .pc-sleeve img').attr('src'), data.show.artwork);
 	assert.equal($('#theme audio[controls]').attr('src'), '/sounds/check.mp3');
 	assert.equal($('#theme [data-player]').attr('data-seconds'), '22');
 	assert.equal($('#latest, [data-episode]').length, 0);
