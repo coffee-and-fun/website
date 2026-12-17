@@ -111,6 +111,23 @@ test('optional music is playable before launch but never enters the archive, RSS
 	await fs.rm(folder, { recursive: true });
 });
 
+test('the sleeve opens full-size artwork and falls back to the web cover', async () => {
+	const data = clone();
+	data.episodes = [];
+	data.show.artwork = '/show.webp';
+	data.show.feedArtwork = '/cover.png';
+	for (const image of ['/cover.png', '/show.webp']) {
+		const { $, folder } = await render(data);
+		assert.equal($('.pc-album').attr('href'), image);
+		assert.equal($('.pc-album .pc-cover').attr('src'), '/show.webp');
+		assert.equal($('.pc-album .pc-vinyl').attr('aria-hidden'), 'true');
+		await fs.rm(folder, { recursive: true });
+		delete data.show.feedArtwork;
+	}
+	data.show.feedArtwork = 'javascript:alert(1)';
+	assert.throws(() => buildPodcast(data), /show.feedArtwork/);
+});
+
 test('one JSON renders ordering, full media, show notes, episode routes, sitemap and RSS', async () => {
 	const data = clone();
 	data.episodes = [

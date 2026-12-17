@@ -771,11 +771,18 @@
 	transition: transform .38s ease;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.pc-album:is(:hover, :focus-visible) .pc-cover {
+	.pc-album:hover .pc-cover {
 		transform: translateX(-8%) rotate(-8deg);
 	}
-	.pc-album:is(:hover, :focus-visible) .pc-vinyl {
+	.pc-album:hover .pc-vinyl {
 		transform: translateX(14%) rotate(42deg);
+	}
+	/* Keep the entire focus outline clear of the moving sleeve. */
+	.pc-album:focus-visible .pc-cover {
+		transform: translateX(-2%) rotate(-1deg);
+	}
+	.pc-album:focus-visible .pc-vinyl {
+		transform: translateX(6%) rotate(42deg);
 	}
 }
 .cf-podcast-page .pc-album:focus-visible {

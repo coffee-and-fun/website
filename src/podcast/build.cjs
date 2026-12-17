@@ -92,6 +92,7 @@ function buildPodcast(source) {
 	for (const [key, value] of Object.entries(show.platforms))
 		checkUrl(value, `show.platforms.${key}`);
 	checkUrl(show.artwork, 'show.artwork');
+	checkUrl(show.feedArtwork, 'show.feedArtwork');
 	// The short instrumental is a pre-launch listen, never an episode or feed item.
 	let theme = null;
 	if (show.theme?.audioUrl) {
@@ -130,7 +131,7 @@ function buildPodcast(source) {
 				!episode.date
 			)
 				throw new Error(`Podcast: published media needs a date for ${episode.slug}`);
-			for (const field of ['audioUrl', 'videoUrl', 'captionsUrl', 'artwork', 'transcriptUrl'])
+			for (const field of ['audioUrl', 'videoUrl', 'captionsUrl', 'artwork', 'feedArtwork', 'transcriptUrl'])
 				checkUrl(episode[field], `${episode.slug}.${field}`);
 			if (
 				episode.status === 'published' &&
