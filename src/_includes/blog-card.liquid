@@ -11,6 +11,6 @@
 {% elsif postTopics contains 'web' %}{% assign storyCategory = 'web' %}{% endif %}
 <a class="blog-card-item home-tile bl-card{% if forloop.first %} bl-card-feature{% elsif forloop.index == 2 or forloop.index == 3 %} bl-card-compact{% endif %}" href="{{ post.link }}" data-title="{{ post.name | downcase | escape }}" data-description="{{ post.description | downcase | escape }}" data-platforms="{{ postTopics | escape }}">
   <div class="bl-card-art"><picture><source srcset="{{ post.image | replace: '.png', '.webp' | replace: '.jpg', '.webp' }}" type="image/webp"><img src="{{ post.image }}" width="1200" height="630" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"></picture></div>
-{%- capture goArrow -%}<span class="home-tile-go" aria-hidden="true"><svg class="home-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 10h12.5M11 5l5 5-5 5"/></svg></span>{%- endcapture -%}
+{%- capture goArrow -%}<span class="home-tile-go" aria-hidden="true">{{ arrow }}</span>{%- endcapture -%}
   <div class="home-tile-copy bl-card-copy"><div class="bl-card-meta"><span class="bl-card-category">{{ storyCategory }}</span>{{ goArrow }}</div><h3>{{ post.name | strip }}</h3><p class="bl-card-description">{{ post.description | truncatewords: 21 }}</p>{% if forloop.first %}<span class="bl-feature-link" aria-hidden="true"><span>Read the story</span>{{ goArrow }}</span>{% endif %}</div>
 </a>
