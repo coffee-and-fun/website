@@ -202,8 +202,8 @@
 
             <template v-if="!cleaned">
                 <p class="hint-p">{{ cleanExplainer }}</p>
-                <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="cleanVideo" :disabled="phase === 'cleaning'">
-                    <span v-if="phase === 'cleaning'" class="spin" aria-hidden="true"></span>
+                <button type="button" class="btn tool-action" @click="cleanVideo" :disabled="phase === 'cleaning'">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'clean' %}{% raw %}
                     {{ phase === 'cleaning' ? 'Cleaning…' : cleanButtonLabel }}
                 </button>
                 <p v-if="phase === 'cleaning'" class="status-brand">{{ statusText }}</p>
@@ -217,8 +217,8 @@
                 <p v-if="cleaned.note" class="hint-p">{{ cleaned.note }}</p>
                 <p class="stamp">Original {{ formatFileSize(fileSize) }} → clean copy {{ formatFileSize(cleaned.size) }}. The picture and sound are copied bit-for-bit, no re-encoding, no quality loss.</p>
                 <div class="result-actions">
-                    <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="downloadClean">Download clean copy</button>
-                    <button type="button" class="btn btn-lg btn-outline" style="--btn-color: var(--color-cocoa)" @click="reset">Clean another video</button>
+                    <button type="button" class="btn tool-action" @click="downloadClean">{% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %} Download clean copy</button>
+                    <button type="button" class="btn tool-action tool-action-outline" @click="reset">{% endraw %}{% include tool-icon.liquid, glyph: 'reset' %}{% raw %} Clean another video</button>
                 </div>
             </div>
         </section>
@@ -239,7 +239,6 @@
 
         <p class="foot">Everything happens in your browser, your videos never leave this page.</p>
 {% endraw %}
-        {% include related-tools.liquid %}
     </main>
 
 

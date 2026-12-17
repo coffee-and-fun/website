@@ -157,22 +157,22 @@
             </template>
             <div v-else class="code-empty">Your converted text will appear here as you type.</div>
 
-            <div class="result-actions">
-                <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="copyResult" :disabled="!result">
+            <div v-if="result" class="result-actions">
+                <button type="button" class="btn tool-action" @click="copyResult" :disabled="!result">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
                     {{ copied ? 'Copied ✓' : 'Copy result' }}
                 </button>
-                <button type="button" class="btn btn-lg btn-outline" style="--btn-color: var(--color-cocoa)" @click="downloadResult" :disabled="!result">
+                <button type="button" class="btn tool-action tool-action-outline" @click="downloadResult" :disabled="!result">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
                     Download .txt
                 </button>
             </div>
-            <p v-if="!inputText" class="copy-note">Type or paste some text above first.</p>
-            <p v-else-if="!result" class="copy-note">Nothing to copy yet, this style keeps only letters and numbers, and there aren&rsquo;t any.</p>
+            <p v-if="inputText && !result" class="copy-note">Nothing to copy yet, this style keeps only letters and numbers, and there aren&rsquo;t any.</p>
             <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the text is selected, press Ctrl+C or Cmd+C.</p>
         </section>
 
         <p class="foot">Everything happens in your browser, nothing you type leaves this page.</p>
 {% endraw %}
-        {% include related-tools.liquid %}
     </main>
 
 

@@ -182,14 +182,14 @@
 
     <!-- Service Worker registration -->
     {% pageJs "tactical-tiles" %}
-      {% include sketch-styles.liquid %}
+      {% include tool-styles.liquid %}
 </head>
 
-  <body class="bg-base-100 min-h-screen">
+  <body data-tool="tactical-tiles" class="min-h-screen">
 {% assign toolPage = true %}
 {% assign skipTarget = 'app' %}
 {% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include tool-hero.liquid %}
 
     
     <!-- Loading screen -->
@@ -201,13 +201,6 @@
     </div>
 
     <main tabindex="-1" id="app" style="display: none">
-      <div class="tile-intro">
-        <div>
-          <h1>Tactical Tiles</h1>
-          <p>Take turns placing pieces. Get three in a row to win.</p>
-        </div>
-        {% include journal-mark.liquid, drawing: 'tiles', markClass: 'tile-art' %}
-      </div>
       <div class="tile-controls">
         <label>Play
           <select :value="gameMode" @change="setGameMode($event.target.value)">
@@ -409,7 +402,6 @@
         </dialog>
         {% endraw %}
       </section>
-        {% include related-tools.liquid %}
     </main>
 
     <!-- Enhanced error boundary -->

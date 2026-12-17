@@ -7,7 +7,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
     const a2hsButton = document.getElementById('a2hs-button');
     if (a2hsButton) {
         a2hsButton.style.display = 'inline-flex';
-        a2hsButton.classList.add('visible');
         
         a2hsButton.addEventListener('click', async () => {
             if (deferredPrompt) {

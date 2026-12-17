@@ -64,8 +64,8 @@
   <div v-cloak id="app">
    <div :class="{ 'text-sm': settings.size === 0, 'text-base': settings.size === 1, 'text-lg': settings.size === 2, 'text-xl': settings.size === 3 }">
 
-    <main id="main-content" tabindex="-1" class="mx-auto max-w-4xl px-4 pb-10">
-      <div class="bg-base-100 rounded-[2rem] p-5 sm:p-8 border border-stone-300">
+    <main id="main-content" tabindex="-1" class="watch-panel max-w-4xl px-4 sm:px-8">
+      <div class="watch-list">
 
         <!-- Chrome, kept to two controls -->
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -81,13 +81,13 @@
           </div>
         </div>
 
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <button class="btn btn-primary rounded-full px-4" @click="newWatch('craigslist')">Add a Craigslist search</button>
-            <button class="btn btn-ghost btn-sm border-current rounded-full px-4" @click="newWatch('feed')">Add an RSS feed</button>
+          <div class="watch-actions">
+            <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>
+            <button class="btn tool-action tool-action-outline" @click="newWatch('feed')">{% include tool-icon.liquid, glyph: 'feed' %} Add an RSS feed</button>
           </div>
 
-          <p v-if="!watches.length" class="py-12 text-center leading-relaxed ">
-            Nothing yet. Build a Craigslist search for any city, or paste an RSS feed.
+          <p v-if="!watches.length" class="py-8 text-center leading-relaxed">
+            No saved searches or feeds yet.
           </p>
 
           <ul v-else class="mt-2">
@@ -234,11 +234,11 @@
         <h3 class="text-2xl font-extrabold tracking-tight">Settings</h3>
 
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">Theme</legend>
+          <legend class="fieldset-legend">Watch list theme</legend>
           <div class="join">
             <button v-for="t in ['system','light','dark']" :key="t"
               class="btn join-item capitalize" :class="{ 'btn-primary': settings.theme === t }"
-              @click="setTheme(t)">{% raw %}{{ t }}{% endraw %}</button>
+              :aria-pressed="settings.theme === t" @click="setTheme(t)">{% raw %}{{ t === 'system' ? 'Site' : t }}{% endraw %}</button>
           </div>
         </fieldset>
 

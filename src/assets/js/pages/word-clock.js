@@ -172,7 +172,7 @@
       }
     });
     document.addEventListener('fullscreenchange', function () {
-      fsBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+      fsBtn.querySelector('span').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
     });
   }
 

@@ -101,20 +101,7 @@
 {% include tool-hero.liquid %}
 
     <main tabindex="-1" id="main-content" class="mx-auto max-w-7xl p-6">
-        <div class="flex flex-col items-center min-h-screen">
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap justify-center gap-3 mx-auto mb-6">
-                <button class="btn btn-outline rounded-lg font-semibold border-2 border-coral-deep text-coral-deep hover:bg-coral-deep hover:text-white focus-visible:bg-coral-deep focus-visible:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-coral-deep focus-visible:ring-offset-2 transition-all duration-200" onclick="window.location.href='mailto:hello@coffeeandfun.com'">
-                    ✉️ Contact Us
-                </button>
-                <button class="btn btn-outline rounded-lg font-semibold border-2 border-coral-deep text-coral-deep hover:bg-coral-deep hover:text-white focus-visible:bg-coral-deep focus-visible:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-coral-deep focus-visible:ring-offset-2 transition-all duration-200" id="a2hs-button" style="display: none;">
-                    📱 Add to Phone
-                </button>
-                <button class="btn btn-outline rounded-lg font-semibold border-2 border-coral-deep text-coral-deep hover:bg-coral-deep hover:text-white focus-visible:bg-coral-deep focus-visible:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-coral-deep focus-visible:ring-offset-2 transition-all duration-200" onclick="my_info.showModal()">
-                    ℹ️ What is this?
-                </button>
-            </div>
-            
+        <div class="flex flex-col items-center">
             <!-- Cards Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto card-grid">
                 {% for card in forgot.cards %}
@@ -129,16 +116,9 @@
                     </div>
                     
                     <!-- Action Buttons -->
-                    <button class="btn btn-show-card w-full mt-4 rounded-lg font-semibold text-white border-0 bg-caramel hover:bg-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-espresso focus-visible:ring-offset-2 transition-all duration-200"
+                    <button class="btn btn-show-card tool-action w-full mt-4"
                             aria-label="Show card for {{ card.name }}" onclick="document.getElementById('my_{{ card.name }}').showModal()">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                             viewBox="0 0 24 24"
-                             fill="currentColor"
-                             class="w-5 h-5 mr-2"
-                             aria-hidden="true">
-                            <path d="M3 4v16h18V4H3zm16 14H5V6h14v12zm-7-9h5v2h-5zm0 3h5v2h-5zm-5-3h3v5H7z"/>
-                        </svg>
-                        Show card
+                        {% include tool-icon.liquid, glyph: 'card' %}Show card
                     </button>
                     
                     <a href="{{ card.link }}" 
@@ -169,13 +149,18 @@
                 {% endfor %}
             </div>
             
-            <!-- Info Footer -->
-            <div class="mt-12 text-center text-sm text-stone-700 max-w-2xl">
-                <p>💡 Tip: Add this page to your home screen for quick access at checkout</p>
-                <p class="mt-2">Remember to create your own accounts to earn personal rewards!</p>
+            <div class="card-extras">
+                <button type="button" onclick="my_info.showModal()">
+                    {% include tool-icon.liquid, glyph: 'info' %}How it works
+                </button>
+                <button type="button" id="a2hs-button" style="display: none;">
+                    {% include tool-icon.liquid, glyph: 'download' %}Add to phone
+                </button>
+                <a href="mailto:hello@coffeeandfun.com">
+                    {% include tool-icon.liquid, glyph: 'mail' %}Contact us
+                </a>
             </div>
         </div>
-        {% include related-tools.liquid %}
     </main>
     
     <!-- Story Modal -->

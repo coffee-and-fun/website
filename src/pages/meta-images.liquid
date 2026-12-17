@@ -110,7 +110,7 @@
                    @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
                 <div class="ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
                 <div class="main">Drop a photo here, or click to choose</div>
-                <div class="sub">JPG, PNG, or WEBP, it never leaves your browser</div>
+                <div class="sub">JPG, PNG or WebP</div>
                 <input id="mi-file" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="onPick" />
             </label>
 
@@ -132,15 +132,6 @@
             </div>
 
             <!-- Empty-state teaser: the verdict's own skeleton -->
-            <template v-if="!img">
-                <ul class="teaser" role="list">
-                    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Where it was taken, sometimes down to the street</li>
-                    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> The exact moment you pressed the button</li>
-                    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> What phone or camera you own</li>
-                    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> What software touched it</li>
-                </ul>
-                <p class="teaser-cap">Drop a photo in to see which of these yours is sharing.</p>
-            </template>
         </section>
 
         <!-- ===== Step 2: the reveal ===== -->
@@ -193,8 +184,8 @@
             <h2 class="step-label" id="h-clean">3. Make a clean copy</h2>
 
             <template v-if="!cleaned">
-                <button type="button" class="btn btn-block cf-make" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="makeClean">
-                    <span v-if="busy" class="spin" aria-hidden="true"></span>
+                <button type="button" class="btn btn-block cf-make tool-action" @click="makeClean">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'clean' %}{% raw %}
                     {{ busy ? 'Scrubbing…' : 'Make a clean copy' }}
                 </button>
                 <p class="note">
@@ -216,15 +207,14 @@
                     <!-- Labelled with the action, not the filename. The filename is
                          already on the .file-line one row up, and echoing it made the
                          button wrap to three lines and 100px tall at 375px. -->
-                    <button type="button" class="btn" style="--btn-color: var(--surface); --btn-fg: var(--color-cocoa)" @click="download">Download the clean copy</button>
+                    <button type="button" class="btn tool-action" @click="download">{% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %} Download the clean copy</button>
                     <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--color-espresso)" @click="reset">Check another photo</button>
                 </div>
             </div>
         </section>
 
-        <p class="foot">Your photo never leaves your browser, reading and cleaning both happen on this device.</p>
+        <p class="foot">Location, date and camera details are checked on your device. Your photo stays private.</p>
 {% endraw %}
-        {% include related-tools.liquid %}
     </main>
 
 

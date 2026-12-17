@@ -178,10 +178,9 @@
     mounted: function () {
       this.applyTheme();
       this.loadReference();
-      if (window.matchMedia) {
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        if (mq.addEventListener) mq.addEventListener('change', this.applyTheme.bind(this));
-      }
+      new MutationObserver(() => this.applyTheme()).observe(document.documentElement, {
+        attributes: true, attributeFilter: ['data-scheme']
+      });
       if (this.settings.checkOnLoad && this.watches.length) this.checkAll();
     },
 
@@ -235,9 +234,8 @@
 
       applyTheme: function () {
         var p = this.settings.theme;
-        var dark = p === 'dark' || (p === 'system' && window.matchMedia
-          && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var dark = p === 'dark' || (p === 'system' && document.documentElement.dataset.scheme === 'dark');
+        document.getElementById('app').setAttribute('data-theme', dark ? 'dark' : 'light');
       },
 
       setTheme: function (v) { this.settings.theme = v; this.applyTheme(); this.persist(); },

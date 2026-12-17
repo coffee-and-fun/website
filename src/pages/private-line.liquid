@@ -74,13 +74,14 @@
     {% pageCss "private-line" %}
 {% include schema-org.liquid %}
 
-    </head>
+    {% include tool-styles.liquid %}
+</head>
 
-<body class="dark-tool">
+<body data-tool="private-line">
 {% assign toolPage = true %}
 {% assign skipTarget = 'app' %}
 {% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include tool-hero.liquid %}
 
 {% raw %}
 
@@ -106,8 +107,7 @@
 
         <!-- ===================== START ===================== -->
         <section v-if="screen === 'start'" id="tool">
-            <h1>Private Line</h1>
-            <p class="lede">Start a room and share the invite with one person, or join with a code. Messages disappear when you both close the room.</p>
+            <p class="lede">Invite one person or join with a code. Messages disappear when you both close the room.</p>
 
             <div class="menu-choices">
                 <button type="button" class="menu-card" @click="startHost" :disabled="!ready">
@@ -145,7 +145,7 @@
 
         <!-- ===================== JOIN ===================== -->
         <section v-else-if="screen === 'join'" id="tool">
-            <h1>Join a Private Line</h1>
+            <h2 class="room-title">Join a room</h2>
             <p class="lede">Paste the code from the invite link. If you opened their link, it&rsquo;s already here.</p>
             <div class="name-row">
                 <div>
@@ -168,7 +168,7 @@
 
         <!-- ===================== LOBBY (host waiting) ===================== -->
         <section v-else-if="screen === 'lobby'" id="tool">
-            <h1>Your room is open</h1>
+            <h2 class="room-title">Your room is open</h2>
             <div class="lobby-card">
                 <h2 v-if="!peerId" class="pulse-dots">Setting up the line</h2>
                 <template v-else>
@@ -252,7 +252,7 @@
             <p class="lock-note" aria-hidden="true" style="text-align:center;margin:0.5rem 0 0;">🔒 Encrypted on your device · nothing stored</p>
         </section>
 
-        <p class="foot">The matchmaking server helps you connect but never sees your messages, they&rsquo;re encrypted on your device and decrypted on theirs. No accounts, no logs, nothing kept.<br>A privacy tool from <a href="https://www.coffeeandfun.com/">Coffee &amp; Fun</a>.</p>
+
     </main>
 {% endraw %}
 

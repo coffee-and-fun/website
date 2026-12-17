@@ -119,8 +119,17 @@ textarea.msg-result {
 /* Style chips */
 fieldset.cases, fieldset.tidy-set { border: 0; padding: 0; margin: 0; }
 fieldset.cases legend, fieldset.tidy-set legend { padding: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .5rem;
+}
+@media (max-width: 450px) {
+    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chips .chip { padding-inline: .5rem; }
+}
 .chip {
+    min-width: 0; overflow-wrap: anywhere;
     display: flex; flex-direction: column; gap: 1px;
     border: 1px solid var(--line-strong);
     border-radius: 11px;
@@ -136,17 +145,17 @@ fieldset.cases legend, fieldset.tidy-set legend { padding: 0; }
 /* .on is a Vue class mirror of :checked, the working path in browsers
    without :has() support, harmless duplication everywhere else. */
 .chip.on {
-    background: var(--surface);
+    background: var(--tool-tint);
     border-color: var(--ink);
     /* Inset ring, so selected reads as a 2px edge with no layout shift. */
-    box-shadow: inset 0 0 0 1px var(--ink), 0 1px 3px rgba(0,0,0,0.08);
+    box-shadow: inset 0 0 0 1px var(--ink);
 }
 .chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 @supports not selector(.x:has(a)) {
     .chip:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
 .chip-name { font-weight: 600; font-size: 0.88rem; }
-.chip-eg { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); }
+.chip-eg { font-size: 0.74rem; color: #56473e; font-family: var(--mono); }
 
 /* Element-qualified, so it beats the shared fieldset reset above. */
 fieldset.tidy-set { margin-top: 1.5rem; }

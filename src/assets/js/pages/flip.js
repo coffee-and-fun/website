@@ -1,134 +1,125 @@
-const { createApp } = Vue;
+(() => {
+    const toss = document.getElementById('coin-toss');
+    const coin = toss.querySelector('.coin');
+    const label = document.getElementById('flip-label');
+    const prompt = toss.querySelector('.coin-prompt');
+    const history = document.querySelector('.coin-history');
+    const share = document.getElementById('share-result');
+    const feedback = document.getElementById('coin-feedback');
+    const undo = document.getElementById('undo-reset');
+    const status = document.getElementById('flip-status');
+    const reset = document.getElementById('reset-stats');
+    const key = 'coinFlipStats';
+    const nativeShare = typeof navigator.share === 'function';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let heads = 0, tails = 0, result = '', previous;
 
-createApp({
-    data() {
-        return {
-            rotation: 0,
-            result: '',
-            flipCount: 0,
-            headsCount: 0,
-            tailsCount: 0,
-            isFlipping: false
-        };
-    },
-
-    computed: {
-        canShare() {
-            return navigator.share !== undefined || navigator.clipboard;
-        },
-
-        headsPercentage() {
-            if (this.flipCount === 0) return 0;
-            return Math.round((this.headsCount / this.flipCount) * 100);
-        },
-
-        tailsPercentage() {
-            if (this.flipCount === 0) return 0;
-            return Math.round((this.tailsCount / this.flipCount) * 100);
-        }
-    },
-
-    methods: {
-        flip() {
-            if (this.isFlipping) return;
-
-            this.isFlipping = true;
-            this.result = '';
-
-            // Add haptic feedback on mobile
-            if (navigator.vibrate) {
-                navigator.vibrate(50);
+    function restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key));
+            if (!saved) return;
+            const valid = n => Number.isSafeInteger(n) && n >= 0;
+            if (valid(saved.headsCount) && valid(saved.tailsCount)) {
+                heads = saved.headsCount;
+                tails = saved.tailsCount;
             }
-
-            // Random number of rotations (3-6 half turns)
-            const flips = Math.floor(Math.random() * 4) + 3;
-            this.rotation += flips * 180;
-            if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.finishFlip();
-        },
-
-        onTransitionEnd(event) {
-            if (event.propertyName === 'transform') this.finishFlip();
-        },
-
-        finishFlip() {
-            if (this.isFlipping) {
-                const isHeads = (this.rotation / 180) % 2 === 0;
-                this.result = isHeads ? 'Heads!' : 'Tails!';
-
-                // Update statistics
-                this.flipCount++;
-                if (isHeads) {
-                    this.headsCount++;
-                } else {
-                    this.tailsCount++;
-                }
-
-                this.isFlipping = false;
-
-                // Save stats to localStorage
-                this.saveStats();
-
-                // Optional: trigger confetti if available
-                if (typeof launchConfetti === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    launchConfetti();
-                }
-            }
-        },
-
-        async shareResult() {
-            const text = `I flipped a coin and got ${this.result}\n\n` +
-                        `Stats: ${this.headsCount} heads, ${this.tailsCount} tails (${this.flipCount} total)\n\n` +
-                        `Try it yourself at https://www.coffeeandfun.com/flip/`;
-
-            try {
-                if (navigator.share) {
-                    await navigator.share({
-                        title: 'Coin Flip Result',
-                        text: text
-                    });
-                } else if (navigator.clipboard) {
-                    await navigator.clipboard.writeText(text);
-                    alert('Result copied to clipboard!');
-                }
-            } catch (err) {
-                console.error('Share failed:', err);
-            }
-        },
-
-        resetStats() {
-            this.flipCount = 0;
-            this.headsCount = 0;
-            this.tailsCount = 0;
-            this.result = '';
-            try { localStorage.removeItem('coinFlipStats'); } catch { /* Storage disabled. */ }
-        },
-
-        saveStats() {
-            const stats = {
-                flipCount: this.flipCount,
-                headsCount: this.headsCount,
-                tailsCount: this.tailsCount
-            };
-            try { localStorage.setItem('coinFlipStats', JSON.stringify(stats)); } catch { /* Keep this session’s counts. */ }
-        },
-
-        loadStats() {
-            try {
-                const saved = localStorage.getItem('coinFlipStats');
-                if (saved) {
-                    const stats = JSON.parse(saved);
-                    this.flipCount = stats.flipCount || 0;
-                    this.headsCount = stats.headsCount || 0;
-                    this.tailsCount = stats.tailsCount || 0;
-                }
-            } catch (err) {
-                console.error('Failed to load stats:', err);
-            }
-        }
-    },
-
-    mounted() {
-        // Load saved statistics
-        this.loadStats();
+        } catch { /* Browser storage is optional. */ }
     }
-}).mount('#main-content');
+
+    function save() {
+        try {
+            if (!heads && !tails) localStorage.removeItem(key);
+            else localStorage.setItem(key, JSON.stringify({
+                headsCount: heads, tailsCount: tails, flipCount: heads + tails
+            }));
+        } catch { /* Keep this session’s tally in memory. */ }
+    }
+
+    function count(id, value, total) {
+        const cell = document.getElementById(id);
+        cell.textContent = value.toLocaleString();
+        const percent = document.createElement('small');
+        percent.textContent = Math.round(value / total * 100) + '%';
+        cell.append(percent);
+    }
+
+    function render() {
+        const total = heads + tails;
+        history.hidden = !total;
+        share.hidden = !result || (!nativeShare && !navigator.clipboard?.writeText);
+        undo.hidden = !previous;
+        coin.dataset.side = result === 'Tails' ? 'tails' : 'heads';
+        prompt.textContent = result ? result + '!' : 'Heads or tails?';
+        label.textContent = result ? 'Flip again' : 'Flip coin';
+        if (!total) return;
+        count('heads-count', heads, total);
+        count('tails-count', tails, total);
+        document.getElementById('flip-count').textContent = total.toLocaleString();
+    }
+
+    toss.addEventListener('click', async () => {
+        if (toss.getAttribute('aria-disabled') === 'true') return;
+        toss.setAttribute('aria-disabled', 'true');
+        reset.disabled = share.disabled = true;
+        feedback.textContent = '';
+        previous = null;
+        undo.hidden = true;
+        const next = Math.random() < .5 ? 'Heads' : 'Tails';
+        if (!reduce.matches && coin.animate) {
+            const start = result === 'Tails' ? 180 : 0;
+            const end = next === 'Tails' ? 900 : 720;
+            const motion = coin.animate([
+                { transform: 'translateY(0) rotateX(' + start + 'deg)' },
+                { transform: 'translateY(-13%) rotateX(' + (start + end) / 2 + 'deg)' },
+                { transform: 'translateY(0) rotateX(' + end + 'deg)' }
+            ], { duration: 680, easing: 'ease-in-out' });
+            try { await motion.finished; } catch { /* Still count an interrupted toss. */ }
+        }
+        result = next;
+        if (result === 'Heads') heads++;
+        else tails++;
+        save();
+        render();
+        reset.disabled = share.disabled = false;
+        toss.removeAttribute('aria-disabled');
+        status.textContent = result + '. Flip ' + (heads + tails) + '.';
+    });
+
+    share.querySelector(nativeShare ? 'svg:last-of-type' : 'svg:first-of-type').remove();
+    if (!nativeShare) share.querySelector('span').textContent = 'Copy result';
+    share.addEventListener('click', async () => {
+        const text = `I flipped ${result.toLowerCase()}! ${heads} heads, ${tails} tails. https://www.coffeeandfun.com/flip/`;
+        try {
+            if (nativeShare) await navigator.share({ title: 'Coin flip', text });
+            else {
+                await navigator.clipboard.writeText(text);
+                feedback.textContent = 'Result copied.';
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError') feedback.textContent = text;
+        }
+    });
+
+    reset.addEventListener('click', () => {
+        if (toss.hasAttribute('aria-disabled')) return;
+        previous = { heads, tails, result };
+        heads = tails = 0;
+        result = '';
+        status.textContent = '';
+        feedback.textContent = 'Tally cleared.';
+        save();
+        render();
+        undo.focus();
+    });
+    undo.addEventListener('click', () => {
+        ({ heads, tails, result } = previous);
+        previous = null;
+        feedback.textContent = 'Tally restored. ' + (heads + tails) + ' flips.';
+        save();
+        render();
+        toss.focus();
+    });
+    restore();
+    render();
+    toss.disabled = false;
+})();

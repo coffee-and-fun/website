@@ -373,13 +373,11 @@
                 :disabled="!isSignatureValid"
                 aria-describedby="copy-hint"
                 class="btn-brand btn-primary-brand" style="padding: 0.75rem 1.6rem; font-size: 0.95rem;">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
+                {% include tool-icon.liquid, glyph: 'copy' %}
                 {% raw %}{{ copied ? 'Copied!' : 'Copy signature' }}{% endraw %}
               </button>
-              <button @click="copyHtmlCode" :disabled="!isSignatureValid" class="btn-brand btn-secondary-brand btn-sm-brand">Copy HTML code</button>
-              <button @click="downloadHtml" :disabled="!isSignatureValid" class="btn-brand btn-ghost-brand btn-sm-brand">Download .html</button>
+              <button @click="copyHtmlCode" :disabled="!isSignatureValid" class="btn-brand btn-secondary-brand btn-sm-brand">{% include tool-icon.liquid, glyph: 'copy' %} Copy HTML code</button>
+              <button @click="downloadHtml" :disabled="!isSignatureValid" class="btn-brand btn-ghost-brand btn-sm-brand">{% include tool-icon.liquid, glyph: 'download' %} Download .html</button>
             </div>
             <p id="copy-hint" class="text-sm text-stone-700 mt-3">
               <template v-if="isSignatureValid">"Copy signature" pastes straight into Gmail, Outlook, or Apple Mail settings.</template>
@@ -441,6 +439,7 @@
     <div class="mobile-actionbar">
       <span class="text-sm text-stone-600">{% raw %}{{ isSignatureValid ? 'Signature ready' : 'Add name + email' }}{% endraw %}</span>
       <button @click="copySignature" :disabled="!isSignatureValid" class="btn-brand btn-primary-brand">
+        {% include tool-icon.liquid, glyph: 'copy' %}
         {% raw %}{{ copied ? 'Copied!' : 'Copy signature' }}{% endraw %}
       </button>
     </div>
@@ -449,7 +448,6 @@
     <div role="status" aria-live="polite">
       <span v-if="toast" class="toast-msg">{% raw %}{{ toast }}{% endraw %}</span>
     </div>
-      {% include related-tools.liquid %}
   </main>
 
 

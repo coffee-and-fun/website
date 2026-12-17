@@ -59,26 +59,18 @@
     </script>
 
     {% pageCss "netflix" %}
-    {% include sketch-styles.liquid %}
 {% include schema-org.liquid %}
 
-    </head>
+    {% include tool-styles.liquid %}
+</head>
 
-<body class="dark-tool">
+<body data-tool="netflix">
 {% assign toolPage = true %}
 {% assign skipTarget = 'main-content' %}
 {% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include tool-hero.liquid %}
 
     <main tabindex="-1" id="main-content" class="wrap">
-
-        <header class="cinema-heading">
-            <div>
-                <h1>Netflix categories</h1>
-                <p class="lede">Search {{ netflixCatalog.totalText }} categories by genre or code. Open a result on Netflix or copy its link.</p>
-            </div>
-            {% include journal-mark.liquid, drawing: 'film', markClass: 'cinema-mark' %}
-        </header>
 
         <!-- Live status for screen readers (copy feedback) -->
         <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
@@ -86,7 +78,7 @@
         <div class="searchbar" id="tool" tabindex="-1">
             <label class="sr-only" for="code-search">Search the categories</label>
             <input type="search" id="code-search" class="search"
-                   placeholder="Try horror, british, 1980s, or a code like 1365"
+                   placeholder="Try “comedy” or 1365"
                    autocomplete="off" spellcheck="false" aria-describedby="result-count" />
             <div class="meta-row">
                 <p class="count" id="result-count" role="status" aria-live="polite">Showing all {{ netflixCatalog.totalText }} categories</p>
@@ -95,12 +87,14 @@
             <noscript><p class="count">Searching needs JavaScript, but the full list below works without it.</p></noscript>
         </div>
 
-        <div class="chipbar" hidden id="chipbar" role="group" aria-label="Popular filters">
-            <span class="chip-label" aria-hidden="true">Popular</span>
-            {%- for tag in netflixCatalog.popularTags %}
-            <button type="button" class="chip" data-tag="{{ tag }}">{{ tag }}</button>
-            {%- endfor %}
-        </div>
+        <details hidden id="chipbar">
+            <summary>Popular genres</summary>
+            <div class="chipbar">
+                {%- for tag in netflixCatalog.popularTags %}
+                <button type="button" class="chip" data-tag="{{ tag }}">{{ tag }}</button>
+                {%- endfor %}
+            </div>
+        </details>
 
         <nav class="letters" id="letters" aria-label="Jump to a letter">
             {%- for group in netflixCatalog.groups %}

@@ -109,14 +109,14 @@
   {% include header.liquid %}
   {% include tool-hero.liquid %}
 
-  <main tabindex="-1" v-cloak id="main-content" data-packs="{{ triviaPacks.count }}" data-version="{{ triviaPacks.version }}" class="mx-auto max-w-7xl mb-12 p-6">
+  <main tabindex="-1" v-cloak id="main-content" data-packs="{{ triviaPacks.count }}" data-version="{{ triviaPacks.version }}" class="mx-auto max-w-lg p-6 sm:p-8">
     <p v-if="isLoading" role="status" class="text-center">Getting today’s questions…</p>
     <div v-else-if="loadError" class="text-center">
       <p role="alert">We couldn’t load today’s questions. Check your connection and try again.</p>
       <button class="btn btn-primary mt-4" @click="initQuiz">Try again</button>
     </div>
 
-    <div v-else class="card max-w-md mx-auto bg-base-100/80 border border-base-300 rounded-2xl p-5 sm:p-7">
+    <div v-else class="mx-auto max-w-md">
       <!-- QUESTION -->
       {% raw %}
       <h2
@@ -187,13 +187,12 @@
             </li>
           </ol>
         </details>
-        <button type="button" @click="copyShareText" class="btn btn-block btn-primary btn-lg">Copy your score</button>
+        <button type="button" @click="copyShareText" class="btn btn-block tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %} Copy your score</button>
         <p role="status" class="text-center">{{ copyMessage }}</p>
         {% endraw %}
         <p class="text-center">Come back tomorrow for 10 more questions.</p>
       </div>
     </div>
-    {% include related-tools.liquid %}
   </main>
 
   {% include footer.liquid %}

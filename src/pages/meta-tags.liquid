@@ -249,12 +249,12 @@
                 Your code will appear here as you fill in step 1.
             </div>
 
-            <div class="code-actions">
-                <button type="button" class="btn btn-lg" style="--btn-color: var(--color-cocoa); --btn-fg: #fff" @click="copyCode" :disabled="!hasCode">
+            <div v-if="hasCode" class="code-actions">
+                <button type="button" class="btn tool-action" @click="copyCode" :disabled="!hasCode">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
                     {{ copied ? 'Copied ✓' : 'Copy the code' }}
                 </button>
             </div>
-            <p v-if="!hasCode" class="copy-note">Add a title, description, address, or picture link above to build your code.</p>
             <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the code above is selected, press Ctrl+C or Cmd+C.</p>
         </section>
 

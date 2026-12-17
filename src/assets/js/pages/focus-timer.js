@@ -87,7 +87,6 @@
     function render() {
         var m = MODES[s.mode];
         els.appRoot.className = 'app theme-' + s.mode;
-        document.documentElement.style.background = m.color;
         if (els.themeMeta) els.themeMeta.setAttribute('content', m.color);
         var pct = (sessionProgress() * 100).toFixed(1) + '%';
         els.topProgress.style.width = pct;
@@ -98,7 +97,7 @@
 
         // "#N", which focus sprint of the round you're on
         var sprintNo = s.mode === 'focus' ? s.cycleCount + 1 : Math.max(1, s.cycleCount);
-        els.sprintCount.textContent = '#' + sprintNo;
+        els.sprintCount.textContent = m.label + ' · ' + sprintNo;
         var msg = m.msg;
         if (s.celebrate && s.mode !== 'focus') {
             msg = s.celebrate.type === 'round'

@@ -176,22 +176,20 @@
     {% bundledCss %}
 
     {% pageCss "focus-timer" %}
+{% include tool-styles.liquid %}
 </head>
 
-<body class="dark-tool">
+<body data-tool="focus-timer" class="dark-tool">
 {% assign toolPage = true %}
 {% assign skipTarget = 'timer' %}
 {% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include tool-hero.liquid %}
 
     <div class="app theme-focus" id="app-root">
         <div class="top-progress" id="top-progress" aria-hidden="true"></div>
 
         <div class="topbar" role="region" aria-label="Timer settings">
-            <a href="/" class="brand" aria-label="Focus Timer, back to coffeeandfun.com home">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 3"/></svg>
-                <h1 class="brand-name">Focus Timer</h1>
-            </a>
+            <p class="timer-mode" id="sprint-count">Focus · 1</p>
             <button type="button" class="topbar-btn" id="settings-btn" aria-haspopup="dialog">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Settings
@@ -226,7 +224,6 @@
             </section>
 
             <div class="session">
-                <p class="count" id="sprint-count">#1</p>
                 <p class="msg" id="session-msg">Choose a duration and press Start.</p>
                 <p class="sub" id="session-sub">Press start when you&rsquo;re ready</p>
                 <p class="cadence" id="beans-caption">Long break after 4 sprints</p>
@@ -260,7 +257,8 @@
     </div>
 
     <!-- ===== Crawlable supporting content ===== -->
-    <div class="content">
+    <details class="content">
+        <summary>How to use the focus timer</summary>
         <div class="content-inner">
             <section aria-labelledby="h-see">
                 <h2 id="h-see">Time you can see</h2>
@@ -322,27 +320,8 @@
                 </div>
             </section>
 
-            <section aria-labelledby="h-related">
-                <h2 id="h-related">Pairs well with</h2>
-                <div class="related-grid">
-                    <a class="related-card" href="/procrastinot/">
-                        <h3>ProcrastiNOT</h3>
-                        <p>Blocks the sites that eat your sprints. You have to solve math to turn it off, future you says thanks.</p>
-                    </a>
-                    <a class="related-card" href="/word-clock/">
-                        <h3>Word Clock</h3>
-                        <p>The time, written out in words. A calmer way to check the clock between sprints.</p>
-                    </a>
-                    <a class="related-card" href="/flip/">
-                        <h3>Flip a Coin</h3>
-                        <p>Can&rsquo;t decide which task goes first? Let the coin pick so you can get started.</p>
-                    </a>
-                </div>
-            </section>
         </div>
-    </div>
-
-
+    </details>
 
     <!-- Settings dialog -->
     <dialog class="settings" id="settings-dialog" aria-labelledby="settings-title">

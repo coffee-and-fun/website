@@ -84,113 +84,59 @@
       }
     </script>
 
-    <!-- Preload Critical Resources -->
-    <link rel="preload" href="/assets/images/brand/favicon.png" as="image" />
-
     {% include schema-org.liquid %}
-
     {% bundledCss %}
     {% include scripts.html %}
-
-    <!-- External Scripts -->
-    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
-
-
-    {% pageCss "flip" %}
     {% include tool-styles.liquid %}
-</head>
-
-<body data-tool="flip" class="brand-color-background scroll-smooth antialiased">
-                    {% assign showFun = true %}
-    {% assign showMiddleBadgeWithText = true %}
-    {% include header.liquid %}
-
-    {% include tool-hero.liquid %}
-
-    <main tabindex="-1" v-cloak id="main-content" class="mx-auto max-w-7xl p-6">
-        <!-- Coin Container -->
-        <div class="coin-container">
-            <button
-                class="coin-inner"
-                type="button"
-                aria-label="Flip the coin"
-                @click="flip"
-                @transitionend="onTransitionEnd"
-                :style="{ transform: `rotateY(${rotation}deg)` }"
-            >
-                <span class="coin-face front" aria-hidden="true">
-                    {% include journal-mark.liquid, drawing: 'sun', markClass: 'coin-icon' %}
-                    Heads
-                </span>
-                <span class="coin-face back" aria-hidden="true">
-                    {% include journal-mark.liquid, drawing: 'bean', markClass: 'coin-icon' %}
-                    Tails
-                </span>
-            </button>
-        </div>
-
-        <!-- Result Display -->
-        <div class="result-display" role="status" aria-live="polite">
-            {% raw %}{{ result }}{% endraw %}
-        </div>
-
-        <!-- Statistics -->
-        <div v-if="flipCount > 0" class="stats-container">
-            <div>
-                <span class="font-semibold">Flips:</span> {% raw %}{{ flipCount }}{% endraw %}
-            </div>
-            <div>
-                <span class="font-semibold">Heads:</span> {% raw %}{{ headsCount }}{% endraw %} ({% raw %}{{ headsPercentage }}{% endraw %}%)
-            </div>
-            <div>
-                <span class="font-semibold">Tails:</span> {% raw %}{{ tailsCount }}{% endraw %} ({% raw %}{{ tailsPercentage }}{% endraw %}%)
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex flex-col items-center space-y-4 mt-8">
-            <div class="flex flex-wrap justify-center gap-3">
-                <button
-                    @click="flip"
-                    class="btn btn-primary btn-lg"
-                >
-                    {% raw %}{{ flipCount ? 'Flip again' : 'Flip coin' }}{% endraw %}
-                </button>
-
-                <button
-                    v-if="canShare"
-                    @click="shareResult"
-                    :disabled="!result"
-                    class="btn btn-secondary btn-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                    aria-label="Share your coin flip result"
-                >
-                    Share result
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         viewBox="0 -960 960 960"
-                         class="h-5 w-5 ml-2"
-                         fill="currentColor"
-                         aria-hidden="true">
-                        <path d="M240-40q-33 0-56.5-23.5T160-120v-440q0-33 23.5-56.5T240-640h120v80H240v440h480v-440H600v-80h120q33 0 56.5 23.5T800-560v440q0 33-23.5 56.5T720-40H240Zm200-280v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z"/>
-                    </svg>
-                </button>
-            </div>
-
-            <button
-                v-if="flipCount > 0"
-                @click="resetStats"
-                class="btn btn-ghost btn-sm"
-                aria-label="Reset statistics"
-            >
-                Reset statistics
-            </button>
-        </div>
-
-        {% include related-tools.liquid %}
-    </main>
-
-
-    {% include footer.liquid %}
-
+    {% pageCss "flip" %}
     {% pageJs "flip" %}
+</head>
+<body data-tool="flip">
+    {% include header.liquid %}
+    {% include tool-hero.liquid %}
+    <main tabindex="-1" id="main-content">
+        <noscript>Turn on JavaScript to flip the coin.</noscript>
+        <button type="button" id="coin-toss" class="coin-toss" disabled>
+            <span class="coin-stage" aria-hidden="true">
+                <svg class="coin-sparks" viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                    <path d="M42 59L29 49M38 76L15 72M48 43L44 34M257 130L271 141M263 113L284 116M252 148L257 160"/>
+                </svg>
+                <span class="coin" data-side="heads">
+                    <span class="coin-face">
+                        {% include journal-mark.liquid, drawing: 'sun', markClass: 'coin-art' %}
+                    </span>
+                    <span class="coin-face coin-reverse">
+                        {% include journal-mark.liquid, drawing: 'bean', markClass: 'coin-art' %}
+                    </span>
+                </span>
+            </span>
+            <span class="coin-prompt" aria-hidden="true">Heads or tails?</span>
+            <span class="tool-action">
+                {% include tool-icon.liquid, glyph: 'flip' %}
+                <span id="flip-label">Flip coin</span>
+            </span>
+        </button>
+        <p class="cf-sr-only" id="flip-status" role="status"></p>
+        <section class="coin-history" aria-label="Your tally" hidden>
+            <dl>
+                <div><dt>Heads</dt><dd id="heads-count"></dd></div>
+                <div><dt>Flips</dt><dd id="flip-count"></dd></div>
+                <div><dt>Tails</dt><dd id="tails-count"></dd></div>
+            </dl>
+            <div class="coin-actions">
+                <button type="button" id="share-result" hidden>
+                    {% include tool-icon.liquid, glyph: 'share' %}
+                    {% include tool-icon.liquid, glyph: 'copy' %}
+                    <span>Share</span>
+                </button>
+                <button type="button" id="reset-stats">
+                    {% include tool-icon.liquid, glyph: 'reset' %}Reset tally
+                </button>
+            </div>
+        </section>
+        <p id="coin-feedback" role="status"></p>
+        <button type="button" id="undo-reset" hidden>Undo reset</button>
+    </main>
+    {% include footer.liquid %}
 </body>
 </html>

@@ -16,12 +16,14 @@
     --line: #e5e5e5;
 }
 
-html { background: #912044; }
+html { background: var(--cf-paper); }
 body { margin: 0; }
 
 .app {
-    min-height: 100vh;
-    min-height: 100svh;
+    width: min(31rem, 100% - 2rem);
+    margin: .75rem auto 1.5rem;
+    border-radius: 24px 19px 25px 18px / 20px 25px 18px 24px;
+    position: relative;
     display: flex;
     flex-direction: column;
     background: var(--bg, #912044);
@@ -37,16 +39,14 @@ body { margin: 0; }
 
 /* Thin glanceable session progress along the top */
 .top-progress { position: fixed; top: 0; left: 0; height: 5px; z-index: 40; width: 0%;
-    background: rgba(255, 255, 255, 0.9); border-radius: 0 3px 3px 0; transition: width 0.4s linear; }
+    background: var(--bg); border-radius: 0 3px 3px 0; transition: width 0.4s linear; }
 @media (prefers-reduced-motion: reduce) { .top-progress { transition: none; } }
 
 /* ===== Top bar ===== */
 .topbar { width: 100%; max-width: 620px; margin: 0 auto; padding: 1rem 1rem 0.75rem;
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.25); }
-.brand { display: inline-flex; align-items: center; gap: 0.5rem; color: #fff; text-decoration: none; }
-.brand svg { flex-shrink: 0; }
-.brand-name { font-size: 1.25rem; font-weight: 700; margin: 0; line-height: 1.3; }
+.timer-mode { font: 700 1.6rem/1.25 Caveat, cursive; }
 .topbar-btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px;
     background: rgba(0, 0, 0, 0.15); border: 0; border-radius: 8px; color: #fff;
     font-size: 0.88rem; font-weight: 600; padding: 0.5rem 0.85rem; cursor: pointer; transition: background 0.15s; }
@@ -55,13 +55,13 @@ body { margin: 0; }
 
 /* ===== Stage ===== */
 .stage { flex: 1; width: 100%; max-width: 480px; margin: 0 auto;
-    padding: 1.75rem 1rem 3rem; display: flex; flex-direction: column; align-items: center; }
+    padding: .25rem 1rem 1.5rem; display: flex; flex-direction: column; align-items: center; }
 
 .panel { width: 100%; background: var(--panel); border-radius: 10px;
-    padding: 1.4rem 1rem 1.9rem; text-align: center; }
+    padding: .625rem .5rem 1rem; text-align: center; }
 
 
-.digits { font-weight: 700; font-size: clamp(4.5rem, 22vw, 7.5rem); line-height: 1.1;
+.digits { font-weight: 700; font-size: clamp(3.75rem, 21vw, 7rem); line-height: 1.1;
     letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 0.4rem 0 0.6rem; }
 
 .bar-track { width: 72%; max-width: 300px; height: 6px; border-radius: 3px;
@@ -70,12 +70,11 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
 
 .start-btn { display: inline-block; min-width: 200px; max-width: 92%; min-height: 62px;
-    padding: 0.8rem 2rem; background: #fff; color: var(--bg, #912044); border: 0; border-radius: 8px;
-    cursor: pointer; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2); transition: transform 0.08s, box-shadow 0.08s, filter 0.15s; }
+    padding: 0.8rem 2rem; background: #fff; color: var(--bg, #912044); border: 0;
+    cursor: pointer; font-size: 1.5rem; font-weight: 700; border-radius: .875rem;
+    transition: filter .15s; }
 .start-btn:hover { filter: brightness(0.97); }
-.start-btn.is-running { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2); }
-@media (prefers-reduced-motion: reduce) { .start-btn { transition: none; } .start-btn.is-running { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .start-btn { transition: none; } }
 
 .mini-controls { display: flex; justify-content: center; gap: 0.9rem; margin-top: 1.4rem; }
 .mini-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem;
@@ -87,7 +86,7 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .mini-btn { transition: none; } }
 
 /* ===== Session info under the card ===== */
-.session { text-align: center; margin-top: 1.5rem; }
+.session { text-align: center; margin-top: .85rem; }
 .session .count { font-size: 1rem; opacity: 0.9; margin: 0; }
 .session .msg { font-size: 1.35rem; font-weight: 600; margin: 0.15rem 0 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -137,13 +136,11 @@ body { margin: 0; }
     font-family: ui-monospace, Menlo, monospace; color: #fff; }
 
 /* ===== Content sections (below the app, crawlable) ===== */
-/* clip, not hidden. CSS will not let one axis be visible while the other is
-   hidden, so overflow-x: hidden silently promoted overflow-y to auto, making
-   this a scroll container and killing position:sticky on anything inside it,
-   including the Helperbird banner. clip does the same horizontal job without
-   creating one. Same reasoning as html, body in coco.css. */
-.content { background: #fff; color: var(--body-text); overflow-x: clip; }
-.content-inner { max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 1rem; }
+
+.content { max-width: 44rem; margin: 0 auto 2rem; padding: 0 1rem; color: var(--home-ink); }
+.content > summary { width: fit-content; margin: auto; cursor: pointer; padding: .875rem; font-weight: 650; }
+.content > summary:focus-visible { outline: 3px solid currentColor; }
+.content-inner { background: #fffaf5; border-radius: 1.25rem; color: var(--body-text); max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 1rem; }
 .content h2 { font-size: clamp(1.45rem, 4vw, 1.8rem); line-height: 1.35; color: var(--ink);
     font-weight: 800; margin: 0 0 1.1rem; }
 .content section + section { margin-top: 3rem; }
@@ -152,7 +149,7 @@ body { margin: 0; }
 .content ul.plain li { line-height: 1.7; margin-bottom: 0.55rem; }
 .content strong { color: var(--ink); }
 .content a { color: #2563eb; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.content :is(a, summary):focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+.content-inner :is(a, summary):focus-visible { outline: 3px solid #333; outline-offset: 2px; }
 
 .step-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .step-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -167,20 +164,6 @@ body { margin: 0; }
 .faq details { background: #fafafa; border: 1px solid var(--line); border-radius: 8px; padding: 0.2rem 1rem; margin-bottom: 0.6rem; }
 .faq summary { font-weight: 700; color: var(--ink); cursor: pointer; padding: 0.85rem 0.1rem; }
 .faq details p { font-size: 0.95rem; margin: 0 0 0.9rem; }
-
-.related-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
-@media (min-width: 640px) { .related-grid { grid-template-columns: repeat(3, 1fr); } }
-.related-card { text-decoration: none; display: block; background: #fafafa; border: 1px solid var(--line);
-    border-radius: 10px; padding: 1.15rem 1.1rem; transition: border-color 0.15s, box-shadow 0.15s; }
-.related-card:hover { border-color: #bbb; box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.25); }
-.related-card h3 { margin: 0 0 0.35rem; font-size: 1rem; color: var(--ink); }
-.related-card p { margin: 0; font-size: 0.88rem; color: var(--body-text); line-height: 1.55; }
-@media (prefers-reduced-motion: reduce) { .related-card { transition: none; } }
-
-.foot-note { text-align: center; font-size: 0.85rem; color: var(--body-text); background: #fff;
-    margin: 0; padding: 2.5rem 1.25rem 3rem; }
-.foot-note a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
-.foot-note a:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
 
 /* ===== Settings dialog ===== */
 dialog.settings { margin: auto; border: 1px solid var(--line); border-radius: 12px; padding: 0; max-width: 26rem; width: calc(100% - 2rem); }

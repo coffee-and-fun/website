@@ -78,7 +78,7 @@
 /* ---- The workbench grid ---- */
 .cc-app {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
 }
@@ -87,11 +87,17 @@
 }
 
 .cc-panel {
+    min-width: 0;
     background: var(--cc-panel);
     border: 1px solid var(--cc-line);
     border-radius: 18px;
     padding: 1.5rem 1.6rem 1.7rem;
     box-shadow: 0 1px 2px rgb(61 43 31 / 0.04), 0 14px 34px -24px rgb(61 43 31 / 0.18);
+}
+@media (max-width: 480px) {
+    .cc-wrap { padding-inline: .625rem; }
+    .cc-panel { padding: 1.125rem .875rem; }
+    .cc-label-row { flex-wrap: wrap; }
 }
 .cc-panel-full { margin-top: 1.5rem; }
 .cc-panel-title {
@@ -469,7 +475,7 @@
    poorly chosen preview color can never swallow its own caption. */
 .cc-preview-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     border: 1px solid var(--cc-line-strong);
     border-radius: 12px;
     overflow: hidden;
