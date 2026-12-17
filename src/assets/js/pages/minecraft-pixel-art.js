@@ -103,7 +103,13 @@ MINECRAFT_BLOCKS.forEach(b => {
   b.hex = '#' + b.rgb.map(c => c.toString(16).padStart(2, '0')).join('');
   const [r, g, bl] = b.rgb;
   b.luma = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  b.textColor = b.luma > 140 ? '#1a1a1a' : '#ffffff';
+  // Pick the higher contrast ink for the numbers, independent of block matching.
+  const [red, green, blue] = b.rgb.map(c => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  b.textColor = (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff';
 });
 
 const COORD_KEY = 'coffeeandfun.mcpixelart.showCoords';
@@ -288,6 +294,22 @@ createApp({
   },
 
   methods: {
+    // One tab stop per radio group or tab list. Keep activation on the native buttons.
+    groupKey(event) {
+      const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
+      const index = buttons.indexOf(event.target);
+      const target = {
+        ArrowLeft: index - 1, ArrowUp: index - 1,
+        ArrowRight: index + 1, ArrowDown: index + 1,
+        Home: 0, End: buttons.length - 1
+      }[event.key];
+      if (index < 0 || target == null || event.altKey || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      const button = buttons[(target + buttons.length) % buttons.length];
+      button.focus();
+      button.click();
+    },
+
     stacksLabel(count) {
       const stacks = Math.floor(count / 64);
       const rest = count % 64;

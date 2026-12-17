@@ -172,7 +172,7 @@
           <div class="min-w-0 flex-1">
             {% raw %}
             <p class="font-px text-2xl text-stone-800 truncate">{{ fileName }}</p>
-            <p class="font-px text-xl text-stone-600">{{ imageWidth }} &times; {{ imageHeight }} px</p>
+            <p class="font-px text-xl text-stone-700">{{ imageWidth }} &times; {{ imageHeight }} px</p>
             {% endraw %}
           </div>
           <button @click="resetUpload" class="mc-btn" style="background:#8e3c3c;">SWAP IMAGE</button>
@@ -184,17 +184,18 @@
         <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-start">
           <div>
             <p class="mc-label mb-3" id="size-label">ART WIDTH (BLOCKS)</p>
-            <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="size-label">
+            <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="size-label" @keydown="groupKey">
               <button v-for="size in gridSizes" :key="size"
                 @click="gridWidth = size"
                 class="mc-btn"
                 :class="{ 'is-selected': gridWidth === size }"
                 role="radio"
+                :tabindex="gridWidth === size ? 0 : -1"
                 :aria-checked="gridWidth === size">
                 {% raw %}{{ size }}{% endraw %}
               </button>
             </div>
-            <p class="font-px text-xl text-stone-600 mt-3" aria-live="polite">
+            <p class="font-px text-xl text-stone-700 mt-3" aria-live="polite">
               {% raw %}= {{ gridWidth }} &times; {{ gridHeight }} blocks ({{ totalBlocks.toLocaleString() }} total){% endraw %}
             </p>
           </div>
@@ -204,19 +205,19 @@
               <input type="checkbox" v-model="useDithering" class="toggle toggle-success" />
               <div>
                 <span class="mc-label block">DITHERING</span>
-                <span class="font-px text-lg text-stone-600">Smoother gradients, speckled texture</span>
+                <span class="font-px text-lg text-stone-700">Smoother gradients, speckled texture</span>
               </div>
             </label>
             <label class="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" v-model="showGrid" class="toggle toggle-success" />
               <div>
                 <span class="mc-label block">GRID ON ART</span>
-                <span class="font-px text-lg text-stone-600">Chunk lines + coordinates on the art PNG</span>
+                <span class="font-px text-lg text-stone-700">Chunk lines + coordinates on the art PNG</span>
               </div>
             </label>
           </div>
         </div>
-        <p class="font-px text-xl text-emerald-800 mt-4 flex items-center gap-2" role="status" aria-live="polite">
+        <p class="font-px text-xl text-emerald-900 mt-4 flex items-center gap-2" role="status" aria-live="polite">
           <span v-if="isGenerating">Mining blocks&hellip;</span>
           <span v-else>Changes apply instantly, no button mashing needed.</span>
         </p>
@@ -228,26 +229,26 @@
         <!-- Preview panel with tabs -->
         <div class="mc-panel p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Preview mode">
-              <button role="tab" :aria-selected="activeTab === 'art'" @click="activeTab = 'art'"
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Preview mode" @keydown="groupKey">
+              <button role="tab" id="tab-art" aria-controls="preview-art" :tabindex="activeTab === 'art' ? 0 : -1" :aria-selected="activeTab === 'art'" @click="activeTab = 'art'"
                 class="mc-btn" :class="{ 'is-selected': activeTab === 'art' }">BLOCKS</button>
-              <button role="tab" :aria-selected="activeTab === 'guide'" @click="activeTab = 'guide'"
+              <button role="tab" id="tab-guide" aria-controls="preview-guide" :tabindex="activeTab === 'guide' ? 0 : -1" :aria-selected="activeTab === 'guide'" @click="activeTab = 'guide'"
                 class="mc-btn" :class="{ 'is-selected': activeTab === 'guide' }">BUILD GUIDE</button>
-              <button role="tab" :aria-selected="activeTab === 'original'" @click="activeTab = 'original'"
+              <button role="tab" id="tab-original" aria-controls="preview-original" :tabindex="activeTab === 'original' ? 0 : -1" :aria-selected="activeTab === 'original'" @click="activeTab = 'original'"
                 class="mc-btn" :class="{ 'is-selected': activeTab === 'original' }">ORIGINAL</button>
             </div>
             {% raw %}
-            <p class="font-px text-xl text-stone-600">{{ uniqueBlockCount }} block types &bull; {{ totalBlocks.toLocaleString() }} blocks</p>
+            <p class="font-px text-xl text-stone-700">{{ uniqueBlockCount }} block types &bull; {{ totalBlocks.toLocaleString() }} blocks</p>
             {% endraw %}
           </div>
 
           <!-- Blocks tab -->
-          <div v-show="activeTab === 'art'" role="tabpanel" aria-label="Block art preview">
+          <div v-show="activeTab === 'art'" role="tabpanel" id="preview-art" aria-label="Block art preview">
             <img :src="pixelArtDataUrl" alt="Generated Minecraft pixel art preview" class="w-full pixelated border-2 border-black bg-white" />
           </div>
 
           <!-- Build guide tab -->
-          <div v-show="activeTab === 'guide'" role="tabpanel" aria-label="Numbered build guide">
+          <div v-show="activeTab === 'guide'" role="tabpanel" id="preview-guide" aria-label="Numbered build guide">
             <p class="font-px text-xl text-stone-700 mb-3">
               Every cell shows the block number. Click a chip to spotlight one block and see exactly where it goes, everything else fades out. Row and column numbers run down the edges, medium lines mark every 5 blocks, and bold lines mark 16-block chunks.
             </p>
@@ -278,17 +279,17 @@
               </button>
             </div>
 
-            <p v-if="highlightNum !== null" class="font-px text-xl text-emerald-800 mb-3" role="status" aria-live="polite">
+            <p v-if="highlightNum !== null" class="font-px text-xl text-emerald-900 mb-3" role="status" aria-live="polite">
               {% raw %}Spotlighting #{{ highlightNum }}, {{ highlightName }} ({{ highlightCount.toLocaleString() }} to place){% endraw %}
             </p>
 
-            <div class="mc-viewport" tabindex="0" aria-label="Scrollable build guide. Each cell is numbered with the block to place.">
+            <div class="mc-viewport" role="region" tabindex="0" aria-label="Scrollable build guide. Each cell is numbered with the block to place.">
               <img :src="guideDataUrl" alt="" class="pixelated block" style="max-width: none;" />
             </div>
           </div>
 
           <!-- Original tab -->
-          <div v-show="activeTab === 'original'" role="tabpanel" aria-label="Original image">
+          <div v-show="activeTab === 'original'" role="tabpanel" id="preview-original" aria-label="Original image">
             <img :src="uploadedImage" alt="Original uploaded image" class="w-full border-2 border-black bg-white" />
           </div>
 
@@ -305,8 +306,8 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 class="font-mc text-sm text-stone-800">BLOCK SHOPPING LIST</h2>
             <div class="flex gap-2" role="group" aria-label="Sort block list">
-              <button @click="sortBy = 'count'" class="mc-btn" :class="{ 'is-selected': sortBy === 'count' }">BY COUNT</button>
-              <button @click="sortBy = 'name'" class="mc-btn" :class="{ 'is-selected': sortBy === 'name' }">BY NAME</button>
+              <button @click="sortBy = 'count'" :aria-pressed="sortBy === 'count'" class="mc-btn" :class="{ 'is-selected': sortBy === 'count' }">BY COUNT</button>
+              <button @click="sortBy = 'name'" :aria-pressed="sortBy === 'name'" class="mc-btn" :class="{ 'is-selected': sortBy === 'name' }">BY NAME</button>
             </div>
           </div>
 
@@ -337,7 +338,7 @@
                   </td>
                   <td class="py-2">{% raw %}{{ block.name }}{% endraw %}</td>
                   <td class="py-2 text-right font-bold">{% raw %}{{ block.count.toLocaleString() }}{% endraw %}</td>
-                  <td class="py-2 text-right text-stone-600">{% raw %}{{ stacksLabel(block.count) }}{% endraw %}</td>
+                  <td class="py-2 text-right text-stone-700">{% raw %}{{ stacksLabel(block.count) }}{% endraw %}</td>
                 </tr>
               </tbody>
             </table>
