@@ -4,6 +4,7 @@
 	if (typeof module === 'object' && module.exports) module.exports = model;
 	else root.CoffeeRankings = model;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+	const medals = ['Gold', 'Silver', 'Bronze'];
 	const styles = [
 		{
 			key: 'all',
@@ -90,5 +91,5 @@
 		if (filters.sort === 'az') selected.sort((a, b) => a.name.localeCompare(b.name));
 		return selected;
 	}
-	return { styles, score, rank, select };
+	return { medals, styles, score, rank, select };
 });

@@ -65,27 +65,6 @@
 	}
 	const verdict = (coffee) =>
 		(style.key === 'all' ? coffee.reviewList[0] : coffee.reviews[style.key])?.verdict || '';
-	function updatePodium(ranked) {
-		const podium = byId('coffee-podium');
-		const template = byId('coffee-podium-template');
-		podium.replaceChildren(
-			...ranked.slice(0, 3).map((coffee, index) => {
-				const node = template.content.firstElementChild.cloneNode(true);
-				node.href = `#coffee-${coffee.slug}`;
-				node.dataset.podiumSlug = coffee.slug;
-				node.querySelector('[data-place]').textContent = index + 1;
-				node.querySelector('[data-podium-image]').src = coffee.image;
-				node.querySelector('[data-podium-roaster]').textContent = coffee.roaster;
-				node.querySelector('[data-podium-name]').textContent = coffee.name;
-				node.querySelector('[data-podium-score]').textContent = model
-					.score(coffee, style.key)
-					.toFixed(1);
-				node.querySelector('[data-podium-sample]').hidden = !coffee.placeholder;
-				return node;
-			})
-		);
-		byId('coffee-podium-empty').hidden = ranked.length > 0;
-	}
 	function updateMetadata() {
 		document.title = `${style.title} | Coffee & Fun`;
 		byId('coffee-title').textContent = style.heading;
@@ -111,6 +90,14 @@
 		const filters = selectedFilters();
 		const ranked = model.rank(coffees, style.key);
 		visible = model.select(coffees, style.key, filters);
+		// Searches and alternate sorts use uniform rows, with medals tied to the brew ranking.
+		const showPodium = !filterKeys.some((key) =>
+			key === 'note'
+				? filters.notes.length
+				: key === 'sort'
+					? filters.sort !== 'rating'
+					: Boolean(filters[key])
+		);
 		const ranks = new Map(ranked.map((coffee, index) => [coffee.slug, index + 1]));
 		cards.forEach((card) => {
 			card.hidden = true;
@@ -118,11 +105,19 @@
 		visible.forEach((coffee) => {
 			const card = cards.get(coffee.slug);
 			card.hidden = false;
-			card.querySelector('[data-rank]').textContent = ranks.get(coffee.slug);
+			const place = ranks.get(coffee.slug);
+			const medal = model.medals[place - 1];
+			const featured = showPodium && Boolean(medal);
+			card.dataset.place = place;
+			card.querySelector('[data-rank]').textContent = place;
+			card.querySelector('[data-medal]').textContent = medal ? medal + ' medal, ' : '';
+			card.classList.toggle('cr-podium-card', featured);
+			card.querySelector('summary').classList.toggle('home-tile', featured);
+			const review = card.querySelector('details');
+			if (featured) review.setAttribute('name', 'coffee-medals');
+			else review.removeAttribute('name');
 			const score = model.score(coffee, style.key);
 			card.querySelector('[data-score]').textContent = score.toFixed(1);
-			card.querySelector('[data-score-caption]').textContent =
-				style.key === 'all' ? 'overall' : style.label;
 			card.querySelector('.cr-coffee-fill').style.setProperty('--fill', `${score * 10}%`);
 			card.querySelector('[data-verdict]').textContent = verdict(coffee);
 			byId('coffee-list').append(card);
@@ -131,25 +126,17 @@
 			`Showing ${visible.length} of ${ranked.length} ${ranked.length === 1 ? 'coffee' : 'coffees'} · ${style.label}`;
 		byId('apply-coffee-filters').textContent =
 			`Show ${visible.length} ${visible.length === 1 ? 'coffee' : 'coffees'}`;
-		byId('coffee-empty').hidden = visible.length > 0;
+		byId('coffee-podium-empty').hidden = ranked.length > 0;
+		byId('coffee-empty').hidden = visible.length > 0 || !ranked.length;
 		byId('coffee-surprise').disabled = visible.length === 0;
-		byId('coffee-clear').hidden = !filterKeys.some((key) =>
-			key === 'note'
-				? filters.notes.length
-				: key === 'sort'
-					? filters.sort !== 'rating'
-					: Boolean(filters[key])
-		);
+		byId('coffee-clear').hidden = showPodium;
 		document.querySelectorAll('[data-brew]').forEach((link) => {
 			const view = views.find((item) => item.key === link.dataset.brew);
 			link.href = `${view.path}${location.search}`;
 			if (view.key === style.key) link.setAttribute('aria-current', 'page');
 			else link.removeAttribute('aria-current');
 		});
-		if (styleChanged) {
-			updateMetadata();
-			updatePodium(ranked);
-		}
+		if (styleChanged) updateMetadata();
 	}
 	function reset() {
 		clearTimeout(searchTimer);
@@ -216,30 +203,16 @@
 		cards.forEach((card) => card.classList.remove('cr-picked'));
 		const card = cards.get(coffee.slug);
 		card.classList.add('cr-picked');
-		card.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
+		card.querySelector('details').open = true;
+		card
+			.querySelector('summary')
+			.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'start' });
 		card.querySelector('summary').focus({ preventScroll: true });
 		highlightTimer = setTimeout(() => card.classList.remove('cr-picked'), 2800);
 	}
 	byId('coffee-surprise').addEventListener('click', () =>
 		reveal(visible[Math.floor(Math.random() * visible.length)])
 	);
-	byId('coffee-podium').addEventListener('click', (event) => {
-		const link = event.target.closest('[data-podium-slug]');
-		if (
-			!link ||
-			event.button !== 0 ||
-			event.metaKey ||
-			event.ctrlKey ||
-			event.shiftKey ||
-			event.altKey
-		)
-			return;
-		event.preventDefault();
-		const coffee = coffees.find((item) => item.slug === link.dataset.podiumSlug);
-		if (!visible.some((item) => item.slug === coffee.slug)) reset();
-		history.replaceState({}, '', `${location.pathname}${location.search}#coffee-${coffee.slug}`);
-		reveal(coffee);
-	});
 	// Native dialog supplies modality. The keyboard guard also supports the filter sheet.
 	const focusable = (container) =>
 		[
@@ -272,6 +245,7 @@
 		}
 	}
 	const sheet = byId('coffee-filter-panel');
+	const filterButton = byId('open-coffee-filters');
 	const scrim = byId('coffee-filter-scrim');
 	const mobile = window.matchMedia('(max-width: 640px)');
 	let inertElements = [];
@@ -279,6 +253,8 @@
 	function closeSheet() {
 		if (!sheet.hasAttribute('data-open')) return;
 		sheet.removeAttribute('data-open');
+		filterButton.setAttribute('aria-expanded', 'false');
+		if (!sheet.hasAttribute('aria-modal')) return;
 		sheet.setAttribute('role', 'group');
 		sheet.removeAttribute('aria-modal');
 		scrim.hidden = true;
@@ -287,10 +263,13 @@
 		});
 		inertElements = [];
 		document.body.style.overflow = previousOverflow;
-		if (mobile.matches) byId('open-coffee-filters').focus();
+		filterButton.focus();
 	}
-	byId('open-coffee-filters').addEventListener('click', () => {
+	filterButton.addEventListener('click', () => {
+		if (sheet.hasAttribute('data-open')) return closeSheet();
 		sheet.dataset.open = '';
+		filterButton.setAttribute('aria-expanded', 'true');
+		if (!mobile.matches) return;
 		sheet.setAttribute('role', 'dialog');
 		sheet.setAttribute('aria-modal', 'true');
 		scrim.hidden = false;
@@ -316,11 +295,16 @@
 		if (event.key === 'Escape') {
 			event.preventDefault();
 			closeSheet();
-		} else trap(event, sheet);
+			filterButton.focus();
+		} else if (mobile.matches) trap(event, sheet);
 	});
-	mobile.addEventListener('change', () => {
-		if (!mobile.matches) closeSheet();
-	});
+	function syncFilterLayout() {
+		closeSheet();
+		if (mobile.matches) filterButton.setAttribute('aria-haspopup', 'dialog');
+		else filterButton.removeAttribute('aria-haspopup');
+	}
+	syncFilterLayout();
+	mobile.addEventListener('change', syncFilterLayout);
 	const dialog = byId('send-coffee-dialog');
 	const form = byId('send-coffee-form');
 	const status = byId('coffee-form-status');

@@ -1,39 +1,53 @@
-<article class="cr-card" id="coffee-{{ coffee.slug }}" data-coffee="{{ coffee.slug }}"{% if coffee.unavailable %} hidden{% endif %} aria-labelledby="bag-{{ coffee.slug }}">
-  <div class="cr-card-main">
-    <span class="cr-rank"><span class="cf-sr-only">Rank </span><span data-rank>{{ coffee.rank }}</span></span>
-    <img class="cr-bag" src="{{ coffee.image | escape }}" alt="" width="240" height="300" loading="lazy">
-    <div class="cr-card-copy">
-      <p class="cr-roaster">{{ coffee.roaster | escape }}{% if coffee.placeholder %}<span class="cr-sample-label">Sample</span>{% endif %}</p>
-      <h3 id="bag-{{ coffee.slug }}">{{ coffee.name | escape }}</h3>
-      <p class="cr-coffee-meta">{{ coffee.roastLevel | capitalize | escape }} roast · {{ coffee.origin | escape }}</p>
-      <ul class="cr-notes" aria-label="Tasting notes">
-        {% for note in coffee.tastingNotes %}<li>{{ note | capitalize | escape }}</li>{% endfor %}
-      </ul>
-      <p class="cr-verdict" data-verdict>{{ coffee.verdict | escape }}</p>
-      {% if coffee.episode %}
-        {% if coffee.placeholder %}
-          <p class="cr-episode-sample">Sample episode {{ coffee.episode.number }}</p>
-        {% else %}
-          <a class="page-link" href="{{ coffee.episode.url | escape }}">Episode {{ coffee.episode.number }} · {{ coffee.episode.title | escape }} {{ arrow }}</a>
-        {% endif %}
-      {% endif %}
-      {% if coffee.gifted %}<p class="cr-gifted">{% if coffee.placeholder %}Sample disclosure · {% endif %}The roaster sent us this bag for free.</p>{% endif %}
-    </div>
-    <div class="cr-score">
-      <span class="cr-score-cup" aria-hidden="true">
-        <span class="cr-coffee-fill" style="--fill: {{ coffee.fill }}%"></span>
-        <svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M46 10C63 5 62 29 44 29M11 20Q14 25 17 20M30 20Q33 25 36 20M20 28Q24 32 28 28"/>
-        </svg>
+<article class="cr-card{% if coffee.medal %} cr-podium-card{% endif %}" id="coffee-{{ coffee.slug }}" data-coffee="{{ coffee.slug }}" data-place="{{ coffee.rank }}"{% if coffee.unavailable %} hidden{% endif %} aria-labelledby="bag-{{ coffee.slug }}">
+  <h3 class="cf-sr-only" id="bag-{{ coffee.slug }}">{{ coffee.name | escape }}</h3>
+  <details class="cr-review"{% if coffee.medal %} name="coffee-medals"{% endif %}>
+    <summary class="cr-card-main{% if coffee.medal %} home-tile{% endif %}">
+      <span class="cr-rank">
+        <span class="cf-sr-only"><span data-medal>{% if coffee.medal %}{{ coffee.medal }} medal, {% endif %}</span>rank </span>
+        {% include coffee-medal.liquid %}
+        <span data-rank>{{ coffee.rank }}</span>
       </span>
-      <span><strong data-score>{{ coffee.scoreDisplay }}</strong><span class="cf-sr-only"> out of </span><small><span aria-hidden="true"> / </span>10</small></span>
-      <span class="cr-score-caption" data-score-caption>{% if brew.key == 'all' %}overall{% else %}{{ brew.label }}{% endif %}</span>
-    </div>
-  </div>
-  <details class="cr-review">
-    <summary>Tasting notes<span class="cf-sr-only"> for {{ coffee.name | escape }}</span>{{ down }}</summary>
+      <span class="cr-bag">
+        <img src="{{ coffee.image | escape }}" alt="" width="240" height="300" loading="lazy">
+        {% include journal-mark.liquid, drawing: 'stars' %}
+      </span>
+      <span class="cr-name">
+        <span class="cr-roaster">{{ coffee.roaster | escape }}</span>
+        <strong>{{ coffee.name | escape }}</strong>
+      </span>
+      <span class="cr-origin">{{ coffee.origin | escape }} · {{ coffee.roastLevel | escape }} roast</span>
+      <span class="cr-points">
+        <span class="cr-score"><strong data-score>{{ coffee.scoreDisplay }}</strong><span class="cf-sr-only"> out of </span><span aria-hidden="true"> / </span>10</span>
+        {% if coffee.placeholder %}<span class="cr-sample-label">Sample</span>{% endif %}
+        <span class="cr-go">{{ down }}</span>
+      </span>
+      <span class="cf-sr-only">Tasting notes</span>
+    </summary>
     <div class="cr-review-body">
-      <h4 class="cf-sr-only">Reviews for {{ coffee.name | escape }}</h4>
+      <div class="cr-review-intro">
+        <span class="cr-score-cup" aria-hidden="true">
+          <span class="cr-coffee-fill" style="--fill: {{ coffee.fill }}%"></span>
+          <svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M46 10C63 5 62 29 44 29M11 20Q14 25 17 20M30 20Q33 25 36 20M20 28Q24 32 28 28"/>
+          </svg>
+        </span>
+        <div class="cr-card-copy">
+          <h4>{{ coffee.name | escape }} · Tasting notes</h4>
+          <p class="cr-coffee-meta">{{ coffee.roastLevel | capitalize | escape }} roast · {{ coffee.origin | escape }}</p>
+          <ul class="cr-notes" aria-label="Tasting notes">
+            {% for note in coffee.tastingNotes %}<li>{{ note | capitalize | escape }}</li>{% endfor %}
+          </ul>
+          <p class="cr-verdict" data-verdict>{{ coffee.verdict | escape }}</p>
+          {% if coffee.episode %}
+            {% if coffee.placeholder %}
+              <p class="cr-episode-sample">Sample episode {{ coffee.episode.number }}</p>
+            {% else %}
+              <a class="page-link" href="{{ coffee.episode.url | escape }}">Episode {{ coffee.episode.number }} · {{ coffee.episode.title | escape }} {{ arrow }}</a>
+            {% endif %}
+          {% endif %}
+          {% if coffee.gifted %}<p class="cr-gifted">{% if coffee.placeholder %}Sample disclosure · {% endif %}The roaster sent us this bag for free.</p>{% endif %}
+        </div>
+      </div>
       {% if coffee.placeholder %}<p class="cr-sample-note">This coffee, its scores and the comments below are fictional.</p>{% endif %}
       {% if coffee.overall %}<p>Adjusted overall score of {{ coffee.overall }} / 10. {{ coffee.overallReason | escape }}</p>{% endif %}
       <div class="cr-style-reviews">

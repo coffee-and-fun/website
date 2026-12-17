@@ -49,6 +49,7 @@ const views = model.styles.map((style) => {
 	const ranked = model.rank(coffees, style.key).map((coffee, index) => ({
 		...coffee,
 		rank: index + 1,
+		medal: model.medals[index],
 		scoreDisplay: model.score(coffee, style.key).toFixed(1),
 		fill: model.score(coffee, style.key) * 10,
 		verdict: (style.key === 'all' ? coffee.reviewList[0] : coffee.reviews[style.key]).verdict
@@ -93,7 +94,6 @@ const views = model.styles.map((style) => {
 		indexable: realRankings.length > 0,
 		count: ranked.length,
 		cards: [...ranked, ...remaining],
-		podium: ranked.slice(0, 3),
 		schema: JSON.stringify(schema).replace(/</g, '\\u003c')
 	};
 });
@@ -116,6 +116,6 @@ module.exports = {
 	notes: [...new Set(coffees.flatMap((coffee) => coffee.tastingNotes))].sort(),
 	clientJson: JSON.stringify({
 		coffees,
-		views: views.map(({ cards, podium, ...view }) => view)
+		views: views.map(({ cards, ...view }) => view)
 	}).replace(/</g, '\\u003c')
 };

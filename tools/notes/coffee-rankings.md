@@ -46,9 +46,10 @@ put a shipping address in the data or template.
 
 Query parameters: `q`, `roast`, `origin`, repeated `note`, `price` (`under-15`, `15-20`, `over-20`),
 `podcast=1`, and `sort` (`newest`, `price`, `az`; default top-rated). Multiple tasting notes use AND
-matching. Ranks refer to the full brew-style ranking, even when filtered or sorted. The podium
-remains the full brew-style top three; selecting a filtered-out podium coffee clears the list
-filters to reveal it.
+matching. Ranks refer to the full brew-style ranking, even when filtered or sorted. The default
+ranking displays places 1–3 as medal cards and continues with compact rows from place 4.
+Searches, filters and alternate sorts use rows for every match and keep the original medals.
+Open any card or row for the full tasting notes.
 
 Each brew route has its own title, description, canonical, and structured collection data. Query
 views canonicalize to the style route. Sample-only datasets use `noindex, follow` and are

@@ -91,13 +91,12 @@ for (const view of data.views) {
 			view.indexable ? 'index, follow' : 'noindex, follow'
 		);
 		assert.equal($('#coffee-list > article:not([hidden])').length, view.count);
-		assert.equal(
-			$('#coffee-list > article:not([hidden])').first().attr('data-coffee'),
-			view.podium[0]?.slug
-		);
-		assert.equal(
-			$('#coffee-list > article:not([hidden])').first().find('[data-score]').text(),
-			view.podium[0]?.scoreDisplay || ''
+		const ranked = model.rank(source.coffees, view.key);
+		assert.deepEqual(
+			$('#coffee-list > article:not([hidden])')
+				.map((_, item) => $(item).attr('data-coffee'))
+				.get(),
+			ranked.map((c) => c.slug)
 		);
 		const ids = $('[id]')
 			.map((_, node) => $(node).attr('id'))
@@ -135,15 +134,26 @@ test('the active brew, podium and named disclosures match each static ranking', 
 		);
 		assert.equal($('[data-brew][aria-current=page]').length, 1);
 		assert.equal($('[data-brew][aria-current=page]').attr('href'), view.path);
-		assert.deepEqual(
-			$('#coffee-podium [data-podium-slug]')
-				.map((_, item) => $(item).attr('href'))
-				.get(),
-			view.podium.map((coffee) => '#coffee-' + coffee.slug)
-		);
+		const ranked = model.rank(source.coffees, view.key);
+		const podium = $('#coffee-list > .cr-podium-card');
+		assert.equal(podium.length, Math.min(3, ranked.length));
+		ranked.forEach((coffee, i) => {
+			const card = $('#coffee-list > article').eq(i);
+			const medal = ['Gold', 'Silver', 'Bronze'][i];
+			assert.equal(card.hasClass('cr-podium-card'), Boolean(medal));
+			assert.equal(card.attr('data-place'), String(i + 1));
+			assert.equal(card.find('summary [data-rank]').text(), String(i + 1));
+			assert.equal(card.find('summary [data-medal]').text().trim(), medal ? medal + ' medal,' : '');
+			assert.equal(
+				card.find('summary [data-score]').text(),
+				model.score(coffee, view.key).toFixed(1)
+			);
+			assert.equal(card.find('details').attr('name'), medal ? 'coffee-medals' : undefined);
+		});
 		for (const coffee of source.coffees) {
 			const card = $('#coffee-' + coffee.slug);
 			assert.ok(card.find('summary').text().includes(coffee.name));
+			assert.ok(card.find('summary').text().includes('Tasting notes'));
 			if (coffee.placeholder) {
 				assert.equal(card.find('.cr-sample-label').length, 1);
 				assert.equal(

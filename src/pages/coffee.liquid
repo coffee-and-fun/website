@@ -70,20 +70,9 @@ permalink: "{{ brew.path }}"
     </div>
 
     <div class="home-wrap">
-      <section class="cr-section" aria-labelledby="podium-title">
-        <div class="page-heading">
-          <div class="home-heading"><p class="home-kicker" data-current-style>{{ brew.label }}</p><h2 id="podium-title">The top shelf.</h2></div>
-          <span class="home-collection-note" aria-hidden="true">a round of a-pours {% include journal-arrow.liquid, arrowStyle: 'nudge' %}</span>
-        </div>
-        <div class="cr-podium" id="coffee-podium">
-          {% for coffee in brew.podium %}{% include coffee-podium.liquid, coffee: coffee, place: forloop.index %}{% endfor %}
-        </div>
-        <p id="coffee-podium-empty"{% if brew.count > 0 %} hidden{% endif %}>The shelf is waiting for its first bag. Try another brew.</p>
-      </section>
-
       <section class="cr-section" id="rankings" tabindex="-1" aria-labelledby="rankings-title">
         <div class="page-heading">
-          <div class="home-heading"><p class="home-kicker">every bag has a story</p><h2 id="rankings-title">All the beans.</h2></div>
+          <div class="home-heading"><p class="home-kicker" data-current-style>{{ brew.label }}</p><h2 id="rankings-title">The top shelf.</h2></div>
           <button type="button" class="page-link cr-surprise" id="coffee-surprise" hidden>{% include coffee-icon.liquid, icon: 'dice' %} Surprise me</button>
         </div>
         {% include coffee-controls.liquid %}
@@ -94,6 +83,7 @@ permalink: "{{ brew.path }}"
         <div id="coffee-list" class="cr-list">
           {% for coffee in brew.cards %}{% include coffee-card.liquid, coffee: coffee %}{% endfor %}
         </div>
+        <p id="coffee-podium-empty"{% if brew.count > 0 %} hidden{% endif %}>The shelf is waiting for its first bag. Try another brew.</p>
         <div class="cr-empty" id="coffee-empty" hidden>
           {% include journal-mark.liquid, drawing: 'coffee-stack' %}
           <h3>No beans match that.</h3>
@@ -153,7 +143,6 @@ permalink: "{{ brew.path }}"
   </main>
   {% include footer.liquid %}
   {% include coffee-modal.liquid %}
-  <template id="coffee-podium-template">{% include coffee-podium.liquid, coffee: coffeeRankings.coffees.first, place: 1 %}</template>
   <script type="application/json" id="coffee-data">{{ coffeeRankings.clientJson }}</script>
   {% pageJs "coffee-model" %}{% pageJs "coffee" %}
 </body>
