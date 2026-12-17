@@ -35,39 +35,88 @@
 <body class="cf-product-page cp-{{ productKey }}" style="--cp-paper: {{ product.paper }}; --cp-ink: {{ product.ink }}; --cp-accent: {{ product.color }}; --cp-tint: {{ product.tint }};">
   {% include header.liquid %}
   <nav class="cp-product-nav" aria-label="{{ product.name | escape }}">
-    <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ product.icon }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Coming soon{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
+    <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ product.icon }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Availability{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
   </nav>
   <main id="main-content" tabindex="-1">
-    <section class="cp-hero cp-wrap" id="overview" aria-labelledby="product-heading">
-      {% include journal-doodles.liquid, journalStyle: "product" %}
-      <div class="cp-hero-copy">
-        <img class="cp-product-icon" src="{{ product.icon }}" alt="" width="80" height="80" fetchpriority="high">
-        {% if product.comingSoon %}<p class="cp-status">Coming soon</p>{% elsif product.archived %}<p class="cp-status">Retired project</p>{% endif %}
-        <h1 id="product-heading">{{ product.displayName }}</h1>
-        <p class="cp-tagline">{{ product.tagline }}</p>
-        <p class="cp-description">{{ product.description }}</p>
-        <div class="cp-actions">
-          {% if product.comingSoon %}<a class="cp-button cp-primary" href="#features">Explore features</a><a class="cp-button cp-secondary" href="#questions">Questions?</a>
-          {% else %}<a class="cp-button cp-primary" href="#download">{% if product.archived %}Project links{% else %}Get {{ product.displayName }}{% endif %}</a><a class="cp-button cp-secondary" href="#features">Explore features</a>{% endif %}
+    <section class="cp-hero" id="overview" aria-labelledby="product-heading">
+      <div class="cp-wrap cp-intro">
+        <div class="cp-hero-copy">
+          <div class="cp-app-identity">
+            <img class="cp-product-icon" src="{{ product.icon }}" alt="" width="80" height="80" fetchpriority="high">
+            {% if product.comingSoon %}<p class="cp-status">Coming soon</p>{% elsif product.archived %}<p class="cp-status">Retired project</p>{% endif %}
+          </div>
+          <h1 id="product-heading">{{ product.displayName }}</h1>
+          <p class="cp-tagline">{{ product.tagline }}</p>
+          <p class="cp-description">{{ product.description }}</p>
+          <div class="cp-actions">
+            {% if product.comingSoon %}
+              <a class="cp-button cp-primary" href="#features">Explore features</a>
+              <a class="cp-button cp-secondary" href="#questions">FAQ {% include tool-icon.liquid, glyph: 'arrow' %}</a>
+            {% else %}
+              <a class="cp-button cp-primary" href="#download">{% if product.archived %}Project links{% else %}Get the app{% endif %}</a>
+              <a class="cp-button cp-secondary" href="#features">Explore features {% include tool-icon.liquid, glyph: 'arrow' %}</a>
+            {% endif %}
+          </div>
+          <div class="cp-platforms" role="group" aria-label="Supported platforms">{% for platform in product.platforms %}<span>{% include platform-icon.liquid %}<span>{% if platform == 'apple' %}{% if productKey == 'stillkeys' %}macOS{% else %}Mac &amp; iOS{% endif %}{% else %}{{ platform | capitalize }}{% endif %}</span></span>{% endfor %}</div>
+          {% unless product.comingSoon or product.archived %}<p class="cp-note">{{ product.note }}</p>{% endunless %}
         </div>
-        <div class="cp-platforms" aria-label="Supported platforms">{% for platform in product.platforms %}<span>{% include platform-icon.liquid %}<span>{% if platform == 'apple' %}{% if productKey == 'stillkeys' %}macOS{% else %}Mac &amp; iOS{% endif %}{% else %}{{ platform | capitalize }}{% endif %}</span></span>{% endfor %}</div>
-        <p class="cp-note">{{ product.note }}</p>
+        <div class="cp-showcase" id="preview">
+          {% include product-stage.liquid %}
+        </div>
       </div>
-      <div class="cp-showcase" id="preview">{% include product-stage.liquid %}</div>
     </section>
-    <div class="cp-facts cp-wrap" aria-label="At a glance">{% for fact in product.facts %}<p><span aria-hidden="true">✓</span>{{ fact }}</p>{% endfor %}</div>
+    <ul class="cp-facts cp-wrap" aria-label="At a glance">
+      {% for fact in product.facts %}<li>{% include tool-icon.liquid, glyph: 'check' %}{{ fact }}</li>{% endfor %}
+    </ul>
 
     <section class="cp-features cp-wrap" id="features" aria-labelledby="features-heading">
-      <div class="cp-section-heading"><span class="cp-margin-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'paper-plane' %}</span><p class="cp-eyebrow">THE LITTLE DETAILS</p><h2 id="features-heading">{% if productKey == 'markdown-editor' %}Everything your next draft needs.{% elsif productKey == 'stillkeys' %}A little care for your everyday keys.{% elsif productKey == 'hide-spoilers-extension' %}Stay curious. Keep the surprise.{% elsif productKey == 'procrastinot' %}More room for what matters.{% elsif productKey == 'immersive-reader' %}More ways into a good read.{% else %}A look at how it worked.{% endif %}</h2></div>
+      <div class="cp-section-heading"><span class="cp-margin-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'paper-plane' %}</span><p class="cp-eyebrow">THE LITTLE DETAILS</p><h2 id="features-heading">{{ product.featuresTitle | escape }}</h2></div>
       <div class="cp-feature-grid">
-        {% for feature in product.features %}<article class="cp-feature-card cp-feature-card-{{ forloop.index }}"><div class="cp-feature-copy"><h3>{{ feature[0] }}</h3><p>{{ feature[1] }}</p></div>{% assign art = product.featureArt[forloop.index0] %}{% include product-feature-art.liquid %}</article>{% endfor %}
-        <article class="cp-feature-card cp-feature-note"><img class="cp-note-icon" src="{{ product.icon }}" alt="" width="64" height="64" loading="lazy"><div class="cp-feature-copy"><h3>{{ product.panelTitle }}</h3><p>{{ product.panelText }}</p>{% if productKey == 'stillkeys' %}<a href="#privacy-details">Privacy details</a>{% elsif productKey == 'procrastinot' %}<a href="/blog/procrastinot-maths-challenge-update/">About the math challenge</a>{% endif %}</div></article>
+        {% for feature in product.features %}
+          <article class="cp-feature-card cp-feature-card-{{ forloop.index }}">
+            <div class="cp-feature-copy">
+              <h3>{{ feature[0] }}</h3>
+              <p>{{ feature[1] }}</p>
+            </div>
+            {% assign art = product.featureArt[forloop.index0] %}
+            {% include product-feature-art.liquid %}
+          </article>
+        {% endfor %}
+        <article class="cp-feature-card cp-feature-note">
+          {% include journal-mark.liquid, drawing: product.panelDrawing, markClass: 'cp-note-drawing' %}
+          <div class="cp-feature-copy">
+            <h3>{{ product.panelTitle }}</h3>
+            <p>{{ product.panelText }}</p>
+            {% if productKey == 'stillkeys' %}
+              <a href="#privacy-details">Privacy details</a>
+            {% elsif productKey == 'procrastinot' %}
+              <a href="/blog/procrastinot-maths-challenge-update/">About the math challenge</a>
+            {% endif %}
+          </div>
+        </article>
       </div>
     </section>
+
+    {% if product.screenshots.size > 0 %}
+      <section class="cp-gallery cp-wrap" aria-labelledby="screenshots">
+        <h2 id="screenshots">{{ product.displayName }} in action.</h2>
+        <div class="cp-captures">
+          {% for shot in product.screenshots %}
+            {% assign shotPath = shot[0] | prepend: '/assets/images/products/' %}
+            <a href="{{ shotPath }}" class="cp-capture" data-capture>
+              <img src="{{ shotPath }}" alt="{{ shot[1] | escape }}" width="{{ shotPath | imageWidth }}" height="{{ shotPath | imageHeight }}" loading="lazy" decoding="async">
+              <span>{{ shot[2] | escape }} {% include tool-icon.liquid, glyph: 'expand' %}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
 
     <section class="cp-how cp-wrap" id="how-it-works" aria-labelledby="how-heading"><div class="cp-section-heading"><span class="cp-margin-drawing" aria-hidden="true">{% include journal-mark.liquid, drawing: 'brew' %}</span><p class="cp-eyebrow">{% if product.comingSoon %}WHAT TO EXPECT{% elsif product.archived %}HOW IT WORKED{% else %}GETTING STARTED{% endif %}</p><h2 id="how-heading">Three simple steps.</h2></div><ol class="cp-steps">{% for step in product.steps %}<li><span aria-hidden="true">0{{ forloop.index }}</span><h3>{{ step[0] }}</h3><p>{{ step[1] }}</p></li>{% endfor %}</ol>{% if productKey == 'stillkeys' %}<p class="cp-care-note">Stillkeys captures typing; it doesn’t turn off your keyboard hardware. <a href="#keyboard-limits">See what stays available.</a></p>{% endif %}</section>
 
-    <section class="cp-download cp-wrap" id="download" aria-labelledby="download-heading"><img class="cp-product-icon" src="{{ product.icon }}" alt="" width="72" height="72" loading="lazy"><h2 id="download-heading">{% if product.comingSoon %}A little something on the way.{% elsif product.archived %}From the Coffee &amp; Fun graveyard.{% else %}{{ product.closing }}{% endif %}</h2><p>{{ product.note }}</p>
+    <section class="cp-download cp-wrap" id="download" aria-labelledby="download-heading"><img class="cp-product-icon" src="{{ product.icon }}" alt="" width="72" height="72" loading="lazy"><h2 id="download-heading">{% if product.archived %}Help for existing users.{% else %}{{ product.closing }}{% endif %}</h2>
+      {% unless productKey == 'stillkeys' %}<p>{{ product.note }}</p>{% endunless %}
+      {% if product.archived %}<a href="{{ product.guides[0][1] }}" class="cp-button cp-primary">{{ product.guides[0][0] }} {% include tool-icon.liquid, glyph: 'arrow' %}</a>{% endif %}
       {% include product-downloads.liquid %}
       {% if productKey == 'stillkeys' %}<p class="cp-download-note">Planned price: {{ stillkeys.plannedPrice }} USD · No subscription · macOS {{ stillkeys.minimumMacOS }}+</p>{% endif %}
     </section>
@@ -77,6 +126,21 @@
     </section>
     {% if productKey == 'markdown-editor' %}<details class="cp-history cp-wrap"><summary>Release notes <span aria-hidden="true">+</span></summary>{% include product-markdown-changelog.liquid %}</details>{% endif %}
   </main>
+  {% if product.screenshots.size > 0 or product.image or productKey == 'stillkeys' %}
+    <dialog class="cp-viewer" aria-labelledby="shot-title">
+      <form method="dialog">
+        <h2 id="shot-title">{{ product.displayName }}</h2>
+        <button type="button" data-zoom aria-label="Zoom screenshot" aria-pressed="false">{% include tool-icon.liquid, glyph: 'search' %}</button>
+        <button type="submit" aria-label="Close screenshot" autofocus>×</button>
+      </form>
+      <div class="cp-zoom" role="region" aria-label="Screenshot"><img alt=""></div>
+      <div class="cp-viewer-tools">
+        <button type="button" data-prev aria-label="Previous screenshot">{% include tool-icon.liquid, glyph: 'arrow' %}</button>
+        <span role="status"></span>
+        <button type="button" data-next aria-label="Next screenshot">{% include tool-icon.liquid, glyph: 'arrow' %}</button>
+      </div>
+    </dialog>
+  {% endif %}
   {% include footer.liquid %}
   {% pageJs "product" %}
   {% if productKey == 'procrastinot' %}{% pageJs "procrastinot" %}{% endif %}

@@ -9,6 +9,7 @@
       if (!button) return;
       const appearance = button.dataset.appearance;
       preview.dataset.appearance = appearance;
+      preview.querySelector('[data-capture]').href = preview.querySelector('.capture-' + appearance).src;
       for (const control of picker.querySelectorAll('button')) {
         control.setAttribute('aria-pressed', String(control === button));
       }
