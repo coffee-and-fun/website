@@ -1,0 +1,53 @@
+---
+layout: templates/editorial.liquid
+themeable: true
+bodyClass: cf-home-page cf-policy-page
+pageStyle: policy
+---
+{%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://www.coffeeandfun.com/"},
+    {"@type":"ListItem","position":2,"name":{{ title | json }},"item":"https://www.coffeeandfun.com{{ page.url }}"}
+  ]}
+</script>
+<header class="home-hero">
+  <div class="home-wrap home-hero-inner">
+    {% include page-sketch.liquid, subject: drawing, caption: caption, aside: note %}
+    <h1><span>{{ title | escape }}</span></h1>
+    <p class="home-intro">{{ intro | escape }}</p>
+    <div class="home-actions">
+      <a class="home-button" href="#{{ primary }}">{{ action }} {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
+      <a class="page-link" href="#{{ secondary }}">{{ link }} {{ arrow }}</a>
+    </div>
+  </div>
+</header>
+{% include section-wave.liquid, waveFrom: "var(--cf-paper)", waveTo: "var(--cf-paper-soft)" %}
+<div class="home-wrap policy-grid">
+  <nav class="policy-index" id="contents" tabindex="-1" aria-label="On this page">
+    <p class="home-kicker">on this page</p>
+    <ol>
+      {% for entry in contents %}
+      <li><a href="#{{ entry.id }}">{{ entry.label | escape }}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <article class="policy-text" aria-label="{{ title | escape }}">
+    {{ content }}
+    <div class="policy-date"><p>{{ reviewed | escape }}</p><a class="page-link" href="#contents">Back to contents {% include journal-arrow.liquid, arrowStyle: 'up' %}</a></div>
+  </article>
+</div>
+{% if contactTitle %}
+  {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
+  <section class="home-closing" aria-labelledby="contact-heading">
+    <div class="home-wrap">
+      {% include journal-doodles.liquid, journalStyle: 'closing', journalLead: 'letter' %}
+      <h2 id="contact-heading">{{ contactTitle | escape }}</h2>
+      <p>{{ contactBody | escape }}</p>
+      <div class="home-actions">
+        <a class="home-button" href="{{ email | escape }}">{{ contactLabel }} {{ arrow }}</a>
+        <a class="page-link" href="mailto:hello@coffeeandfun.com">hello@coffeeandfun.com</a>
+      </div>
+    </div>
+  </section>
+{% endif %}
