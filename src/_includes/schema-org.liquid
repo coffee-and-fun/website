@@ -8,10 +8,10 @@
       "publisher": { "@id": "https://www.coffeeandfun.com/#organization" }
       "author":    { "@id": "https://www.coffeeandfun.com/#founder" }
 
-  That way the founding date, the Wikidata links and the social profiles are
-  stated in one place. They used to be copy-pasted onto five pages and missing
-  from the rest.
+  Keep the original #founder ID even when the default article writer changes.
+  The author page and bylines share the same profile URL and social accounts.
 {%- endcomment -%}
+{%- assign founder = authors.people | where: 'slug', 'robert-james-gabriel' | first -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -49,7 +49,7 @@
           "availableLanguage": "English"
         },
         "sameAs": [
-          "https://www.wikidata.org/wiki/Q140453358",
+          "https://www.linkedin.com/company/coffee-and-fun-llc",
           "https://x.com/bycoffeeandfun",
           "https://github.com/coffee-and-fun",
           "https://www.instagram.com/coffeeandfunllc",
@@ -60,18 +60,15 @@
       {
         "@type": "Person",
         "@id": "https://www.coffeeandfun.com/#founder",
-        "name": "Robert James Gabriel",
-        "givenName": "Robert",
+        "name": {{ founder.name | json }},
+        "alternateName": {{ founder.shortName | json }},
+        "givenName": {{ founder.shortName | json }},
         "familyName": "Gabriel",
-        "jobTitle": "Founder and CTO",
-        "url": "https://www.coffeeandfun.com/about/",
+        "jobTitle": {{ founder.title | json }},
+        "url": "https://www.coffeeandfun.com{{ founder.url }}",
+        "image": "https://www.coffeeandfun.com{{ founder.photo }}",
         "worksFor": { "@id": "https://www.coffeeandfun.com/#organization" },
-        "sameAs": [
-          "https://www.wikidata.org/wiki/Q140453422",
-          "https://x.com/RobertJGabriel",
-          "https://github.com/RobertJGabriel",
-          "https://www.robertgabriel.ninja"
-        ]
+        "sameAs": {{ founder.sameAs | push: founder.website | json }}
       },
       {
         "@type": "WebSite",

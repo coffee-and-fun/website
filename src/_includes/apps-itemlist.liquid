@@ -29,6 +29,8 @@
         page. They keep their entry so the history is honest, but they get no
         "url", because a link that goes nowhere is worse than no link at all.
       {%- endcomment -%}
+      {%- assign productKey = item.link | remove: '/' -%}
+      {%- assign product = products[productKey] -%}
       {%- assign itemUrl = "" -%}
       {%- if item.link -%}
         {%- if item.link contains "://" -%}
@@ -42,6 +44,9 @@
         "position": {{ forloop.index }},
         "item": {
           "@type": "{{ item.schemaType }}",
+          {%- if product and item.schemaType == "SoftwareApplication" %}
+          "@id": "https://www.coffeeandfun.com/{{ product.slug }}/#app",
+          {%- endif %}
           "name": {{ item.name | strip | json }},
           "description": {{ item.description | strip | json }},
           {%- if itemUrl != "" %}
@@ -52,7 +57,7 @@
           "codeRepository": {{ itemUrl | json }},
           "author": { "@id": "https://www.coffeeandfun.com/#founder" },
           {%- else %}
-          "operatingSystem": {{ item.platform | join: ", " | json }},
+          "operatingSystem": {% if product %}{{ product.os | json }}{% else %}{{ item.platform | join: ", " | json }}{% endif %},
           "creator": { "@id": "https://www.coffeeandfun.com/#founder" },
           {%- endif %}
           {%- if forloop.index0 >= liveCount %}

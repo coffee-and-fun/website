@@ -67,7 +67,9 @@ eleventyComputed:
           "url": "https://www.coffeeandfun.com/authors/{{ person.slug }}/",
           "image": "https://www.coffeeandfun.com{{ person.photo }}",
           "worksFor": { "@id": "https://www.coffeeandfun.com/#organization" }
-          {%- if person.sameAs and person.sameAs.size > 0 -%},
+          {%- if person.website -%},
+          "sameAs": {{ person.sameAs | push: person.website | json }}
+          {%- elsif person.sameAs.size > 0 -%},
           "sameAs": {{ person.sameAs | json }}
           {%- endif %}
         }
@@ -117,6 +119,7 @@ eleventyComputed:
             {% if postCount > 0 %}
               <a class="home-button" href="#articles">Browse {{ postCount }} {% if postCount == 1 %}article{% else %}articles{% endif %} {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
             {% endif %}
+            {% if person.website %}<a class="page-link" href="{{ person.website | escape }}" rel="me">Personal website {{ arrow }}</a>{% endif %}
             {% if person.related %}<a class="home-button" href="{{ person.related.href }}">{{ person.related.label | escape }} {{ arrow }}</a>{% endif %}
             {% if person.slug == 'anna-brown' %}<a class="page-link" href="/help/">Browse help guides {{ arrow }}</a>{% else %}<a class="page-link" href="/about/">About the studio {{ arrow }}</a>{% endif %}
           </div>

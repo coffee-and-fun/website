@@ -215,7 +215,7 @@ function buildPodcast(source) {
 		'description': show.description,
 		'inLanguage': show.language,
 		...optional('image', absolute(show.artwork)),
-		'publisher': { '@type': 'Organization', 'name': show.author, 'url': ORIGIN },
+		'publisher': { '@type': 'Organization', '@id': ORIGIN + '/#organization', 'name': show.author, 'url': ORIGIN + '/' },
 		'sameAs': platforms
 			.filter((platform) => platform.id !== 'rss')
 			.map((platform) => absolute(platform.url)),

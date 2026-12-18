@@ -29,9 +29,39 @@ for (const file of pages) {
   if (!/\bnoindex\b/i.test($('meta[name=robots]').attr('content') || '')) indexed.add(url);
   const canonical = $('link[rel="canonical"]').attr('href');
   if (url !== '/404.html') check(canonical === 'https://www.coffeeandfun.com' + url, `Unexpected canonical: ${canonical}`);
+  const entities = [];
   $('script[type="application/ld+json"]').each((_, e) => {
-    try { JSON.parse($(e).text()); } catch { failures.push({ url, issue: 'Invalid JSON-LD' }); }
+    try {
+      const block = JSON.parse($(e).text());
+      entities.push(...(block['@graph'] || [block]));
+    } catch { failures.push({ url, issue: 'Invalid JSON-LD' }); }
   });
+  const orgId = origin + '/#organization';
+  const founderId = origin + '/#founder';
+  const profile = origin + '/authors/robert-james-gabriel/';
+  const home = 'https://www.robertjamesgabriel.com/';
+  const series = entities.find(node => node['@type'] === 'PodcastSeries');
+  if (series) {
+    check(series.publisher?.['@id'] === orgId, 'Podcast publisher must link to the studio');
+  } else {
+    const studio = entities.find(node => node['@id'] === orgId);
+    const founder = entities.find(node => node['@id'] === founderId);
+    check(studio?.founder?.['@id'] === founderId, 'Disconnected founder');
+    check(founder?.url === profile && founder?.sameAs?.includes(home), 'Inconsistent founder profile');
+    for (const node of [studio, founder]) {
+      check(!node?.sameAs?.some(link => /Q140453358|Q140453422|robertgabriel\.ninja/.test(link)), 'Retired identity link');
+    }
+    if (canonical === profile) {
+      check(entities.some(node => node['@type'] === 'ProfilePage' && node.mainEntity?.['@id'] === founderId),
+        'Founder must be the main entity of the author profile');
+      check($('main a[rel~="me"][href="' + home + '"]').length, 'Missing personal website link');
+    }
+    for (const post of entities.filter(node => node['@type'] === 'BlogPosting')) {
+      if (post.author?.['@id'] === founderId || post.author?.url === profile) {
+        check(post.author['@id'] === founderId && post.author.url === profile, 'Incorrect founder byline');
+      }
+    }
+  }
   const title = $('title').text();
   if (titles.has(title)) warnings.push({ url, issue: 'Duplicate title with ' + titles.get(title) });
   titles.set(title, url);
