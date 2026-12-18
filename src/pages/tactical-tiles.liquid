@@ -27,7 +27,7 @@
     <meta property="og:image" content="https://www.coffeeandfun.com/assets/images/social/pages/tactical-tiles.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Tactical Tiles logo card, a tic tac toe grid icon on a pink background" />
+    <meta property="og:image:alt" content="A Tactical Tiles round with coral crosses and green circles" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card Meta Tags -->
@@ -37,13 +37,9 @@
     <meta name="twitter:title" content="Tactical Tiles: Free Multiplayer Tic Tac Toe - Coffee & Fun LLC" />
     <meta name="twitter:description" content="Tactical Tiles is a free multiplayer tic tac toe game with power-ups. Play a friend online, locally, or against the AI on a 4x4 board with no account needed." />
     <meta name="twitter:image" content="https://www.coffeeandfun.com/assets/images/social/pages/tactical-tiles.png" />
-    <meta name="twitter:image:alt" content="Tactical Tiles logo card, a tic tac toe grid icon on a pink background" />
+    <meta name="twitter:image:alt" content="A Tactical Tiles round with coral crosses and green circles" />
     <meta name="twitter:domain" content="coffeeandfun.com" />
     <meta name="twitter:url" content="https://www.coffeeandfun.com/tactical-tiles/" />
-
-    <!-- Resource hints for better performance -->
-    <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
-    <link rel="dns-prefetch" href="//unpkg.com" />
 
     <!-- Site-compiled Tailwind v4 + daisyUI bundle (replaces the Tailwind/daisyUI CDNs) -->
     {% include schema-org.liquid %}
@@ -55,20 +51,6 @@
       src="/assets/vendor/vue-3.5.43.global.prod.js"
       defer
     ></script>
-
-    <!-- Toast notifications -->
-    <link
-      rel="preload"
-      href="/assets/vendor/toastify-1.12.0.css"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript
-      ><link
-        rel="stylesheet"
-        href="/assets/vendor/toastify-1.12.0.css"
-    /></noscript>
-    <script src="/assets/vendor/toastify-1.12.0.js" defer></script>
 
     <!-- PeerJS for multiplayer -->
     <script
@@ -165,12 +147,12 @@
     <!-- Theme & Mobile Meta -->
     <meta
       name="theme-color"
-      content="#fef5ec"
+      content="#f2ecfb"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#1a1a1a"
+      content="#29212c"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -178,7 +160,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Tactical Tiles" />
     <meta name="application-name" content="Tactical Tiles" />
-    <meta name="msapplication-TileColor" content="#fef5ec" />
+    <meta name="msapplication-TileColor" content="#f2ecfb" />
 
     <!-- Service Worker registration -->
     {% pageJs "tactical-tiles" %}
@@ -193,215 +175,190 @@
     
     <!-- Loading screen -->
     <div id="app-loading" class="app-loading">
-      <div class="text-center">
+      <div class="text-center my-8">
         <div class="loading loading-spinner loading-lg text-primary mb-4"></div>
-        <p class="text-lg font-semibold">Loading Tactical Tiles...</p>
+        <p class="text-lg font-semibold text-base-content/70">Loading Tactical Tiles...</p>
       </div>
     </div>
 
+    <!-- A shared pair of ink marks for the score, the board and the practice game. -->
+    <svg width="0" height="0" aria-hidden="true" class="tt-symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="tt-X" viewBox="0 0 64 64">
+        <path d="M13 12Q30 31 51 51M51 12Q35 26 13 52"/>
+      </symbol>
+      <symbol id="tt-O" viewBox="0 0 64 64">
+        <path d="M32 9C45 8 55 19 55 31C55 46 44 55 31 55C17 55 8 44 9 31C10 18 19 9 32 9Z"/>
+      </symbol>
+    </svg>
     <main tabindex="-1" id="app" style="display: none">
-      <div class="tile-controls">
-        <label>Play
-          <select :value="gameMode" @change="setGameMode($event.target.value)">
-            <option value="offline">On this device</option>
-            <option value="ai">Against the computer</option>
-            <option value="multiplayer">Online with a friend</option>
-          </select>
-        </label>
-        <label v-if="gameMode === 'ai'">Difficulty
-          <select :value="aiDifficulty" @change="setAIDifficulty($event.target.value)">
-            <option value="random">Random</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-          </select>
-        </label>
-        <button v-if="gameMode === 'multiplayer'" class="btn" @click="showMultiplayerModal">Invite or join</button>
-        <button type="button" class="btn" @click="showAboutModal">{% include tool-icon.liquid, glyph: 'info' %} Rules</button>
-      </div>
+      <div class="sr-only" role="status" id="game-announcements" aria-atomic="true">{% raw %}{{ gameAnnouncement }}{% endraw %}</div>
+      <section id="main-content" aria-label="Tactical Tiles" @keydown.esc="cancelPower(true)">
+        <div class="tt-options">
+          <div class="tile-controls" role="group" aria-label="Game mode">
+            <button type="button" :aria-pressed="gameMode === 'ai'" @click="chooseMode('ai')">
+              <svg class="tool-icon stroke-current" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="5"/><path d="M12 7V3m-1 0h2M8 13v1m8-1v1M1 12v3m22-3v3"/></svg>
+              Solo
+            </button>
+            <button type="button" :aria-pressed="gameMode === 'offline'" @click="chooseMode('offline')">
+              <svg class="tool-icon stroke-current" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20q1-6 7-6t7 6M16 5c5 0 5 7 0 7m1 3q4 0 5 5"/></svg>
+              Pass &amp; play
+            </button>
+            <button type="button" :aria-pressed="gameMode === 'multiplayer'" @click="chooseMode('multiplayer')">
+              <svg class="tool-icon stroke-current" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5-6 14 0 19 6-5 6-14 0-19Z"/></svg>
+              Online
+            </button>
+          </div>
+          <label v-if="gameMode === 'ai'" class="tt-difficulty">Computer
+            <select :value="aiDifficulty" @change="setAIDifficulty($event.target.value)">
+              <option value="random">Random</option><option value="easy">Easy</option>
+              <option value="medium">Medium</option><option value="hard">Hard</option>
+            </select>
+          </label>
+          <button v-if="gameMode === 'multiplayer' && !conn?.open" type="button" class="tt-link" @click="showMultiplayerModal">
+            {% include tool-icon.liquid, glyph: 'link' %} Invite or join
+          </button>
+        </div>
 
-      <div
-        class="sr-only"
-        aria-live="polite"
-        aria-atomic="true"
-        id="game-announcements"
-      >
-        {% raw %}{{ gameAnnouncement }}{% endraw %}
-      </div>
-
-      <!-- Main content with better landmarks -->
-      <section
-        id="main-content" tabindex="-1"
-        class="max-w-xl mx-auto space-y-4 px-4 py-4"
-        aria-label="Game area"
-      >
-        <div class="tile-summary" role="status">
-          {% include tool-art.liquid %}
+        <div class="tile-summary" role="status" aria-atomic="true">
           {% raw %}
-          <strong>{{ winner ? 'Player ' + winner + ' wins!' : isDraw ? 'Draw' : aiThinking ? 'Thinking…' : 'Player ' + currentPlayer + ' to play' }}</strong>
-          <span class="tile-score">{{ getEmoji('X') }} {{ score.X }} – {{ score.O }} {{ getEmoji('O') }}</span>
+          <div v-for="side in ['X','O']" :key="side" class="tt-player" :data-side="side"
+               :class="{ 'tt-active': winner ? side === winner : !gameOver && side === currentPlayer }">
+            <svg v-if="!themeIndex" aria-hidden="true" class="tt-ink" viewBox="0 0 64 64"><use :href="'#tt-' + side"/></svg>
+            <span v-else aria-hidden="true" class="tt-emoji">{{ getEmoji(side) }}</span>
+            <span class="tt-player-text">
+              <strong>{{ playerName(side) }}</strong>
+              <span>{{ playerStatus(side) }}</span>
+            </span>
+            <span class="tile-score">{{ score[side] }}<span class="sr-only"> wins</span></span>
+          </div>
           {% endraw %}
         </div>
-        <p id="game-instructions" class="sr-only">Use arrow keys to move and Enter or Space to play.</p>
+
+        <p id="game-instructions" class="sr-only">Move with the arrow keys. Press Enter or Space to select a square and Escape to cancel a power.</p>
+        <div class="tt-prompt">
+          <span v-if="gameOver" class="tt-result">{% raw %}{{ resultText }}{% endraw %}</span>
+          <span v-else role="status">{% raw %}{{ movePrompt }}{% endraw %}</span>
+          <button v-if="activePower" type="button" @click="cancelPower(true)">Cancel</button>
+          <button v-if="gameOver" type="button" class="tile-replay" @click="resetGame()" aria-label="Start a new game">
+            {% include tool-icon.liquid, glyph: 'reset' %} Play again
+          </button>
+        </div>
+
         <div class="tile-board" role="group" aria-label="Game board" aria-describedby="game-instructions"
-             @keydown="handleKeyDown" :class="{ 'expand-animation': isExpanding }">
-          <button type="button" v-for="(cell, index) in cells" :key="index"
-                  class="game-cell" :class="{
-                    'winning-cell': winner && winningCombo.includes(index),
-                    'flash-effect': squareEffects[index], 'has-piece': cell
+             @keydown="handleKeyDown" :data-rows="gridRows" :data-turn="currentPlayer"
+             :class="{ 'tt-targeting': activePower }" :style="{ '--rows': gridRows }">
+          <button v-for="(cell,index) in cells" :key="index" type="button"
+                  class="game-cell" :data-side="cell" :class="{
+                    'winning-cell': winningCombo.includes(index),
+                    'flash-effect': squareEffects[index], 'has-piece': cell,
+                    'tt-selected': selectedSquare === index,
+                    'tt-target': activePower && canTarget(activePower,index)
                   }"
-                  :aria-label="getCellAriaLabel(index, cell) + (shieldedSquares[index] ? ', shielded' : '')"
-                  :aria-disabled="!canMakeMoveAtIndex(index)" :tabindex="getTabIndex(index)"
-                  @focus="focusedCellIndex = index" @click="makeMove(index)">
-            {% raw %}{{ getEmoji(cell) }}{% endraw %}
-            <span v-if="shieldedSquares[index]" class="absolute top-0 right-0 text-base" aria-hidden="true">🛡️</span>
+                  :aria-label="squareLabel(index)" :aria-disabled="!squareAvailable(index)"
+                  :tabindex="getTabIndex(index)" @focus="focusedCellIndex = index" @click="playSquare(index)">
+            <svg v-if="!themeIndex && (cell || squareAvailable(index) && !activePower)" aria-hidden="true"
+                 class="tt-ink" :class="{ 'tt-ghost': !cell }" viewBox="0 0 64 64"><use :href="'#tt-' + (cell || currentPlayer)"/></svg>
+            <span v-else-if="cell" aria-hidden="true" class="tt-emoji">{% raw %}{{ getEmoji(cell) }}{% endraw %}</span>
+            <span v-if="shieldedSquares[index]" class="tt-protected top-0 right-0" aria-hidden="true">{% include tool-icon.liquid, glyph: 'shield' %}</span>
           </button>
+          <svg v-if="winner && winningCombo.length === 3" class="tt-strike" :viewBox="'0 0 400 ' + gridRows*100" preserveAspectRatio="none" aria-hidden="true">
+            <path :d="strikePath"/>
+          </svg>
         </div>
 
-        <!-- Control Buttons -->
-        <div v-if="gameOver" class="flex flex-wrap gap-2 justify-center my-8">
-          <button
-            @click="resetGame"
-            class="btn tile-replay btn-wide gap-2"
-            aria-label="Start a new game"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5"
-              viewBox="0 -960 960 960"
-              fill="currentColor"
-            >
-              <path
-                d="M482-160q-134 0-228-93t-94-227v-7l-64 64-56-56 160-160 160 160-56 56-64-64v7q0 100 70.5 170T482-240q26 0 51-6t49-18l60 60q-38 22-78 33t-82 11Zm278-161L600-481l56-56 64 64v-7q0-100-70.5-170T478-720q-26 0-51 6t-49 18l-60-60q38-22 78-33t82-11q134 0 228 93t94 227v7l64-64 56 56-160 160Z"
-              />
-            </svg>
-            New game
-          </button>
-        </div>
-
-        <h2 class="text-xl font-bold mb-2">Power-ups</h2>
-        <p class="mb-3">Each player gets three. Use each once, on your turn.</p>
-        <div class="tile-powers">
-          <button v-for="power in playerPowerUps[currentPlayer]" :key="power"
-                  :disabled="isPowerUpDisabled(power)" @click="usePowerUp(power)">
-            {% raw %}
-            {% endraw %}<span v-if="power === 'undo'">{% include tool-icon.liquid, glyph: 'undo' %}</span><span v-if="power === 'remove'">{% include tool-icon.liquid, glyph: 'trash' %}</span><span v-if="power === 'swap'">{% include tool-icon.liquid, glyph: 'reset' %}</span><span v-if="power === 'expand'">{% include tool-icon.liquid, glyph: 'expand' %}</span><span v-if="power === 'slide'">{% include tool-icon.liquid, glyph: 'move' %}</span><span v-if="power === 'shield'">{% include tool-icon.liquid, glyph: 'shield' %}</span><span v-if="power === 'teleport'">{% include tool-icon.liquid, glyph: 'bolt' %}</span><span v-if="power === 'themeSwitch'">{% include tool-icon.liquid, glyph: 'paint' %}</span>{% raw %}
-            {{ getPowerUpInfo(power).name }}
-            <small v-if="usedRandomPowerUps[currentPlayer].includes(power)">Used</small>
-            {% endraw %}
-          </button>
-        </div>
-
-        <!-- Theme Switch Modal -->
-        <dialog id="theme-switch-modal" aria-label="Change pieces" class="modal">
-          <div class="modal-box">
-            <h3 class="font-bold text-lg mb-4">🎨 Switch Theme</h3>
-            <p class="text-sm text-base-content/70 mb-4">
-              Choose a new theme for the game:
-            </p>
-
-            <div class="grid grid-cols-2 gap-4 mb-4">
-              <button
-                v-for="(theme, index) in emojiThemes"
-                :key="index"
-                @click="switchToTheme(index)"
-                :class="[
-          'btn btn-outline p-4 h-auto flex-col gap-2',
-          {
-            'btn-active': index === themeIndex,
-                    'btn-disabled': usedRandomPowerUps[currentPlayer].includes('themeSwitch') && index !== themeIndex
-
-          }
-        ]"
-                :disabled="usedRandomPowerUps[currentPlayer].includes('themeSwitch') && index !== themeIndex"
-              >
-                <div class="text-2xl">{% raw %}{{ theme.X }} vs {{ theme.O }}{% endraw %}</div>
-                <div class="text-sm font-semibold">
-                  {% raw %}{{ getThemeName(index) }} {% endraw %}
-                </div>
-              </button>
-            </div>
-
-            <div
-              class="alert alert-info mt-3"
-              v-if="!usedRandomPowerUps[currentPlayer].includes('themeSwitch')"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="stroke-current shrink-0 h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span class="text-sm">You can switch themes once per game!</span>
-            </div>
-
-            <div class="modal-action">
-              <form method="dialog">
-                <button class="btn" aria-label="Close Modal">Cancel</button>
-              </form>
-            </div>
+        <aside class="tt-guide" aria-label="Game controls">
+          <div class="tt-art" aria-hidden="true">
+            {% include tiles-friends.liquid %}
+            <p>Make your move.</p>
           </div>
-          <form method="dialog" class="modal-backdrop">
-            <button aria-label="Close Modal">close</button>
-          </form>
-        </dialog>
-
-        <dialog class="modal" id="about-modal" aria-label="Rules">
-          <div class="modal-box space-y-4">
-            <h2 class="text-xl font-bold">How to play</h2>
-            <p>Pick an empty square. Line up three pieces across, down or diagonally before your opponent does.</p>
-            <p>Use the arrow keys to move, then Enter or Space to play. Your three power-ups become available as the board changes.</p>
-            <form method="dialog"><button class="btn">Got it</button></form>
+          <div class="tt-tools">
+            <h2>{% raw %}{{ gameMode !== 'offline' ? 'Your powers' : powerOwner + '’s powers' }}{% endraw %}</h2>
+            <button type="button" class="tt-link" @click="showAboutModal">{% include tool-icon.liquid, glyph: 'book' %} How to play</button>
           </div>
-        </dialog>
-        <dialog class="modal" id="multiplayer-modal" aria-label="Play online">
-          <div class="modal-box space-y-4">
-            <h2 class="text-xl font-bold">Play online</h2>
-            <button v-if="!peerId" class="btn" @click="createGame">Create an invite</button>
-            <div v-else>
-              <p>Your game code</p>
-              <code class="break-all">{% raw %}{{ peerId }}{% endraw %}</code>
-              <button class="btn" @click="copyPeerIdToClipboard">Copy invite link</button>
-            </div>
-            <form @submit.prevent="connectToPeer">
-              <label>Friend’s game code
-                <input class="input w-full my-2" v-model.trim="peerIdToConnect" required />
-              </label>
-              <button class="btn" type="submit">Join game</button>
-            </form>
-            <form method="dialog"><button class="btn">Close</button></form>
+          <div class="tile-powers">
+            <button v-for="power in playerPowerUps[powerOwner]" :key="power" :data-power="power"
+                    type="button" :aria-pressed="activePower === power"
+                    :aria-label="powerLabel(power)" :disabled="gameOver || !isMyTurn || powerSpent(power)"
+                    :class="{ 'tt-spent': powerSpent(power) }" @click="choosePower(power)">
+              <span v-if="isMyTurn && !gameOver && !powerSpent(power) && isPowerUpDisabled(power)" aria-hidden="true" class="tt-lock">{% include tool-icon.liquid, glyph: 'lock' %}</span>
+              <span class="tt-glyph" aria-hidden="true">
+                {% include tiles-powers.liquid %}
+              </span>
+              {% raw %}
+              <strong>{{ powerName(power) }}</strong>
+              <small>{{ powerSpent(power) ? 'Used' : activePower === power ? 'Cancel' : powerDetail(power) }}</small>
+              {% endraw %}
+            </button>
           </div>
-        </dialog>
-        {% raw %}
-        <dialog v-for="power in ['remove', 'swap', 'slide', 'teleport', 'shield']"
-                :key="power" :id="power + '-modal'" class="modal" :aria-label="getPowerUpInfo(power).name">
-          <div class="modal-box space-y-4">
-            <h2 class="text-lg font-bold">{{ getPowerUpInfo(power).name }}</h2>
-            <p v-if="power === 'swap'">Choose two occupied squares to swap.</p>
-            <p v-else-if="power === 'slide' && slideSelection.length">Choose a neighboring square.</p>
-            <p v-else-if="power === 'teleport' && teleportSelection.length">Choose a destination.</p>
-            <p v-else-if="power === 'remove'">Pick a piece to remove.</p>
-            <p v-else>Pick one of your pieces.</p>
-            <div class="tile-board">
-              <button v-for="(cell, index) in cells" :key="index" class="game-cell"
-                      :class="{ 'has-piece': cell }" :aria-label="getCellAriaLabel(index, cell)"
-                      :disabled="!canTarget(power, index)" @click="targetPiece(power, index)"
-                      :aria-pressed="power === 'swap' ? swapSelection.includes(index) : null">
-                {{ getEmoji(cell) }}<span v-if="shieldedSquares[index]" aria-hidden="true">🛡️</span>
-              </button>
-            </div>
-            <form method="dialog"><button class="btn">Cancel</button></form>
+          <p class="tt-power-tip" role="status">{% raw %}{{ powerTip }}{% endraw %}</p>
+          <div class="tt-extras">
+            <button type="button" class="tt-link" @click="requestReset">{% include tool-icon.liquid, glyph: 'reset' %} New round</button>
+            <button type="button" class="tt-link" :aria-pressed="soundOn" @click="toggleSound">
+              <template v-if="soundOn">{% include tool-icon.liquid, glyph: 'sound' %} Sound on</template>
+              <template v-else>{% include tool-icon.liquid, glyph: 'mute' %} Sound off</template>
+            </button>
           </div>
-        </dialog>
-        {% endraw %}
+        </aside>
       </section>
+
+      <dialog class="tt-dialog" id="about-modal" aria-labelledby="tt-how">
+        <h2 id="tt-how">How to play</h2>
+        <p>Take turns placing a piece on an empty square. Get three in a row across, down or diagonally to win.</p>
+        <h3>Try it here</h3>
+        <p role="status">{% raw %}{{ lessonMessage }}{% endraw %}</p>
+        <div class="tt-lesson" role="group" aria-label="Practice board">
+          <button v-for="(side,i) in lesson" type="button" :key="i" :data-side="side"
+                  :disabled="!!side || lessonWon" :aria-label="'Practice row ' + (Math.floor(i / 3) + 1) + ', column ' + (i % 3 + 1) + ', ' + (side || 'empty')"
+                  :class="{ 'winning-cell': lessonWon && side === 'X' }" @click="tryLesson(i)">
+            <svg v-if="side" class="tt-ink" viewBox="0 0 64 64" aria-hidden="true"><use :href="'#tt-' + side"/></svg>
+          </button>
+        </div>
+        <h3>Using powers</h3>
+        <p>You get three powers each round. Pick one before placing a piece. A dot marks each valid square. Use each power once. Undo returns the turn to the previous player.</p>
+        <p>On a keyboard, use the arrow keys to move, Enter or Space to play and Escape to cancel.</p>
+        <form method="dialog"><button class="tt-primary">Got it</button></form>
+      </dialog>
+
+      <dialog id="theme-switch-modal" class="tt-dialog" aria-labelledby="tt-theme">
+        <h2 id="tt-theme">Choose your pieces</h2>
+        <p>Change both players’ pieces for this game.</p>
+        <div class="tt-themes">
+          <button v-for="(theme,index) in emojiThemes" type="button" :key="index"
+                  @click="switchToTheme(index)" :class="{ 'btn-disabled': index === themeIndex }" :disabled="index === themeIndex" :aria-pressed="index === themeIndex">
+            <span aria-hidden="true">{% raw %}{{ theme.X }} {{ theme.O }}{% endraw %}</span>
+            {% raw %}{{ getThemeName(index) }}{% endraw %}
+          </button>
+        </div>
+        <form method="dialog"><button>Cancel</button></form>
+      </dialog>
+
+      <dialog class="tt-dialog" id="multiplayer-modal" aria-labelledby="tt-online" @close="dismissInvite">
+        <h2 id="tt-online">Play online</h2>
+        <p>Invite a friend to play on another device. Keep this tab open while you play.</p>
+        <button v-if="!peerId" type="button" class="tt-primary btn-wide" @click="createGame">Create an invite</button>
+        <div v-else>
+          <p>Your game code</p>
+          <code>{% raw %}{{ peerId }}{% endraw %}</code>
+          <button type="button" class="tt-primary" @click="copyPeerIdToClipboard">Copy invite link</button>
+        </div>
+        <form @submit.prevent="connectToPeer">
+          <label>Friend’s game code
+            <input class="my-2" v-model.trim="peerIdToConnect" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+          </label>
+          <button type="submit">Join game</button>
+        </form>
+        <p v-if="gameNotice" role="status">{% raw %}{{ gameNotice }}{% endraw %}</p>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
+
+      <dialog class="tt-dialog" id="tt-confirm" aria-labelledby="tt-confirm-title" @close="pending = null">
+        <h2 id="tt-confirm-title">{% raw %}{{ pending?.title }}{% endraw %}</h2>
+        <p>{% raw %}{{ pending?.detail }}{% endraw %}</p>
+        <form method="dialog">
+          <button autofocus>Cancel</button>
+          <button type="button" class="tt-primary" @click="confirmAction">{% raw %}{{ pending?.label }}{% endraw %}</button>
+        </form>
+      </dialog>
     </main>
 
     <!-- Enhanced error boundary -->

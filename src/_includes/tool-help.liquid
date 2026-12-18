@@ -1,9 +1,15 @@
-<details class="cf-dropdown tool-help">
-  <summary aria-label="How to use {{ tool.title | escape }}">
+{%- capture helpGlyph -%}
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9.5"/>
       <path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 13.8M12 17v.1"/>
     </svg>
+{%- endcapture -%}
+{% if page.url == '/tactical-tiles/' %}
+  <button type="button" class="tt-help" aria-label="How to play Tactical Tiles" aria-haspopup="dialog" aria-controls="about-modal">{{ helpGlyph }}</button>
+{% else %}
+<details class="cf-dropdown tool-help">
+  <summary aria-label="How to use {{ tool.title | escape }}">
+    {{ helpGlyph }}
   </summary>
   <div class="tool-help-content">
     {% include journal-mark.liquid, drawing: tool.drawing, markClass: 'tool-help-icon' %}
@@ -12,3 +18,4 @@
     <a href="/support/">Get support {% include tool-icon.liquid, glyph: 'external' %}</a>
   </div>
 </details>
+{% endif %}

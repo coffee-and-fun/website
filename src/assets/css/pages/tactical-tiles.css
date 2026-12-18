@@ -1,215 +1,273 @@
-/* Critical styles that must load immediately */
-[v-cloak] {
-  display: none;
+/* The board and its controls use the same ink as the rest of the sketchbook. */
+.tt-symbols { position: absolute; }
+.tt-help { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.tt-help:hover { background-color: var(--tool-tint); }
+.tt-help:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
+.app-loading { padding: 4rem 1rem; }
+body[data-tool="tactical-tiles"] > #app {
+  --tt-coral: #a93825;
+  --tt-teal: #08634f;
+  --tt-paper: #fffdf8;
+  --tt-lilac: #ded4fc;
+  --tt-edge: #8973a9;
+  --tt-x: #ffddd0;
+  --tt-o: #c6efdf;
+  width: min(100%, 29rem);
+  padding: .75rem 1rem 1.5rem;
 }
-/* Improved loading state */
-.app-loading {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-cream);
+:root[data-scheme="dark"] #app {
+  --tt-coral: #ffab98;
+  --tt-teal: #82e9ca;
+  --tt-paper: #30282f;
+  --tt-lilac: #4e405d;
+  --tt-edge: #a790bf;
+  --tt-x: #562e27;
+  --tt-o: #1f433b;
+}
+#main-content { display: grid; align-items: center; grid-template-areas: "mode" "score" "hint" "board" "guide"; grid-template-columns: minmax(0, 1fr); }
+#app button { cursor: pointer; touch-action: manipulation; font: inherit; }
+#app button:disabled, #app button[aria-disabled=true] { cursor: default; opacity: 1; }
+#app .tool-icon { stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tt-options { grid-area: mode; }
+.tile-controls { display: grid; grid-template-columns: .9fr 1.35fr 1fr; gap: .2rem; background: var(--tool-tint); border-radius: 1.25rem; padding: .25rem; }
+#app :is(.tile-controls button,.tt-difficulty,.tt-link,.tile-replay,.tt-prompt button) {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  gap: .4rem;
+  min-height: 44px;
+  border-radius: 1rem;
+  color: var(--tool-action);
+  font-size: .9rem;
+  line-height: 1.2;
+  font-weight: 640;
 }
-
-.winning-cell { animation: pulse .7s 2; }
-.tile-replay { background: #38271f; color: white; border: 0; border-radius: .875rem; }
-.tile-replay:hover { background: #65412e; }
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-@keyframes flash-effect {
-  0% {
-    transform: scale(1);
-    background-color: transparent;
-  }
-  50% {
-    transform: scale(1.05);
-    background-color: rgba(59, 130, 246, 0.3);
-  }
-  100% {
-    transform: scale(1);
-    background-color: transparent;
-  }
-}
-
-.flash-effect {
-  animation: flash-effect 0.6s ease-in-out;
-}
-
-@keyframes expand-grid {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.expand-animation {
-  animation: expand-grid 0.8s ease-out;
-}
-
-.grid-transition {
-  transition: all 0.5s ease-in-out;
-}
-
-@keyframes earthquake {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  10% {
-    transform: translate(-2px, -1px) rotate(-0.5deg);
-  }
-  20% {
-    transform: translate(-3px, 0px) rotate(0.5deg);
-  }
-  30% {
-    transform: translate(3px, 2px) rotate(0deg);
-  }
-  40% {
-    transform: translate(1px, -1px) rotate(0.5deg);
-  }
-  50% {
-    transform: translate(-1px, 2px) rotate(-0.5deg);
-  }
-  60% {
-    transform: translate(-3px, 1px) rotate(0deg);
-  }
-  70% {
-    transform: translate(3px, 1px) rotate(-0.5deg);
-  }
-  80% {
-    transform: translate(-1px, -1px) rotate(0.5deg);
-  }
-  90% {
-    transform: translate(1px, 2px) rotate(0deg);
-  }
-}
-
-.earthquake {
-  animation: earthquake 0.8s ease-in-out;
-}
-
-@keyframes tilt-n-move-shaking {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate(5px, 5px) rotate(5deg);
-  }
-  50% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  75% {
-    transform: translate(-5px, 5px) rotate(-5deg);
-  }
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-}
-.tilt-n-move-shaking {
-  animation: tilt-n-move-shaking 0.5s ease-in-out;
-}
-
-@keyframes tile-bounce {
-  0%,
-  100% {
-    transform: scale(1) translateY(0);
-  }
-  25% {
-    transform: scale(1.1) translateY(-5px);
-  }
-  50% {
-    transform: scale(1.05) translateY(-2px);
-  }
-  75% {
-    transform: scale(1.02) translateY(-1px);
-  }
-}
-
-.tile-bounce {
-  animation: tile-bounce 0.5s ease-out;
-}
-
-/* Reduced motion support */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-  .btn {
-    border: 2px solid;
-  }
-}
-
-body[data-tool="tactical-tiles"] > main { max-width: 32rem; }
-.tile-controls, .tile-summary {
+#app .tile-controls button[aria-pressed="true"], #app .tt-prompt button { background: var(--tool-action); color: var(--tool-action-text); }
+#app .tt-difficulty { margin-top: .45rem; color: var(--tool-muted); }
+.tt-difficulty select, .tt-dialog input { min-height: 44px; background: var(--tt-paper); border-radius: .8rem; padding: .4rem .75rem; border: 1px solid var(--tool-muted); color: var(--tool-ink); }
+.tt-options > .tt-link { margin-inline: auto; }
+.tile-summary { grid-area: score; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; margin-top: .85rem; }
+[data-side="X"] { --piece: var(--tt-coral); --wash: var(--tt-x); }
+[data-side="O"] { --piece: var(--tt-teal); --wash: var(--tt-o); }
+.tt-player {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
+  gap: .55rem;
+  padding: .55rem clamp(.5rem, 2vw, .875rem);
+  border-radius: 1.2rem;
+  color: var(--tool-ink);
 }
-.tile-controls { width: calc(100% - 2rem); margin-inline: auto; flex-wrap: wrap; justify-content: center; }
-.tile-controls select { padding: .5rem; background: white; border-radius: .75rem; border: 1px solid #8b7263; }
-.tile-summary, .tile-board { max-width: 21rem; margin-inline: auto; }
-.tile-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
-.game-cell {
+.tt-player.tt-active { background-color: var(--wash); }
+.tt-player-text { display: grid; gap: .15rem; font-size: .98rem; line-height: 1.2; }
+.tt-player-text span { font-size: .8rem; color: var(--tool-muted); }
+.tt-active .tt-player-text span { font-weight: 650; color: var(--piece); }
+.tt-ink { color: var(--piece); stroke: currentColor; fill: none; stroke-width: 9.5; stroke-linecap: round; stroke-linejoin: round; }
+.tt-player .tt-ink { width: 2.1rem; height: 2.1rem; }
+.tt-player .tt-emoji { font-size: 1.5rem; }
+.tile-score { margin-left: auto; font-size: 1.38rem; line-height: 1; font-weight: 740; font-variant-numeric: tabular-nums; }
+.tt-prompt {
+  grid-area: hint;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 3.4rem;
+  padding-block: .3rem;
+  font: 700 1.39rem/1.12 Caveat, cursive;
+  text-align: center;
+  text-wrap: balance;
+}
+#app .tt-prompt button { padding: .5rem 1rem; font-family: system-ui, sans-serif; flex: none; border-radius: 2rem; }
+.tt-result { color: var(--tool-action); font-size: 1.65rem; }
+.tile-board {
+  grid-area: board;
+  position: relative;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, max(15rem, calc(200svh / var(--rows))));
+  gap: clamp(5px, 1.8vw, 9px);
+  padding: clamp(8px, 2.7vw, 13px);
+  background: var(--tt-lilac);
+  border-radius: 1.8rem;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.tile-board[data-turn="X"] { --ghost: var(--tt-coral); }
+.tile-board[data-turn="O"] { --ghost: var(--tt-teal); }
+#app .game-cell, #app .tt-lesson button {
+  display: grid;
+  place-items: center;
   position: relative;
   aspect-ratio: 1;
-  background: #ffe0bc;
-  border: 1.5px solid #976852;
-  border-radius: .875rem;
-  font-size: clamp(1.25rem, 6vw, 2rem);
-  cursor: pointer;
+  background: var(--tt-paper);
+  border-radius: 19%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1.2px var(--tt-edge), 0 1.5px var(--tt-edge);
+  -webkit-tap-highlight-color: transparent;
 }
-.game-cell.has-piece { background: white; }
-.game-cell[aria-disabled="true"] { cursor: default; }
-.game-cell:is(.winning-cell, [aria-pressed="true"], :enabled:not([aria-disabled="true"]):hover) { background: #bde7c9; }
-.tile-powers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.tile-powers button { padding: .625rem .25rem; background: #d6efdf; border: 1px solid #477065; border-radius: .75rem; cursor: pointer; }
-.tile-powers span, .tile-powers small { display: block; }
-
-.tile-controls select, .tile-powers button, .game-cell { color: #332219; }
-
-.tile-powers button { min-height: 64px; border-radius: .875rem; }
-.tile-powers button .tool-icon { width: 1.35rem; height: 1.35rem; margin: 0 auto .25rem; display: block; }
-.tile-controls select, .tile-controls button { min-height: 44px; border-radius: .75rem; }
-.tile-controls button { display: inline-flex; gap: .4rem; align-items: center; }
-
-.tile-summary { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-.tile-summary .tool-art { width: 3.75rem; }
-.tile-summary strong { font: 700 1.36rem/1.15 Caveat, cursive; flex: 1; }
-.tile-score { font-weight: 700; font-variant-numeric: tabular-nums; }
-.tile-board .game-cell { border-color: transparent; border-radius: 1.05rem; background: var(--tool-tint); color: var(--tool-ink); }
-.tile-board .game-cell.has-piece { background: var(--tool-field); border-color: var(--cf-line); }
-.tile-board .game-cell:is(.winning-cell, [aria-pressed="true"]) { background: #bef0d0; color: #2c3329; border-color: #347654; }
-.tile-board .game-cell:not([aria-disabled=true]):hover { border-color: var(--tool-action); }
-.tile-controls select { background: var(--tool-field); color: var(--tool-ink); border-color: var(--tool-muted); }
-.tile-powers button:not(:disabled) { border-color: transparent; font-size: .94rem; line-height: 1.25; }
-.tile-powers button:not(:disabled):nth-child(2) { background: #ffedb8; }
-.tile-powers button:not(:disabled):nth-child(3) { background: #ffddce; }
+#app .game-cell.has-piece { background: var(--wash); }
+.game-cell .tt-ink { width: 71%; height: 71%; }
+.game-cell .tt-emoji { font-size: 11cqw; line-height: 1; }
+.game-cell .tt-ghost { opacity: 0; color: var(--ghost); }
+#app .game-cell.tt-target { box-shadow: inset 0 0 0 2px var(--tool-action); }
+#app .game-cell.tt-target:not(.has-piece)::after {
+  content: "";
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tool-action);
+}
+#app .game-cell.tt-target.has-piece:not(.tt-selected)::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 12%;
+  aspect-ratio: 1;
+  background: var(--tool-action);
+  border-radius: 50%;
+}
+#app .tt-lesson button:enabled { outline: 2.5px dashed var(--tool-action); outline-offset: -5px; }
+#app .game-cell.tt-selected { outline: 4px solid var(--tool-action); outline-offset: -4px; }
+#app .game-cell:focus-visible, #app .tt-lesson button:focus-visible { outline: 3px solid var(--tool-ink); outline-offset: 1px; z-index: 2; }
+.game-cell:focus-visible .tt-ghost { opacity: .4; }
+.tt-targeting .game-cell[aria-disabled=true] .tt-ink { opacity: .58; }
+.tt-protected {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: .12rem;
+  right: .12rem;
+  font-size: .8rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  color: #352820;
+  background: #ffd571;
+}
+#app .game-cell.winning-cell, #app .tt-lesson button.winning-cell { background: #ffe7a0; --piece: #493523; }
+#app .tt-lesson button { padding: 0; }
+#app .tt-lesson button:enabled { background-color: var(--tt-paper); }
+.tt-strike { position: absolute; inset: 2%; width: 96%; height: 96%; pointer-events: none; stroke: #543d25; stroke-width: 5; stroke-linecap: round; }
+.tt-guide { grid-area: guide; min-width: 0; }
+.tt-art { display: none; }
+.tt-tools, .tt-extras { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.tt-tools { margin: .62rem 0 .3rem; }
+.tt-tools h2 { margin: 0; font-weight: 740; font-size: 1.15rem; letter-spacing: -.035em; }
+.tile-powers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+#app .tile-powers button {
+  position: relative;
+  color: #37271d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .18rem;
+  background-color: #c7efdf;
+  padding: .65rem .16rem;
+  border-radius: 1.1rem;
+  font-size: .94rem;
+  line-height: 1.24;
+}
+#app .tile-powers button:nth-child(2) { background-color: #ffe7a4; }
+#app .tile-powers button:nth-child(3) { background-color: #ffd6c5; }
+#app .tile-powers button[aria-pressed=true] { outline: 3px solid var(--tool-action); outline-offset: 2px; }
+#app .tile-powers .tt-spent { background: var(--tool-tint); color: var(--tool-muted); }
+.tt-lock { position: absolute; top: .5rem; right: .5rem; font-size: .73rem; }
+.tt-glyph svg { width: 1.9rem; height: 1.9rem; margin-bottom: .1rem; }
+.tile-powers small { font-size: .77rem; }
+.tt-power-tip { font-size: .875rem; line-height: 1.4; color: var(--tool-muted); margin: .85rem auto; min-height: 2.8em; text-align: center; text-wrap: balance; }
+.tt-extras { border-top: 1px solid var(--cf-line); padding-top: .25rem; }
+.tt-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  width: min(25rem, calc(100% - 1.5rem));
+  max-height: 90svh;
+  padding: clamp(1rem, 5vw, 1.6rem);
+  margin: auto;
+  border-radius: 1.6rem;
+  background: var(--cf-paper-soft);
+  color: var(--tool-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+.tt-dialog::backdrop { background: #1c15257a; }
+.tt-dialog h2 { color: var(--tool-ink); font: 700 1.6rem/1.25 system-ui,sans-serif; letter-spacing: -.035em; }
+.tt-dialog h3 { font: 700 1.4rem/1.2 Caveat,cursive; margin-top: 1rem; }
+.tt-dialog p { margin: .6rem 0; }
+#app .tt-dialog button { padding: .65rem .9rem; min-height: 44px; background: var(--tool-tint); color: var(--tool-action); font-weight: 650; border-radius: 1rem; }
+#app .tt-dialog .tt-primary { background: var(--tool-action); color: var(--tool-action-text); }
+.tt-dialog form, .tt-themes { margin-top: 1rem; display: flex; gap: .6rem; }
+.tt-dialog form > * { flex: 1; }
+#multiplayer-modal form { flex-direction: column; }
+.tt-dialog code { display: block; overflow-wrap: anywhere; padding-block: .5rem; }
+#multiplayer-modal :is(input,button) { width: 100%; }
+.tt-themes { display: grid; grid-template-columns: repeat(2,1fr); }
+.tt-themes span { display: block; font-size: 1.5rem; }
+.tt-themes button[aria-pressed=true] { outline: 2px solid var(--tool-action); }
+.tt-lesson { width: min(100%, 11rem); margin: 1rem auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+.tt-lesson .tt-ink { width: 70%; }
+@media (hover: hover) {
+  .game-cell:hover .tt-ghost { opacity: .4; }
+  #app .tt-link:hover { text-decoration: underline; text-underline-offset: .24rem; }
+  #app .tile-controls button[aria-pressed=false]:hover { background: var(--tt-paper); }
+  .tile-powers button:enabled:hover, .tt-dialog button:enabled:hover { filter: brightness(.94); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tt-place { from { opacity: .4; transform: scale(.72) rotate(-7deg); } }
+  @keyframes tt-win { from { stroke-dashoffset: 480; } }
+  .game-cell.has-piece > :first-child, .flash-effect > :first-child { animation: tt-place .19s ease-out; }
+  .tt-strike path { stroke-dasharray: 480; animation: tt-win .36s ease-out; }
+  #app button { transition: background-color .16s, transform .12s; }
+  #app button:enabled:not([aria-disabled=true]):active { transform: scale(.97); }
+}
+@media (max-width: 370px) {
+  body[data-tool="tactical-tiles"] > #app { padding-inline: .7rem; }
+  #app .tile-controls button, .tt-player-text { font-size: .84rem; gap: .22rem; }
+  .tt-player { gap: .22rem; }
+  .tt-player .tt-ink { width: 1.65rem; }
+  .tile-powers small { font-size: .71rem; }
+  .tile-powers { gap: .35rem; }
+  .tt-prompt { font-size: 1.2rem; }
+  .tt-result { font-size: 1.3rem; }
+  #app .tt-prompt button { padding-inline: .75rem; }
+}
+@media (max-width: 799px) and (max-height: 730px) {
+  body[data-tool="tactical-tiles"] > #app { padding-top: .25rem; }
+  .tile-summary, .tt-tools { margin-top: .25rem; }
+  .tt-player { padding-block: .4rem; }
+  .tt-prompt { min-height: 2.7rem; }
+  #app .tile-powers button { padding-block: .45rem; }
+  .tt-glyph svg { width: 1.55rem; height: 1.55rem; }
+}
+@media (min-width: 800px) {
+  body[data-tool="tactical-tiles"] > #app { width: min(100%, 62rem); margin-block: auto; padding: 2rem; }
+  #main-content {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: "score mode" "hint guide" "board guide";
+    column-gap: clamp(2rem, 6vw, 5rem);
+  }
+  .tile-summary { margin: 0; }
+  .tt-options { align-self: start; }
+  .tt-art { display: flex; flex-direction: column; align-items: center; }
+  .tt-art svg { width: min(56%, 24svh); }
+  .tt-art p { font: 700 1.85rem/1.2 Caveat,cursive; transform: rotate(-2deg); }
+  .tt-tools { margin-top: 1rem; }
+  .tt-player-text { font-size: 1.12rem; }
+  .tile-summary { width: min(100%, 50svh); min-width: min(100%, 22rem); justify-self: center; }
+  .tt-prompt { font-size: 1.55rem; }
+  .game-cell .tt-emoji { font-size: 12cqw; }
+  .tt-power-tip { font-size: 1rem; }
+  .tile-powers small { font-size: .84rem; }
+}
+@media (forced-colors: active) {
+  #app button, .game-cell { border: 1px solid ButtonText; }
+  #app button[aria-pressed=true], .tt-active { outline: 3px solid Highlight; }
+  .tt-strike { stroke: Highlight; }
+}

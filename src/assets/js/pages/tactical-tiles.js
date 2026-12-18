@@ -45,7 +45,6 @@ const throttle = (func, limit) => {
   };
 };
 
-
 document.addEventListener("DOMContentLoaded", () => {
   if (typeof Vue === "undefined") {
     setTimeout(() => {
@@ -66,8 +65,16 @@ function initializeApp() {
   const app = createApp({
     data() {
       return {
-  
         gameMode: "offline",
+        activePower: null,
+        pending: null,
+        gameNotice: "",
+        noticeTimer: null,
+        announceTimer: null,
+        soundOn: false,
+        lesson: [],
+        lessonWon: false,
+        lessonMessage: "",
         isAIMode: false,
         aiDifficulty: "random",
         aiPlayer: "O",
@@ -151,6 +158,50 @@ function initializeApp() {
     },
 
     computed: {
+      powerOwner() {
+        if (this.gameMode === "ai") return "X";
+        if (this.gameMode === "multiplayer") return this.isHost ? "X" : "O";
+        return this.currentPlayer;
+      },
+      selectedSquare() {
+        return this.slideSelection[0] ?? this.swapSelection[0] ?? this.teleportSelection[0] ?? null;
+      },
+      resultText() {
+        if (this.isDraw) return "A draw!";
+        const player = this.playerName(this.winner);
+        return player === "You" ? "You win!" : player + " wins!";
+      },
+      movePrompt() {
+        if (this.gameMode === "multiplayer" && !this.conn?.open) return "Invite a friend to start.";
+        if (!this.isMyTurn) return this.gameMode === "ai" ? "Computer is thinking…" : "Waiting for your friend…";
+        if (this.activePower) {
+          const next = this.selectedSquare !== null;
+          return {
+            remove: this.isMultiplayer ? "Pick a rival piece." : "Pick a piece to remove.",
+            swap: next ? "Pick a second piece." : "Pick a piece to swap.",
+            slide: next ? "Pick a nearby space." : "Pick your piece to slide.",
+            shield: "Pick your piece to protect.",
+            teleport: next ? "Pick a destination." : "Pick your piece to move.",
+          }[this.activePower];
+        }
+        if (!this.moveHistory.length) return "Pick a square. Three in a row wins!";
+        return this.gameMode === "offline" ? this.currentPlayer + "’s turn. Pick an empty square." : "Your turn. Pick an empty square.";
+      },
+      powerTip() {
+        if (this.gameOver) return "Play again for a fresh set of powers.";
+        if (this.activePower) return this.powerDescription(this.activePower);
+        if (this.gameNotice) return this.gameNotice;
+        return "Use each once per round, before placing a piece.";
+      },
+      strikePath() {
+        const [a, , b] = this.winningCombo;
+        const x = n => (n % 4) * 100 + 50;
+        const y = n => Math.floor(n / 4) * 100 + 50;
+        const dx = (x(b) - x(a)) * .14;
+        const dy = (y(b) - y(a)) * .14;
+        return "M" + (x(a) - dx) + " " + (y(a) - dy) + "L" + (x(b) + dx) + " " + (y(b) + dy);
+      },
+
       opponentPowerUps() {
         const opponent = this.currentPlayer === "X" ? "O" : "X";
         return this.playerPowerUps[opponent] || [];
@@ -195,43 +246,10 @@ function initializeApp() {
       },
       // FIXED: Update the isMyTurn computed property
       isMyTurn() {
-        console.log("Checking isMyTurn:", {
-          gameMode: this.gameMode,
-          currentPlayer: this.currentPlayer,
-          isHost: this.isHost,
-          connOpen: this.conn?.open,
-          aiThinking: this.aiThinking,
-        });
-
-        if (this.gameMode === "ai") {
-          return this.currentPlayer === "X" && !this.aiThinking;
-        }
-
-        if (this.gameMode === "multiplayer") {
-          // Must have active connection
-          if (!this.conn || !this.conn.open) {
-            console.log("No active connection");
-            return false;
-          }
-
-          // Host (X) can play when it's X's turn
-          // Guest (O) can play when it's O's turn
-          const canPlay =
-            (this.isHost && this.currentPlayer === "X") ||
-            (!this.isHost && this.currentPlayer === "O");
-
-          console.log("Multiplayer turn check:", {
-            canPlay,
-            isHost: this.isHost,
-            currentPlayer: this.currentPlayer,
-          });
-          return canPlay;
-        }
-
-        // Offline mode - always allow moves
-        return true;
+        if (this.gameMode === "offline") return true;
+        if (this.gameMode === "multiplayer" && !this.conn?.open) return false;
+        return !this.aiThinking && this.currentPlayer === this.powerOwner;
       },
-
       gameOver() {
         return this.winner || this.isDraw;
       },
@@ -323,39 +341,160 @@ function initializeApp() {
     },
 
     methods: {
-      debugCellsState() {
-        console.log("=== CELLS STATE DEBUG ===");
-        console.log("Cells array:", JSON.stringify(this.cells));
-        console.log("Current player:", this.currentPlayer);
-        console.log("AI player:", this.aiPlayer);
-        console.log("AI thinking:", this.aiThinking);
-        console.log("========================");
+      playerName(side) {
+        if (this.gameMode === "offline") return "Player " + side;
+        if (side === this.powerOwner) return "You";
+        return this.gameMode === "ai" ? "Computer" : "Friend";
+      },
+      playerStatus(side) {
+        if (this.gameOver) return this.isDraw ? "Draw" : this.winner === side ? "Winner" : "Runner-up";
+        if (this.gameMode === "multiplayer" && !this.conn?.open) return "Waiting";
+        if (side !== this.currentPlayer) return "Up next";
+        if (this.aiThinking) return "Thinking…";
+        return this.moveHistory.length ? "To play" : "Goes first";
+      },
+      toggleSound() {
+        this.soundOn = !this.soundOn;
+        try { localStorage.setItem("tiles-sound", String(this.soundOn)); } catch { /* Session only. */ }
+      },
+      tryLesson(i) {
+        if (i !== 8) {
+          this.lessonMessage = "Try the bottom right to finish the diagonal.";
+          return;
+        }
+        this.lesson[i] = "X";
+        this.lessonWon = true;
+        this.lessonMessage = "Three on a diagonal. You win!";
+      },
+      chooseMode(mode) {
+        if (mode === this.gameMode) {
+          if (mode === "multiplayer" && !this.conn?.open) this.showMultiplayerModal();
+          return;
+        }
+        if (this.conn?.open || (!this.gameOver && this.cells.some(Boolean))) {
+          this.askFirst({ mode, title: "Switch players?", detail: "This ends the current round. Your scores will stay.", label: "Switch" });
+        } else {
+          this.setGameMode(mode);
+        }
+      },
+      dismissInvite() {
+        if (this.gameMode === "multiplayer" && !this.conn && !this.peer) this.setGameMode("offline");
+      },
+      requestReset() {
+        if (this.gameOver) return this.resetGame();
+        this.askFirst({ title: "Start a new round?", detail: "Clear the board and deal new powers. Both scores will stay.", label: "New round" });
+      },
+      askFirst(options) {
+        this.pending = options;
+        this.$nextTick(() => document.getElementById("tt-confirm").showModal());
+      },
+      confirmAction() {
+        const action = this.pending;
+        document.getElementById("tt-confirm").close();
+        if (action.mode) return this.setGameMode(action.mode);
+        if (!action.power) return this.resetGame();
+        if (action.player !== this.currentPlayer || this.isPowerUpDisabled(action.power)) return;
+        if (action.power === "expand") this.expandGrid();
+        if (action.power === "undo") this.undoMove();
+      },
+      powerSpent(power) {
+        return this.usedRandomPowerUps[this.powerOwner].includes(power);
+      },
+      powerName(power) {
+        return power === "themeSwitch" ? "Pieces" : this.getPowerUpInfo(power).name;
+      },
+      powerDetail(power) {
+        return {
+          undo: "Last move", remove: "Erase one", swap: "Trade places", expand: "Add a row",
+          slide: "One step", shield: "Protect one", teleport: "Move anywhere", themeSwitch: "New look",
+        }[power];
+      },
+      powerDescription(power) {
+        return {
+          undo: "Take back the last placement. That player gets another turn.",
+          remove: "Remove a piece. A shield blocks one removal.",
+          swap: "Switch the positions of two pieces, including their shields.",
+          expand: "Add four empty squares along the bottom. You still get to play.",
+          slide: "Move to any empty neighboring square, even diagonally.",
+          shield: "Protect a piece against one removal.",
+          teleport: "Choose a marked square. Your piece replaces anything on it.",
+          themeSwitch: "Change the look of both players’ pieces.",
+        }[power];
+      },
+      powerLabel(power) {
+        const locked = this.isPowerUpDisabled(power) ? "Locked. " : "";
+        return this.powerName(power) + ". " + (this.powerSpent(power) ? "Used." : locked + this.powerDescription(power));
+      },
+      choosePower(power) {
+        const cancel = this.activePower === power;
+        this.cancelPower();
+        if (cancel || !this.isMyTurn || this.gameOver || this.powerSpent(power)) return;
+        if (this.isPowerUpDisabled(power)) {
+          const hint = {
+            swap: "Swap needs two pieces on the board.",
+            remove: this.isMultiplayer ? "Wait until your friend has placed a piece." : "Remove needs a piece on the board.",
+            shield: "Place a piece of your own before shielding it.",
+            undo: "Play a move before using Undo.",
+            expand: "The board already has six rows.",
+            slide: "Slide needs one of your pieces beside an empty square.",
+            teleport: "Place a piece of your own before moving it.",
+          };
+          this.toaster(hint[power], "info", 4500);
+          return;
+        }
+        if (power === "themeSwitch") return this.showThemeSwitchModal();
+        if (power === "expand" || power === "undo") {
+          this.askFirst({ power, player: this.currentPlayer, title: power === "undo" ? "Undo the last move?" : "Add a row?",
+            detail: this.powerDescription(power), label: this.powerName(power) });
+          return;
+        }
+        this.activePower = power;
+        this.focusNextTarget();
+      },
+      focusNextTarget() {
+        const i = this.cells.findIndex((_, index) => index !== this.selectedSquare && this.canTarget(this.activePower, index));
+        if (i < 0) return;
+        this.focusedCellIndex = i;
+        this.$nextTick(() => this.focusCell(i));
+      },
+      cancelPower(restoreFocus = false) {
+        const previous = this.activePower;
+        this.activePower = null;
+        this.resetSlideSelection();
+        this.resetSwapSelection();
+        this.resetTeleportSelection();
+        if (restoreFocus && previous) {
+          this.$nextTick(() => document.querySelector('[data-power="' + previous + '"]')?.focus());
+        }
+      },
+      squareAvailable(index) {
+        if (!this.isMyTurn || this.gameOver) return false;
+        return this.activePower ? index === this.selectedSquare || this.canTarget(this.activePower, index) : this.canMakeMoveAtIndex(index);
+      },
+      squareLabel(index) {
+        let label = "Row " + (Math.floor(index / 4) + 1) + ", column " + (index % 4 + 1);
+        const cell = this.cells[index];
+        label += cell ? ", " + this.playerName(cell) + (this.themeIndex ? " " + this.getEmoji(cell) : "") : ", empty";
+        if (this.shieldedSquares[index]) label += ", shielded";
+        if (this.winningCombo.includes(index)) label += ", winning square";
+        if (this.selectedSquare === index) label += ", selected";
+        if (this.squareAvailable(index)) label += this.activePower ? ", " + this.powerName(this.activePower) : ", place " + this.currentPlayer;
+        return label;
+      },
+      playSquare(index) {
+        if (!this.squareAvailable(index)) return;
+        this.gameNotice = "";
+        if (!this.activePower) return this.makeMove(index);
+        if (this.selectedSquare === index) {
+          this.resetSlideSelection();
+          this.resetSwapSelection();
+          this.resetTeleportSelection();
+          return;
+        }
+        this.targetPiece(this.activePower, index);
+        if (this.activePower) this.focusNextTarget();
+      },
 
-        // Force update to ensure reactivity
-        this.$forceUpdate();
-      },
-      debugAIState() {
-        console.log("=== AI DEBUG STATE ===");
-        console.log("Game Mode:", this.gameMode);
-        console.log("Current Player:", this.currentPlayer);
-        console.log("AI Player:", this.aiPlayer);
-        console.log("AI Thinking:", this.aiThinking);
-        console.log("AI Should Move:", this.aiShouldMove);
-        console.log("Game Over:", this.gameOver);
-        console.log("Can AI Make Move:", this.canAIMakeMove());
-        console.log("===================");
-      },
-      debugMultiplayerState() {
-        console.log("=== MULTIPLAYER DEBUG ===");
-        console.log("Game Mode:", this.gameMode);
-        console.log("Is Host:", this.isHost);
-        console.log("Current Player:", this.currentPlayer);
-        console.log("Connection exists:", !!this.conn);
-        console.log("Connection open:", this.conn?.open);
-        console.log("Is My Turn:", this.isMyTurn);
-        console.log("Can Make Move at 0:", this.canMakeMoveAtIndex(0));
-        console.log("========================");
-      },
       generateBalancedPowerUps() {
         // Shuffle each category
         const shuffledGameChanging = [
@@ -446,10 +585,6 @@ function initializeApp() {
             3000,
           );
 
-          if (!this.winner && !this.isDraw) {
-            //  this.switchTurn();
-          }
-
           if (this.conn && this.conn.open) {
             this.conn.send({
               type: "themeSwitch",
@@ -461,14 +596,6 @@ function initializeApp() {
         } catch (error) {
           this.handleError("Switch theme", error);
         }
-      },
-      showRemovePowerModal() {
-        if (
-          this.usedRandomPowerUps[this.currentPlayer].includes("remove")
-        ) {
-          return this.toaster("You've already used Remove!", "warning");
-        }
-        document.getElementById("remove-modal").showModal();
       },
       // Get theme display name
       getThemeName(index) {
@@ -501,96 +628,8 @@ function initializeApp() {
       },
 
       // Random power-up modal
-      showRandomPowerModal() {
-        try {
-          document.getElementById("random-power-modal").showModal();
-        } catch (error) {
-          this.handleError("Show random power modal", error);
-        }
-      },
 
       // Use one of the player's assigned power-ups
-      useRandomPowerUp(powerUpType) {
-        try {
-          if (
-            !this.playerPowerUps[this.currentPlayer].includes(powerUpType)
-          )
-            return;
-          if (
-            this.usedRandomPowerUps[this.currentPlayer].includes(
-              powerUpType,
-            )
-          )
-            return;
-
-          // Mark this power-up as used
-          this.usedRandomPowerUps[this.currentPlayer].push(powerUpType);
-
-          document.getElementById("random-power-modal").close();
-
-          this.toaster(
-            `${this.getEmoji(this.currentPlayer)} activated ${this.getPowerUpInfo(powerUpType).name}!`,
-            "warning",
-            2000,
-          );
-
-          // Execute the power-up
-          this.executeRandomPowerUp(powerUpType);
-
-          if (this.conn && this.conn.open) {
-            this.conn.send({
-              type: "randomPowerUp",
-              powerUpType: powerUpType,
-              currentPlayer: this.currentPlayer,
-              usedRandomPowerUps: { ...this.usedRandomPowerUps },
-            });
-          }
-        } catch (error) {
-          this.handleError("Use random power-up", error);
-        }
-      },
-
-      executeRandomPowerUp(powerUpType) {
-        switch (powerUpType) {
-          case "undo":
-            this.undoMove();
-            break;
-          case "remove":
-            this.showRemovePowerModal();
-            break;
-          case "swap":
-            this.showSwapPowerModal();
-            break;
-          case "expand":
-            this.expandGrid();
-            break;
-          case "slide":
-            this.showSlidePowerModal();
-            break;
-          case "shield":
-            this.showShieldPowerModal();
-            break;
-          case "teleport":
-            this.showTeleportPowerModal();
-            break;
-          case "themeSwitch":
-            if (
-              !this.playerPowerUps[this.currentPlayer].includes(
-                "themeSwitch",
-              )
-            ) {
-              this.toaster(
-                "Theme switch power-up not available!",
-                "warning",
-              );
-              return;
-            }
-            this.showThemeSwitchModal();
-            break;
-          default:
-            console.warn("Unknown power-up type:", powerUpType);
-        }
-      },
 
       getPowerUpInfo(powerUpType) {
         const info = {
@@ -816,57 +855,6 @@ function initializeApp() {
             return false;
         }
       },
-      usePowerUp(powerUpType) {
-        try {
-          if (this.isPowerUpDisabled(powerUpType)) {
-            this.toaster("Power-up not available!", "warning");
-            return;
-          }
-
-          if (this.gameOver) {
-            this.toaster(
-              "Cannot use power-ups after game ends!",
-              "warning",
-            );
-            return;
-          }
-
-          // Only push immediately for power-ups that don’t require a second click
-          const delayed = [
-            "undo",
-            "themeSwitch",
-            "shield",
-            "expand",
-            "remove",
-            "swap",
-            "slide",
-            "teleport",
-          ];
-          if (!delayed.includes(powerUpType)) {
-            this.usedRandomPowerUps[this.currentPlayer].push(powerUpType);
-          }
-
-          // Notify opponent instantly
-          if (this.conn?.open) {
-            this.conn.send({
-              type: "powerUpUsed",
-              powerUpType: powerUpType,
-              by: this.currentPlayer, // optional, but can help if you want “X used…” vs “O used…”
-            });
-          }
-
-          this.executeRandomPowerUp(powerUpType);
-        } catch (error) {
-          // If error occurs, rollback the mark
-          const idx =
-            this.usedRandomPowerUps[this.currentPlayer].indexOf(
-              powerUpType,
-            );
-          if (idx > -1)
-            this.usedRandomPowerUps[this.currentPlayer].splice(idx, 1);
-          this.handleError("Use power-up", error);
-        }
-      },
       canMakeMoveAtIndex(index) {
         // Can't place on occupied cell or if game is over
         if (this.cells[index] || this.gameOver) return false;
@@ -889,17 +877,6 @@ function initializeApp() {
         }
       },
       // FIXED: Add a debug method to check power-up states
-      debugPowerUpState() {
-        console.log("=== Power-Up Debug ===");
-        console.log("Current Player:", this.currentPlayer);
-        console.log("Game Mode:", this.gameMode);
-        console.log("Is My Turn:", this.isMyTurn);
-        console.log("Player X Power-Ups:", this.playerPowerUps.X);
-        console.log("Player O Power-Ups:", this.playerPowerUps.O);
-        console.log("Player X Used:", this.usedRandomPowerUps.X);
-        console.log("Player O Used:", this.usedRandomPowerUps.O);
-        console.log("===================");
-      },
 
       toggleAI() {
         if (this.gameMode === "ai") {
@@ -951,8 +928,9 @@ function initializeApp() {
 
         // Disconnect multiplayer if connected
         if (this.gameMode === "multiplayer" && this.conn) {
-          this.conn.close();
+          const connection = this.conn;
           this.conn = null;
+          connection.close();
         }
 
         if (this.peer) {
@@ -1083,7 +1061,6 @@ function initializeApp() {
 
       makeAIMove() {
         console.log("=== AI MOVE START ===");
-        this.debugAIState();
 
         if (!this.aiShouldMove || this.aiThinking || this.gameOver) {
           console.log("AI move blocked:", {
@@ -1380,6 +1357,7 @@ function initializeApp() {
           const lastMove = this.moveHistory[this.moveHistory.length - 1];
           this.flashSquare(lastMove.index);
           this.cells[lastMove.index] = null;
+          this.shieldedSquares[lastMove.index] = false;
           this.moveHistory.pop();
           this.winner = null;
           this.isDraw = false;
@@ -1774,9 +1752,7 @@ function initializeApp() {
         // CRITICAL: Directly update the cell AND force reactivity
         //  this.$set ? this.$set(this.cells, chosenIndex, this.aiPlayer) : (this.cells[chosenIndex] = this.aiPlayer);
         this.cells[chosenIndex] = this.aiPlayer;
-
-        // Force Vue to detect the change
-        this.$forceUpdate();
+        this.announceGameState("Computer played row " + (Math.floor(chosenIndex / 4) + 1) + ", column " + (chosenIndex % 4 + 1) + ".");
 
         // Add to move history
         this.moveHistory.push({
@@ -2132,21 +2108,6 @@ function initializeApp() {
         }
       },
       // Enhanced accessibility methods
-      getCellAriaLabel(index, cell) {
-        const row = Math.floor(index / 4) + 1;
-        const col = (index % 4) + 1;
-        const position = `Row ${row}, Column ${col}`;
-
-        if (cell) {
-          const player = cell === "X" ? "Player X" : "Player O";
-          const emoji = this.getEmoji(cell);
-          return `${position}, occupied by ${player} ${emoji}`;
-        } else if (this.isMyTurn && !this.gameOver) {
-          return `${position}, empty cell, click to place your piece`;
-        } else {
-          return `${position}, empty cell`;
-        }
-      },
 
       getTabIndex(index) {
 
@@ -2154,8 +2115,9 @@ function initializeApp() {
       },
 
       announceGameState(message) {
+        clearTimeout(this.announceTimer);
         this.gameAnnouncement = message;
-        setTimeout(() => {
+        this.announceTimer = setTimeout(() => {
           this.gameAnnouncement = "";
         }, 3000);
       },
@@ -2286,16 +2248,6 @@ function initializeApp() {
         );
       },
 
-      showSlidePowerModal() {
-        try {
-          this.slideSelection = [];
-          this.slideMode = "select";
-          document.getElementById("slide-modal").showModal();
-        } catch (error) {
-          this.handleError("Show slide modal", error);
-        }
-      },
-
       performSlide(destinationIndex) {
         try {
           if (this.slideSelection.length !== 1) return;
@@ -2314,6 +2266,7 @@ function initializeApp() {
           // Move the piece from source to destination
           this.cells[destinationIndex] = this.cells[sourceIndex];
           this.cells[sourceIndex] = null;
+          this.shieldedSquares[destinationIndex] = false;
 
           if (this.shieldedSquares[sourceIndex]) {
             this.shieldedSquares[sourceIndex] = false;
@@ -2322,7 +2275,7 @@ function initializeApp() {
 
           // FIXED: Use array system
           this.usedRandomPowerUps[this.currentPlayer].push("slide");
-          document.getElementById("slide-modal").close();
+          this.activePower = null;
           this.resetSlideSelection();
 
           this.toaster(
@@ -2331,11 +2284,6 @@ function initializeApp() {
           );
 
           this.checkGameState();
-
-          // FIXED: Add turn switching
-          if (!this.winner && !this.isDraw) {
-            // this.switchTurn();
-          }
 
           if (this.conn && this.conn.open) {
             this.conn.send({
@@ -2347,6 +2295,7 @@ function initializeApp() {
               winner: this.winner,
               isDraw: this.isDraw,
               winningCombo: [...this.winningCombo],
+              score: { ...this.score },
             });
           }
         } catch (error) {
@@ -2357,14 +2306,6 @@ function initializeApp() {
       resetSlideSelection() {
         this.slideSelection = [];
         this.slideMode = "select";
-      },
-
-      showShieldPowerModal() {
-        try {
-          document.getElementById("shield-modal").showModal();
-        } catch (error) {
-          this.handleError("Show shield modal", error);
-        }
       },
 
       shieldPiece(index) {
@@ -2382,16 +2323,12 @@ function initializeApp() {
           this.shieldedSquares[index] = true;
           this.usedRandomPowerUps[this.currentPlayer].push("shield");
 
-          document.getElementById("shield-modal").close();
+          this.activePower = null;
 
           this.toaster(
             `${this.getEmoji(this.currentPlayer)} shielded a piece!`,
             "success",
           );
-
-          if (!this.winner && !this.isDraw) {
-            //   this.switchTurn();
-          }
 
           if (this.conn && this.conn.open) {
             this.conn.send({
@@ -2403,15 +2340,6 @@ function initializeApp() {
           }
         } catch (error) {
           this.handleError("Shield piece", error);
-        }
-      },
-
-      showTeleportPowerModal() {
-        try {
-          this.teleportSelection = [];
-          document.getElementById("teleport-modal").showModal();
-        } catch (error) {
-          this.handleError("Show teleport modal", error);
         }
       },
 
@@ -2441,6 +2369,7 @@ function initializeApp() {
           // **Override whatever’s there**
           this.cells[destinationIndex] = this.cells[sourceIndex];
           this.cells[sourceIndex] = null;
+          this.shieldedSquares[destinationIndex] = false;
 
           if (this.shieldedSquares[sourceIndex]) {
             this.shieldedSquares[sourceIndex] = false;
@@ -2449,7 +2378,7 @@ function initializeApp() {
 
           // FIXED: Use array system
           this.usedRandomPowerUps[this.currentPlayer].push("teleport");
-          document.getElementById("teleport-modal").close();
+          this.activePower = null;
           this.resetTeleportSelection();
 
           this.toaster(
@@ -2458,11 +2387,6 @@ function initializeApp() {
           );
 
           this.checkGameState();
-
-          // FIXED: Add turn switching
-          if (!this.winner && !this.isDraw) {
-            //  this.switchTurn();
-          }
 
           if (this.conn && this.conn.open) {
             this.conn.send({
@@ -2474,6 +2398,7 @@ function initializeApp() {
               winner: this.winner,
               isDraw: this.isDraw,
               winningCombo: [...this.winningCombo],
+              score: { ...this.score },
             });
           }
         } catch (error) {
@@ -2537,7 +2462,8 @@ function initializeApp() {
           modal.close();
         }
 
-        this.toaster("Switched to single player mode", "info", 3000);
+        this.setGameMode("offline");
+        this.toaster("Couldn’t connect. Check the invite code and try again.", "error", 5000);
       },
 
       switchTurn() {
@@ -2586,10 +2512,6 @@ function initializeApp() {
             3000,
           );
 
-          if (!this.winner && !this.isDraw) {
-            //  this.switchTurn();
-          }
-
           if (this.conn && this.conn.open) {
             this.conn.send({
               type: "expand",
@@ -2626,16 +2548,10 @@ function initializeApp() {
       },
 
       showAboutModal() {
+        this.lesson = ["X", "O", null, null, "X", null, "O", null, null];
+        this.lessonMessage = "Where can X play to win?";
+        this.lessonWon = false;
         document.getElementById("about-modal").showModal();
-      },
-
-      showSwapPowerModal() {
-        try {
-          this.swapSelection = [];
-          document.getElementById("swap-modal").showModal();
-        } catch (error) {
-          this.handleError("Show swap modal", error);
-        }
       },
 
       selectSwapPiece(index) {
@@ -2673,7 +2589,7 @@ function initializeApp() {
           // FIXED: Use array system
           this.usedRandomPowerUps[this.currentPlayer].push("swap");
 
-          document.getElementById("swap-modal").close();
+          this.activePower = null;
           this.resetSwapSelection();
 
           this.toaster(
@@ -2682,11 +2598,6 @@ function initializeApp() {
           );
 
           this.checkGameState();
-
-          // FIXED: Add turn switching
-          if (!this.winner && !this.isDraw) {
-            //  this.switchTurn();
-          }
 
           if (this.conn && this.conn.open) {
             this.conn.send({
@@ -2698,6 +2609,7 @@ function initializeApp() {
               winner: this.winner,
               isDraw: this.isDraw,
               winningCombo: [...this.winningCombo],
+              score: { ...this.score },
             });
           }
         } catch (error) {
@@ -2735,15 +2647,11 @@ function initializeApp() {
 
           // Mark it used, close modal, toast, switch turn
           this.usedRandomPowerUps[this.currentPlayer].push("remove");
-          document.getElementById("remove-modal").close();
+          this.activePower = null;
           this.toaster(
             `${this.getEmoji(this.currentPlayer)} used Remove!`,
             "warning",
           );
-
-          if (!this.winner && !this.isDraw) {
-            //  this.switchTurn();
-          }
 
           // And notify your opponent
           if (this.conn?.open) {
@@ -2773,6 +2681,7 @@ function initializeApp() {
           this.usedRandomPowerUps[this.currentPlayer].push("undo");
           this.flashSquare(lastMove.index);
           this.cells[lastMove.index] = null;
+          this.shieldedSquares[lastMove.index] = false;
           this.winner = null;
           this.isDraw = false;
           this.winningCombo = [];
@@ -2788,6 +2697,7 @@ function initializeApp() {
           if (this.conn && this.conn.open) {
             this.conn.send({
               type: "undo",
+              shieldedSquares: [...this.shieldedSquares],
               cells: [...this.cells],
               currentPlayer: this.currentPlayer,
               winner: this.winner,
@@ -2802,146 +2712,23 @@ function initializeApp() {
         }
       },
       toaster(msg, type = "info", duration = 3000) {
-        const colors = {
-          info: "#214c83",
-          success: "#216c54",
-          warning: "#874910",
-          error: "#9c3131",
-        };
-
-        if (window.Toastify) {
-          window
-            .Toastify({
-              text: msg,
-              duration: duration,
-              gravity: "bottom",
-              position: "right",
-              backgroundColor: colors[type],
-              className: "rounded-2xl shadow-lg",
-              stopOnFocus: true,
-            })
-            .showToast();
-        } else {
-          console.log(`Toast [${type}]: ${msg}`);
-        }
+        clearTimeout(this.noticeTimer);
+        this.gameNotice = msg;
+        this.noticeTimer = setTimeout(() => { this.gameNotice = ""; }, duration);
       },
 
       getEmoji(val) {
         return this.emojiSet[val] || " ";
       },
 
-      // Helper method to validate incoming game data
-      isValidGameData(data) {
-        if (!data || typeof data !== "object") return false;
-
-        // Check required fields based on message type
-        switch (data.type) {
-          case "move":
-            return (
-              Array.isArray(data.cells) &&
-              typeof data.currentPlayer === "string" &&
-              data.cells.length === (data.gridRows || this.gridRows) * 4
-            );
-          case "reset":
-          case "requestSync":
-            return true; // These messages don't need additional validation
-          case "slide":
-          case "teleport":
-          case "swap":
-            return Array.isArray(data.cells) && data.cells.length > 0;
-          case "shield":
-          case "undo":
-          case "remove":
-          case "expand":
-            return typeof data.currentPlayer === "string";
-          default:
-            return data.type && typeof data.type === "string";
-        }
-      },
-
-      // Centralized message handler
-      handleIncomingMessage(data) {
-        switch (data.type) {
-          case "themeSwitch":
-            this.themeIndex = data.themeIndex;
-            this.currentPlayer = data.currentPlayer;
-            this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-            this.toaster("Opponent switched the theme!", "info");
-            break;
-
-          case "powerUpUsed":
-            this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-            const powerUpName = this.getPowerUpInfo(
-              data.powerUpType,
-            ).name;
-            this.toaster(`Opponent used ${powerUpName}!`, "info");
-            break;
-
-          case "reset":
-            this.resetGame(false);
-            // FIXED: Sync power-ups from host
-            if (data.playerPowerUps) {
-              this.playerPowerUps = { ...data.playerPowerUps };
-            }
-            if (data.usedRandomPowerUps) {
-              this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-            }
-            this.toaster("Opponent started a new game!", "info");
-            break;
-
-          case "move":
-            this.handleMoveData(data);
-            break;
-          case "slide":
-            this.handleSlideData(data);
-            break;
-          case "shield":
-            this.handleShieldData(data);
-            break;
-          case "teleport":
-            this.handleTeleportData(data);
-            break;
-          case "reset":
-            this.resetGame(false);
-            this.toaster("Opponent started a new game!", "info");
-            break;
-          case "undo":
-            this.handleUndoData(data);
-            break;
-          case "remove":
-            this.handleRemoveData(data);
-            break;
-          case "swap":
-            this.handleSwapData(data);
-            break;
-          case "expand":
-            this.handleExpandData(data);
-            break;
-          case "requestSync":
-            // Send current game state
-            this.sendGameSync();
-            break;
-          case "gameSync":
-            // Handle full game state sync
-            this.handleGameSync(data);
-            break;
-          case "disconnect":
-            this.toaster(
-              `Opponent disconnected: ${data.reason || "Unknown reason"}`,
-              "warning",
-            );
-            this.setGameMode("offline");
-            break;
-          default:
-            console.warn("Unknown message type:", data.type);
-        }
-      },
-
       handleGameSync(data) {
         console.log("Receiving full game sync", data);
 
         try {
-          // Update all game state from sync data
+          if (this.isHost || ![4, 5, 6].includes(data.gridRows) ||
+              !Array.isArray(data.cells) || data.cells.length !== data.gridRows * 4 ||
+              !["X", "O"].includes(data.currentPlayer)) return;
+          if (this.emojiThemes[data.themeIndex]) this.themeIndex = data.themeIndex;
           this.cells = [...data.cells];
           this.gridRows = data.gridRows || 4;
           this.currentPlayer = data.currentPlayer;
@@ -2965,35 +2752,18 @@ function initializeApp() {
               Array(this.gridRows * 4).fill(false)),
           ];
 
-          // FIXED: Request sync from guest when they connect
-          if (!this.isHost && this.conn && this.conn.open) {
-            this.conn.send({ type: "requestSync" });
-          }
-
-          console.log("Game sync complete. My turn:", this.isMyTurn);
           this.toaster("Game synchronized with opponent", "info");
         } catch (error) {
           console.error("Error handling game sync:", error);
           this.toaster("Failed to sync game state", "error");
         }
       },
-      // ADDED: Helper method to validate opponent power-up data
-      isOpponentPowerUpValid(data) {
-        // Basic validation for power-up messages
-        if (!data.currentPlayer || !data.hasUsedSlide) return false;
-        if (
-          !Array.isArray(data.cells) ||
-          data.cells.length !== this.gridRows * 4
-        )
-          return false;
-        return true;
-      },
-
       sendGameSync() {
         if (!this.conn || !this.conn.open) return;
 
         this.conn.send({
           type: "gameSync",
+          themeIndex: this.themeIndex,
           cells: [...this.cells],
           gridRows: this.gridRows,
           currentPlayer: this.currentPlayer,
@@ -3008,151 +2778,12 @@ function initializeApp() {
         });
       },
 
-      handleExpandData(data) {
-        this.isExpanding = true;
-        this.cells = [...data.cells];
-        this.gridRows = data.gridRows;
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.squareEffects = Array(this.gridRows * 4).fill(false);
-        this.shieldedSquares = [
-          ...(data.shieldedSquares ||
-            Array(this.gridRows * 4).fill(false)),
-        ];
-
-        setTimeout(() => {
-          this.isExpanding = false;
-        }, 800);
-
-        this.toaster(
-          `Opponent added row ${this.gridRows}! Now 4×${this.gridRows}`,
-          "warning",
-        );
-      },
-
-      // Helper methods to handle different data types
-      handleMoveData(data) {
-        // Validate move data
-        if (this.isMyTurn) {
-          console.warn("Received move when it's my turn - ignoring");
-          return;
-        }
-
-        if (
-          !Array.isArray(data.cells) ||
-          data.cells.length !== (data.gridRows || this.gridRows) * 4
-        ) {
-          console.error("Invalid cells array in move data");
-          return;
-        }
-
-        // Apply the move
-        this.cells = [...data.cells];
-        this.gridRows = data.gridRows || this.gridRows;
-        this.currentPlayer = data.currentPlayer;
-        this.winner = data.winner;
-        this.isDraw = data.isDraw;
-        this.winningCombo = [...(data.winningCombo || [])];
-        this.score = { ...data.score };
-        this.moveHistory = [...(data.moveHistory || [])];
-
-        // Update power-up states
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.playerPowerUps = { ...data.playerPowerUps };
-
-        // Visual feedback
-        if (this.moveHistory.length > 0) {
-          const lastMove = this.moveHistory[this.moveHistory.length - 1];
-          this.flashSquare(lastMove.index);
-        }
-
-        this.toaster("Opponent moved!", "info", 1500);
-      },
-
-      handleSlideData(data) {
-        this.cells = [...data.cells];
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.shieldedSquares = [
-          ...(data.shieldedSquares || Array(24).fill(false)),
-        ];
-        this.winner = data.winner;
-        this.isDraw = data.isDraw;
-        this.winningCombo = [...(data.winningCombo || [])];
-        this.toaster("Opponent used slide!", "info");
-      },
-
-      handleShieldData(data) {
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.shieldedSquares = [...data.shieldedSquares];
-        this.toaster("Opponent used shield!", "success");
-      },
-
-      handleTeleportData(data) {
-        this.cells = [...data.cells];
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.shieldedSquares = [...data.shieldedSquares];
-        this.winner = data.winner;
-        this.isDraw = data.isDraw;
-        this.winningCombo = [...(data.winningCombo || [])];
-        this.toaster("Opponent used teleport!", "warning");
-      },
-
-      handleUndoData(data) {
-        this.cells = [...data.cells];
-        this.currentPlayer = data.currentPlayer; // This should be the player who made the original move
-        this.winner = data.winner;
-        this.isDraw = data.isDraw;
-        this.winningCombo = [...(data.winningCombo || [])];
-        this.moveHistory = [...(data.moveHistory || [])];
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.toaster("Opponent used undo!", "warning");
-      },
-
-      handleRemoveData(data) {
-        this.cells = [...data.cells];
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.shieldedSquares = [
-          ...(data.shieldedSquares || Array(24).fill(false)),
-        ];
-        this.toaster("Opponent removed a piece!", "warning");
-      },
-
-      handleSwapData(data) {
-        this.cells = [...data.cells];
-        this.currentPlayer = data.currentPlayer;
-        this.usedRandomPowerUps = { ...data.usedRandomPowerUps };
-        this.shieldedSquares = [
-          ...(data.shieldedSquares || Array(24).fill(false)),
-        ];
-        this.winner = data.winner;
-        this.isDraw = data.isDraw;
-        this.winningCombo = [...(data.winningCombo || [])];
-        this.toaster("Opponent used swap!", "info");
-      },
-
-   
       setupConnection() {
         if (!this.conn) {
           console.error(
             "setupConnection called but no connection exists",
           );
           return;
-        }
-
-        console.log("Setting up connection handlers...");
-        console.log("I am host:", this.isHost);
-        console.log("Current player:", this.currentPlayer);
-
-        // IMPORTANT: Ensure proper role assignment
-        if (!this.isHost) {
-          // Guest should wait for host to start, but be ready for O turns
-          console.log("I am the guest (O player)");
-        } else {
-          console.log("I am the host (X player)");
         }
 
         this.conn.on("data", (data) => {
@@ -3183,6 +2814,10 @@ function initializeApp() {
                 // let them know
                 this.toaster("🎨 Opponent switched theme!", "info", 2000);
                 break;
+              case "gameSync":
+                this.handleGameSync(data);
+                break;
+
               case "requestSync":
                 console.log("Guest requesting game sync");
                 this.sendGameSync();
@@ -3233,6 +2868,7 @@ function initializeApp() {
                 if (!this.playerPowerUps.X) this.playerPowerUps.X = [];
                 if (!this.playerPowerUps.O) this.playerPowerUps.O = [];
 
+                if (data.shieldedSquares) this.shieldedSquares = data.shieldedSquares;
                 // Visual feedback
                 if (this.moveHistory.length > 0) {
                   const lastMove =
@@ -3253,6 +2889,7 @@ function initializeApp() {
                 this.winner = data.winner;
                 this.isDraw = data.isDraw;
                 this.winningCombo = [...(data.winningCombo || [])];
+                if (data.score) this.score = { ...data.score };
                 this.toaster("Opponent used slide!", "info");
                 break;
 
@@ -3271,15 +2908,19 @@ function initializeApp() {
                 this.winner = data.winner;
                 this.isDraw = data.isDraw;
                 this.winningCombo = [...(data.winningCombo || [])];
+                if (data.score) this.score = { ...data.score };
                 this.toaster("Opponent used teleport!", "warning");
                 break;
 
               case "reset":
                 this.resetGame(false);
+                if (data.playerPowerUps) this.playerPowerUps = data.playerPowerUps;
+                if (this.emojiThemes[data.themeIndex]) this.themeIndex = data.themeIndex;
                 this.toaster("Opponent started a new game!", "info");
                 break;
 
               case "undo":
+                if (data.shieldedSquares) this.shieldedSquares = [...data.shieldedSquares];
                 this.cells = [...data.cells];
                 this.currentPlayer = data.currentPlayer;
                 this.winner = data.winner;
@@ -3312,6 +2953,7 @@ function initializeApp() {
                 this.winner = data.winner;
                 this.isDraw = data.isDraw;
                 this.winningCombo = [...(data.winningCombo || [])];
+                if (data.score) this.score = { ...data.score };
                 this.toaster("Opponent used swap!", "info");
                 break;
 
@@ -3346,11 +2988,12 @@ function initializeApp() {
           }
         });
 
+        const connection = this.conn;
         this.conn.on("close", () => {
-          console.log("Connection closed");
-          this.toaster("Player disconnected", "error");
+          if (connection !== this.conn) return;
           this.conn = null;
           this.setGameMode("offline");
+          this.toaster("Your friend disconnected. Pass & play is ready.", "info");
         });
 
         this.conn.on("error", (err) => {
@@ -3418,6 +3061,7 @@ function initializeApp() {
               this.peerIdToConnect,
             );
 
+            if (!this.peer || this.gameMode !== "multiplayer") return;
             this.conn = this.peer.connect(this.peerIdToConnect);
 
             if (!this.conn) {
@@ -3455,13 +3099,6 @@ function initializeApp() {
               );
             });
 
-            this.conn.on("close", () => {
-              console.log("Connection closed");
-              this.toaster("Connection closed by host", "warning");
-              this.setGameMode("offline");
-            });
-
-            // Additional timeout for connection establishment
             setTimeout(() => {
               if (!this.conn || !this.conn.open) {
                 clearTimeout(connectionTimeout);
@@ -3557,9 +3194,9 @@ function initializeApp() {
           this.switchTurn();
         }
 
-        this.announceGameState(
-          `${this.getEmoji(playerWhoMoved)} placed in ${this.getCellAriaLabel(index, playerWhoMoved)}`,
-        );
+        if (!this.gameOver) {
+          this.announceGameState(playerWhoMoved + " played row " + (Math.floor(index / 4) + 1) + ", column " + (index % 4 + 1) + ".");
+        }
 
         // Only send multiplayer data if in multiplayer mode
         if (this.gameMode === "multiplayer" && this.conn) {
@@ -3583,67 +3220,7 @@ function initializeApp() {
       },
 
       checkGameState() {
-        let wins = [];
-
-        if (this.gridRows === 4) {
-          wins = [
-            [0, 1, 2],
-            [1, 2, 3],
-            [4, 5, 6],
-            [5, 6, 7],
-            [8, 9, 10],
-            [9, 10, 11],
-            [12, 13, 14],
-            [13, 14, 15],
-            [0, 4, 8],
-            [4, 8, 12],
-            [1, 5, 9],
-            [5, 9, 13],
-            [2, 6, 10],
-            [6, 10, 14],
-            [3, 7, 11],
-            [7, 11, 15],
-            [0, 5, 10],
-            [1, 6, 11],
-            [4, 9, 14],
-            [5, 10, 15],
-            [2, 5, 8],
-            [3, 6, 9],
-            [6, 9, 12],
-            [7, 10, 13],
-          ];
-        } else {
-          wins = [];
-
-          for (let row = 0; row < this.gridRows; row++) {
-            for (let col = 0; col <= 1; col++) {
-              const start = row * 4 + col;
-              wins.push([start, start + 1, start + 2]);
-            }
-          }
-
-          for (let col = 0; col < 4; col++) {
-            for (let row = 0; row <= this.gridRows - 3; row++) {
-              const start = row * 4 + col;
-              wins.push([start, start + 4, start + 8]);
-            }
-          }
-
-          for (let row = 0; row <= this.gridRows - 3; row++) {
-            for (let col = 0; col <= 1; col++) {
-              const start = row * 4 + col;
-              wins.push([start, start + 5, start + 10]);
-            }
-          }
-
-          for (let row = 0; row <= this.gridRows - 3; row++) {
-            for (let col = 2; col <= 3; col++) {
-              const start = row * 4 + col;
-              wins.push([start, start + 3, start + 6]);
-            }
-          }
-        }
-
+        const wins = this.getWinningCombinations();
         for (let combo of wins) {
           const [a, b, c] = combo;
           if (
@@ -3657,7 +3234,7 @@ function initializeApp() {
             this.celebrationFireworks();
             this.playSound("clapping");
             this.announceGameState(
-              `Game over! ${this.getEmoji(this.winner)} wins!`,
+              this.resultText,
             );
             return;
           }
@@ -3672,47 +3249,20 @@ function initializeApp() {
       celebrationFireworks() {
         if (typeof confetti === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        const duration = 3000;
-        const animationEnd = Date.now() + duration;
-        const defaults = {
-          startVelocity: 30,
-          spread: 360,
-          ticks: 60,
-          zIndex: 0,
-        };
-
-        function randomInRange(min, max) {
-          return Math.random() * (max - min) + min;
-        }
-
-        const interval = setInterval(() => {
-          const timeLeft = animationEnd - Date.now();
-
-          if (timeLeft <= 0) {
-            return clearInterval(interval);
-          }
-
-          const particleCount = 50 * (timeLeft / duration);
-          confetti({
-            ...defaults,
-            particleCount,
-            origin: {
-              x: randomInRange(0.1, 0.3),
-              y: Math.random() - 0.2,
-            },
-          });
-          confetti({
-            ...defaults,
-            particleCount,
-            origin: {
-              x: randomInRange(0.7, 0.9),
-              y: Math.random() - 0.2,
-            },
-          });
-        }, 250);
+        const board = document.querySelector(".tile-board").getBoundingClientRect();
+        confetti({
+          particleCount: 54, spread: 84, startVelocity: 24, ticks: 85,
+          colors: ["#ff927c", "#86d9c0", "#ffca5e", "#b99ce7"],
+          origin: { x: (board.left + board.width / 2) / innerWidth, y: (board.top + board.height / 2) / innerHeight },
+        });
       },
 
       resetGame(sync = true) {
+        this.activePower = null;
+        this.gameNotice = "";
+        this.gameAnnouncement = "";
+        document.getElementById("tt-confirm")?.close();
+        document.getElementById("theme-switch-modal")?.close();
         // Finish the reset before enabling the board in a newly selected mode.
         const replay = this.gameOver && sync;
         clearTimeout(this.aiMoveTimeout);
@@ -3742,12 +3292,14 @@ function initializeApp() {
         if (sync && this.conn?.open) {
           this.conn.send({
             type: "reset",
+            themeIndex: this.themeIndex,
             playerPowerUps: { ...this.playerPowerUps },
             usedRandomPowerUps: { ...this.usedRandomPowerUps },
           });
         }
       },
       playSound(soundName) {
+        if (!this.soundOn) return;
         const audio = new Audio(`/assets/sounds/${soundName}.mp3`);
         audio.volume = 0.3;
         audio.play().catch((e) => console.warn("Sound play failed:", e));
@@ -3759,9 +3311,9 @@ function initializeApp() {
         document.getElementById("app-loading").style.display = "none";
         document.getElementById("app").style.display = "block";
 
-
-        //  this.playSound("theme");
+        try { this.soundOn = localStorage.getItem("tiles-sound") === "true"; } catch { /* Session only. */ }
         this.generateBalancedPowerUps();
+        document.querySelector(".tt-help")?.addEventListener("click", this.showAboutModal);
         try {
           const saved = localStorage.getItem("tictactoe-score");
           if (saved) {
@@ -3792,18 +3344,11 @@ function initializeApp() {
         const view = urlParams.get("view");
 
         if (mode === "multiplayer") {
-          this.showMultiplayerModal();
+          if (!gameId) this.setGameMode("multiplayer");
         } else if (view === "rules") {
           this.showAboutModal();
         }
 
-        setTimeout(() => {
-          if (!this.winner && !this.isDraw) {
-            this.announceGameState(
-              `${this.getEmoji(this.currentPlayer)} goes first!`,
-            );
-          }
-        }, 1000);
       } catch (error) {
         console.error("Error during app initialization:", error);
         showErrorBoundary();
@@ -3811,12 +3356,13 @@ function initializeApp() {
     },
 
     beforeUnmount() {
+      document.querySelector(".tt-help")?.removeEventListener("click", this.showAboutModal);
+      clearTimeout(this.noticeTimer);
+      clearTimeout(this.announceTimer);
       // MISSING: Clear AI timeouts
       if (this.aiMoveTimeout) {
         clearTimeout(this.aiMoveTimeout);
       }
-
-
 
       if (this.peer) {
         this.peer.destroy();
