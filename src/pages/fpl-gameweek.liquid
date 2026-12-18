@@ -5,8 +5,9 @@ pagination:
   alias: week
 permalink: "fpl/gameweek-{{ week.gameweek }}/"
 ---
+{%- assign themeable = true -%}
 <!DOCTYPE html>
-<html class="brand-color-background antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,66 +71,22 @@ permalink: "fpl/gameweek-{{ week.gameweek }}/"
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
+    {% include main-page-head.liquid %}
     {% pageCss "fpl" %}
-    {% include sketch-styles.liquid %}
+    {% pageJs "fpl" %}
 </head>
 
-<body>
+<body class="cf-home-page">
     {% include header.liquid %}
 
     <main tabindex="-1" id="main-content" class="fpl-wrap">
-
-        <section class="fpl-hero">
-            <a class="fpl-status" href="/fpl/">All FPL picks</a>
+        <div class="home-wrap fpl-archive">
+            <a class="fpl-link" href="/fpl/">{% include journal-arrow.liquid, arrowStyle: 'left' %} The Algorithm</a>
             <h1>Gameweek {{ week.gameweek }} picks</h1>
-            <p class="fpl-lede">
-                {{ week.formation }}, captained by {{ week.captain.name }}. Published before the
-                deadline, never after the results.
-            </p>
-        </section>
-
-        {% include fpl-xi.liquid %}
-
-        <nav class="fpl-gwnav" aria-label="Gameweek navigation">
-            {%- assign prev = week.gameweek | minus: 1 -%}
-            {%- assign next = week.gameweek | plus: 1 -%}
-            {%- assign hasPrev = false -%}
-            {%- assign hasNext = false -%}
-            {%- for w in fplPicks -%}
-              {%- if w.gameweek == prev %}{% assign hasPrev = true %}{% endif -%}
-              {%- if w.gameweek == next %}{% assign hasNext = true %}{% endif -%}
-            {%- endfor -%}
-
-            {%- if hasPrev -%}
-            <a href="/fpl/gameweek-{{ prev }}/" rel="prev">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Gameweek {{ prev }}</a>
-            {%- else -%}
-            <span>No earlier gameweek</span>
-            {%- endif -%}
-
-            {%- if hasNext -%}
-            <a href="/fpl/gameweek-{{ next }}/" rel="next">Gameweek {{ next }} {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a>
-            {%- else -%}
-            <a href="/fpl/">Latest team {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a>
-            {%- endif -%}
-        </nav>
-
-        <section class="fpl-section">
-            <h2>Every gameweek so far</h2>
-            <ul class="fpl-gwlist">
-                {%- for w in fplPicks -%}
-                <li><a href="/fpl/gameweek-{{ w.gameweek }}/"{% if w.gameweek == week.gameweek %} aria-current="page"{% endif %}>{{ w.gameweek }}</a></li>
-                {%- endfor -%}
-            </ul>
-            <p style="margin-top:1.25rem">
-                <a href="/fpl/">Back to the current team</a>, or read
-                <a href="/blog/ai-fantasy-premier-league-experiment/">how the experiment works</a>.
-            </p>
-        </section>
-
+            {% include fpl-xi.liquid, archive: true %}
+            <a class="fpl-link" href="/fpl/#join">Join the free league {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+        </div>
     </main>
-
-
     {% include footer.liquid %}
 </body>
 </html>

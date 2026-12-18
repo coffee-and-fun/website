@@ -1,91 +1,88 @@
-{%- comment -%}
-  Renders one gameweek's team. Expects `week` to be set by the caller, e.g.
+{%- comment -%}One source for the pitch, printable squad list and player details.{%- endcomment -%}
+<section class="fpl-team" aria-labelledby="squad-title">
+  <div class="fpl-team-head">
+    <div>
+      <h2 id="squad-title">{% if archive %}Starting eleven{% else %}Gameweek {{ week.gameweek }}{% endif %}</h2>
+      <p>Picked <time datetime="{{ week.generatedAt }}">{{ week.generatedAt | formatDateWithOrdinal }}</time></p>
+    </div>
+    <div role="group" aria-label="Squad view" class="fpl-switch" hidden>
+      <button type="button" data-view="pitch" aria-pressed="true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="1" width="14" height="18" rx="2"/><path d="M3 10H17"/><circle cx="10" cy="10" r="3"/></svg>
+        Pitch
+      </button>
+      <button type="button" data-view="list" aria-pressed="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H3M2 10H3M2 16H3M7 4H18M7 10H18M7 16H18"/></svg>
+        List
+      </button>
+    </div>
+  </div>
 
-    {% assign week = fplPicks | last %}
-    {% include fpl-xi.liquid %}
-
-  Positions are grouped rather than hard-coded to a formation, so a 3-4-3 and a
-  5-2-3 both lay out correctly without the template knowing which is which.
-{%- endcomment -%}
-{%- assign gks = week.startingXI | where: "position", "GK" -%}
-{%- assign defs = week.startingXI | where: "position", "DEF" -%}
-{%- assign mids = week.startingXI | where: "position", "MID" -%}
-{%- assign fwds = week.startingXI | where: "position", "FWD" -%}
-
-<div class="fpl-team">
-    <div class="fpl-team-head">
-        <div>
-            <h2 class="fpl-team-gw">Gameweek {{ week.gameweek }}</h2>
-            <p class="fpl-team-formation">{{ week.formation }} &middot; £{{ week.budget.spent }}m of £{{ week.budget.cap }}m</p>
-        </div>
-        <div class="fpl-team-xp">
-            <span class="fpl-xp-num">{{ week.expectedPoints.withCaptainDoubled }}</span>
-            <span class="fpl-xp-lab">expected points, captain doubled</span>
-        </div>
+  <div class="fpl-layout">
+    <div class="fpl-lineup">
+      <div class="fpl-field">
+        <div class="fpl-lines" aria-hidden="true"></div>
+        {% assign positions = "GK|DEF|MID|FWD" | split: "|" %}
+        {% assign names = "Goalkeeper|Defenders|Midfielders|Forwards" | split: "|" %}
+        {% for position in positions %}
+          {% assign players = week.startingXI | where: 'position', position %}
+          <ul class="fpl-row" aria-label="{{ names[forloop.index0] }}" role="list">
+            {% for p in players %}{% include fpl-player.liquid %}{% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+      <h3>Bench <span>in substitution order</span></h3>
+      <ol class="fpl-row" aria-label="Bench in substitution order" role="list">
+        {% for p in week.bench %}{% include fpl-player.liquid %}{% endfor %}
+      </ol>
     </div>
 
-    {%- comment -%}
-      Four rows written out rather than looped over a split string. The looped
-      version silently rendered a single row: the for-in-split-filter form did
-      not iterate here, so every row fell through the case to the last branch.
-      Four lines of repetition beats a clever construct that fails quietly.
-    {%- endcomment -%}
-    <div class="fpl-pitch fpl-pitch-live">
-        <div class="fpl-row">
-            <span class="fpl-position">Goalkeeper</span>
-            {%- for p in gks -%}{% include fpl-player.liquid %}{%- endfor -%}
-        </div>
-        <div class="fpl-row">
-            <span class="fpl-position">Defenders</span>
-            {%- for p in defs -%}{% include fpl-player.liquid %}{%- endfor -%}
-        </div>
-        <div class="fpl-row">
-            <span class="fpl-position">Midfielders</span>
-            {%- for p in mids -%}{% include fpl-player.liquid %}{%- endfor -%}
-        </div>
-        <div class="fpl-row">
-            <span class="fpl-position">Forwards</span>
-            {%- for p in fwds -%}{% include fpl-player.liquid %}{%- endfor -%}
-        </div>
+    <div class="fpl-notes">
+      <dl class="fpl-totals">
+        <div><dt>Expected points</dt><dd>{{ week.expectedPoints.withCaptainDoubled }}</dd></div>
+        <div><dt>Formation</dt><dd>{{ week.formation }}</dd></div>
+        <div><dt>Spent</dt><dd>£{{ week.budget.spent }}m</dd></div>
+      </dl>
+      <p class="fpl-tip"><span class="fpl-tap" hidden>Select a shirt for player details. </span>Each number is a points forecast. The total counts the captain twice.</p>
+      <div class="fpl-sheet home-tile home-tile-story">
+        <p class="fpl-note">Manager’s notes</p>
+        <h3>Captain</h3>
+        <p><strong>{{ week.captain.name | escape }}</strong> · {{ week.captain.club }} · {{ week.captain.xP }} expected points</p>
+        {% if week.wentDifferential %}
+          <p>Our pick has {{ week.captain.owned }}% ownership. The safer choice was {{ week.safestPick.name | escape }} at {{ week.safestPick.owned }}%.</p>
+        {% else %}
+          <p>Our highest forecast in the starting eleven. {{ week.captain.owned }}% of managers picked him.</p>
+        {% endif %}
+        <p>Vice captain <strong>{{ week.viceCaptain.name | escape }}</strong> · {{ week.viceCaptain.club }}</p>
+        <h3>Transfers</h3>
+        {% if week.transfers.action == 'transfer' %}
+          <p>Out &nbsp; <strong>{{ week.transfers.out | map: 'name' | join: ', ' | escape }}</strong><br>
+             In &nbsp; <strong>{{ week.transfers.in | map: 'name' | join: ', ' | escape }}</strong></p>
+          <p>Net gain of {{ week.transfers.netGain }} expected points. {{ week.transfers.note | escape }}</p>
+        {% elsif week.transfers.action == 'roll' %}
+          <p>Transfer saved. {{ week.transfers.reason | escape }}</p>
+        {% else %}
+          <p>Opening squad. All 15 players were picked from scratch with a £{{ week.budget.cap }}m budget.</p>
+        {% endif %}
+      </div>
+      {% if week.postUrl %}<a class="fpl-link" href="{{ week.postUrl | escape }}">Read the full reasoning {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>{% endif %}
+      {% unless archive %}<a class="fpl-link" href="/fpl/gameweek-{{ week.gameweek }}/">Gameweek {{ week.gameweek }} team sheet {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>{% endunless %}
     </div>
+  </div>
 
-    <div class="fpl-bench">
-        <p class="fpl-bench-label">Bench, in order</p>
-        <ol class="fpl-bench-list">
-            {%- for p in week.bench -%}
-            <li><strong>{{ p.name }}</strong> <span>{{ p.club }} &middot; {{ p.position }} &middot; {{ p.xP }}xP</span></li>
-            {%- endfor -%}
-        </ol>
-    </div>
+  <dialog class="fpl-dialog" aria-labelledby="player-title">
+    <form method="dialog"><button type="submit" aria-label="Close player details" autofocus>
+      <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M4 16L16 4"/></svg>
+    </button></form>
+    <div data-player-details></div>
+    <p>Fixture difficulty (FDR) runs from 1 (easiest) to 5 (hardest).</p>
+  </dialog>
 
-    <div class="fpl-callouts">
-        <div class="fpl-callout">
-            <h3>The captain</h3>
-            <p><strong>{{ week.captain.name }}</strong> ({{ week.captain.club }}), {{ week.captain.xP }} expected points, owned by {{ week.captain.owned }}%.</p>
-            {%- if week.wentDifferential %}
-            <p class="fpl-brave">Went differential. The safe pick was {{ week.safestPick.name }} at {{ week.safestPick.owned }}% ownership.</p>
-            {%- else %}
-            <p>The highest expected points in the squad. No differential was close enough to justify the risk.</p>
-            {%- endif %}
-        </div>
-        <div class="fpl-callout">
-            <h3>Transfers</h3>
-            {%- if week.transfers.action == "transfer" %}
-            <p>
-                Out: {% for p in week.transfers.out %}<strong>{{ p.name }}</strong>{% unless forloop.last %}, {% endunless %}{% endfor %}.
-                In: {% for p in week.transfers.in %}<strong>{{ p.name }}</strong>{% unless forloop.last %}, {% endunless %}{% endfor %}.
-            </p>
-            <p>Net gain {{ week.transfers.netGain }} expected points. {{ week.transfers.note }}</p>
-            {%- elsif week.transfers.action == "roll" %}
-            <p>Transfer rolled. {{ week.transfers.reason }}</p>
-            {%- else %}
-            <p>Opening squad, picked from scratch.</p>
-            {%- endif %}
-        </div>
-    </div>
-
-    <p class="fpl-team-foot">
-        Picked {{ week.generatedAt | date: "%e %B %Y" }}, before the deadline.
-        {% if week.postUrl %}<a href="{{ week.postUrl }}">Read the full reasoning</a>.{% else %}<a href="/blog/ai-fantasy-premier-league-experiment/">Read about the experiment</a>.{% endif %}
-    </p>
-</div>
+  {% if fplPicks.size > 1 %}
+    <nav class="fpl-weeks" aria-label="Gameweek archive">
+      <h3>All gameweeks</h3>
+      {% for w in fplPicks %}
+        <a href="/fpl/gameweek-{{ w.gameweek }}/" aria-label="Gameweek {{ w.gameweek }}"{% if archive and w.gameweek == week.gameweek %} aria-current="page"{% endif %}>{{ w.gameweek }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+</section>

@@ -1,9 +1,26 @@
-{%- comment -%}
-  One player chip on the pitch. Expects `p` (the player) and `week` in scope.
-{%- endcomment -%}
-<div class="fpl-player{% if p.name == week.captain.name %} is-captain{% endif %}">
-    <span class="fpl-player-name">{{ p.name }}</span>
-    <span class="fpl-player-meta">{{ p.club }} &middot; {{ p.xP }}xP</span>
-    {%- if p.name == week.captain.name %}<span class="fpl-armband" title="Captain">C</span>{% endif -%}
-    {%- if p.name == week.viceCaptain.name %}<span class="fpl-armband fpl-vice" title="Vice captain">V</span>{% endif -%}
-</div>
+{%- assign roleName = '' -%}
+{%- if p.name == week.captain.name and p.club == week.captain.club -%}
+  {%- assign roleName = 'Captain' -%}
+{%- elsif p.name == week.viceCaptain.name and p.club == week.viceCaptain.club -%}
+  {%- assign roleName = 'Vice captain' -%}
+{%- endif -%}
+<li class="fpl-player" data-club="{{ p.club | escape }}">
+  <span class="fpl-kit" aria-hidden="true">
+    <svg viewBox="0 0 56 52" fill="var(--kit)" stroke="#27221c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M19 4Q28 7 37 4L46 8L54 21L44 27L41 22V48Q28 51 15 48V22L12 27L2 21L10 8Z"/>
+      <path d="M19 4Q28 22 37 4M4 18L13 24M43 24L52 18" stroke="var(--trim)" stroke-width="3"/>
+      <path d="M24 24Q27 29 30 24Q33 20 35 23Q38 26 29 32Q19 26 22 23Q23 22 24 24" stroke="none" fill="var(--trim)"/>
+    </svg>
+    {% if roleName != '' %}<b>{{ roleName | slice: 0 }}</b>{% endif %}
+  </span>
+  <span class="fpl-label">
+    <strong>{{ p.name | escape | replace: '.', '.<wbr>' }}</strong>
+    <span>{{ p.club | escape }} <span class="fpl-pos">{{ p.position }}</span></span>
+    {% if roleName != '' %}<span class="fpl-role">{{ roleName }}</span>{% endif %}
+  </span>
+  <span class="fpl-points"><span class="cf-sr-only">Expected points </span>{{ p.xP }}</span>
+  <span class="fpl-stats">
+    <span>{{ p.fixture | escape }}</span>
+    <span>£{{ p.price }}m · {{ p.owned }}% owned</span>
+  </span>
+</li>

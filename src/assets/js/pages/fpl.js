@@ -1,56 +1,58 @@
-/* FPL overview page. Both features are progressive enhancements: the join code and
-   the season start date are in the HTML and readable with JavaScript off. */
-(function () {
-  'use strict';
-
-  /* ---- copy the league code ---- */
-  var copyBtn = document.querySelector('[data-fpl-copy]');
-  var status = document.querySelector('[data-fpl-copied]');
-
-  /* If the clipboard write is refused (no user activation, permissions policy, an
-     older browser) select the code instead, so "press Ctrl and C" is advice that
-     actually works rather than advice that only sounds helpful. */
-  function selectCode() {
-    var code = document.querySelector('[data-fpl-code]');
-    if (!code || !window.getSelection || !document.createRange) {
-      status.textContent = 'Could not copy, select the code manually';
-      return;
+// Without scripts the complete lineup, fixtures and league code remain readable.
+(() => {
+  const team = document.querySelector('.fpl-team');
+  const dialog = team?.querySelector('dialog');
+  if (dialog?.showModal) {
+    const views = team.querySelector('.fpl-switch');
+    const tip = team.querySelector('.fpl-tap');
+    const setView = view => {
+      team.dataset.view = view;
+      for (const button of views.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view));
+      }
+      tip.hidden = view !== 'pitch';
+    };
+    for (const button of views.children) {
+      button.addEventListener('click', () => setView(button.dataset.view));
     }
-    var range = document.createRange();
-    range.selectNodeContents(code);
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    status.textContent = 'Selected, now press Ctrl or Cmd and C';
+    for (const row of team.querySelectorAll('.fpl-player')) {
+      const shirt = document.createElement('button');
+      shirt.type = 'button';
+      shirt.className = 'fpl-select';
+      shirt.setAttribute('aria-haspopup', 'dialog');
+      const role = row.querySelector('.fpl-role')?.textContent;
+      shirt.setAttribute('aria-label', ['Player details for ' + row.querySelector('strong').textContent, role].filter(Boolean).join(', '));
+      shirt.addEventListener('click', () => {
+        const content = dialog.querySelector('[data-player-details]');
+        const player = row.cloneNode(true);
+        player.querySelector('button').remove();
+        player.querySelector('strong').id = 'player-title';
+        content.dataset.club = row.dataset.club;
+        content.replaceChildren(...player.childNodes);
+        dialog.showModal();
+      });
+      row.append(shirt);
+    }
+    views.hidden = false;
+    setView('pitch');
   }
 
-  if (copyBtn && status && navigator.clipboard) {
-    copyBtn.hidden = false;
-    copyBtn.addEventListener('click', function () {
-      navigator.clipboard.writeText(copyBtn.getAttribute('data-fpl-copy')).then(
-        function () {
-          status.textContent = 'Copied';
-        },
-        selectCode
-      );
-    });
-  }
-
-  /* ---- days until the first deadline ---- */
-  var el = document.querySelector('[data-fpl-countdown]');
-  if (!el) return;
-
-  var start = new Date(el.getAttribute('data-fpl-countdown'));
-  if (isNaN(start.getTime())) return;
-
-  var days = Math.ceil((start.getTime() - Date.now()) / 86400000);
-
-  if (days > 1) {
-    el.textContent = days + ' days to go.';
-  } else if (days === 1) {
-    el.textContent = 'Tomorrow.';
-  } else if (days === 0) {
-    el.textContent = 'Today.';
-  }
-  /* Past the date the element stays empty rather than counting negatives. */
+  const copy = document.querySelector('[data-fpl-copy]');
+  if (!copy) return;
+  const status = document.querySelector('[data-fpl-copied]');
+  const code = document.querySelector('[data-fpl-code]');
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = 'Code copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Code selected. Use Copy on your device.';
+    }
+  });
 })();

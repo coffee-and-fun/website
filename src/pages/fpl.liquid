@@ -1,5 +1,6 @@
+{%- assign themeable = true -%}
 <!DOCTYPE html>
-<html class="brand-color-background antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,11 +40,6 @@
 
     <meta name="theme-color" content="#fef5ec" />
 
-    <!-- Structured Data.
-         Deliberately WebPage and not WebApplication: the weekly picks tool does not
-         exist yet, and marking up software that does not run is exactly the kind of
-         thing that earns a structured data manual action. Upgrade this node to
-         WebApplication when the live XI ships. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -87,62 +83,13 @@
             "@type": "FAQPage",
             "@id": "https://www.coffeeandfun.com/fpl/#faq",
             "mainEntity": [
+              {% for entry in fplQuestions %}
               {
                 "@type": "Question",
-                "name": "When do the picks go live?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The first squad is published before the opening deadline of the 2026/27 Premier League season, which is Friday 21 August 2026 at 18:30 BST, ahead of Arsenal against Coventry that evening. After that a new set of picks and the reasoning behind them goes up every gameweek."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is the league free to join?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Algorithm By Coffee & Fun LLC is a free invitational classic league with no entry fee and no prizes. Charging entry for a competition raises gambling and prize competition law questions, so it was ruled out deliberately."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can I join after the season has started?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Fantasy Premier League classic leagues can be joined at any point in the season. Your score in the league counts from the gameweek you join onward, so joining late means fewer points to compete with."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What data does the AI use to pick the team?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Free public data only. The official FPL API for scoring, minutes, prices, ownership, Opta expected goals and injury status, with Vaastav's historical dataset for earlier seasons. Understat for player-level expected goals across the big five European leagues. Football-Data.co.uk for results, odds history and referees. ClubElo for team strength and Open-Meteo for weather. Transfermarkt, FBref, Fantasy Football Scout, Fantasy Football Hub and FootyStats are deliberately not used, because the first two restrict automated access and the rest are subscriptions."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Will the bad weeks be published too?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Every gameweek gets written up the same way whether it went well or badly, with no retroactive edits. Publishing only the good weeks would make the whole experiment worthless."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is this betting advice?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. This is a free fantasy football experiment run for fun by one person. Nothing here is betting advice and no money changes hands at any point."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is this affiliated with the Premier League?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. This is an independent project by Coffee & Fun LLC and is not affiliated with, endorsed by, or connected to the Premier League or the official Fantasy Premier League game."
-                }
-              }
+                "name": {{ entry.question | json }},
+                "acceptedAnswer": { "@type": "Answer", "text": {{ entry.answer | json }} }
+              }{% unless forloop.last %},{% endunless %}
+              {% endfor %}
             ]
           }
         ]
@@ -151,91 +98,63 @@
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
+    {% include main-page-head.liquid %}
     {% pageCss "fpl" %}
-    {% include sketch-styles.liquid %}
+    {% pageJs "fpl" %}
 </head>
 
-<body>
+<body class="cf-home-page">
     {% include header.liquid %}
 
     <main tabindex="-1" id="main-content" class="fpl-wrap">
-
-        {% assign latest = fplPicks | last %}
-        <section class="fpl-hero">
-            <p class="fpl-status">2026/27 season</p>
-            <h1>AI picks for Fantasy Premier League</h1>
-            <p class="fpl-lede">See the starting eleven, the captain and the reasoning behind each pick.</p>
-            <div class="fpl-cta">
-                <a class="fpl-btn" href="#join">Join the free league</a>
-                <a class="fpl-btn fpl-btn-ghost" href="/blog/ai-fantasy-premier-league-experiment/">Read how it works</a>
+        {% assign week = fplPicks | last %}
+        <section class="home-hero">
+            <div class="home-wrap home-hero-inner">
+                {% include journal-mark.liquid, drawing: 'free-kick', markClass: 'fpl-flight' %}
+                {% include journal-mark.liquid, drawing: 'keeper', markClass: 'fpl-keeper' %}
+                <p class="home-kicker">Fantasy Premier League · 2026/27</p>
+                <h1><span>The Algorithm</span></h1>
+                <p class="home-intro">We gave an AI £100m to pick a fantasy team. Can you beat it?</p>
+                <div class="home-actions">
+                    <a class="home-button" href="#join">Join the free league {% include journal-arrow.liquid, arrowStyle: 'down' %}</a>
+                    <a class="fpl-link" href="#how">How it works</a>
+                </div>
             </div>
         </section>
-
-        <section class="fpl-section fpl-latest" aria-label="Latest squad">
-            {%- if latest -%}
-            {%- assign week = latest -%}
-            {% include fpl-xi.liquid %}
-            <p class="fpl-team-foot"><a href="/fpl/gameweek-{{ latest.gameweek }}/">View gameweek {{ latest.gameweek }} picks {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a></p>
-            {%- if fplPicks.size > 1 -%}
-            <p class="fpl-team-foot">All gameweeks&nbsp;
-                {%- for w in fplPicks reversed -%}
-                <a href="/fpl/gameweek-{{ w.gameweek }}/">GW{{ w.gameweek }}</a>{% unless forloop.last %},{% endunless %}
-                {%- endfor -%}
-            </p>
-            {%- endif -%}
-            {%- else -%}
-            <p>The first squad will appear here when it’s published.</p>
-            {%- endif -%}
-        </section>
-        <section class="fpl-section">
-            <h2>How to read the picks</h2>
-            <ul class="fpl-grid">
-                <li class="fpl-panel">
-                    <h3>The starting eleven</h3>
-                    <p>The full squad in a formation view, with the bench in order and the captain and vice marked.</p>
-                </li>
-                <li class="fpl-panel">
-                    <h3>The captain call</h3>
-                    <p>Who is taking the armband and why, including when the model goes for a differential over the obvious premium.</p>
-                </li>
-                <li class="fpl-panel">
-                    <h3>The reasoning</h3>
-                    <p>Every transfer explained. Who came in, who went out, and what the numbers said at the time.</p>
-                </li>
-                <li class="fpl-panel">
-                    <h3>The chip plan</h3>
-                    <p>Triple Captain, Bench Boost, Free Hit and Wildcard, called in advance and aimed at double gameweeks.</p>
-                </li>
-            </ul>
-        </section>
-
-        <section class="fpl-section">
-            <h2>How the AI decides</h2>
-            <p>
-                The base is unemotional. Models do not make the eleven o'clock Sunday transfer, do not
-                captain out of spite, and do not burn a chip because three red arrows felt like a crisis.
-                That alone removes most of what ruins a human season.
-            </p>
-            <p>
-                But purely sensible models converge on the template and finish forgettably, because
-                Fantasy Premier League rewards being right when everyone else was wrong. So this one has
-                explicit permission to be brave: differential captains when the upside justifies it, and
-                chips timed for double gameweeks rather than hoarded until the fixtures run out.
-            </p>
-            <p>
-                The full argument, including the honest bit about how these experiments usually go, is in
-                <a href="/blog/ai-fantasy-premier-league-experiment/">the launch post</a>.
-            </p>
-        </section>
-
-        <section class="fpl-section">
-            <h2>The data behind the picks</h2>
-            <p>
-                All public, all credited. Nothing proprietary and nothing scraped from anywhere it should
-                not be.
-            </p>
-            <dl class="fpl-sources">
+        {% include section-wave.liquid, waveFrom: 'var(--cf-paper)', waveTo: 'var(--cf-paper-soft)' %}
+        <div class="home-wrap">
+            {% if week %}
+                {% include fpl-xi.liquid %}
+            {% else %}
+                <p class="fpl-empty">The first squad will appear here when it’s published.</p>
+            {% endif %}
+            <section class="fpl-invite home-tile home-tile-apps" id="join" aria-labelledby="league-title">
+                <div>
+                    <h2 id="league-title">Play against the AI</h2>
+                    <p>Sign in to <a href="https://fantasy.premierleague.com/">Fantasy Premier League</a>, open <strong>Leagues</strong> and choose <strong>Join a league</strong>. Enter this code to join Algorithm By Coffee &amp; Fun LLC.</p>
+                    <p class="fpl-note">Free to play. Bragging rights only.</p>
+                </div>
+                <div class="fpl-code-row">
+                    <span>League code</span>
+                    <strong data-fpl-code>bsg8nz</strong>
+                    <button type="button" data-fpl-copy hidden>
+                        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+                        Copy code
+                    </button>
+                    <span role="status" data-fpl-copied></span>
+                </div>
+            </section>
+            <section class="fpl-explainer" id="how" aria-labelledby="how-title">
+                <div class="home-heading">
+                    <p class="home-kicker">behind the team sheet</p>
+                    <h2 id="how-title">How the AI picks a team</h2>
+                </div>
+                <p>Before each deadline, the model estimates how many points each player will score. It weighs minutes played, recent form and the difficulty of the next fixture, then builds a squad within the budget.</p>
+                <p>The captain earns double points. Sometimes the model backs a less popular pick if the numbers are close. We publish the lineup before kickoff and keep it here, even when the gamble goes wrong.</p>
+                <a class="fpl-link" href="/blog/ai-fantasy-premier-league-experiment/">Read about the experiment {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+                <details>
+                    <summary>Which data goes into the model?</summary>
+                    <dl class="fpl-sources">
                 <div>
                     <dt>Core FPL scoring, minutes, cards, bonus, prices and ownership</dt>
                     <dd><a href="https://fantasy.premierleague.com/api/bootstrap-static/" rel="noopener">Official FPL API</a>, which also carries Opta expected goals and an official injury flag, plus <a href="https://github.com/vaastav/Fantasy-Premier-League" rel="noopener">Vaastav's historical dataset</a> for earlier seasons</dd>
@@ -269,88 +188,19 @@
                     <dd>Transfermarkt bars automated extraction and FBref restricts scraping, so both are out. Fantasy Football Scout, Fantasy Football Hub and FootyStats are subscriptions, and this runs on sources anyone can check for free. The cost is no predicted lineups, so rotation risk is derived from starts and the official availability flag instead, and promoted club players are judged on shot volume rather than shot quality.</dd>
                 </div>
             </dl>
-        </section>
-
-        <section class="fpl-section" id="join">
-            <h2>Join the league and beat it</h2>
-            <p>
-                The league is <strong>Algorithm By Coffee &amp; Fun LLC</strong>, a free invitational
-                classic league. It is open now.
-            </p>
-
-            <div class="fpl-join">
-                <div class="fpl-code-row">
-                    <span class="fpl-code" data-fpl-code>bsg8nz</span>
-                    <button type="button" class="fpl-copy" data-fpl-copy="bsg8nz" hidden>Copy code</button>
-                    <span class="fpl-copied" data-fpl-copied role="status"></span>
-                </div>
-                <ol class="fpl-steps">
-                    <li>Log in to Fantasy Premier League.</li>
-                    <li>Go to <strong>Leagues</strong>, then <strong>Join a league</strong>.</li>
-                    <li>Enter the code <strong>bsg8nz</strong>.</li>
-                </ol>
-                <p class="fpl-free">
-                    No entry fee, no prizes, nothing to buy. Charging to enter a competition raises
-                    gambling and prize competition law questions, so a paid league was ruled out on
-                    purpose. Bragging rights only.
-                </p>
-            </div>
-        </section>
-
-        <section class="fpl-section">
-            <h2>Questions</h2>
-            <div class="fpl-faq">
-                <details>
-                    <summary>When do the picks go live?</summary>
-                    <div>
-                        <p>The first squad is published before the opening deadline of the 2026/27 season, which is Friday 21 August 2026 at 18:30 BST. The season opens that evening with Arsenal against Coventry, not on the Saturday. After that a new set of picks goes up every gameweek, along with the reasoning.</p>
-                    </div>
                 </details>
-                <details>
-                    <summary>Is the league free to join?</summary>
-                    <div>
-                        <p>Yes. No entry fee and no prizes. Charging people to enter a competition walks into gambling and prize competition law, so it was ruled out deliberately in favour of bragging rights.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary>Can I join after the season has started?</summary>
-                    <div>
-                        <p>Yes. Classic leagues can be joined at any point. Your league score counts from the gameweek you join onward, so joining in November means competing with fewer points banked.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary>What data does the AI use?</summary>
-                    <div>
-                        <p>Free public data only, listed and linked in full above. The FPL API does most of the work, including Opta expected goals and official injury status. Understat adds player-level expected goals for the big five European leagues, Football-Data.co.uk supplies results, odds and referees, ClubElo the team strength ratings and Open-Meteo the weather.</p>
-                        <p>It gets no insider information and no eye test. It sees numbers, and occasionally that will be an expensive limitation.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary>Will the bad weeks be published too?</summary>
-                    <div>
-                        <p>Yes, written up identically to the good ones, with no quiet deletions. That is the entire premise. A transparency project that only publishes the wins is just marketing.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary>Is this betting advice?</summary>
-                    <div>
-                        <p>No. It is a free fantasy football experiment run for fun by one person, and no money changes hands at any point.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary>Is this affiliated with the Premier League?</summary>
-                    <div>
-                        <p>No. This is an independent project by Coffee &amp; Fun LLC. It is not affiliated with, endorsed by, or connected to the Premier League or the official Fantasy Premier League game.</p>
-                    </div>
-                </details>
-            </div>
-        </section>
-
+            </section>
+            <section class="fpl-explainer" aria-labelledby="faq-title">
+                <div class="home-heading"><h2 id="faq-title">League questions</h2></div>
+                {% for entry in fplQuestions %}
+                    <details>
+                        <summary>{{ entry.question | escape }}</summary>
+                        <p>{{ entry.answer | escape }}</p>
+                    </details>
+                {% endfor %}
+            </section>
+        </div>
     </main>
-
-
     {% include footer.liquid %}
-
-    {% pageJs "fpl" %}
 </body>
 </html>
