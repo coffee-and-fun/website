@@ -1,216 +1,191 @@
-// Blog social/OG card generator: deep-purple background, yellow rounded "blob"
-// plates hugging each line, chunky red Bloc Bold headline, Coffee & Fun logo bottom
-// left and an optional topic badge bottom right.
-//
-// Usable two ways.
-//
-// As a CLI:
-//   node tools/social-card.mjs <output.png> "Headline"
-//   node tools/social-card.mjs <output.png> "Headline" --icon path/to/mark.png
-//
-// As a module (this is what the Eleventy build uses to backfill missing cards):
-//   import { renderCard } from './tools/social-card.mjs';
-//   await renderCard({ output, paragraphs: ['Headline'], icon: null });
-//
-// Pass the headline as ONE string. Lines wrap automatically and the plates
-// overlap into a single sticker. Two strings makes two separate stickers with a
-// gap between them, which is occasionally useful but is not the default look.
+// Preview cards are checked in, so deployments don't depend on native canvas.
+// npm run build && npm run social && npm run build
+// node tools/social-card.mjs cover.png "A single headline" [--icon image.png] [--theme page]
 import { createCanvas, loadImage, registerFont } from 'canvas';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { Liquid } from 'liquidjs';
+import { load } from 'cheerio';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { socialPath, previewLabel } from './social-path.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
+const assets = path.join(root, 'src/assets');
+const images = path.join(assets, 'images');
+const ink = '#332219';
+const accent = '#a4533e';
+const paper = '#fef5ec';
+const pastels = ['#ffd5c4', '#fbe19a', '#bde8d9', '#dfd3ff', '#c8e2ff'];
+const liquid = new Liquid();
+const drawing = liquid.parse(fs.readFileSync(path.join(root, 'src/_includes/journal-mark.liquid'), 'utf8'));
+const artCache = new Map();
+registerFont(path.join(assets, 'fonts/Pacifico-Regular.ttf'), { family: 'Pacifico' });
 
-// Bundle the display font so cards render identically on every machine
-// (a teammate's laptop, CI, the scheduled launchd job) instead of depending on
-// a locally installed copy. Falls back to a system heavy sans if it is missing.
-let fontReady = false;
-const ensureFont = () => {
-	if (fontReady) return;
-	try {
-		registerFont(path.join(__dirname, 'fonts', 'Bloc-Bold.ttf'), {
-			family: 'CoffeeHeadline',
-			weight: '900'
-		});
-	} catch (e) {
-		console.warn('social-card: bundled font not registered, using system fallback:', e.message);
-	}
-	fontReady = true;
+const sketches = {
+  home: 'maker', about: 'embrace', apps: 'app-builder', blog: 'bookworm', resources: 'book',
+  'open-source': 'branch', help: 'guide', support: 'send-off', authors: 'hello',
+  'robert-james-gabriel': 'maker', 'anna-brown': 'bookworm', 'courtney-hood': 'pencil',
+  '404.html': 'search-cat', 'stop-wasting': 'timer', accessibility: 'embrace', privacy: 'lock',
+  security: 'shield', terms: 'check', podcast: 'on-air', fpl: 'keeper',
+  coffee: 'coffee-stack', 'pour-over': 'pour-over', 'cold-brew': 'roast', 'flat-white': 'morning'
 };
 
-// 1200x630 is the size social platforms actually want. The house style was
-// designed at 800x420, so every measurement below is that design scaled 1.5x.
-const W = 1200;
-const H = 630;
-const PURPLE = '#412070';
-const YELLOW = '#fbf2b3';
-const RED = '#eb2030';
-const CREAM = '#fef5ec';
-
-// Two card families share this renderer. Blog posts get the deep purple field,
-// which is the default so the Eleventy backfill keeps producing what it always
-// did. Page cards (the /assets/images/social/pages/ set) sit on the site's own
-// cream instead, so an OG card looks like the page it belongs to.
-const THEMES = {
-	blog: { bg: PURPLE, plate: YELLOW, ink: RED, logo: 'coffee-and-fun-logo.png' },
-	// The dark logo, not the light one. The light mark is drawn for the purple
-	// field and washes out to almost nothing on cream.
-	page: { bg: CREAM, plate: YELLOW, ink: RED, logo: 'coffee-and-fun-logo-dark.png' }
-};
-// Weight 900 to match the reference design; the face is registered at that
-// weight so canvas selects it rather than synthesising a fake bold.
-const FONT = (size) =>
-	`900 ${size}px 'CoffeeHeadline', 'Arial Black', 'Helvetica Neue', Helvetica, sans-serif`;
-
-const MAX_TEXT_WIDTH = 1010;
-const PLATE_PAD_X = 34; // "spread": how far the plate reaches past the glyphs
-const PLATE_RADIUS = 46; // "roundness"
-const GROUP_GAP = 30;
-const BOTTOM_ZONE = 168;
-
-export async function renderCard({ output, paragraphs, icon = null, theme = 'blog' }) {
-	const palette = THEMES[theme] || THEMES.blog;
-	ensureFont();
-
-	const canvas = createCanvas(W, H);
-	const ctx = canvas.getContext('2d');
-
-	ctx.fillStyle = palette.bg;
-	ctx.fillRect(0, 0, W, H);
-
-	const wrap = (text, size, maxWidth) => {
-		ctx.font = FONT(size);
-		const words = String(text).toUpperCase().split(/\s+/);
-		const lines = [];
-		let line = '';
-		for (const word of words) {
-			const probe = line ? line + ' ' + word : word;
-			if (ctx.measureText(probe).width > maxWidth && line) {
-				lines.push(line);
-				line = word;
-			} else {
-				line = probe;
-			}
-		}
-		if (line) lines.push(line);
-		return lines;
-	};
-
-	const roundRect = (x, y, w, h, r) => {
-		const rad = Math.min(r, h / 2, w / 2);
-		ctx.beginPath();
-		ctx.moveTo(x + rad, y);
-		ctx.arcTo(x + w, y, x + w, y + h, rad);
-		ctx.arcTo(x + w, y + h, x, y + h, rad);
-		ctx.arcTo(x, y + h, x, y, rad);
-		ctx.arcTo(x, y, x + w, y, rad);
-		ctx.closePath();
-	};
-
-	// Shrink until the whole headline fits above the logo strip.
-	let size = 96;
-	let groups;
-	let totalTextHeight;
-	const measure = () => {
-		const lh = size * 1.16;
-		totalTextHeight =
-			groups.reduce((sum, g) => sum + g.length * lh, 0) + GROUP_GAP * (groups.length - 1);
-		return totalTextHeight;
-	};
-	do {
-		groups = paragraphs.map((p) => wrap(p, size, MAX_TEXT_WIDTH));
-		if (measure() <= H - BOTTOM_ZONE - 56) break;
-		size -= 4;
-	} while (size > 34);
-
-	const LINE_H = size * 1.16;
-	const PLATE_H = size * 1.3; // taller than the line so consecutive plates merge
-	let y = Math.max(46, (H - BOTTOM_ZONE - totalTextHeight) / 2);
-
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-
-	for (const lines of groups) {
-		ctx.font = FONT(size);
-
-		// One rounded yellow plate per line. Because PLATE_H exceeds LINE_H they
-		// overlap and read as a single hand-cut sticker, which is the whole effect.
-		ctx.fillStyle = palette.plate;
-		lines.forEach((line, i) => {
-			const w = ctx.measureText(line).width + PLATE_PAD_X * 2;
-			const cy = y + i * LINE_H + LINE_H / 2;
-			roundRect((W - w) / 2, cy - PLATE_H / 2, w, PLATE_H, PLATE_RADIUS);
-			ctx.fill();
-		});
-
-		ctx.fillStyle = palette.ink;
-		lines.forEach((line, i) => {
-			// Nudge down a touch: Bloc Bold sits high in its em box.
-			ctx.fillText(line, W / 2, y + i * LINE_H + LINE_H / 2 + size * 0.04);
-		});
-
-		y += lines.length * LINE_H + GROUP_GAP;
-	}
-
-	// Logo bottom left (resolved relative to this file so cwd does not matter).
-	const logo = await loadImage(
-		path.join(__dirname, '..', 'src', 'assets', 'images', 'brand', palette.logo)
-	);
-	const logoH = 132;
-	const logoW = (logo.width / logo.height) * logoH;
-	ctx.drawImage(logo, 58, H - logoH - 34, logoW, logoH);
-
-	// Optional topic badge bottom right, dropped into a cream circle so any
-	// artwork sits on a consistent shape.
-	if (icon) {
-		try {
-			const mark = await loadImage(path.resolve(icon));
-			const D = 138;
-			const cx = W - 58 - D / 2;
-			const cy = H - 34 - D / 2;
-			ctx.save();
-			ctx.fillStyle = '#fdfaf0';
-			ctx.beginPath();
-			ctx.arc(cx, cy, D / 2, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.clip();
-			const scale = Math.min((D * 0.72) / mark.width, (D * 0.72) / mark.height);
-			ctx.drawImage(
-				mark,
-				cx - (mark.width * scale) / 2,
-				cy - (mark.height * scale) / 2,
-				mark.width * scale,
-				mark.height * scale
-			);
-			ctx.restore();
-		} catch (e) {
-			console.warn('social-card: icon skipped:', e.message);
-		}
-	}
-
-	fs.mkdirSync(path.dirname(output), { recursive: true });
-	fs.writeFileSync(output, canvas.toBuffer('image/png'));
-	return { output, width: W, height: H, size };
+function artwork(slug) {
+  const file = path.join(images, 'marks', slug + '.svg');
+  if (fs.existsSync(file)) return { file };
+  if (sketches[slug]) return { sketch: sketches[slug] };
+  const subjects = [
+    [/fantasy-premier|gameweek/, 'keeper'], [/pet-cat|markdown.*cat|cat.*markdown/, 'search-cat'],
+    [/markdown|notes|writing/, 'pencil'], [/privacy|password|incognito|spoiler|signing|private-key|hidden-text/, 'lock'],
+    [/psa|pokemon|card/, 'cards'], [/email|mail|signature/, 'letter'], [/metadata|photo|image/, 'photo'],
+    [/accessibility|representation/, 'embrace'], [/movie|netflix|dvd|video|cinema/, 'film'],
+    [/minecraft|game-?boy|xbox|lego|gaming/, 'pixel-grid'], [/emoji|snoopification/, 'faces'],
+    [/chrome|extension|browser/, 'tabs'], [/app-store|apple|ios|mac-/, 'app-builder'],
+    [/developer|code|node|api|scrap|reverse|program|production/, 'code'], [/coffee|team|year/, 'coffee-stack']
+  ];
+  return { sketch: subjects.find(([rule]) => rule.test(slug))?.[1] || 'bookworm' };
 }
 
-// CLI entry point, only when this file is run directly.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const argv = process.argv.slice(2);
-	const themeFlag = argv.indexOf('--theme');
-	const theme = themeFlag === -1 ? 'blog' : argv[themeFlag + 1];
-	if (themeFlag !== -1) argv.splice(themeFlag, 2);
-	const iconFlag = argv.indexOf('--icon');
-	const icon = iconFlag === -1 ? null : argv[iconFlag + 1];
-	const rest = iconFlag === -1 ? argv : argv.slice(0, iconFlag).concat(argv.slice(iconFlag + 2));
-	const [output, ...paragraphs] = rest;
+// Render the very same line work as the page. Rasterize at twice display size.
+async function illustration({ sketch, file }) {
+  const key = file || sketch;
+  if (artCache.has(key)) return artCache.get(key);
+  let svg, color;
+  if (file) {
+    svg = fs.readFileSync(file, 'utf8');
+    color = svg.match(/<rect width="160" height="160" rx="42" fill="(#[a-f0-9]+)"/i)?.[1];
+    svg = svg.replace(/<rect width="160" height="160" rx="42"[^>]*\/>/, '')
+      .replace('width="160" height="160"', 'width="800" height="800"');
+  } else {
+    svg = liquid.renderSync(drawing, { drawing: sketch })
+      .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="800" ')
+      .replaceAll('class="cf-journal-accent"', 'stroke="' + accent + '"')
+      .replaceAll('currentColor', ink).replaceAll('var(--cf-paper, #fef5ec)', paper);
+    if (!svg.includes('<path')) throw new Error('Unknown journal drawing: ' + sketch);
+  }
+  const result = { image: await loadImage(Buffer.from(svg)), color };
+  artCache.set(key, result);
+  return result;
+}
 
-	if (!output || paragraphs.length === 0) {
-		console.error(
-			'Usage: node tools/social-card.mjs <output.png> "Headline" [--icon <image>] [--theme blog|page]'
-		);
-		process.exit(1);
-	}
-	const r = await renderCard({ output, paragraphs, icon, theme });
-	console.log('wrote', r.output, `${r.width}x${r.height}`, `type ${r.size}px`);
+function fit(ctx, paragraphs) {
+  // First find the largest legible type, then even out the lines so a short
+  // last word doesn't sit on its own. Keep deliberate paragraph breaks.
+  for (let size = 92; size >= 26; size -= 2) {
+    ctx.font = 'bold ' + size + 'px "Helvetica Neue", Arial, sans-serif';
+    const measure = text => ctx.measureText(text).width;
+    const wrap = (text, width) => {
+      const lines = [];
+      const words = text.replaceAll('Coffee & Fun', 'Coffee\u00a0&\u00a0Fun').split(' ');
+      for (const word of words) {
+        const joined = lines.at(-1) + ' ' + word;
+        if (!lines.length || measure(joined) > width) lines.push(word);
+        else lines[lines.length - 1] = joined;
+      }
+      return lines;
+    };
+    const lines = paragraphs.flatMap(text => {
+      let best = wrap(text, 685);
+      for (let width = 665; width >= 400; width -= 20) {
+        const next = wrap(text, width);
+        if (next.length > best.length) break;
+        best = next;
+      }
+      return best;
+    });
+    if (lines.length * size * 1.12 <= 330 && lines.every(line => measure(line) <= 685)) {
+      return { lines, size };
+    }
+  }
+  throw new Error('Set a shorter preview title for ' + paragraphs.join(' '));
+}
+
+export async function renderCard({ output, paragraphs, icon, theme = 'blog', label, art, tone = 0 }) {
+  const canvas = createCanvas(1200, 630);
+  const ctx = canvas.getContext('2d');
+  const { image, color } = icon ? { image: await loadImage(path.resolve(icon)) }
+    : await illustration(art || { sketch: theme === 'blog' ? 'bookworm' : 'maker' });
+  const tint = color || pastels[tone % pastels.length];
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.moveTo(0, 571);
+  ctx.bezierCurveTo(190, 539, 340, 635, 615, 584);
+  ctx.bezierCurveTo(850, 535, 928, 621, 1200, 559);
+  ctx.lineTo(1200, 630);
+  ctx.lineTo(0, 630);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(819, 211);
+  ctx.bezierCurveTo(877, 151, 1020, 111, 1087, 180);
+  ctx.bezierCurveTo(1177, 275, 1164, 425, 1072, 466);
+  ctx.bezierCurveTo(930, 534, 760, 479, 767, 346);
+  ctx.bezierCurveTo(769, 288, 786, 247, 819, 211);
+  ctx.fill();
+  const scale = Math.min((art?.file ? 394 : 385) / image.width, 355 / image.height);
+  ctx.drawImage(image, 951 - image.width * scale / 2, 317 - image.height * scale / 2,
+    image.width * scale, image.height * scale);
+  const logo = await loadImage(path.join(images, 'brand/coffee-and-fun-logo-dark.png'));
+  ctx.drawImage(logo, 59, 50, 107, 107);
+  ctx.font = '38px Pacifico';
+  ctx.fillStyle = '#80432c';
+  ctx.fillText(label || (theme === 'blog' ? 'From the blog' : 'Coffee & Fun'), 192, 120);
+  const { size, lines } = fit(ctx, paragraphs.map(previewLabel));
+  const leading = size * 1.12;
+  const top = 337 - lines.length * leading / 2;
+  ctx.fillStyle = ink;
+  lines.forEach((line, i) => ctx.fillText(line, 68, top + leading * i + size * .87));
+  const y = top + leading * lines.length + 24;
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.moveTo(69, y);
+  ctx.bezierCurveTo(80, y - 10, 362, y - 15, 383, y - 5);
+  ctx.bezierCurveTo(363, y - 1, 137, y + 4, 73, y + 7);
+  ctx.fill();
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, canvas.toBuffer('image/png'));
+  return { output, width: 1200, height: 630, size };
+}
+
+async function renderSite() {
+  const docs = path.join(root, 'docs');
+  const files = fs.readdirSync(docs, { recursive: true }).filter(file => file.endsWith('.html')).sort();
+  const written = new Set();
+  for (const file of files) {
+    const $ = load(fs.readFileSync(path.join(docs, file), 'utf8'));
+    const alt = $('meta[property="og:image:alt"]').attr('content');
+    // Only templates using social-preview participate. Keep custom covers intact.
+    if (!alt?.endsWith(' · Coffee & Fun')) continue;
+    const url = '/' + file.replace(/index\.html$/, '');
+    const slug = url.split('/').filter(Boolean).at(-1) || 'home';
+    const output = path.join(root, 'src', socialPath(url));
+    if (written.has(output)) throw new Error('Duplicate preview path: ' + output);
+    const art = artwork(slug);
+    const title = alt.slice(0, -' · Coffee & Fun'.length);
+    const label = $('.po-hero').length ? 'From the blog' : url.startsWith('/help/') ? 'Help guide'
+      : url.startsWith('/fpl/') ? 'Fantasy football' : url.startsWith('/coffee/') ? 'Coffee journal'
+      : url.startsWith('/authors/') ? 'Our authors' : $('[data-tool]').length ? 'Tools & games'
+      : art.file ? 'Our apps' : title.includes('Coffee & Fun') ? 'From the studio' : 'Coffee & Fun';
+    const tone = [...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+    await renderCard({ output, art, label, tone, paragraphs: [title] });
+    written.add(output);
+  }
+  if (!written.size) throw new Error('Run npm run build before generating previews.');
+  console.log('Rendered', written.size, 'social previews at 1200 × 630.');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === '--site') await renderSite();
+  else {
+    const args = process.argv.slice(2);
+    function option(key) {
+      const index = args.indexOf(key);
+      if (index >= 0) return args.splice(index, 2)[1];
+    }
+    const theme = option('--theme'), icon = option('--icon');
+    const [output, ...paragraphs] = args;
+    if (!output || !paragraphs.length) throw new Error('Provide an output filename and headline.');
+    await renderCard({ output, paragraphs, theme, icon });
+  }
 }

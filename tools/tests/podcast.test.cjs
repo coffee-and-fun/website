@@ -48,6 +48,7 @@ async function render(source) {
 		path.join(folder, 'src/podcast/build.cjs')
 	);
 	const { default: Eleventy } = await import('@11ty/eleventy');
+	const { socialPath, previewLabel } = await import('../social-path.mjs');
 	const model = buildPodcast(source);
 	const eleventy = new Eleventy(path.join(folder, 'src/pages'), path.join(folder, 'docs'), {
 		configPath: false,
@@ -57,6 +58,10 @@ async function render(source) {
 			config.addGlobalData('apps', { tools: [] });
 			config.addFilter('date', () => '2026');
 			config.addFilter('json', JSON.stringify);
+			config.addLiquidFilter('socialImage', socialPath);
+			config.addLiquidFilter('previewLabel', previewLabel);
+			config.addLiquidFilter('imageWidth', () => 1200);
+			config.addLiquidFilter('imageHeight', () => 630);
 			config.addShortcode(
 				'pageCss',
 				(name) => `<link rel="stylesheet" href="/assets/css/pages/${name}.css">`
@@ -101,6 +106,9 @@ test('optional music is playable before launch but never enters the archive, RSS
 	data.episodes = [episode({ status: 'upcoming' })];
 	const { $, model, folder } = await render(data);
 	assert.equal($('#theme .pc-sleeve img').attr('src'), data.show.artwork);
+	const preview = 'https://www.coffeeandfun.com/assets/images/social/pages/podcast.png';
+	assert.equal($('meta[property="og:image"]').attr('content'), preview);
+	assert.equal($('meta[name="twitter:image"]').attr('content'), preview);
 	assert.equal($('#theme audio[controls]').attr('src'), '/sounds/check.mp3');
 	assert.equal($('#theme [data-player]').attr('data-seconds'), '22');
 	assert.equal($('#latest, [data-episode]').length, 0);

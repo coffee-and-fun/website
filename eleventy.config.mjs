@@ -6,6 +6,7 @@ import svgContents from 'eleventy-plugin-svg-contents';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { socialPath, previewLabel } from './tools/social-path.mjs';
 import { imageSize } from 'image-size';
 import { formatTitle } from './tools/format-title.js';
 import orderCoffeeShopsByRating from './src/_data/sortedReviews.js';
@@ -134,6 +135,12 @@ export default function (eleventyConfig) {
 		imageDimsCache.set(rel, dims);
 		return dims;
 	};
+	eleventyConfig.addLiquidFilter('previewLabel', previewLabel);
+	eleventyConfig.addLiquidFilter('socialImage', (url, fallback) => {
+		const card = socialPath(url);
+		if (fs.existsSync(path.join('src', card))) return card;
+		return fallback || '/assets/images/social/pages/home.png';
+	});
 	eleventyConfig.addLiquidFilter('imageWidth', (src) => imageDims(src)?.w ?? '');
 	eleventyConfig.addLiquidFilter('imageHeight', (src) => imageDims(src)?.h ?? '');
 

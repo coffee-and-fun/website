@@ -29,11 +29,7 @@
   <meta property="og:url" content="https://www.coffeeandfun.com{{ page.url }}" />
   <meta property="og:title" content="{{ title | escape }} - {{ product_data.name | default: 'Help' }} Help" />
   <meta property="og:description" content="{{ description | escape }}" />
-  {% assign ogImg = img | default: '/assets/images/social/pages/support.png' %}
-  <meta property="og:image" content="https://www.coffeeandfun.com{{ ogImg }}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Coffee & Fun help guide: {{ title | escape }}" />
+  {% include social-preview.liquid, previewTitle: title, previewFallback: img %}
   <meta property="og:site_name" content="Coffee & Fun" />
   <meta property="og:locale" content="en_US" />
   <meta property="article:author" content="Coffee & Fun LLC" />
@@ -45,8 +41,6 @@
   <meta name="twitter:site" content="@bycoffeeandfun" />
   <meta name="twitter:title" content="{{ title | escape }} - {{ product_data.name | default: 'Help' }} Help" />
   <meta name="twitter:description" content="{{ description | escape }}" />
-  <meta name="twitter:image" content="https://www.coffeeandfun.com{{ ogImg }}" />
-  <meta name="twitter:image:alt" content="Coffee & Fun help guide: {{ title | escape }}" />
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -55,7 +49,7 @@
     "@type": "TechArticle",
     "headline": {{ title | json }},
     "description": {{ description | json }},
-    "image": "https://www.coffeeandfun.com{{ ogImg }}",
+    "image": "https://www.coffeeandfun.com{{ page.url | socialImage: img }}",
     "author": { "@type": "Organization", "name": "Coffee & Fun LLC" },
     "publisher": {
       "@type": "Organization",

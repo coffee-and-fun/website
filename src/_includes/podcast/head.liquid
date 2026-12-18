@@ -27,7 +27,9 @@
 <meta name="twitter:site" content="@bycoffeeandfun">
 <meta name="twitter:title" content="{{ metaTitle | escape }}">
 <meta name="twitter:description" content="{{ metaDescription | escape }}">
-{% if podcast.show.artwork != blank or episode.artwork != blank %}
+{% if episode == nil %}
+{% include social-preview.liquid, previewTitle: podcast.show.title, previewFallback: podcast.show.artwork %}
+{% elsif podcast.show.artwork != blank or episode.artwork != blank %}
 <meta property="og:image" content="{{ metaArtwork | escape }}">
 <meta property="og:image:alt" content="{{ metaAlt | escape }}">
 <meta name="twitter:image" content="{{ metaArtwork | escape }}">
