@@ -5,7 +5,8 @@ footer: true
 mcD: true
 header: true
 layout: templates/post.liquid
-title: "McDVOICE Code: What Receipt Digits Mean"
+title: "We Cracked McDonald’s Survey Code System (For Fun)"
+omitTitleSuffix: true
 description: "Two McDonald's receipts bought minutes apart showed how a McDVOICE code encodes store, register, date, time and item. It was fun, but not free food."
 keywords:
   - 'McDonald’s Survey Hack'

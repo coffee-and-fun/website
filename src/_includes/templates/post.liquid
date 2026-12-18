@@ -1,5 +1,6 @@
 {%- assign themeable = true -%}
 {%- assign headline = cardTitle | default: title -%}
+{%- capture metaTitle -%}{{ title | escape }}{% unless omitTitleSuffix %} - Coffee & Fun LLC{% endunless %}{%- endcapture -%}
 {%- assign published = page.date | articleDate -%}
 {%- assign topic = blog_cat | default: 'Studio notes' -%}
 {%- if topic == 'Usecase' or topic == 'How-To' %}{% assign topic = 'Guide' %}{% endif -%}
@@ -10,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   
   <!-- Primary Meta Tags -->
-  <title>{{ title | escape }} - Coffee & Fun LLC</title>
+  <title>{{ metaTitle }}</title>
   <meta name="description" content="{{ description | escape }}" />
   {%- assign postAuthorSlug = author | default: authors.default -%}
 {%- assign postAuthor = false -%}
@@ -41,7 +42,7 @@
   <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
 
   <!-- Open Graph Meta Tags -->
-  <meta property="og:title" content="{{ title | escape }} - Coffee & Fun LLC" />
+  <meta property="og:title" content="{{ metaTitle }}" />
   <meta property="og:site_name" content="Coffee & Fun LLC" />
   <meta property="og:url" content="https://www.coffeeandfun.com{{ page.url }}" />
   <meta property="og:description" content="{{ description | escape }}" />
@@ -54,7 +55,7 @@
   <!-- Twitter Meta Tags -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@bycoffeeandfun" />
-  <meta name="twitter:title" content="{{ title | escape }} - Coffee & Fun LLC" />
+  <meta name="twitter:title" content="{{ metaTitle }}" />
   <meta name="twitter:description" content="{{ description | escape }}" />
 
   <!-- Structured Data -->
