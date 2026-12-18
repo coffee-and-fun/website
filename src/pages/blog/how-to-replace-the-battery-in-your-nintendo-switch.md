@@ -30,7 +30,7 @@ instructions on the screws and parts you'll encounter along the way!
 
 ## What You’ll Need:
 
-- A new Nintendo Switch battery (you can [grab one on Amazon here](#))
+- A new Nintendo Switch battery
 - A small Phillips-head screwdriver (size #00 works best)
 - A triangle (tri-wing) screwdriver (size Y00)
 - Isopropyl alcohol (IPA) (90% or higher)

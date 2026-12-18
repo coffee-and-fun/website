@@ -1,5 +1,6 @@
 {%- assign themeable = true -%}
 {%- assign headline = cardTitle | default: title -%}
+{%- assign published = page.date | articleDate -%}
 {%- assign topic = blog_cat | default: 'Studio notes' -%}
 {%- if topic == 'Usecase' or topic == 'How-To' %}{% assign topic = 'Guide' %}{% endif -%}
 <!DOCTYPE html>
@@ -48,7 +49,7 @@
   {% assign coverTitle = socialTitle | default: title %}
   {% include social-preview.liquid, previewTitle: coverTitle, previewFallback: img %}
   <meta property="article:author" content="https://www.coffeeandfun.com{{ postAuthor.url }}" />
-  <meta property="article:published_time" content="{{date | date: '%Y-%m-%d' }}" />
+  <meta property="article:published_time" content="{{ published }}" />
 
   <!-- Twitter Meta Tags -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -74,8 +75,8 @@
     "publisher": { "@id": "https://www.coffeeandfun.com/#organization" },
     "isPartOf": { "@id": "https://www.coffeeandfun.com/#website" },
     "inLanguage": "en",
-    "datePublished": "{{date | date: '%Y-%m-%d' }}",
-    "dateModified": "{{date | date: '%Y-%m-%d' }}",
+    "datePublished": "{{ published }}",
+    "dateModified": "{{ published }}",
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://www.coffeeandfun.com{{ page.url }}"
@@ -90,12 +91,13 @@
   {% pageCss "main-pages" %}
   {% pageCss "reading" %}
   {% pageCss "post" %}
+  {% pageJs "post" %}
   {% include scripts.html %}
 </head>
 
 <body class="cf-home-page cf-post-page">
   {% include header.liquid %}
-  {% assign reading = content | readingContent %}
+  {% assign reading = content | readingContent: 'article' %}
   <main tabindex="-1" id="main-content">
     <script type="application/ld+json">
     {
@@ -122,9 +124,12 @@
           <h1 id="article-title"><span>{{ headline | escape }}</span></h1>
           <div class="po-meta">
             <a href="{{ postAuthor.url }}" rel="author">{{ postAuthor.name | escape }}</a>
-            <span>
-              <time datetime="{{ date | date: '%Y-%m-%d' }}">{{ date | formatDateWithOrdinal }}</time>
-              {% if time %}<span aria-hidden="true"> · </span>{{ time | escape }} read{% endif %}
+            <span class="po-date">
+              <time datetime="{{ published }}">{{ published | formatDateWithOrdinal }}</time>
+              {% if time %}
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+                {{ time | escape }} read
+              {% endif %}
             </span>
           </div>
         </div>
@@ -132,21 +137,29 @@
       {% include section-wave.liquid, waveFrom: 'var(--cf-paper)', waveTo: 'var(--cf-paper-soft)' %}
 
       <div class="po-reading-column">
-        {% if reading.headings.size > 2 %}
+        <div class="po-toolbar">
+          {% if reading.headings.size >= 2 %}
           <details class="reading-jump">
             <summary>
               <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h9M4 18h1m4 0h11"/></svg>
-              Jump to a section
+              <span>Jump to a section</span>
               {% include journal-arrow.liquid, arrowStyle: 'down' %}
             </summary>
             {% include reading-links.liquid %}
           </details>
-        {% endif %}
+          {% endif %}
+          <button type="button" class="po-copy" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></svg>
+            <span>Copy link</span>
+          </button>
+        </div>
+        <span class="cf-sr-only po-feedback" role="status"></span>
         <div class="article-content">{{ reading.html | safe }}</div>
         <footer class="po-article-footer">
           {% include author-bio.liquid %}
           <div class="po-actions">
             <a href="/blog/" class="home-button">More articles {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+            <a href="#article-title" class="po-share">Back to top {% include journal-arrow.liquid, arrowStyle: 'up' %}</a>
             <a class="po-share" href="https://twitter.com/intent/tweet?text={{ title | url_encode }}&amp;url=https://www.coffeeandfun.com{{ page.url }}" target="_blank" rel="noopener noreferrer">
               Share on X {% include journal-arrow.liquid, arrowStyle: 'external' %}
             </a>
@@ -154,6 +167,24 @@
         </footer>
       </div>
     </article>
+    {% if reading.hasPictures %}
+      <dialog class="po-viewer" aria-label="Enlarged image">
+        <div>
+          <form method="dialog">
+            <a target="_blank" rel="noopener">Original {% include journal-arrow.liquid, arrowStyle: 'external' %}</a>
+            <button type="button" class="po-zoom" aria-controls="po-picture" aria-pressed="false">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="po-plus" d="M10 7v6"/></svg>
+              <span class="cf-sr-only">Zoom image</span>
+            </button>
+            <button type="submit" autofocus>Close
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </form>
+          <div id="po-picture" role="group" aria-label="Image"><img alt=""></div>
+          <p></p>
+        </div>
+      </dialog>
+    {% endif %}
   </main>
   {% include footer.liquid %}
 </body>

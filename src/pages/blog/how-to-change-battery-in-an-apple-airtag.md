@@ -47,7 +47,7 @@ _Here’s a picture of what it looks like after you twist off the back._
 
 <img
     src="/assets/images/blog/airtag/1.webp"
-    alt="TThe AirTag with a new CR2032 battery inserted into the battery compartment, next to the metal cover that has been removed."
+    alt="The AirTag with a new CR2032 battery inserted into the battery compartment, next to the metal cover that has been removed."
     class="aspect-square rounded-2xl mb-10"
     title="The AirTag with a new CR2032 battery inserted into the battery compartment, next to the metal cover that has been removed."
 />
