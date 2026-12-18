@@ -1,16 +1,16 @@
-<div class="po-doodles po-doodles-{{ place }}" aria-hidden="true">
-{% case place %}
-{% when 'header' %}
-  <span class="po-sketch po-notebook">{% include journal-mark.liquid, drawing: 'book' %}</span>
-  <span class="po-sketch po-coffee">{% include journal-mark.liquid, drawing: 'brew' %}</span>
-  <span class="po-sketch po-header-spark">{% include journal-mark.liquid, drawing: 'stars' %}</span>
-{% when 'body' %}
-  <span class="po-sketch po-body-spark">{% include journal-mark.liquid, drawing: 'stars' %}</span>
-  <span class="po-sketch po-plane">{% include journal-mark.liquid, drawing: 'paper-plane' %}</span>
-  <span class="po-sketch po-pencil">{% include journal-mark.liquid, drawing: 'pencil' %}</span>
-  <span class="po-sketch po-sprout">{% include journal-mark.liquid, drawing: 'sprout' %}</span>
-{% when 'footer' %}
-  <span class="po-sketch po-footer-cup">{% include journal-mark.liquid, drawing: 'brew' %}</span>
-  <span class="po-sketch po-footer-heart">{% include journal-mark.liquid, drawing: 'hello' %}</span>
-{% endcase %}
-</div>
+{%- case topic -%}
+  {%- when 'Development', 'Developer Stories', 'Reverse Engineering' -%}
+    {%- assign postSketch = 'maker' -%}
+  {%- when 'Guide', 'Tools' -%}
+    {%- assign postSketch = 'guide' -%}
+  {%- when 'Research', 'Experiment' -%}
+    {%- assign postSketch = 'bookworm' -%}
+  {%- when 'Inclusion' -%}
+    {%- assign postSketch = 'embrace' -%}
+  {%- when 'Update', 'Announcement' -%}
+    {%- assign postSketch = 'liftoff' -%}
+  {%- else -%}
+    {%- assign postSketch = 'coffee-stack' -%}
+{%- endcase -%}
+{% include journal-mark.liquid, drawing: 'paper-plane', markClass: 'po-plane' %}
+{% include journal-mark.liquid, drawing: postSketch, markClass: 'po-sketch' %}

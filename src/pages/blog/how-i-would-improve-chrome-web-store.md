@@ -61,7 +61,7 @@ Alright, let’s dive into the improvements!
 
 ## After & Before
 
-Drag the middle circle to see the difference.
+Move the slider or use the arrow keys to compare the two designs.
 
 {% assign showDifference = true %}
 {% assign beforeImage = '/assets/images/blog/improve/before.webp' %}

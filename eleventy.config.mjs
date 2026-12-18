@@ -6,7 +6,7 @@ import svgContents from 'eleventy-plugin-svg-contents';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { execSync } from 'child_process';
+import { imageSize } from 'image-size';
 import { formatTitle } from './tools/format-title.js';
 import orderCoffeeShopsByRating from './src/_data/sortedReviews.js';
 import format from 'date-fns/format/index.js';
@@ -97,6 +97,11 @@ export default function (eleventyConfig) {
 			title: $(el).text().trim()
 		}));
 		$('img:not([loading])').attr({ loading: 'lazy', decoding: 'async' });
+		// Reserve the space before lazy pictures arrive, including during keyboard navigation.
+		$('img[src^="/assets/"]:not([width]):not([height])').each((_, image) => {
+			const dimensions = imageDims(image.attribs.src);
+			if (dimensions) $(image).attr({ width: dimensions.w, height: dimensions.h });
+		});
 		$('table').each((i, table) => {
 			const label = $(table).find('caption').text().trim() || $(table).prevAll('h2,h3,h4').first().text().trim();
 			const region = $('<div class="reading-table" tabindex="0" role="region"></div>');
@@ -113,9 +118,7 @@ export default function (eleventyConfig) {
 		return { headings, html: $.html() };
 	});
 
-	// Real pixel dimensions for og:image:width/height. PNG is parsed directly
-	// (IHDR bytes 16-24); other formats fall back to macOS sips, and any
-	// failure returns '' so templates simply omit the tags rather than lie.
+	// Read local image headers once per build on both macOS and Linux.
 	const imageDimsCache = new Map();
 	const imageDims = (src) => {
 		if (!src || typeof src !== 'string') return null;
@@ -123,22 +126,10 @@ export default function (eleventyConfig) {
 		if (imageDimsCache.has(rel)) return imageDimsCache.get(rel);
 		let dims = null;
 		try {
-			const file = path.join('src', rel);
-			if (fs.existsSync(file)) {
-				const buf = fs.readFileSync(file);
-				if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) {
-					dims = { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
-				} else {
-					const out = execSync(`sips -g pixelWidth -g pixelHeight ${JSON.stringify(file)}`, {
-						encoding: 'utf8'
-					});
-					const w = out.match(/pixelWidth: (\d+)/);
-					const h = out.match(/pixelHeight: (\d+)/);
-					if (w && h) dims = { w: Number(w[1]), h: Number(h[1]) };
-				}
-			}
+			const { width, height, orientation } = imageSize(fs.readFileSync(path.join('src', rel)));
+			if (width && height) dims = orientation >= 5 ? { w: height, h: width } : { w: width, h: height };
 		} catch {
-			dims = null;
+			// An unavailable image should not prevent the rest of the page rendering.
 		}
 		imageDimsCache.set(rel, dims);
 		return dims;

@@ -1,21 +1,23 @@
-{%  assign showDifference  = showDifference |  default: false  %}
-
-{%  assign beforeImage  = beforeImage |  default: ''  %}
-
-{%  assign afterImage  = afterImage |  default: ''  %}
-
 {% if showDifference %}
-<div class="diff aspect-[16/9] shadow-md rounded-2xl" role="img" aria-label="Before and after comparison">
-    <div class="diff-item-1">
-      <img alt="Before comparison image"
-      src='{{beforeImage}}' />
-    </div>
-    <div class="diff-item-2">
-      <img
-        alt="After comparison image"
-        src='{{afterImage}}' />
-    </div>
-    <div class="diff-resizer"></div>
+<figure class="po-comparison">
+  <div>
+    <img alt="Original Chrome Web Store listing" src="{{ beforeImage }}" width="1600" height="1053">
+    <img alt="Proposed Chrome Web Store listing" src="{{ afterImage }}" width="1600" height="1053">
   </div>
-
+  <input type="range" aria-label="Show more of the proposed listing" min="0" max="100" value="50" hidden>
+  <figcaption>Compare the original listing with the proposed design.</figcaption>
+</figure>
+<script>
+  (() => {
+    const comparison = document.currentScript.previousElementSibling;
+    const slider = comparison.querySelector('input');
+    const update = () => {
+      comparison.style.setProperty('--split', slider.value + '%');
+      slider.setAttribute('aria-valuetext', slider.value + '% of the proposed listing');
+    };
+    slider.addEventListener('input', update);
+    update();
+    slider.hidden = false;
+  })();
+</script>
 {% endif %}

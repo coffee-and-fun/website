@@ -1,6 +1,9 @@
+{%- assign themeable = true -%}
+{%- assign headline = cardTitle | default: title -%}
+{%- assign topic = blog_cat | default: 'Studio notes' -%}
+{%- if topic == 'Usecase' or topic == 'How-To' %}{% assign topic = 'Guide' %}{% endif -%}
 <!DOCTYPE html>
-<html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,7 +49,7 @@
   {% assign ogW = img | imageWidth %}{% assign ogH = img | imageHeight %}{% if ogW != '' and ogH != '' %}<meta property="og:image:width" content="{{ ogW }}" />
   <meta property="og:image:height" content="{{ ogH }}" />
   {% endif %}<meta property="og:image:alt" content="Cover art for: {{ cardTitle | default: title | escape }}" />
-  <meta property="article:author" content="Coffee & Fun LLC" />
+  <meta property="article:author" content="https://www.coffeeandfun.com{{ postAuthor.url }}" />
   <meta property="article:published_time" content="{{date | date: '%Y-%m-%d' }}" />
 
   <!-- Twitter Meta Tags -->
@@ -86,98 +89,75 @@
 
   {% include schema-org.liquid %}
 
-    {% bundledCss %}
+  {% include theme-script.liquid %}
+  {% pageCss "home" %}
+  {% pageCss "main-pages" %}
   {% pageCss "reading" %}
   {% pageCss "post" %}
-
-  <!-- Service Worker -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js').catch(() => {});
-      });
-    }
-  </script>
-
   {% include scripts.html %}
 </head>
 
-<body class="cf-post-page">
+<body class="cf-home-page cf-post-page">
   {% include header.liquid %}
   {% assign reading = content | readingContent %}
-  <main tabindex="-1" id="main-content" class="mx-auto max-w-7xl">
-    <div class="po-reading-column mx-auto max-w-4xl pt-4 pb-12 sm:pt-6 sm:pb-16 lg:pt-8 lg:pb-20 px-4 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" class="po-breadcrumb breadcrumbs text-sm mb-4 text-stone-600">
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><span aria-current="page">{{ title }}</span></li>
-        </ul>
-      </nav>
-      <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.coffeeandfun.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.coffeeandfun.com/blog/" },
-          { "@type": "ListItem", "position": 3, "name": {{ title | jsonify }} }
-        ]
-      }
-      </script>
-
-      <nav aria-label="Blog navigation" class="po-navigation relative mb-6 sm:mb-8">
-        <div class="po-back-group">
-          <a class="po-back" href="/blog/" aria-label="Back to the blog">
-            {% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}
-          </a>
-          <span class="po-back-label" aria-hidden="true">Back to the blog</span>
-        </div>
-        <span class="po-notebook-note" aria-hidden="true">from our notebook<svg viewBox="0 0 145 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6C42 1 84 12 141 4M23 10C61 5 93 13 122 8"/></svg></span>
-      </nav>
-      <article aria-labelledby="article-title" class="prose prose-lg sm:prose-xl max-w-none">
-        <header class="po-article-header relative not-prose mb-8 sm:mb-12">
-          {% include post-doodles.liquid, place: 'header' %}
-          <h1 id="article-title" class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight mb-6 sm:mb-8 leading-tight">{{ cardTitle | default: title }}</h1>
-          <div class="po-meta flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 border-t border-b">
-            <div class="po-byline flex flex-wrap items-center gap-2 sm:gap-3">
-              <a class="po-author" href="{{ postAuthor.url }}" rel="author">{{ postAuthor.name }}</a>
-              <time class="po-date" datetime="{{ date | date: '%Y-%m-%d' }}">{{ date | formatDateWithOrdinal }}</time>
-            </div>
-            {% if time %}<span class="po-reading-time">{{ time }}<span class="sr-only"> read</span></span>{% endif %}
+  <main tabindex="-1" id="main-content">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.coffeeandfun.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.coffeeandfun.com/blog/" },
+        { "@type": "ListItem", "position": 3, "name": {{ title | json }} }
+      ]
+    }
+    </script>
+    <article aria-labelledby="article-title">
+      <header class="home-hero po-hero">
+        <div class="home-wrap home-hero-inner">
+          {% include post-doodles.liquid %}
+          <nav class="po-navigation" aria-label="Blog navigation">
+            <a class="po-back-group" href="/blog/">
+              <span class="po-back">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}</span>
+              <span class="po-back-label">Back to the blog</span>
+            </a>
+            <span class="po-topic">{{ topic | escape }}</span>
+          </nav>
+          <h1 id="article-title"><span>{{ headline | escape }}</span></h1>
+          <div class="po-meta">
+            <a href="{{ postAuthor.url }}" rel="author">{{ postAuthor.name | escape }}</a>
+            <span>
+              <time datetime="{{ date | date: '%Y-%m-%d' }}">{{ date | formatDateWithOrdinal }}</time>
+              {% if time %}<span aria-hidden="true"> · </span>{{ time | escape }} read{% endif %}
+            </span>
           </div>
-          {% if reading.headings.size > 2 %}
+        </div>
+      </header>
+      {% include section-wave.liquid, waveFrom: 'var(--cf-paper)', waveTo: 'var(--cf-paper-soft)' %}
+
+      <div class="po-reading-column">
+        {% if reading.headings.size > 2 %}
           <details class="reading-jump">
-            <summary>Jump to a section</summary>
+            <summary>
+              <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h9M4 18h1m4 0h11"/></svg>
+              Jump to a section
+              {% include journal-arrow.liquid, arrowStyle: 'down' %}
+            </summary>
             {% include reading-links.liquid %}
           </details>
-          {% endif %}
-          <div class="po-cover relative mt-6">
-            <picture>
-              <source srcset="{{ img | replace: '.png', '.webp' | replace: '.jpg', '.webp' }}" type="image/webp">
-              <img src="{{ img }}" alt="{{ title | escape }}" width="1200" height="630" class="w-full h-auto rounded-2xl border-stone-200 border" fetchpriority="high" decoding="async">
-            </picture>
-          </div>
-        </header>
-        <div class="relative article-content mt-8 sm:mt-12">
-          {% include post-doodles.liquid, place: 'body' %}
-          {{ reading.html | safe }}
-        </div>
-        <footer class="po-article-footer relative not-prose mt-12 sm:mt-16 pt-8 border-t">
-          {% include post-doodles.liquid, place: 'footer' %}
+        {% endif %}
+        <div class="article-content">{{ reading.html | safe }}</div>
+        <footer class="po-article-footer">
           {% include author-bio.liquid %}
-          <div class="po-footer-links flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-10 sm:mt-12">
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-medium">Share this article:</span>
-              <a class="po-share" href="https://twitter.com/intent/tweet?text={{ title | url_encode }}&url=https://www.coffeeandfun.com{{ page.url | safe }}" target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter">
-                <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/></svg>
-              </a>
-            </div>
-            <a class="po-more" href="/blog/">More articles</a>
+          <div class="po-actions">
+            <a href="/blog/" class="home-button">More articles {% include journal-arrow.liquid, arrowStyle: 'right' %}</a>
+            <a class="po-share" href="https://twitter.com/intent/tweet?text={{ title | url_encode }}&amp;url=https://www.coffeeandfun.com{{ page.url }}" target="_blank" rel="noopener noreferrer">
+              Share on X {% include journal-arrow.liquid, arrowStyle: 'external' %}
+            </a>
           </div>
         </footer>
-      </article>
-    </div>
+      </div>
+    </article>
   </main>
   {% include footer.liquid %}
 </body>
