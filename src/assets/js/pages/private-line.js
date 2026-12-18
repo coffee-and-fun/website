@@ -86,6 +86,17 @@ createApp({
     computed: {
         inviteLink() { return window.location.origin + window.location.pathname + '?chat=' + this.peerId; }
     },
+    watch: {
+        screen(next, previous) {
+            this.$nextTick(() => {
+                if (next === 'start') {
+                    this.$refs[previous === 'join' ? 'join' : 'host']?.focus();
+                } else if (next === 'join' || next === 'lobby') {
+                    this.$refs.screenTitle?.focus();
+                }
+            });
+        }
+    },
     async mounted() {
         try {
             await this.regenKeys();

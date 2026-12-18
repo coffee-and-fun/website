@@ -26,7 +26,7 @@
         const content = dialog.querySelector('[data-player-details]');
         const player = row.cloneNode(true);
         player.querySelector('button').remove();
-        player.querySelector('strong').id = 'player-title';
+        dialog.setAttribute('aria-label', 'Player details for ' + player.querySelector('strong').textContent);
         content.dataset.club = row.dataset.club;
         content.replaceChildren(...player.childNodes);
         dialog.showModal();

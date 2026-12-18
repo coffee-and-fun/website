@@ -1,3 +1,4 @@
+{%- assign themeable = true -%}
 <!DOCTYPE html>
 <html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
 
@@ -5,6 +6,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+  {%- assign publishedDay = date | date: '%Y-%m-%d' -%}
+  {%- assign revisedDay = updated | default: date | date: '%Y-%m-%d' -%}
   {%- assign product_data = help.products[product] -%}
 
   <!-- Primary Meta Tags -->
@@ -33,8 +36,8 @@
   <meta property="og:site_name" content="Coffee & Fun" />
   <meta property="og:locale" content="en_US" />
   <meta property="article:author" content="Coffee & Fun LLC" />
-  <meta property="article:published_time" content="{{ date | date: '%Y-%m-%d' }}" />
-  {% if updated %}<meta property="article:modified_time" content="{{ updated | date: '%Y-%m-%d' }}" />{% endif %}
+  <meta property="article:published_time" content="{{ publishedDay }}" />
+  {% if updated %}<meta property="article:modified_time" content="{{ revisedDay }}" />{% endif %}
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -56,8 +59,8 @@
       "name": "Coffee & Fun LLC",
       "logo": { "@type": "ImageObject", "url": "https://www.coffeeandfun.com/assets/images/brand/coffee-and-fun-logo-dark.png" }
     },
-    "datePublished": "{{ date | date: '%Y-%m-%d' }}",
-    "dateModified": "{{ updated | default: date | date: '%Y-%m-%d' }}",
+    "datePublished": "{{ publishedDay }}",
+    "dateModified": "{{ revisedDay }}",
     "mainEntityOfPage": { "@type": "WebPage", "@id": "https://www.coffeeandfun.com{{ page.url }}" }
   }
   </script>
@@ -77,17 +80,8 @@
 
     {% bundledCss %}
   {% pageCss "reading" %}
-    {% pageCss "help-icon" %}
-  {% include sketch-styles.liquid, skipPacificoPreload: true %}
-
-  <!-- Service Worker -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js').catch(() => {});
-      });
-    }
-  </script>
+  {% pageCss "help-icon" %}
+  {% include theme-script.liquid %}
 
   {% include scripts.html %}
 
@@ -106,9 +100,9 @@
     <nav aria-label="Breadcrumb" class="help-card px-5 py-3 mb-6">
       <div class="breadcrumbs text-sm p-0">
         <ul>
-          <li><a href="/help/" class="font-semibold" style="color: var(--color-mocha);">Help Center</a></li>
-          {% if product_data %}<li><a href="/help/#{{ product }}" class="font-semibold" style="color: var(--color-mocha);">{{ product_data.name }}</a></li>{% endif %}
-          <li><span class="text-stone-600" aria-current="page">{{ title }}</span></li>
+          <li><a href="/help/" class="font-semibold">Help Center</a></li>
+          {% if product_data %}<li><a href="/help/#{{ product }}" class="font-semibold">{{ product_data.name }}</a></li>{% endif %}
+          <li><span class="guide-secondary" aria-current="page">{{ title }}</span></li>
         </ul>
       </div>
     </nav>
@@ -118,13 +112,13 @@
       <!-- Product sidebar (desktop) -->
       {% if product_data %}
       <aside class="hidden lg:block help-card p-4 sticky top-6" aria-label="{{ product_data.name }} guides">
-        <a href="{{ product_data.productUrl }}" class="flex items-center gap-2.5 px-2 pb-3 mb-3 border-b border-stone-200">
+        <a href="{{ product_data.productUrl }}" class="flex items-center gap-2.5 px-2 pb-3 mb-3 border-b guide-border">
           {% include help-product-icon.liquid, app: product_data %}
-          <span class="font-bold text-[0.95rem] text-stone-900">{{ product_data.name }}</span>
+          <span class="font-bold text-[0.95rem] guide-title">{{ product_data.name }}</span>
         </a>
         <nav aria-label="{{ product_data.name }} help articles">
           {% for section in product_data.sections %}
-          <p class="px-2 mt-3 mb-1 text-[0.72rem] font-bold uppercase tracking-wider text-stone-600">{{ section.title }}</p>
+          <p class="px-2 mt-3 mb-1 text-[0.72rem] font-bold uppercase tracking-wider guide-secondary">{{ section.title }}</p>
           <ul class="list-none">
             {% for article in section.articles %}
             <li>
@@ -138,12 +132,12 @@
 
       <!-- Product nav (mobile) -->
       <details class="lg:hidden help-card px-5 py-4">
-        <summary class="cursor-pointer font-semibold text-stone-900 text-[0.95rem]">
+        <summary class="cursor-pointer font-semibold guide-title text-[0.95rem]">
           <span class="help-browse">{% include help-product-icon.liquid, app: product_data %} Browse {{ product_data.name }} guides</span>
         </summary>
         <nav aria-label="{{ product_data.name }} help articles" class="mt-3">
           {% for section in product_data.sections %}
-          <p class="mt-3 mb-1 text-[0.72rem] font-bold uppercase tracking-wider text-stone-600">{{ section.title }}</p>
+          <p class="mt-3 mb-1 text-[0.72rem] font-bold uppercase tracking-wider guide-secondary">{{ section.title }}</p>
           <ul class="list-none">
             {% for article in section.articles %}
             <li><a href="{{ article.url }}" class="help-side-link" {% if article.url == page.url %}aria-current="page"{% endif %}>{{ article.title }}</a></li>
@@ -157,18 +151,18 @@
       <!-- Article -->
       <article class="help-card p-6 sm:p-10" aria-labelledby="article-title">
         <header class="mb-8">
-          <h1 id="article-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 leading-tight" style="color: var(--color-espresso);">
+          <h1 id="article-title" class="text-3xl sm:text-4xl font-bold tracking-tight guide-title leading-tight">
             {{ cardTitle | default: title }}
           </h1>
-          <p class="mt-4 text-lg text-stone-600 leading-relaxed">{{ description }}</p>
-          <p class="mt-4 text-sm text-stone-600">
-            <time datetime="{{ date | date: '%Y-%m-%d' }}">Published {{ date | formatDateWithOrdinal }}</time>
-            {% if updated %} · <time datetime="{{ updated | date: '%Y-%m-%d' }}">Updated {{ updated | formatDateWithOrdinal }}</time>{% endif %}
+          <p class="mt-4 text-lg guide-secondary leading-relaxed">{{ description }}</p>
+          <p class="mt-4 text-sm guide-secondary">
+            <time datetime="{{ publishedDay }}">Published {{ date | formatDateWithOrdinal }}</time>
+            {% if revisedDay != publishedDay %} · <time datetime="{{ revisedDay }}">Updated {{ updated | formatDateWithOrdinal }}</time>{% endif %}
             {% if time %} · {{ time }}{% endif %}
           </p>
           {% if reading.headings.size > 1 %}
           <details class="reading-jump xl:hidden">
-            <summary>Jump to a step</summary>
+            <summary>On this page</summary>
             {% include reading-links.liquid %}
           </details>
           {% endif %}
@@ -180,12 +174,12 @@
 
         <!-- Related guides -->
         {% if related and related.size > 0 %}
-        <section class="mt-12 pt-8 border-t border-stone-200" aria-labelledby="related-heading">
-          <h2 id="related-heading" class="text-lg font-bold text-stone-900 mb-4">Related guides</h2>
+        <section class="mt-12 pt-8 border-t guide-border" aria-labelledby="related-heading">
+          <h2 id="related-heading" class="text-lg font-bold guide-title mb-4">Related guides</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none">
             {% for rel in related %}
             <li>
-              <a href="{{ rel.url }}" class="block rounded-xl border border-stone-200 px-4 py-3 text-[0.95rem] font-medium text-stone-700 hover:border-stone-400 transition-colors">
+              <a href="{{ rel.url }}" class="block rounded-xl border guide-border px-4 py-3 text-[0.95rem] font-medium text-stone-700 hover:border-stone-400 transition-colors">
                 {{ rel.title }} <span aria-hidden="true">{% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</span>
               </a>
             </li>
@@ -195,12 +189,12 @@
         {% endif %}
 
         <!-- Article footer -->
-        <footer class="mt-10 pt-6 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p class="text-sm text-stone-600">
+        <footer class="mt-10 pt-6 border-t guide-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p class="text-sm guide-secondary">
             Didn't solve it?
-            <a href="/support/" class="font-semibold" style="color: var(--color-mocha);">Contact support {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a>
+            <a href="/support/" class="font-semibold">Contact support {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}</a>
           </p>
-          <a href="/help/" class="text-sm font-medium" style="color: var(--color-mocha);">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} All help guides</a>
+          <a href="/help/" class="text-sm font-medium">{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} All help guides</a>
         </footer>
       </article>
 

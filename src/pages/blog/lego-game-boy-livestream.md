@@ -36,7 +36,7 @@ It’s a **421-piece**, brick-built replica of Nintendo’s OG Game Boy, complet
 
 It comes with two buildable game cartridges, **The Legend of Zelda: Link’s Awakening** and **Super Mario Land**, and you can swap out screens to display either the classic Nintendo start screen or game visuals. 
 
-Priced at about **$60 USD**, this set launched in pre-order on July 24, 2025, and officially releases on **October 1, 2025** at LEGO stores, Lego.com, and select retailers like Walmart.
+Priced at about **$60 USD**, this set launched in pre-order on July 24, 2025, and officially releases on **October 1, 2025** at LEGO stores, [Lego.com](https://www.lego.com/), and select retailers like Walmart.
 
 ---
 

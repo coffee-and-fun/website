@@ -47,6 +47,7 @@ _Here’s a picture of what it looks like after you twist off the back._
 
 <img
     src="/assets/images/blog/airtag/1.webp"
+    srcset="/assets/images/blog/airtag/1-1120.webp 1x"
     alt="The AirTag with a new CR2032 battery inserted into the battery compartment, next to the metal cover that has been removed."
     class="aspect-square rounded-2xl mb-10"
     title="The AirTag with a new CR2032 battery inserted into the battery compartment, next to the metal cover that has been removed."
@@ -61,6 +62,7 @@ _Here’s a shot of the battery being taken out._
 
 <img
     src="/assets/images/blog/airtag/2.webp"
+    srcset="/assets/images/blog/airtag/2-1120.webp 1x"
     alt="The AirTag's components laid out on a brown surface, including the metal back cover, the removed CR2032 battery, and the AirTag's plastic casing."
     class="aspect-square rounded-2xl mb-10"
     title="The AirTag's components laid out on a brown surface, including the metal back cover, the removed CR2032 battery, and the AirTag's plastic casing."
@@ -75,6 +77,7 @@ _Check out the new battery in the AirTag here._
 
 <img
     src="/assets/images/blog/airtag/3.webp"
+    srcset="/assets/images/blog/airtag/3-1120.webp 1x"
     alt="The back of an AirTag after the metal cover has been removed, revealing a CR2032 lithium battery still inside the AirTag's compartment."
     class="aspect-square rounded-2xl mb-10"
     title="The back of an AirTag after the metal cover has been removed, revealing a CR2032 lithium battery still inside the AirTag's compartment."
@@ -89,6 +92,7 @@ _And here’s the final look, all closed up and ready to go._
 
 <img
     src="/assets/images/blog/airtag/4.webp"
+    srcset="/assets/images/blog/airtag/4-1120.webp 1x"
     alt="A close-up view of an intact AirTag, with the white plastic front facing up, placed on a brown surface."
     class="aspect-square rounded-2xl mb-10"
     title="A close-up view of an intact AirTag, with the white plastic front facing up, placed on a brown surface."
@@ -97,4 +101,4 @@ _And here’s the final look, all closed up and ready to go._
 That’s it! Your AirTag is now refreshed and ready to keep track of your things again. If you get any
 more low battery warnings down the road, just follow these same steps to swap it out.
 
-Let me know if this guide helped. Remember to follow up on social meda.
+Let me know on social media if this guide helped.

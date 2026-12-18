@@ -65,46 +65,9 @@
             "@type": "FAQPage",
             "@id": "https://www.coffeeandfun.com/accessible-palette-generator/#faq",
             "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What makes a colour palette accessible?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "A palette is accessible when the combinations you actually use clear the WCAG contrast thresholds: 4.5 to 1 for normal text at AA, 3 to 1 for large text, and 7 to 1 for normal text at AAA. A palette cannot be accessible on its own, only a pairing can, which is why this tool shows a ratio for every step and a matrix for every combination."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How is this different from other palette generators?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Most generators pick colours first and let you discover the contrast afterwards. This one works backwards. Each step is defined by the contrast ratio it has to reach against white, and the generator solves for the lightness that lands on it, so step 600 clears AA body text and step 700 clears AAA for any hue you give it."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Why does my brand colour change when I paste it in?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Your colour sets the hue and saturation of the scale, but each step has to move to the lightness that hits its target ratio. Your exact colour will usually sit closest to whichever step matches its own contrast. The scale is built around your hue rather than being a list that contains your hex unchanged."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does a passing contrast ratio mean the colours are colour blind safe?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Contrast measures the difference in luminance, not hue. Two colours can pass AA comfortably and still look nearly identical to someone with deuteranopia. Use the simulation toggle to check, and never rely on colour alone to carry meaning."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is anything uploaded?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Every calculation runs in your browser. Nothing you pick is sent to a server, logged or stored."
-                }
-              }
+              {% for item in toolInfo[page.url].faq %}
+              { "@type": "Question", "name": {{ item.question | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ item.answer | json }} } }{% unless forloop.last %},{% endunless %}
+              {% endfor %}
             ]
           }
         ]
@@ -210,12 +173,12 @@
                         <div class="tool-output">
                             <h2 class="text-lg font-bold text-cocoa">Your scale</h2>
                             <p class="mt-1 text-sm text-[#5c4a3a]">Every step is solved to hit a target contrast against white. Select any swatch to copy its hex.</p>
-                            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" data-apg-ramp></div>
+                            <div class="mt-4 apg-grid" data-apg-ramp></div>
 
                             <div data-apg-neutral-wrap>
                                 <h3 class="mt-8 text-base font-bold text-cocoa">Tinted neutral</h3>
                                 <p class="mt-1 text-sm text-[#5c4a3a]">The same scale at low saturation, for text, borders and backgrounds that still belong to your hue.</p>
-                                <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" data-apg-neutral></div>
+                                <div class="mt-4 apg-grid" data-apg-neutral></div>
                             </div>
                         </div>
 
@@ -298,22 +261,7 @@
 
                 <h2 class="mt-14 text-3xl font-bold tracking-tight text-cocoa">Questions</h2>
                 <div class="mt-6 space-y-3">
-                    <details class="border-t border-[#ecdcc7] py-4">
-                        <summary class="cursor-pointer text-lg font-semibold text-cocoa">What makes a palette accessible?</summary>
-                        <p class="mt-3 leading-relaxed text-[#4a3a2c]">Strictly, nothing does. A palette cannot pass or fail on its own, only a pairing can: 4.5:1 for normal text at AA, 3:1 for large text, 7:1 for normal text at AAA. That is why this tool gives you a ratio per step and a matrix for every combination rather than a badge on the palette.</p>
-                    </details>
-                    <details class="border-t border-[#ecdcc7] py-4">
-                        <summary class="cursor-pointer text-lg font-semibold text-cocoa">Why did my exact brand hex not appear in the scale?</summary>
-                        <p class="mt-3 leading-relaxed text-[#4a3a2c]">Your colour sets the hue and saturation, but every step has to move to the lightness that hits its target ratio. Your hex will usually sit nearest whichever step matches its own contrast. The scale is built around your hue rather than being a list that happens to contain it.</p>
-                    </details>
-                    <details class="border-t border-[#ecdcc7] py-4">
-                        <summary class="cursor-pointer text-lg font-semibold text-cocoa">Does passing contrast mean colour blind safe?</summary>
-                        <p class="mt-3 leading-relaxed text-[#4a3a2c]">No, and the two are often confused. Contrast is a luminance measurement, so a red and a green can pass AA and still look the same to a large number of people. Check with the simulation, and make sure colour is never the only signal.</p>
-                    </details>
-                    <details class="border-t border-[#ecdcc7] py-4">
-                        <summary class="cursor-pointer text-lg font-semibold text-cocoa">Is anything uploaded?</summary>
-                        <p class="mt-3 leading-relaxed text-[#4a3a2c]">No. Every calculation happens in your browser. Nothing is sent anywhere, logged or stored.</p>
-                    </details>
+                    {% include tool-faq.liquid %}
                 </div>
             </div>
         </details>

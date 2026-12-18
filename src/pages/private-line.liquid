@@ -102,7 +102,7 @@
             <p class="lede">Messages disappear when you both close the room.</p>
 
             <div class="menu-choices">
-                <button type="button" class="menu-card" @click="startHost" :disabled="!ready">
+                <button type="button" class="menu-card" ref="host" @click="startHost" :disabled="!ready">
                     <span class="mc-ico" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                     </span>
@@ -111,7 +111,7 @@
                         <span class="mc-sub">Get a link to invite one person.</span>
                     </span>
                 </button>
-                <button type="button" class="menu-card" @click="screen = 'join'" :disabled="!ready">
+                <button type="button" class="menu-card" ref="join" @click="screen = 'join'" :disabled="!ready">
                     <span class="mc-ico" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
                     </span>
@@ -136,8 +136,8 @@
         </section>
 
         <!-- ===================== JOIN ===================== -->
-        <section v-else-if="screen === 'join'" id="tool">
-            <h2 class="room-title">Join a room</h2>
+        <section v-else-if="screen === 'join'">
+            <h2 ref="screenTitle" tabindex="-1" class="room-title">Join a room</h2>
             <p class="lede">Paste the code from the invite link. If you opened their link, it&rsquo;s already here.</p>
             <div class="name-row">
                 <div>
@@ -159,8 +159,8 @@
         </section>
 
         <!-- ===================== LOBBY (host waiting) ===================== -->
-        <section v-else-if="screen === 'lobby'" id="tool">
-            <h2 class="room-title">Your room is open</h2>
+        <section v-else-if="screen === 'lobby'">
+            <h2 ref="screenTitle" tabindex="-1" class="room-title">Your room is open</h2>
             <div class="lobby-card">
                 <h2 v-if="!peerId" class="pulse-dots">Setting up the line</h2>
                 <template v-else>
@@ -183,7 +183,7 @@
         </section>
 
         <!-- ===================== CHAT ===================== -->
-        <section v-else-if="screen === 'chat'" id="tool" class="chat-shell">
+        <section v-else-if="screen === 'chat'" class="chat-shell">
             <div class="chat-head">
                 <div class="peer-id">
                     <span class="peer-dot" :class="{ off: !connected }" aria-hidden="true"></span>

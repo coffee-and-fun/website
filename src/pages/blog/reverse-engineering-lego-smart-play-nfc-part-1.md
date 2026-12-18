@@ -25,7 +25,7 @@ tags:
 
 This is a discovery post. We're in the middle of figuring this out, and we're sharing everything as we go, the wins, the dead ends, and the raw data. If you want to follow along or do your own analysis, you can download the [full NFC dump files](#raw-data-downloads) at the bottom.
 
-[LEGO](https://www.lego.com) just launched something genuinely new. Not another app-controlled set with a Bluetooth hub you've seen before. This is **[Smart Play](https://www.lego.com/themes/smart-play)**, a completely new interactive system built around NFC tags embedded directly into bricks, minifigures, and accessories. The first wave includes the Star Wars **[75423 Luke's Red Five X-Wing](https://www.lego.com/product/luke-s-red-five-x-wing-75423)**, an all-in-one Smart Play set with 581 pieces.
+[LEGO](https://www.lego.com) just launched something genuinely new. Not another app-controlled set with a Bluetooth hub you've seen before. This is **[Smart Play](https://www.lego.com/en-us/smart-play)**, a completely new interactive system built around NFC tags embedded directly into bricks, minifigures, and accessories. The first wave includes the Star Wars **[75423 Luke's Red Five X-Wing](https://www.lego.com/product/luke-s-red-five-x-wing-75423)**, an all-in-one Smart Play set with 581 pieces.
 
 And thanks to [Walmart](https://www.walmart.com) jumping the gun on the release date, I got my hands on one early.
 
@@ -94,7 +94,7 @@ Every single tag shares these characteristics:
 
 ## Our Thoughts: The NFC Chips
 
-The UID prefix `E0:16` tells us these are [ISO 15693](https://en.wikipedia.org/wiki/ISO/IEC_15693) compliant tags (E0 = ISO standard prefix) made by [EM Microelectronic](https://www.emmicroelectronic.com/) (0x16 = EM Micro's [IANA-assigned manufacturer code](https://www.iana.org/assignments/enterprise-numbers/)). The IC Reference value of 0x17 is the key finding. Based on EM Micro's product line, we believe this is most likely the **[EM4237](https://www.emmicroelectronic.com/product/nfc-high-frequency-ic/em4237)** or a close variant.
+The UID prefix `E0:16` tells us these are [ISO 15693](https://en.wikipedia.org/wiki/ISO/IEC_15693) compliant tags (E0 = ISO standard prefix) made by [EM Microelectronic](https://www.emmicroelectronic.com/) (0x16 = EM Micro's [IANA-assigned manufacturer code](https://www.iana.org/assignments/enterprise-numbers/)). The IC Reference value of 0x17 is the key finding. Based on EM Micro's product line, we believe this is most likely the **[EM4237](https://www.emmicroelectronic.com/sites/default/files/products/datasheets/4237-FS%20%28updated%20December%202022%29.pdf)** or a close variant.
 
 Why does that matter? The EM4237 supports **[Grain-128A](https://en.wikipedia.org/wiki/Grain_(cipher)) stream cipher authentication**. This is a lightweight cipher designed specifically for constrained devices like NFC tags. EM Micro's custom command set includes `EM_AUTH` (command 0xB3) which initiates the Grain-128A challenge-response authentication sequence.
 

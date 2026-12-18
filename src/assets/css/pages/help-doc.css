@@ -1,5 +1,29 @@
-/* ===== Help-doc layout: breadcrumb bar, product sidebar, article, TOC ===== */
-.help-card { background: #fffdf9; border: 1px solid #e5d6ca; border-radius: 1.35rem; }
+/* Guide typography follows the same theme as the Help Center. */
+.help-doc-page {
+  --guide-body: #44403c;
+  --guide-ink: #231b17;
+  --guide-heading: #fbe4d5;
+  --guide-related: #eaf2e4;
+  background: var(--cf-paper);
+  color: var(--guide-body);
+}
+:root[data-scheme="dark"] .help-doc-page {
+  --guide-body: #f1dfcf;
+  --guide-ink: #fff6ed;
+  --guide-heading: #41281f;
+  --guide-related: #283829;
+}
+.help-doc-page :is(.guide-title, .help-browse) { color: var(--guide-ink); }
+.help-doc-page .guide-secondary { color: var(--guide-body); }
+.help-doc-page .guide-border { border-color: var(--cf-line); }
+.help-doc-page :is(.breadcrumbs, article footer) a { color: var(--cf-note); }
+.help-doc-page article footer a:hover { text-decoration: underline; }
+.help-doc-page .reading-jump { background: var(--cf-surface); color: var(--guide-ink); }
+.help-doc-page :is(.reading-jump, .reading-jump[open] summary) { border-color: var(--cf-line); }
+.help-doc-page main :is(a, summary, [tabindex]):focus-visible { outline-color: var(--cf-accent); }
+.help-doc-page pre { overflow-wrap: normal; }
+
+.help-card { background: var(--cf-surface); border: 1px solid var(--cf-line); border-radius: 1.35rem; }
 .help-card .breadcrumbs { overflow: visible; }
 .help-card .breadcrumbs ul { white-space: normal; overflow-wrap: anywhere; }
 .help-card .breadcrumbs li:first-child, .help-card .breadcrumbs li::before { flex-shrink: 0; }
@@ -14,13 +38,13 @@
   padding: 0.42rem 0.75rem;
   border-radius: 0.5rem;
   font-size: 0.92rem;
-  color: #57534e;
+  color: var(--guide-body);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.help-side-link:hover { background: #f5f5f4; color: #292524; }
+.help-side-link:hover { background: var(--cf-paper-warm); color: var(--guide-ink); }
 .help-side-link[aria-current="page"] {
-  background: var(--color-mocha);
-  color: #ffffff;
+  background: var(--cf-note);
+  color: var(--cf-surface);
   font-weight: 600;
 }
 
@@ -28,43 +52,38 @@
   display: block;
   padding: 0.3rem 0;
   font-size: 0.88rem;
-  color: #5c4940;
+  color: var(--guide-body);
 }
-.reading-links a:hover { color: var(--color-mocha); text-decoration: underline; }
-
-a:focus-visible, summary:focus-visible {
-  outline: 2.5px solid var(--color-mocha);
-  outline-offset: 2px;
-  border-radius: 0.375rem;
-}
+.reading-links a:hover { color: var(--cf-note); text-decoration: underline; }
 
 /* Article prose */
-.doc-content { font-size: 1.02rem; line-height: 1.75; color: #44403c; }
-.doc-content h2 { margin: 2.2rem 0 0.9rem; font-size: 1.45rem; font-weight: 700; color: #1c1917; letter-spacing: -0.01em; scroll-margin-top: 6rem; }
-.doc-content h3 { margin: 1.6rem 0 0.6rem; font-size: 1.15rem; font-weight: 600; color: #292524; scroll-margin-top: 6rem; }
+.doc-content :is(h2, h3) { line-height: 1.3; text-wrap: balance; }
+.doc-content { font-size: 1.02rem; line-height: 1.75; color: var(--guide-body); }
+.doc-content h2 { margin: 2.2rem 0 0.9rem; font-size: 1.45rem; font-weight: 700; color: var(--guide-ink); letter-spacing: -0.01em; scroll-margin-top: 6rem; }
+.doc-content h3 { margin: 1.6rem 0 0.6rem; font-size: 1.15rem; font-weight: 600; color: var(--guide-ink); scroll-margin-top: 6rem; }
 .doc-content p { margin-bottom: 1.1rem; }
 .doc-content ul, .doc-content ol { margin: 0 0 1.2rem; padding-left: 1.4rem; }
 .doc-content li { margin-bottom: 0.45rem; }
 .doc-content ul li { list-style: disc; }
 .doc-content ol li { list-style: decimal; }
-.doc-content a { color: var(--color-mocha); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; padding-block: 3px; }
-.doc-content strong { color: #1c1917; }
-.doc-content code { background: #f5f5f4; border: 1px solid #e5d6ca; border-radius: 0.375rem; padding: 0.1rem 0.35rem; font-size: 0.88em; color: #49434f; }
+.doc-content a { color: var(--cf-note); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; padding-block: 3px; }
+.doc-content strong { color: var(--guide-ink); }
+.doc-content code { background: var(--cf-paper-warm); border: 1px solid var(--cf-line); border-radius: 0.375rem; padding: 0.1rem 0.35rem; font-size: 0.88em; color: var(--guide-body); }
 /* Fenced blocks. The inline `code` rule above would otherwise put a border
    and a pill background around every line inside a block. */
-.doc-content pre { background: #f5f5f4; border: 1px solid #e5d6ca; border-radius: 0.6rem; padding: 0.9rem 1.1rem; margin: 0 0 1.2rem; overflow-x: auto; }
+.doc-content pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--cf-line); border-radius: 0.6rem; padding: 0.9rem 1.1rem; margin: 0 0 1.2rem; overflow-x: auto; }
 /* .hljs is in the selector to beat highlight.js's own `pre code.hljs { padding: 1em }`,
    which would otherwise double up with the padding on `pre` above. */
 .doc-content pre code,
-.doc-content pre code.hljs { background: none; border: 0; border-radius: 0; padding: 0; font-size: 0.9em; color: #292524; }
-.doc-content hr { border: 0; border-top: 1px solid #e5d6ca; margin: 2rem 0; }
-.doc-content img { max-width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid #e5d6ca; margin: 0 0 1.2rem; }
-.doc-content blockquote { border-left: 4px solid var(--color-toffee); background: #fef5ec; border-radius: 0 0.75rem 0.75rem 0; padding: 0.9rem 1.1rem; margin: 1.4rem 0; color: #57534e; }
+.doc-content pre code.hljs { background: none; border: 0; border-radius: 0; padding: 0; font-size: 0.9em; color: inherit; }
+.doc-content hr { border: 0; border-top: 1px solid var(--cf-line); margin: 2rem 0; }
+.doc-content img { max-width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid var(--cf-line); margin: 0 0 1.2rem; }
+.doc-content blockquote { border-left: 4px solid var(--cf-pen); background: var(--cf-paper); border-radius: 0 0.75rem 0.75rem 0; padding: 0.9rem 1.1rem; margin: 1.4rem 0; color: var(--guide-body); }
 .doc-content blockquote p:last-child { margin-bottom: 0; }
-.doc-content .kbd { background: #f5f5f4; border-color: #d6d3d1; color: #44403c; }
+.doc-content .kbd { background: var(--cf-paper-warm); border-color: var(--cf-line); color: var(--guide-body); }
 .doc-content table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.95rem; }
-.doc-content th { text-align: left; font-weight: 600; color: #1c1917; border-bottom: 2px solid #e5d6ca; padding: 0.5rem 0.75rem; }
-.doc-content td { border-bottom: 1px solid #f5f5f4; padding: 0.5rem 0.75rem; }
+.doc-content th { text-align: left; font-weight: 600; color: var(--guide-ink); border-bottom: 2px solid var(--cf-line); padding: 0.5rem 0.75rem; }
+.doc-content td { border-bottom: 1px solid var(--cf-paper-warm); padding: 0.5rem 0.75rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html.scroll-smooth { scroll-behavior: auto; }
@@ -73,14 +92,14 @@ a:focus-visible, summary:focus-visible {
 .help-doc-page nav[aria-label="Breadcrumb"] { background: transparent; border: 0; padding: .25rem; margin-bottom: 1rem; }
 .help-doc-page article.help-card { min-width: 0; }
 .help-doc-page article > header {
-  background: #fbe4d5;
+  background: var(--guide-heading);
   padding: clamp(1.1rem, 3vw, 2rem);
   margin: -.5rem -.5rem 1.25rem;
   border-radius: 1.1rem;
 }
 .help-doc-page .help-card .reading-links a { padding-block: .45rem; line-height: 1.4; }
 .help-doc-page .help-card .reading-links a:hover { text-decoration: underline; }
-.help-doc-page #related-heading + ul a { display: block; background: #eaf2e4; color: #343126; }
+.help-doc-page #related-heading + ul a { display: block; background: var(--guide-related); color: var(--guide-ink); }
 .help-doc-page #related-heading + ul a:hover { text-decoration: underline; }
 .help-doc-page aside.help-card { max-height: calc(100vh - 3rem); overflow-y: auto; }
 .help-doc-page .guide-note { font: 700 1.6rem/1.2 Caveat, cursive; color: var(--cf-note); }

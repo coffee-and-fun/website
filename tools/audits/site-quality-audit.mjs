@@ -6,20 +6,27 @@ const root = path.resolve('docs');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
 const failures = [], warnings = [], pages = walk(root);
 const titles = new Map();
-const productPaths = ['/stillkeys/', '/markdown-editor/', '/procrastinot/', '/immersive-reader/', '/hide-spoilers-extension/', '/instant-incognito/', '/flash-cards/'];
+const origin = 'https://www.coffeeandfun.com';
+const targets = new Map(), fragments = [], incoming = new Set(), indexed = new Set(), covers = new Map();
 for (const file of pages) {
   const relative = path.relative(root, file);
   const url = '/' + relative.replace(/index\.html$/, '');
-  const $ = load(fs.readFileSync(file, 'utf8'));
+  // Include native fallback destinations, such as the letter links in Netflix's directory.
+  const $ = load(fs.readFileSync(file, 'utf8'), { scriptingEnabled: false });
+  const ids = $('[id]').toArray().map(e => e.attribs.id);
+  targets.set(url, new Set(ids));
   const check = (ok, issue) => { if (!ok) failures.push({ url, issue }); };
   check($('.cf-header').length === 1, 'Expected exactly one shared header');
   check($('.cf-site-footer').length === 1, 'Expected exactly one shared footer');
+  check(ids.length === targets.get(url).size, 'Duplicate element IDs');
   const skip = $('.cf-skip').attr('href');
-  check(skip && $('[id]').toArray().some(e => $(e).attr('id') === skip.slice(1)), 'Skip link must target a real element');
+  check(skip && targets.get(url).has(skip.slice(1)), 'Skip link must target a real element');
   check($('html').attr('lang') === 'en', 'Missing document language');
   check($('title').text().trim().length > 0, 'Missing page title');
   check($('meta[name="description"]').attr('content')?.length > 0, 'Missing description');
-  if (!['/private-line/', '/drop-dungeon/'].includes(url)) check($('h1').length === 1, 'Expected exactly one H1');
+  // Vue renders one of Drop Dungeon’s mutually exclusive screens at a time.
+  check($('h1').not('section[v-else-if] h1').length === 1, 'Expected one initial H1');
+  if (!/\bnoindex\b/i.test($('meta[name=robots]').attr('content') || '')) indexed.add(url);
   const canonical = $('link[rel="canonical"]').attr('href');
   if (url !== '/404.html') check(canonical === 'https://www.coffeeandfun.com' + url, `Unexpected canonical: ${canonical}`);
   $('script[type="application/ld+json"]').each((_, e) => {
@@ -31,28 +38,46 @@ for (const file of pages) {
   for (const element of $('img').toArray()) {
     check($(element).attr('alt') !== undefined, 'Image missing alt: ' + $(element).attr('src'));
   }
-  // Crawl all first-party content links, including absolute same-origin links.
-  $('main a[href]').each((_, element) => {
-    const href = $(element).attr('href');
-    if (!href.startsWith('/') && !href.startsWith('https://www.coffeeandfun.com/')) return;
-    const target = new URL(href, 'https://www.coffeeandfun.com');
-    const destination = path.join(root, target.pathname, path.extname(target.pathname) ? '' : 'index.html');
-    check(fs.existsSync(destination), 'Broken first-party content link: ' + href);
-  });
-  // Check first-party destinations in shared chrome and redesigned product pages.
-  const links = $('.cf-header a, .cf-site-footer a' + (productPaths.includes(url) || url === '/resources/' ? ', main a' : ''));
-  links.each((_, element) => {
-    const href = $(element).attr('href');
+  const meta = key => $('meta[property="' + key + '"], meta[name="' + key + '"]').attr('content')?.trim();
+  const cover = meta('og:image');
+  check(meta('og:url') === origin + url, 'Open Graph URL differs from the page URL');
+  check(meta('twitter:card') === 'summary_large_image', 'Expected a wide sharing card');
+  check(cover && cover === meta('twitter:image'), 'Missing or inconsistent sharing image');
+  check(meta('og:image:alt') && meta('og:image:alt') === meta('twitter:image:alt'), 'Missing or inconsistent sharing image descriptions');
+  for (const key of ['og:title', 'twitter:title', 'og:description', 'twitter:description']) {
+    check(meta(key), 'Missing ' + key);
+  }
+  if (cover) {
+    check(!covers.has(cover), 'Shared artwork reused from ' + covers.get(cover));
+    covers.set(cover, url);
+    check(cover.startsWith(origin + '/') && fs.existsSync(path.join(root, new URL(cover).pathname)), 'Missing sharing image: ' + cover);
+  }
+  // Resolve relative URLs from their own page. Collect targets once to avoid reparsing
+  // the entire destination document for every fragment link in a long article.
+  $('a').each((_, element) => {
+    // Vue supplies user-specific destinations (downloads and search results) at runtime.
+    if (element.attribs[':href']?.trim()) return;
+    const href = element.attribs.href?.trim();
     check(href && href !== '#', 'Empty link destination');
-    if (!href || !href.startsWith('/')) return;
-    const [route, hash] = href.split('#');
-    const destination = path.join(root, route, path.extname(route) ? '' : 'index.html');
-    check(fs.existsSync(destination), 'Missing local destination: ' + href);
-    if (hash && fs.existsSync(destination)) {
-      const target = load(fs.readFileSync(destination, 'utf8'));
-      check(target('[id]').toArray().some(e => target(e).attr('id') === hash), 'Missing destination anchor: ' + href);
+    if (!href) return;
+    try {
+      const target = new URL(href, origin + url);
+      if (target.hostname !== 'coffeeandfun.com' && target.hostname !== 'www.coffeeandfun.com') return;
+      const route = decodeURIComponent(target.pathname);
+      const destination = path.join(root, route, route.endsWith('/') ? 'index.html' : '');
+      check(fs.existsSync(destination), 'Missing local destination: ' + href);
+      if (route !== url) incoming.add(route);
+      if (target.hash) fragments.push({ url, route, id: decodeURIComponent(target.hash.slice(1)) });
+    } catch {
+      check(false, 'Invalid link: ' + href);
     }
   });
+}
+for (const { url, route, id } of fragments) {
+  if (targets.has(route) && !targets.get(route).has(id)) failures.push({ url, issue: 'Missing anchor: ' + route + '#' + id });
+}
+for (const url of indexed) {
+  if (url !== '/' && !incoming.has(url)) failures.push({ url, issue: 'No incoming link from another page' });
 }
 const report = { pages: pages.length, failures, warnings };
 fs.mkdirSync('audits', { recursive: true });

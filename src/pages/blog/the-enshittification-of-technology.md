@@ -64,10 +64,7 @@ At a high level, the pattern looks like this:
 3. It pivots to serve business interests, advertisers, or shareholders  
 4. The user experience is slowly sacrificed to extract more value  
 
-Two great starting points if you want to go deeper:
-
-1. [“The Enshittification of TikTok”](https://pluralistic.net/2023/01/21/potemkin-ai/)
-2. [Electronic Frontier Foundation overview](https://www.eff.org/deeplinks/2023/01/enshittification-platforms)
+For the original explanation, read Cory Doctorow’s [“The Enshittification of TikTok”](https://pluralistic.net/2023/01/21/potemkin-ai/).
 
 What makes enshittification dangerous is that it rarely looks dramatic.
 
@@ -150,8 +147,8 @@ After Google acquired Nest, things didn’t break overnight, but they slowly ero
 
 Useful background reading:
 
-1. [Google acquires Nest](https://www.theverge.com/2014/1/13/5305370/google-acquires-nest-for-3-2-billion)
-2. [Nest account migration backlash](https://www.theverge.com/2019/8/19/20813151/google-nest-account-migration-controversy)
+1. [Google acquires Nest](https://www.sec.gov/Archives/edgar/data/1288776/000128877614000003/a9911132013.htm)
+2. [What changes when you migrate a Nest account](https://support.google.com/googlehome/answer/9297676?hl=en)
 
 Nothing technically failed.
 

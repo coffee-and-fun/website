@@ -84,7 +84,7 @@ Every source is credited here and in the site footer. None of it is proprietary,
 
 **Results history.** Home and away splits, head-to-head records, historical bookmaker odds and, usefully, the referee for every match, from [Football-Data.co.uk](https://www.football-data.co.uk).
 
-**Team strength.** Elo ratings from [ClubElo](http://clubelo.com).
+**Team strength.** Elo ratings from [ClubElo](https://clubelo.com).
 
 **Weather.** [Open-Meteo](https://open-meteo.com), called per ground at prediction time.
 

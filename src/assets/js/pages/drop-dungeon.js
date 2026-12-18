@@ -133,6 +133,28 @@ createApp({
             return '';
         }
     },
+    directives: {
+        // Choices advance the run. Native dialogs keep background controls out of the tab order.
+        modal: {
+            mounted(el) { el.showModal(); },
+            beforeUnmount(el) { el.close(); }
+        }
+    },
+    watch: {
+        screen(next, previous) {
+            this.$nextTick(() => {
+                if (next === 'menu') {
+                    const trigger = previous === 'join' ? 'join' : previous === 'lobby' ? 'host' : 'solo';
+                    this.$refs[trigger]?.focus();
+                } else if (next === 'join' || next === 'lobby') {
+                    this.$refs.screenTitle?.focus();
+                }
+            });
+        },
+        boardEpoch() {
+            this.$nextTick(() => document.querySelector('#app .bcol:enabled')?.focus());
+        }
+    },
     mounted() {
         const params = new URLSearchParams(window.location.search);
         const gid = params.get('gameId');

@@ -34,7 +34,7 @@ For me, the whole “testing in production” thing always reminds me of one of 
 classic Bill O’Reilly meltdown where he shouts, “F\*\*\* it, we’ll do it live!” It’s a perfect
 representation of those desperate moments when you just go for it and hope for the best.
 
-That’s why I bought [ShouldYouTestInProduction.com](http://www.shouldyoutestinproduction.com/). It’s
+That’s why I bought [ShouldYouTestInProduction.com](https://www.shouldyoutestinproduction.com/). It’s
 my little tribute to the chaos of coding under pressure and a joke for anyone who’s ever had to
 “test in the wild.” The domain redirects straight to the famous clip because, honestly, what better
 way to answer the question?
@@ -53,7 +53,7 @@ laughing about them later is what makes coding so fun.
 
 If you’re a developer, you get it. Testing in production is a last resort, but it’s also kind of
 hilarious when you look back on it. That’s the spirit behind
-[ShouldYouTestInProduction.com](http://www.shouldyoutestinproduction.com/). It’s a quick laugh for
+[ShouldYouTestInProduction.com](https://www.shouldyoutestinproduction.com/). It’s a quick laugh for
 anyone in the trenches, a reminder that sometimes, you just have to “do it live.”
 
 So, next time you’re debating whether to push something straight to prod, give the site a visit. It

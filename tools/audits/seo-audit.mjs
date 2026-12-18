@@ -20,6 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
+import coffeeRankings from '../../src/_data/coffeeRankings.js';
 
 const PORT = Number(process.env.SEO_AUDIT_PORT) || 8743;
 const ORIGIN = `http://localhost:${PORT}`;
@@ -30,7 +31,11 @@ const CONCURRENCY = Number(process.env.SEO_AUDIT_CONCURRENCY) || 4;
 // `is-crawlable` as a failure on these, which is the correct result: we do not
 // want a "website blocked" interstitial or a 404 turning up in Google. They are
 // audited anyway, and only the is-crawlable failure is forgiven.
-const INTENTIONALLY_NOINDEX = new Set(['/stop-wasting/', '/404.html']);
+const INTENTIONALLY_NOINDEX = new Set([
+	'/stop-wasting/', '/404.html',
+	// Sample-only rankings stay out of search until the first real tasting.
+	...coffeeRankings.views.filter((view) => !view.indexable).map((view) => view.path)
+]);
 
 function collectUrls(dir = ROOT) {
 	const out = [];

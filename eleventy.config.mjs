@@ -127,7 +127,7 @@ export default function (eleventyConfig) {
 			if (surroundingText <= 10) $(link).addClass('reading-link');
 		});
 		$('pre').attr('tabindex', '0');
-		return { headings, html: $.html(), hasPictures: $('figure a img').length > 0 };
+		return { headings, html: $.html(), firstPicture: $('figure a[href] img').first().parent('a').attr('href') };
 	});
 
 	// Read local image headers once per build on both macOS and Linux.
@@ -313,12 +313,11 @@ export default function (eleventyConfig) {
 		// tree would force every first-time visitor to download the entire site.
 		const coreAssets = [
 			`/assets/css/engine.css${assetVersions.css ? `?v=${assetVersions.css}` : ''}`,
-			'/assets/fonts/Pacifico-Regular.woff2',
-			'/assets/fonts/Caveat-Regular.woff2',
+			'/assets/fonts/Studio-Script-Latin.woff2',
 			'/assets/fonts/Caveat-SemiBold.woff2',
 			'/assets/fonts/Caveat-Bold.woff2',
 			'/assets/images/brand/favicon.png',
-			'/assets/images/brand/coffee-and-fun-logo-dark.png'
+			'/assets/images/brand/coffee-and-fun-logo-dark.webp'
 		];
 		const outputJsonPath = './docs/cache-assets.json';
 		fs.writeFileSync(outputJsonPath, JSON.stringify(coreAssets, null, 2));

@@ -137,7 +137,7 @@ Mozilla isn't immune either. Researchers have demonstrated that malicious add-on
 
 ### Edge Add-ons
 
-Microsoft's Edge Add-ons store has had its own serious issues. In 2024, researchers found [over 125 malicious Edge extensions](https://www.techradar.com/pro/security/over-125-malicious-edge-extensions-found-in-microsofts-store) that had been sitting in the store undetected. The "RedDirection" campaign was particularly alarming, extensions that started clean and legitimate, built up user bases over years, and then pushed malicious updates that redirected users to phishing sites. Microsoft has been slower than Google to respond to these reports, and their review infrastructure hasn't scaled to match the growth in submissions.
+The problem extends to Microsoft Edge. In July 2025, researchers documented [18 extensions in the RedDirection campaign](https://www.paloaltonetworks.com/blog/security-operations/red-direction-browser-extensions-campaign/) across the Chrome and Edge stores. Some started as useful tools and gained users’ trust before an update changed their behavior. That’s why stores need to keep reviewing extensions after they’re published.
 
 ### The Cross-Platform Problem
 

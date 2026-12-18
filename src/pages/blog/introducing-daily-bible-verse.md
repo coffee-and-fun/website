@@ -89,7 +89,7 @@ big: that this tiny app can bring something gentle into your world.
 If you’ve ever wanted a soft way to reconnect with your values, your peace, or just start your day
 with something meaningful, we hope Daily Bible Verse can be that for you.
 
-📱 [**Download on the App Store**](https://apps.apple.com/us/app/daily-bible-verse/id6744124711)
+**Update:** Daily Bible Verse is retired. You can still [browse our current apps](/apps/).
 
 Thanks so much for being here. And we truly hope today’s verse brings a little bit of calm and light
 to your day.

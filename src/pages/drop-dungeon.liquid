@@ -92,7 +92,7 @@
     <div class="torch r" aria-hidden="true"></div>
 {% raw %}
 
-    <!-- Shown only if the CDN scripts fail, the app stays v-cloak-hidden. -->
+    <!-- The app stays hidden if the required scripts fail. -->
     <div id="load-fallback" class="wrap" hidden>
         <p class="lede">The game couldn&rsquo;t load a couple of files it needs. Check your connection and refresh the page.</p>
     </div>
@@ -127,21 +127,21 @@
             <p class="lede">Get four in a row to clear a floor. Pick a relic after each win and climb all seven floors.</p>
 
             <div class="menu-choices">
-                <button type="button" class="menu-card" @click="startSolo">
+                <button type="button" class="menu-card" ref="solo" @click="startSolo">
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'play' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Play solo</span>
                         <span class="mc-sub">You against the dungeon. It gets smarter every floor.</span>
                     </span>
                 </button>
-                <button type="button" class="menu-card" @click="startHost" :disabled="!peerOk">
+                <button type="button" class="menu-card" ref="host" @click="startHost" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'plus' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Invite a friend</span>
                         <span class="mc-sub">Get an invite link. First to win 4 floors takes the run.</span>
                     </span>
                 </button>
-                <button type="button" class="menu-card" @click="screen = 'join'" :disabled="!peerOk">
+                <button type="button" class="menu-card" ref="join" @click="screen = 'join'" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'link' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Join a duel</span>
@@ -166,8 +166,8 @@
         </section>
 
         <!-- ===================== JOIN ===================== -->
-        <section v-else-if="screen === 'join'" id="tool">
-            <h1>Join a duel</h1>
+        <section v-else-if="screen === 'join'">
+            <h1 ref="screenTitle" tabindex="-1">Join a duel</h1>
             <p class="lede">Paste the game code from your friend&rsquo;s invite link, or if you opened their link, it&rsquo;s already filled in.</p>
             <div class="name-row">
                 <div>
@@ -191,8 +191,8 @@
         </section>
 
         <!-- ===================== LOBBY (host waiting) ===================== -->
-        <section v-else-if="screen === 'lobby'" id="tool">
-            <h1>Your dungeon awaits</h1>
+        <section v-else-if="screen === 'lobby'">
+            <h1 ref="screenTitle" tabindex="-1">Your dungeon awaits</h1>
             <div class="lobby-card">
                 <h2 v-if="!peerId" class="pulse-dots">Digging the arena</h2>
                 <template v-else>
@@ -215,7 +215,7 @@
         </section>
 
         <!-- ===================== GAME ===================== -->
-        <section v-else-if="screen === 'game'" id="tool">
+        <section v-else-if="screen === 'game'">
             <div class="game-head">
                 <div>
                     <p class="floor-tag">Floor {{ floor + 1 }} of {{ FLOORS.length }}</p>
@@ -293,7 +293,7 @@
         </section>
 
         <!-- ===================== DRAFT OVERLAY ===================== -->
-        <div v-if="draftOpen" class="overlay" role="dialog" aria-modal="true" aria-label="Choose a relic">
+        <dialog v-if="draftOpen" v-modal @cancel.prevent class="overlay" aria-label="Choose a relic">
             <div class="overlay-card">
                 <template v-if="iAmDrafting">
                     <h2>{{ isDuel ? 'Spoils for the fallen' : 'The floor is yours' }}</h2>
@@ -311,10 +311,10 @@
                     <p class="oc-sub">They lost the floor, so they draft a relic. The next floor starts when they&rsquo;ve chosen.</p>
                 </template>
             </div>
-        </div>
+        </dialog>
 
         <!-- ===================== FLOOR RESULT OVERLAY ===================== -->
-        <div v-if="floorResult" class="overlay" role="dialog" aria-modal="true" aria-label="Floor result">
+        <dialog v-if="floorResult" v-modal @cancel.prevent class="overlay" aria-label="Floor result">
             <div class="overlay-card" style="text-align:center;">
                 <span class="big-emoji" aria-hidden="true">{{ floorResult.emoji }}</span>
                 <h2 class="big-title">{{ floorResult.title }}</h2>
@@ -323,10 +323,10 @@
                     <button type="button" class="btn btn-primary" @click="floorResultContinue">{{ floorResult.cta }}</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
         <!-- ===================== RUN END OVERLAY ===================== -->
-        <div v-if="runEnd" class="overlay" role="dialog" aria-modal="true" aria-label="Run over">
+        <dialog v-if="runEnd" v-modal @cancel.prevent class="overlay" aria-label="Run over">
             <div class="overlay-card">
                 <span class="big-emoji" aria-hidden="true">{{ runEnd.won ? '🏆' : '💀' }}</span>
                 <h2 class="big-title" style="text-align:center;">{{ runEnd.title }}</h2>
@@ -350,7 +350,7 @@
                     <button type="button" class="btn btn-secondary" @click="backToMenu">Back to the door</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
         <p class="foot">Runs entirely in your browser. Duels connect you and your friend directly, no accounts, no servers keeping score.</p>
     </main>

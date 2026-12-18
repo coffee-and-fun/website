@@ -110,7 +110,7 @@ Oh, and we added **Bing-powered translations**, with more tools and improvements
 ## 🧾 Some 2024 facts (as we prep for taxes 😅)
 
 - We gave away a **MacBook Pro**, **iPad**, and a bunch of **Apple accessories**
-- Partnered with **StickerApp.com** for cool merch and advertising
+- Partnered with **[StickerApp.com](https://stickerapp.com/)** for cool merch and advertising
 - Traveled to **New Orleans** to talk with schools
 - Visited **Austin** to hear from users IRL
 - Ran tons of in-person interviews to plan out new Helperbird features

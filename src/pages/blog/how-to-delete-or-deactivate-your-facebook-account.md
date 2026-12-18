@@ -32,8 +32,7 @@ Let’s get through this without all the hassle!
 
 ## Direct Link.
 
-Here is the link to delete or deactive your account.
-[Deactivate/Delete Facebook ](https://www.facebook.com/deactivate_delete_account)
+[Deactivate or delete your Facebook account](https://www.facebook.com/deactivate_delete_account).
 
 ## Deactivate or Delete: What's the Difference?
 

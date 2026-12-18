@@ -5,7 +5,7 @@ footer: true
 header: true
 layout: templates/post.liquid
 title: "Gmail Password Reset and Device Sign Out"
-description: "Change a Gmail password you still know, recover one you have forgotten, and sign out of every device or browser session still logged into your account."
+description: "Change your Gmail password, recover your Google Account if you’re locked out, and sign out of sessions on a shared, lost or unfamiliar device."
 keywords:
   Gmail, Reset Password, Google Account, Sign Out All Devices, Google Security, Password Recovery,
   Account Security, Coffee and Fun
@@ -22,77 +22,57 @@ tags:
   - guide
 ---
 
-Whether you forgot your password or just want to change it, this guide covers both. We'll also show you how to sign out of every device connected to your account.
+Your Gmail password is your Google Account password. If you can sign in, you can change it in your account settings. If you’re locked out, start with [Google Account recovery](https://accounts.google.com/signin/recovery).
 
 ---
 
 ## Changing Your Password
 
-Use this if you can still log in.
-
-1. Go to [myaccount.google.com](https://myaccount.google.com).
-2. Click **Security** in the left menu.
-3. Under **How you sign in to Google**, click **Password**.
-4. Enter your current password.
-5. Type your new password, confirm it, and click **Change Password**.
-
-Done. Your password is updated.
+1. Open [your Google Account](https://myaccount.google.com) and select **Security & sign-in**.
+2. Find **How you sign in to Google** and choose **Password**.
+3. Sign in again if prompted.
+4. Enter your new password, confirm it and select **Change Password**.
 
 ---
 
 ## Resetting a Forgotten Password
 
-Use this if you're locked out.
+1. Open [Google’s recovery page](https://accounts.google.com/signin/recovery) and enter your Gmail address.
+2. Follow the prompts to verify your identity. If you can’t use the method offered, select **Try another way** if it appears.
+3. When Google asks for a new password, choose one you haven’t used for this account before.
 
-1. Go to [accounts.google.com/signin/recovery](https://accounts.google.com/signin/recovery).
-2. Enter your Gmail address and click **Next**.
-3. Click **Try another way** if the first option doesn't work for you.
-4. Google will send a verification code to your recovery phone or email. Enter it.
-5. Choose a new password and confirm it.
-
-Make sure your recovery phone number and email are up to date. You can check at [myaccount.google.com/security](https://myaccount.google.com/security).
+Once you’re back in, check that your recovery email and phone number are up to date in [your security settings](https://myaccount.google.com/security).
 
 ---
 
-## Signing Out of All Devices
+## Signing Out of Other Devices
 
-After resetting your password, you'll want to make sure no one else still has access.
+Does changing your password sign you out everywhere? **Some devices can stay signed in.** [Google lists exceptions](https://support.google.com/accounts/answer/41078?hl=en) for devices that verify your identity, some connected apps and some home devices.
 
-### The Quick Way
+### Sign Out Remotely
 
-Changing your password (above) automatically signs you out of most devices and apps. You'll need to sign back in everywhere with your new password.
+If you left Gmail open on a shared computer or lost a phone, you can sign out from another device.
 
-### Remove Specific Devices
+1. Open [your security settings](https://myaccount.google.com/security).
+2. Under **Your devices**, select **Manage all devices**.
+3. Choose the device or session you want to disconnect and select **Sign out**.
+4. Check for other sessions on the same device. [Sign out of each one](https://support.google.com/mail/answer/8154?hl=en) to remove access from that device.
 
-If you want to see exactly what's connected and remove devices individually:
+### Sign Out of This Browser
 
-1. Go to [myaccount.google.com/security](https://myaccount.google.com/security).
-2. Scroll to **Your devices** and click **Manage all devices**.
-3. Click on any device you don't recognise or no longer use.
-4. Click **Sign out**.
-
-### Sign Out of Other Browsers
-
-If you're logged into Gmail on a shared computer:
-
-1. Open [Gmail](https://mail.google.com) in your browser.
-2. Scroll to the very bottom of your inbox. In the bottom right corner, click **Details**.
-3. Click **Sign out all other web sessions**.
-
-This only affects browser sessions, not the Gmail app on phones.
+Open [Gmail](https://mail.google.com) and select your profile picture in the top right. Choose **Sign out**. If you’re using multiple accounts, you may see **Sign out of all accounts** instead.
 
 ---
 
 ## Quick Reference
 
-| I want to... | What to do |
+| I want to… | What to do |
 |---|---|
-| Change my password | myaccount.google.com > Security > Password |
-| Reset a forgotten password | [accounts.google.com/signin/recovery](https://accounts.google.com/signin/recovery) |
-| Sign out of all devices | Change your password (fastest way) |
-| Remove a specific device | myaccount.google.com > Security > Your devices |
-| Sign out of other browsers | Gmail > bottom right > Details > Sign out all |
+| Change my password | Open [Security & sign-in](https://myaccount.google.com/security) and choose **Password**. |
+| Reset a forgotten password | Start [account recovery](https://accounts.google.com/signin/recovery). |
+| Sign out remotely | Open [security settings](https://myaccount.google.com/security) and review **Your devices**. |
+| Sign out of this browser | Select your Gmail profile picture and choose **Sign out**. |
 
 ---
 
-*If you're still having trouble, visit [Google Account Help](https://support.google.com/accounts) for more options.*
+*Still having trouble? Try [Google Account Help](https://support.google.com/accounts).*
