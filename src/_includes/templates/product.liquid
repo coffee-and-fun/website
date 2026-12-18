@@ -15,7 +15,7 @@
   <meta property="og:title" content="{{ product.seo | escape }}">
   <meta property="og:description" content="{{ product.meta | escape }}">
   <meta property="og:url" content="https://www.coffeeandfun.com/{{ product.slug }}/">
-  {% capture productCover %}{{ product.displayName }} · {{ product.tagline }}{% endcapture %}
+  {% capture productCover %}{{ product.displayName }} · {{ product.tagline }} · {{ product.coverLines | join: ' · ' }}{% endcapture %}
   {% include social-preview.liquid, previewTitle: productCover, previewFallback: product.social %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ product.seo | escape }}">
@@ -67,8 +67,12 @@
               <a class="cp-button cp-secondary" href="#features">Explore features {% include tool-icon.liquid, glyph: 'arrow' %}</a>
             {% endif %}
           </div>
-          <div class="cp-platforms" role="group" aria-label="Supported platforms">{% for platform in product.platforms %}<span>{% include platform-icon.liquid %}<span>{% if platform == 'apple' %}{% if productKey == 'stillkeys' %}macOS{% else %}Mac &amp; iOS{% endif %}{% else %}{{ platform | capitalize }}{% endif %}</span></span>{% endfor %}</div>
-          {% unless product.comingSoon or product.archived %}<p class="cp-note">{{ product.note }}</p>{% endunless %}
+          <div class="cp-platforms" role="group" aria-label="{% if product.comingSoon %}Planned platforms{% elsif product.archived %}Original platforms{% else %}Supported platforms{% endif %}">
+            {% for platform in product.platforms %}
+              <span>{% include platform-icon.liquid %}<span>{% if platform == 'apple' %}{% if productKey == 'stillkeys' %}macOS{% else %}Mac, iPhone &amp; iPad{% endif %}{% else %}{{ platform | capitalize }}{% endif %}</span></span>
+            {% endfor %}
+          </div>
+          {% if product.pricing %}<p class="cp-note">{{ product.pricing }}</p>{% endif %}
         </div>
         <div class="cp-showcase" id="preview">
           {% include journal-mark.liquid, drawing: 'emphasis', markClass: 'cp-flourish' %}
@@ -152,7 +156,7 @@
         {% include journal-mark.liquid, drawing: 'love', markClass: 'cp-heart' %}
       </div>
       <h2 id="download-heading">{% if product.archived %}Help for existing users.{% else %}{{ product.closing }}{% endif %}</h2>
-      {% unless productKey == 'stillkeys' %}<p>{{ product.note }}</p>{% endunless %}
+      {% unless productKey == 'stillkeys' %}<p>{{ product.pricing | default: product.note }}</p>{% endunless %}
       {% if product.archived %}<a href="{{ product.guides[0][1] }}" class="cp-button cp-primary">{{ product.guides[0][0] }} {% include tool-icon.liquid, glyph: 'arrow' %}</a>{% endif %}
       {% include product-downloads.liquid %}
       {% if productKey == 'stillkeys' %}<p class="cp-download-note">Planned price: {{ stillkeys.plannedPrice }} USD · No subscription · macOS {{ stillkeys.minimumMacOS }}+</p>{% endif %}

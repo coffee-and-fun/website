@@ -141,17 +141,19 @@ function studioHeadline(ctx, paragraphs, output) {
   return { size, tall: height * scale > 249 };
 }
 
-// Mirror the product hero with its real icon, display name and short promise.
-// Place the mark directly on the app's own background, as on the page.
+// Keep the platform and availability lines between the two corner drawings.
 async function productHeadline(ctx, product) {
-  const { displayName, tagline, brand, icon } = product;
+  const { displayName, tagline, brand, icon, coverLines } = product;
+  if (coverLines?.length !== 2 || !coverLines.every(line => line.trim())) {
+    throw new Error('Expected two short product cover lines for ' + displayName);
+  }
   const image = await loadImage(path.join(root, 'src', product.mark || icon));
-  ctx.drawImage(image, 529, 65, 142, 142);
+  ctx.drawImage(image, 529, 54, 142, 142);
 
   function drawLine(text, face, weight, max, width, baseline, fill) {
     ctx.font = weight + ' 100px ' + face;
     const size = Math.min(max, Math.floor(width * 100 / ctx.measureText(text).width));
-    if (size < 36) throw new Error('Shorten the product preview text: ' + text);
+    if (size < 34) throw new Error('Shorten the product preview text: ' + text);
     ctx.font = weight + ' ' + size + 'px ' + face;
     ctx.fillStyle = fill;
     ctx.fillText(text, 600, baseline);
@@ -159,14 +161,17 @@ async function productHeadline(ctx, product) {
   }
 
   ctx.textAlign = 'center';
-  const size = drawLine(displayName, '"Helvetica Neue", Arial, sans-serif', 'bold', 116, 1030, 340, brand.foreground);
+  const sans = '"Helvetica Neue", Arial, sans-serif';
+  const size = drawLine(displayName, sans, 'bold', 116, 1030, 320, brand.foreground);
   ctx.fillStyle = brand.stroke;
   ctx.beginPath();
-  ctx.moveTo(350, 453);
-  ctx.bezierCurveTo(396, 440, 724, 448, 848, 436);
-  ctx.bezierCurveTo(868, 456, 501, 468, 358, 463);
+  ctx.moveTo(350, 433);
+  ctx.bezierCurveTo(396, 420, 724, 428, 848, 416);
+  ctx.bezierCurveTo(868, 436, 501, 448, 358, 443);
   ctx.fill();
-  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 426, brand.accent);
+  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 406, brand.accent);
+  drawLine(coverLines[0], sans, 'bold', 39, 700, 510, brand.foreground);
+  drawLine(coverLines[1], sans, 'normal', 35, 710, 559, brand.foreground);
   return { size, tall: false };
 }
 
