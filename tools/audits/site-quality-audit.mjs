@@ -48,8 +48,13 @@ for (const file of pages) {
     const founder = entities.find(node => node['@id'] === founderId);
     check(studio?.founder?.['@id'] === founderId, 'Disconnected founder');
     check(founder?.url === profile && founder?.sameAs?.includes(home), 'Inconsistent founder profile');
+    // Retain the original Wikidata references while the records are under review.
+    const studioWiki = 'https://www.wikidata.org/wiki/Q140453358';
+    const founderWiki = 'https://www.wikidata.org/wiki/Q140453422';
+    check(studio?.sameAs?.includes(studioWiki) && !studio.sameAs.includes(founderWiki), 'Incorrect studio Wikidata reference');
+    check(founder?.sameAs?.includes(founderWiki) && !founder.sameAs.includes(studioWiki), 'Incorrect founder Wikidata reference');
     for (const node of [studio, founder]) {
-      check(!node?.sameAs?.some(link => /Q140453358|Q140453422|robertgabriel\.ninja/.test(link)), 'Retired identity link');
+      check(!node?.sameAs?.some(link => /robertgabriel\.ninja/.test(link)), 'Retired personal domain');
     }
     if (canonical === profile) {
       check(entities.some(node => node['@type'] === 'ProfilePage' && node.mainEntity?.['@id'] === founderId),
