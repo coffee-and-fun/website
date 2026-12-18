@@ -47,8 +47,8 @@ function artwork(slug) {
 }
 
 // Render the very same line work as the page. Rasterize at twice display size.
-async function illustration({ sketch, file }) {
-  const key = file || sketch;
+async function illustration({ sketch, file }, product) {
+  const key = file || [sketch, product?.color, product?.paper].join(':');
   if (artCache.has(key)) return artCache.get(key);
   let svg;
   if (file) {
@@ -58,8 +58,9 @@ async function illustration({ sketch, file }) {
   } else {
     svg = liquid.renderSync(drawing, { drawing: sketch })
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="800" ')
-      .replaceAll('class="cf-journal-accent"', 'stroke="' + accent + '"')
-      .replaceAll('currentColor', ink).replaceAll('var(--cf-paper, #fef5ec)', paper);
+      .replaceAll('class="cf-journal-accent"', 'stroke="' + (product?.color || accent) + '"')
+      .replaceAll('currentColor', product?.color || ink)
+      .replaceAll('var(--cf-paper, #fef5ec)', product?.paper || paper);
     if (!svg.includes('<path')) throw new Error('Unknown journal drawing: ' + sketch);
   }
   const result = await loadImage(Buffer.from(svg));
@@ -111,13 +112,7 @@ function fit(ctx, paragraphs) {
   return best;
 }
 
-// The logo and sketches stay in the margins. The title gets the same offset
-// coral lettering and tapered brush underline as the studio's front page.
-export async function renderCard({ output, paragraphs, icon, theme = 'blog', art }) {
-  const canvas = createCanvas(1200, 630);
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = paper;
-  ctx.fillRect(0, 0, 1200, 630);
+function studioHeadline(ctx, paragraphs, output) {
   const title = paragraphs.map(previewLabel).filter(Boolean);
   if (!title.length) throw new Error('Missing preview title: ' + output);
   const { lines, scale, height, ascent, leading } = fit(ctx, title);
@@ -143,6 +138,55 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
     ctx.fillText(line, 0, y);
   }
   ctx.restore();
+  return { size, tall: height * scale > 249 };
+}
+
+// Mirror the product hero with its real icon, display name and short promise.
+// The accent, paper, tint and drawing all come from the same app record.
+async function productHeadline(ctx, product) {
+  const { displayName, tagline, color, tint, ink, icon, iconBackground } = product;
+  const image = await loadImage(path.join(root, 'src', icon));
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(529, 65, 142, 142, 34);
+  ctx.clip();
+  if (iconBackground) {
+    ctx.fillStyle = iconBackground;
+    ctx.fill();
+  }
+  ctx.drawImage(image, 529, 65, 142, 142);
+  ctx.restore();
+
+  function drawLine(text, face, weight, max, width, baseline, fill) {
+    ctx.font = weight + ' 100px ' + face;
+    const size = Math.min(max, Math.floor(width * 100 / ctx.measureText(text).width));
+    if (size < 36) throw new Error('Shorten the product preview text: ' + text);
+    ctx.font = weight + ' ' + size + 'px ' + face;
+    ctx.fillStyle = fill;
+    ctx.fillText(text, 600, baseline);
+    return size;
+  }
+
+  ctx.textAlign = 'center';
+  const size = drawLine(displayName, '"Helvetica Neue", Arial, sans-serif', 'bold', 116, 1030, 340, ink);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.moveTo(350, 453);
+  ctx.bezierCurveTo(396, 440, 724, 448, 848, 436);
+  ctx.bezierCurveTo(868, 456, 501, 468, 358, 463);
+  ctx.fill();
+  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 426, color);
+  return { size, tall: false };
+}
+
+// The logo and sketches stay in the margins. The title gets the same offset
+// coral lettering and tapered brush underline as the studio's front page.
+export async function renderCard({ output, paragraphs, icon, theme = 'blog', art, product }) {
+  const canvas = createCanvas(1200, 630);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = product?.paper || paper;
+  ctx.fillRect(0, 0, 1200, 630);
+  const { size, tall } = product ? await productHeadline(ctx, product) : studioHeadline(ctx, paragraphs, output);
   function place(image, x, y, width, angle = 0) {
     ctx.save();
     ctx.translate(x, y);
@@ -151,14 +195,14 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
     ctx.drawImage(image, -width / 2, -h / 2, width, h);
     ctx.restore();
   }
-  const subject = icon ? await loadImage(path.resolve(icon))
+  const subject = product ? await illustration({ sketch: product.panelDrawing }, product)
+    : icon ? await loadImage(path.resolve(icon))
     : await illustration(art || { sketch: theme === 'blog' ? 'bookworm' : 'maker' });
-  const tall = height * scale > 249;
-  place(await illustration({ sketch: 'stars' }), tall ? 88 : 103, 92, 88, -.2);
-  place(await illustration({ sketch: 'beans' }), tall ? 145 : 173, 141, 64, .15);
-  place(await illustration({ sketch: 'paper-plane' }), 1080, 103, 157, -.08);
-  if (icon) place(subject, 1072, 510, Math.min(144, 144 * subject.width / subject.height));
-  else place(subject, 1061, 505, art?.file ? 168 : 201, -.065);
+  place(await illustration({ sketch: 'stars' }, product), tall ? 88 : 103, 92, 88, -.2);
+  place(await illustration({ sketch: 'beans' }, product), tall ? 145 : 173, 141, 64, .15);
+  place(await illustration({ sketch: 'paper-plane' }, product), 1080, 103, 157, -.08);
+  if (icon && !product) place(subject, 1072, 510, Math.min(144, 144 * subject.width / subject.height));
+  else place(subject, 1061, 505, art?.file && !product ? 168 : 201, -.065);
   place(await loadImage(path.join(images, 'brand/coffee-and-fun-logo-dark.png')), 116, 505, 162);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, canvas.toBuffer('image/png'));
@@ -167,6 +211,7 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
 
 async function renderSite() {
   const docs = path.join(root, 'docs');
+  const products = JSON.parse(fs.readFileSync(path.join(root, 'src/_data/products.json'), 'utf8'));
   const files = fs.readdirSync(docs, { recursive: true }).filter(file => file.endsWith('.html')).sort();
   const written = new Set();
   for (const file of files) {
@@ -180,11 +225,12 @@ async function renderSite() {
     if (written.has(output)) throw new Error('Duplicate preview path: ' + output);
     // Read the product's own icon from the rendered page or guide. Tool marks
     // and editorial illustrations use their corresponding journal drawings.
-    const source = $('.cp-product-icon, .help-doc-page .guide-icon img').first().attr('src');
+    const product = $('.cf-product-page').length ? products[slug] : null;
+    const source = $('.help-doc-page .guide-icon img').first().attr('src');
     const icon = /^\/assets\/images\/[\w/-]+\.png$/.test(source) ? path.join(root, 'src', source) : undefined;
     const art = source?.startsWith('/assets/images/marks/') ? { file: path.join(root, 'src', source) } : artwork(slug);
     const title = alt.slice(0, -' · Coffee & Fun'.length);
-    await renderCard({ output, art, icon, paragraphs: [title] });
+    await renderCard({ output, art, icon, product, paragraphs: [title] });
     written.add(output);
   }
   if (!written.size) throw new Error('Run npm run build before generating previews.');
