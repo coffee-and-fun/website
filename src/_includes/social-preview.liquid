@@ -1,6 +1,12 @@
 {%- comment -%}These tags share one source. A new post can use its original artwork until the next preview refresh.{%- endcomment -%}
 {%- assign previewImage = page.url | socialImage: previewFallback -%}
-{%- assign previewAlt = previewTitle | previewLabel | escape -%}
+{%- assign projectCard = projectCards[page.url] -%}
+{%- if projectCard -%}
+  {%- capture cardLabel -%}{{ projectCard.displayName }} · {{ projectCard.coverLines | join: ' · ' }}{%- endcapture -%}
+{%- else -%}
+  {%- assign cardLabel = previewTitle -%}
+{%- endif -%}
+{%- assign previewAlt = cardLabel | previewLabel | escape -%}
 <meta property="og:image" content="https://www.coffeeandfun.com{{ previewImage }}">
 <meta property="og:image:width" content="{{ previewImage | imageWidth }}">
 <meta property="og:image:height" content="{{ previewImage | imageHeight }}">

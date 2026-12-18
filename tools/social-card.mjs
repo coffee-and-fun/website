@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { socialPath, previewLabel } from './social-path.mjs';
+import projectCards from '../src/_data/projectCards.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const assets = path.join(root, 'src/assets');
@@ -143,14 +144,19 @@ function studioHeadline(ctx, paragraphs, output) {
 
 // Keep the platform and availability lines between the two corner drawings.
 async function productHeadline(ctx, product) {
-  const { displayName, tagline, brand, icon, coverLines } = product;
+  const { displayName, brand, icon, mark, logoDrawing, coverLines } = product;
   if (coverLines?.length !== 2 || !coverLines.every(line => line.trim())) {
     throw new Error('Expected two short product cover lines for ' + displayName);
   }
-  const image = await loadImage(path.join(root, 'src', product.mark || icon));
-  ctx.drawImage(image, 529, 54, 142, 142);
+  const image = logoDrawing
+    ? await illustration({ sketch: logoDrawing }, brand)
+    : await loadImage(path.join(root, 'src', mark || icon));
+  const width = logoDrawing ? 178 : 160;
+  const height = width * image.height / image.width;
+  ctx.drawImage(image, 600 - width / 2, 137 - height / 2, width, height);
 
-  function drawLine(text, face, weight, max, width, baseline, fill) {
+  const face = '"Helvetica Neue", Arial, sans-serif';
+  function drawLine(text, weight, max, width, baseline, fill) {
     ctx.font = weight + ' 100px ' + face;
     const size = Math.min(max, Math.floor(width * 100 / ctx.measureText(text).width));
     if (size < 34) throw new Error('Shorten the product preview text: ' + text);
@@ -161,17 +167,15 @@ async function productHeadline(ctx, product) {
   }
 
   ctx.textAlign = 'center';
-  const sans = '"Helvetica Neue", Arial, sans-serif';
-  const size = drawLine(displayName, sans, 'bold', 116, 1030, 320, brand.foreground);
+  const size = drawLine(displayName, 'bold', 116, 1060, 330, brand.foreground);
   ctx.fillStyle = brand.stroke;
   ctx.beginPath();
-  ctx.moveTo(350, 433);
-  ctx.bezierCurveTo(396, 420, 724, 428, 848, 416);
-  ctx.bezierCurveTo(868, 436, 501, 448, 358, 443);
+  ctx.moveTo(350, 372);
+  ctx.bezierCurveTo(396, 359, 724, 367, 848, 355);
+  ctx.bezierCurveTo(868, 375, 501, 387, 358, 382);
   ctx.fill();
-  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 406, brand.accent);
-  drawLine(coverLines[0], sans, 'bold', 39, 700, 510, brand.foreground);
-  drawLine(coverLines[1], sans, 'normal', 35, 710, 559, brand.foreground);
+  drawLine(coverLines[0], 'bold', 46, 710, 462, brand.accent);
+  drawLine(coverLines[1], 'normal', 38, 710, 522, brand.foreground);
   return { size, tall: false };
 }
 
@@ -210,7 +214,6 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
 
 async function renderSite() {
   const docs = path.join(root, 'docs');
-  const products = JSON.parse(fs.readFileSync(path.join(root, 'src/_data/products.json'), 'utf8'));
   const files = fs.readdirSync(docs, { recursive: true }).filter(file => file.endsWith('.html')).sort();
   const written = new Set();
   for (const file of files) {
@@ -222,9 +225,7 @@ async function renderSite() {
     const slug = url.split('/').filter(Boolean).at(-1) || 'home';
     const output = path.join(root, 'src', socialPath(url));
     if (written.has(output)) throw new Error('Duplicate preview path: ' + output);
-    // Read the product's own icon from the rendered page or guide. Tool marks
-    // and editorial illustrations use their corresponding journal drawings.
-    const product = $('.cf-product-page').length ? products[slug] : null;
+    const product = projectCards[url];
     const source = $('.help-doc-page .guide-icon img').first().attr('src');
     const icon = /^\/assets\/images\/[\w/-]+\.png$/.test(source) ? path.join(root, 'src', source) : undefined;
     const art = source?.startsWith('/assets/images/marks/') ? { file: path.join(root, 'src', source) } : artwork(slug);

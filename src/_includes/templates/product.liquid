@@ -15,12 +15,10 @@
   <meta property="og:title" content="{{ product.seo | escape }}">
   <meta property="og:description" content="{{ product.meta | escape }}">
   <meta property="og:url" content="https://www.coffeeandfun.com/{{ product.slug }}/">
-  {% capture productCover %}{{ product.displayName }} · {{ product.tagline }} · {{ product.coverLines | join: ' · ' }}{% endcapture %}
-  {% include social-preview.liquid, previewTitle: productCover, previewFallback: product.social %}
+  {% include social-preview.liquid, previewFallback: product.social %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ product.seo | escape }}">
   <meta name="twitter:description" content="{{ product.meta | escape }}">
-  <link rel="preload" href="/assets/fonts/Studio-Script-Latin.woff2" as="font" type="font/woff2" crossorigin>
   {% pageCss "product" %}
   {% if productKey == "stillkeys" %}<link rel="apple-touch-icon" href="/assets/images/stillkeys/icon.png">{% endif %}
   {% include schema-org.liquid %}
@@ -56,7 +54,6 @@
             {% include journal-mark.liquid, drawing: product.panelDrawing, markClass: 'cp-hero-doodle' %}
           </div>
           <h1 id="product-heading">{{ product.displayName }}</h1>
-          <p class="cp-tagline">{{ product.tagline }}</p>
           <p class="cp-description">{{ product.description }}</p>
           <div class="cp-actions">
             {% if product.comingSoon %}
