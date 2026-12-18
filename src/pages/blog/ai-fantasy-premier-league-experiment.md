@@ -1,5 +1,6 @@
 ---
 new: true
+socialTitle: "Can AI Pick a Winning FPL Team?"
 submit: false
 footer: true
 header: true
