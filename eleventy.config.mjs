@@ -13,6 +13,7 @@ import orderCoffeeShopsByRating from './src/_data/sortedReviews.js';
 import format from 'date-fns/format/index.js';
 import parseISO from 'date-fns/parseISO/index.js';
 import { buildTrivia } from './tools/build-trivia.mjs';
+import { buildPwa, installLinks } from './tools/build-pwa.mjs';
 import { buildSitemap } from './tools/build-sitemap.mjs';
 import postcss from 'postcss';
 import markdownIt from 'markdown-it';
@@ -243,6 +244,7 @@ export default function (eleventyConfig) {
 			.use(markdownItAnchor, { permalink: false })
 	);
 
+	eleventyConfig.addTransform('installLinks', installLinks);
 	eleventyConfig.addTransform('htmlmin', async (content, outputPath) => {
 		if (process.env.ELEVENTY_ENV === 'production' && outputPath.endsWith('.html')) {
 			try {
@@ -307,21 +309,9 @@ export default function (eleventyConfig) {
 				? crypto.createHash('md5').update(fs.readFileSync(p)).digest('hex').slice(0, 10)
 				: '';
 		assetVersions.css = hash(tailwindOutputPath);
-
-		// Service-worker precache list. Only the core shell goes here, everything
-		// else is cached at runtime as it's requested. Precaching the whole docs/
-		// tree would force every first-time visitor to download the entire site.
-		const coreAssets = [
-			`/assets/css/engine.css${assetVersions.css ? `?v=${assetVersions.css}` : ''}`,
-			'/assets/fonts/Studio-Script-Latin.woff2',
-			'/assets/fonts/Caveat-SemiBold.woff2',
-			'/assets/fonts/Caveat-Bold.woff2',
-			'/assets/images/brand/favicon.png',
-			'/assets/images/brand/coffee-and-fun-logo-dark.webp'
-		];
-		const outputJsonPath = './docs/cache-assets.json';
-		fs.writeFileSync(outputJsonPath, JSON.stringify(coreAssets, null, 2));
 	});
+
+	eleventyConfig.on('eleventy.after', () => buildPwa());
 
 	// The sitemap is generated from the pages that were actually written, not from
 	// a template looping over collections, so it cannot list a noindex page or
@@ -375,9 +365,6 @@ export default function (eleventyConfig) {
 		const v = assetVersions.css ? `?v=${assetVersions.css}` : '';
 		return `<link href="/assets/css/engine.css${v}" rel="stylesheet" />`;
 	});
-	// Serve the service worker from the site root so its scope covers every page
-	// (pages register navigator.serviceWorker.register('/service-worker.js')).
-	eleventyConfig.addPassthroughCopy({ 'src/assets/js/service-worker.js': 'service-worker.js' });
 
 	return {
 		markdownTemplateEngine: 'liquid',

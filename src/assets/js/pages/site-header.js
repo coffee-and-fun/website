@@ -70,3 +70,25 @@
     if (!saved()) apply(event.matches ? 'dark' : 'light');
   });
 })();
+
+// Every layout loads this file. The first visit finishes before the worker
+// controls the page, so pass along the local resources it already used.
+if ('serviceWorker' in navigator) {
+  const register = async () => {
+    const firstVisit = !navigator.serviceWorker.controller;
+    try {
+      await navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' });
+      if (firstVisit && location.pathname !== '/' && !location.search) {
+        const registration = await navigator.serviceWorker.ready;
+        const assets = performance.getEntriesByType('resource')
+          .map(entry => entry.name)
+          .filter(url => url.startsWith(location.origin + '/assets/'));
+        registration.active.postMessage({ type: 'first-visit', assets });
+      }
+    } catch (error) {
+      console.warn('Coffee & Fun offline mode is unavailable.', error);
+    }
+  };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
