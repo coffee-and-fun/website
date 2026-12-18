@@ -96,13 +96,23 @@
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
-        <p class="your-line">
-            {% endraw %}{% include tool-icon.liquid, glyph: 'map' %}{% raw %} <strong><time :datetime="myNow.toISO()">{{ fmtTime(myNow) }}</time> on {{ fmtWeekday(myNow) }}</strong> for you in {{ cityName(fromZone) }}.
-            <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="showFromPicker = !showFromPicker"
-                    :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
-                {{ showFromPicker ? 'Hide the time zone list' : 'Not ' + cityName(fromZone) + '?' }}
-            </button>
-        </p>
+        <div class="time-pair">
+            <div>
+                <button type="button" class="city-switch" @click="showFromPicker = !showFromPicker"
+                        :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
+                    {{ cityName(fromZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %}
+                    <span class="sr-only">Change your time zone</span>
+                </button>
+                <time :datetime="myDT.toISO()">{{ fmtTime(myDT) }}</time>
+                <span>{{ fmtWeekday(myDT) }}</span>
+            </div>
+            {% endraw %}{% include tool-art.liquid %}{% raw %}
+            <div>
+                <a class="city-switch" href="#tz-to">{{ cityName(toZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}<span class="sr-only">Choose their time zone</span></a>
+                <time :datetime="theirDT.toISO()">{{ fmtTime(theirDT) }}</time>
+                <span>{{ fmtWeekday(theirDT) }}</span>
+            </div>
+        </div>
 
         <div v-if="showFromPicker" class="from-picker" id="from-picker">
             <label class="f-label" for="tz-from">Your time zone</label>
@@ -112,7 +122,7 @@
                 </optgroup>
             </select>
             <p class="hint">
-                Tip: with the list open, type a city name to jump to it.
+                Type a city name in the list to jump to it.
                 <button v-if="fromZone !== detectedZone" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fromZone = detectedZone">Use my detected time zone ({{ cityName(detectedZone) }})</button>
             </p>
         </div>
@@ -140,7 +150,7 @@
                         <option v-for="z in g.items" :key="z.value" :value="z.value">{{ z.label }}</option>
                     </optgroup>
                 </select>
-                <p class="hint" id="tz-to-hint">Tip: with the list open, type a city name to jump to it.</p>
+                <p class="hint" id="tz-to-hint">Type a city name in the list to jump to it.</p>
             </div>
         </section>
 
@@ -150,7 +160,7 @@
 
             <div class="result">
                 <span v-if="!pinned" class="live-tag"><span class="live-dot" aria-hidden="true"></span> live</span>
-                <p class="big-time">
+                <p class="big-time sr-only">
                     <time :datetime="theirDT.toISO()">{{ fmtTime(theirDT) }}</time>
                     <span class="day">{{ fmtWeekday(theirDT) }}</span>
                 </p>

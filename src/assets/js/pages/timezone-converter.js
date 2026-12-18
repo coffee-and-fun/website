@@ -83,7 +83,6 @@ createApp({
             const order = ['America', 'Europe', 'Asia', 'Africa', 'Australia', 'Pacific', 'Atlantic', 'Indian', 'Antarctica', 'Arctic', 'Other'];
             return order.filter(l => groups[l]).map(l => ({ label: l, items: groups[l] }));
         },
-        myNow() { return this.now.setZone(this.fromZone); },
 
         /* The instant being displayed: live now, or the pinned plan time. */
         pinnedDT() {

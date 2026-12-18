@@ -239,6 +239,7 @@
     var hosts = els('[data-rep-lifetime]');
     var paint = function (html) { hosts.forEach(function (h) { h.innerHTML = html; }); };
 
+    el('[data-rep-reset]').hidden = !attempted;
     if (!attempted) {
       paint('<p class="rep-empty">No history yet. Finish a set and your weak areas will show up here.</p>');
       return;

@@ -68,7 +68,7 @@
 
         <!-- Chrome, kept to two controls -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-bold">Watching</h2>
+          <h2 v-if="watches.length" class="text-xl font-bold">Watching</h2>
           <div class="flex items-center gap-1">
             <button v-if="watches.length" class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
               <span v-if="checking" class="loading loading-spinner loading-xs"></span>
@@ -81,8 +81,8 @@
         </div>
 
           <div v-if="!watches.length" class="watch-empty">
-            {% include journal-mark.liquid, drawing: 'feed', markClass: 'tool-sketch' %}
-            <p>Save a search or feed to see new listings here.</p>
+            {% include tool-art.liquid %}
+            <p>Add a search or feed to start watching for new listings.</p>
           </div>
           <div class="watch-actions">
             <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>

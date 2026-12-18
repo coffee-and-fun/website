@@ -272,6 +272,12 @@
 
   function setStatus(msg) {
     els.status.textContent = msg;
+    const typing = msg === 'TRANSMITTING';
+    els.status.closest('.terminal-frame').setAttribute('aria-busy', String(typing));
+    if (!typing && document.activeElement === els.skipBtn) {
+      document.getElementById('scene-text').focus({ preventScroll: true });
+    }
+    els.skipBtn.hidden = !typing;
   }
 
   function clearTypeTimer() {

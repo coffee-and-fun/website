@@ -89,9 +89,20 @@
 			{% raw %}
 			<!-- prettier-ignore -->
 			<div id="app" v-cloak>
+				<div class="editor-heading">
+					<div class="tool-heading">{% endraw %}{% include tool-art.liquid %}{% raw %}<h2 id="editor-title">{{ isInvoice ? 'Your invoice' : 'Your receipt' }}</h2></div>
+					<div class="workspace-toolbar">
+						<button type="button" class="button text-button" @click="loadExample">
+							{% endraw %}{% include tool-icon.liquid, glyph: 'spark' %}{% raw %} <span><span class="example-lead">Try an </span>example</span>
+						</button>
+						<button type="button" class="reset-receipt" @click="resetReceipt" title="Start fresh" aria-label="Start fresh">
+							{% endraw %}{% include tool-icon.liquid, glyph: 'reset' %}{% raw %}
+						</button>
+					</div>
+				</div>
 				<div class="studio-tools">
-					<fieldset class="template-picker">
-						<legend>Pick a style</legend>
+					<fieldset class="template-picker" id="receipt-styles">
+						<legend class="sr-only">Receipt style</legend>
 						<div class="template-options">
 							<label
 								v-for="template in templates"
@@ -122,29 +133,14 @@
 							</label>
 						</div>
 					</fieldset>
-					<div class="workspace-toolbar">
-						<button type="button" class="button text-button" @click="loadExample">
-							{% endraw %}{% include tool-icon.liquid, glyph: 'spark' %}{% raw %} Try an example</button
-						><button type="button" class="button text-button" @click="resetReceipt">
-							Start fresh <span aria-hidden="true">＋</span>
-						</button>
-					</div>
 				</div>
-				<div class="mobile-view-switch tool-light-output" role="group" aria-label="Workspace view">
-					<button
-						type="button"
-						aria-controls="receipt-form"
-						:aria-pressed="mobileView === 'edit'"
-						@click="setMobileView('edit')"
-					>
-						Edit receipt</button
-					><button
-						type="button"
-						aria-controls="preview"
-						:aria-pressed="mobileView === 'preview'"
-						@click="setMobileView('preview')"
-					>
-						Preview
+				<div class="mobile-view-switch" role="group" aria-label="Workspace view">
+					<button type="button" aria-controls="receipt-form" :aria-pressed="mobileView === 'edit'" @click="mobileView = 'edit'">
+						<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5M14 21h7"/></svg>
+						Edit
+					</button>
+					<button type="button" aria-controls="preview" :aria-pressed="mobileView === 'preview'" @click="mobileView = 'preview'">
+						{% endraw %}{% include tool-icon.liquid, glyph: 'eye' %}{% raw %} Preview
 					</button>
 				</div>
 				<div class="workspace" :data-mobile-view="mobileView">
@@ -170,12 +166,6 @@
 							</ul>
 						</div>
 						<section class="essentials" aria-labelledby="editor-title">
-							<div class="editor-heading">
-								<h2 id="editor-title">Your receipt</h2>
-								<span class="save-indicator" role="status" :title="saveStatus"
-									><span aria-hidden="true"></span>{{ shortSaveStatus }}</span
-								>
-							</div>
 							<div class="business-basics">
 								<div class="field">
 									<label for="f-bizname">Business name <span aria-hidden="true">*</span></label>
@@ -200,7 +190,7 @@
 									<label for="f-currency">Currency</label
 									><select id="f-currency" v-model="receipt.currency">
 										<option v-for="currency in currencies" :key="currency.code" :value="currency.code">
-											{{ currency.code }} — {{ currency.symbol }}
+											{{ currency.code }} {{ currency.symbol }}
 										</option>
 									</select>
 								</div>
@@ -297,15 +287,7 @@
 											@click="removeItem(index)"
 											:aria-label="'Remove item ' + (index + 1)"
 										>
-											<svg
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="1.6"
-												aria-hidden="true"
-											>
-												<path d="m7 7 10 10M17 7 7 17" />
-											</svg>
+											{% endraw %}{% include tool-icon.liquid, glyph: 'trash' %}{% raw %}
 										</button>
 									</div>
 								</div>
@@ -324,7 +306,7 @@
 								><strong>{{ money(totals.total) }}</strong>
 							</div>
 						</section>
-						<div class="optional-heading">MAKE IT YOURS <span>optional</span></div>
+						<h3 class="optional-heading">Optional details</h3>
 						<details class="option-panel" id="business-options">
 							<summary>
 								<span><strong>Business details</strong><small>Address, contact &amp; logo</small></span
@@ -879,6 +861,7 @@
 							</div>
 						</details>
 						<p class="editor-footnote">
+							<span class="save-indicator" role="status" :title="saveStatus"><span aria-hidden="true"></span>{{ shortSaveStatus }}</span>
 							<span>Dates and receipt numbers are filled in for you.</span
 							><button type="button" @click="clearDeviceData">Clear saved data</button>
 						</p>
@@ -889,9 +872,6 @@
 								<div>
 									<span class="live-dot" aria-hidden="true"></span>
 									<h2 id="preview-title">Live preview</h2>
-									<button type="button" class="preview-edit-link" @click="setMobileView('edit')">
-										Edit details {% endraw %}{% include journal-arrow.liquid, arrowStyle: 'up', arrowClass: 'cf-inline-arrow' %}{% raw %}
-									</button>
 								</div>
 								<span>{{ activeTemplate.size }}</span>
 							</div>
@@ -1280,22 +1260,18 @@
 						</div>
 					</aside>
 				</div>
-				<div class="mobile-actions">
+				<div class="mobile-actions" role="group" aria-label="Receipt actions">
+					<div class="mobile-total">
+						<span>Total · {{ receipt.currency }}</span>
+						<strong>{{ money(totals.total) }}</strong>
+					</div>
 					<button
-						type="button"
-						class="mobile-preview"
-						@click="setMobileView(mobileView === 'edit' ? 'preview' : 'edit')"
-						:aria-controls="mobileView === 'edit' ? 'preview' : 'receipt-form'"
-					>
-						{{ mobileView === 'edit' ? 'Preview' : 'Edit receipt' }}
-						<span>{{ money(totals.total) }}</span></button
-					><button
 						type="button"
 						class="button primary-button"
 						@click="generatePDF"
 						:disabled="busy || logoBusy"
 					>
-						<span>{{ busy ? 'Preparing…' : 'Download PDF' }}</span>
+						<span>{% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %} {{ busy ? 'Preparing…' : 'Download PDF' }}</span>
 						<small>For bookkeeping only.</small>
 					</button>
 				</div>

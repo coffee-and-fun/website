@@ -116,12 +116,13 @@
     </div>
 
     <div v-else class="mx-auto max-w-md">
-      <!-- Progress -->
       <div v-if="!quizFinished" class="quiz-meter">
-        <progress aria-label="Quiz progress" class="progress progress-primary w-full" :value="answers.length" :max="cards.length"></progress>
+        {% include tool-art.liquid %}
         <div class="quiz-count">
-          {% raw %}Question {{ currentCardIndex + 1 }} of {{ cards.length }}{% endraw %}
+          <span>{% raw %}Question {{ currentCardIndex + 1 }} of {{ cards.length }}{% endraw %}</span>
+          <span class="quiz-score">{% include tool-icon.liquid, glyph: 'star' %} {% raw %}{{ correctCount }} correct{% endraw %}</span>
         </div>
+        <progress aria-label="Questions answered" class="progress progress-primary w-full" :value="answers.length" :max="cards.length"></progress>
       </div>
 
       {% raw %}
@@ -162,7 +163,7 @@
           <button v-if="currentCardIndex > 0" type="button" @click="prevQuestion" class="btn btn-ghost">
             {% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %} Previous
           </button>
-          <button v-if="answered" type="button" @click="nextQuestion" class="btn btn-primary ml-auto">
+          <button v-if="answered" type="button" @click="nextQuestion" class="btn tool-action ml-auto">
             {% raw %}{{ currentCardIndex === cards.length - 1 ? 'See results' : 'Next question' }}{% endraw %}
             {% include journal-arrow.liquid, arrowStyle: 'right', arrowClass: 'cf-inline-arrow' %}
           </button>
@@ -170,6 +171,7 @@
       </div>
 
       <div v-else class="space-y-5">
+        {% include tool-art.liquid %}
         {% raw %}
         <h2 ref="summary" tabindex="-1" class="text-3xl font-bold text-center">{{ correctCount }} of {{ cards.length }} correct</h2>
         <p class="text-center">{{ rank }} · {{ score }} points · {{ accuracy }} accuracy</p>

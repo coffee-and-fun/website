@@ -102,21 +102,23 @@
     <main tabindex="-1" id="main-content" class="mx-auto max-w-3xl px-4">
         <div class="flex flex-col items-center">
             <!-- Cards Grid -->
+            <div class="tool-cue">{% include tool-art.liquid %}<p>Pick a store to show its barcode.</p></div>
             <div class="w-full tool-rows">
                 {% for card in forgot.cards %}
                 {% if card.active == true %}
+                {% assign store = card.name | replace: 'bestbuy', 'Best Buy' | replace: 'tesco', 'Tesco' | replace: 'kroger', 'Kroger' | replace: 'target', 'Target' %}
                 <div class="card-item">
                     <!-- Card Display -->
                     <div class="logo-container"
                          style="background-color: {{ card.background }}; color: {{ card.color }};">
                         <img src="/assets/images/forgotten/logos/{{ card.name }}.png" 
-                             alt="{{ card.name }} logo"
+                             alt=""
                              class="max-w-full max-h-full p-4" />
                     </div>
                     
-                    <!-- Action Buttons -->
+                    <h2 class="store-name">{{ store | escape }}</h2>
                     <button class="btn btn-show-card tool-action"
-                            aria-label="Show card for {{ card.name }}" onclick="document.getElementById('my_{{ card.name }}').showModal()">
+                            aria-label="Show card for {{ store | escape }}" onclick="document.getElementById('my_{{ card.name }}').showModal()">
                         {% include tool-icon.liquid, glyph: 'card' %}Show card
                     </button>
                     
@@ -124,7 +126,7 @@
                        target="_blank"
                        rel="noopener noreferrer"
                        class="card-account">
-                        Create an account<span class="cf-sr-only"> with {{ card.name }}</span> {% include tool-icon.liquid, glyph: 'external' %}
+                        Sign up<span class="cf-sr-only"> with {{ card.name }}</span> {% include tool-icon.liquid, glyph: 'external' %}
                     </a>
                 </div>
                 

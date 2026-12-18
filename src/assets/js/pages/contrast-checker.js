@@ -238,12 +238,16 @@
     announce();
   }
 
-  function setColor(which, hex) {
+  function updateField(which, hex) {
     state[which] = hex;
     fields[which].hex.value = hex;
     fields[which].pick.value = hex;
     if (fields[which].clearInvalid) fields[which].clearInvalid();
     else fields[which].hex.removeAttribute('aria-invalid');
+  }
+
+  function setColor(which, hex) {
+    updateField(which, hex);
     render();
   }
 
@@ -286,8 +290,10 @@
 
   $('cc-swap').addEventListener('click', function () {
     var t = state.text;
-    setColor('text', state.bg);
-    setColor('bg', t);
+    updateField('text', state.bg);
+    updateField('bg', t);
+    render();
+    live.textContent = 'Swapped text and background colors. Text is now ' + state.text + ' on ' + state.bg + '.';
   });
 
   $('cc-underline').addEventListener('change', render);

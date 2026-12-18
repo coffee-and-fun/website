@@ -96,7 +96,7 @@
 {% raw %}
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
-        <header id="tool">
+        <header id="tool" class="vibe-head">{% endraw %}{% include tool-art.liquid %}{% raw %}
             <p class="puzzle-meta">{% endraw %}{% include tool-icon.liquid, glyph: 'calendar' %}{% raw %} Puzzle #{{ puzzleNumber }}</p>
         </header>
 
@@ -107,7 +107,7 @@
 
             <!-- ===== Playing ===== -->
             <div v-if="gameState === 'playing'">
-                <h2 class="step-label" style="text-align:center">Today's clues</h2>
+                <h2 class="sr-only">Today’s clues</h2>
                 <div class="clues">
                     <span v-for="(emoji, index) in currentPuzzle.clues"
                           :key="index"
@@ -120,7 +120,7 @@
                     <span class="tries-text">{{ maxAttempts - attempts }} {{ maxAttempts - attempts === 1 ? 'try' : 'tries' }} left</span>
                 </p>
 
-                <h2 class="step-label" style="text-align:center">What's the vibe?</h2>
+                <h2 class="step-label" style="text-align:center">What’s the vibe?</h2>
                 <div class="choices">
                     <button v-for="option in currentPuzzle.options"
                             :key="option"

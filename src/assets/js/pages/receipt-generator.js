@@ -164,15 +164,6 @@
 			window.removeEventListener('pagehide', this._flushDraft);
 		},
 		methods: {
-			setMobileView(view) {
-				this.mobileView = view;
-				this.$nextTick(() => {
-					const switcher = document.querySelector('.mobile-view-switch');
-					if (!switcher?.getClientRects().length) return;
-					switcher.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-					switcher.scrollIntoView({ block: 'start', behavior: 'auto' });
-				});
-			},
 			money(value) {
 				return Core.money(value, this.receipt.currency);
 			},

@@ -99,13 +99,14 @@
     {% assign skipTarget = 'main-content' %}
     {% include header.liquid %}
     <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-4 pb-12">
+        <div class="tool-cue">{% include tool-art.liquid %}<p>The final standings</p></div>
         {% for category in credits.list %}
         {% assign entries = category.list | sort: 'rank' %}
         {% if entries.size > 0 %}
-        <section class="mb-8">
-            <h2 class="text-2xl font-bold">{{ category.title | escape }}</h2>
+        <section class="rank-category">
+            <h2 class="text-xl font-bold">{{ category.title | escape }}</h2>
             <p class="mt-1 tool-muted">{{ category.description | escape }}</p>
-            <ol class="mt-3 divide-y divide-stone-200" role="list">
+            <ol class="mt-3" role="list">
                 {% for entry in entries %}
                 <li>
                     <a class="flex items-center gap-4 py-3 font-bold rank-link" href="{{ entry.link | escape }}">

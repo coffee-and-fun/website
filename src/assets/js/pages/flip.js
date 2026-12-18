@@ -45,6 +45,7 @@
 
     function render() {
         const total = heads + tails;
+        history.style.setProperty('--heads', (total ? heads / total * 100 : 50) + '%');
         history.hidden = !total;
         share.hidden = !result || (!nativeShare && !navigator.clipboard?.writeText);
         undo.hidden = !previous;
