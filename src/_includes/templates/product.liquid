@@ -1,4 +1,5 @@
 {% assign product = products[productKey] %}
+{% assign productMark = product.mark | default: product.icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +9,7 @@
   <meta name="description" content="{{ product.meta | escape }}">
   <link rel="canonical" href="https://www.coffeeandfun.com/{{ product.slug }}/">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/{{ page.url | remove: '/' }}.svg">
-  <meta name="theme-color" content="{{ product.paper }}">
+  <meta name="theme-color" content="{{ product.brand.background }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Coffee &amp; Fun">
   <meta property="og:title" content="{{ product.seo | escape }}">
@@ -31,10 +32,18 @@
   ]}
   </script>
 </head>
-<body class="cf-product-page cp-{{ productKey }}" style="--cp-paper: {{ product.paper }}; --cp-ink: {{ product.ink }}; --cp-accent: {{ product.color }}; --cp-tint: {{ product.tint }}; --cp-icon-bg: {{ product.iconBackground | default: 'transparent' }};">
-  {% include header.liquid %}
+<body class="cf-product-page cp-{{ productKey }}" data-wordmark="{{ product.brand.wordmark }}" style="
+  --cp-brand: {{ product.brand.background }};
+  --cp-foreground: {{ product.brand.foreground }};
+  --cp-highlight: {{ product.brand.accent }};
+  --cp-stroke: {{ product.brand.stroke }};
+  --cp-paper: {{ product.paper }};
+  --cp-ink: {{ product.ink }};
+  --cp-accent: {{ product.color }};
+  --cp-tint: {{ product.tint }};">
+  {% include header.liquid, wordmark: product.brand.wordmark %}
   <nav class="cp-product-nav" aria-label="{{ product.name | escape }}">
-    <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ product.icon }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Availability{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
+    <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ productMark }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Availability{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
   </nav>
   <main id="main-content" tabindex="-1">
     <section class="cp-hero" id="overview" aria-labelledby="product-heading">
@@ -42,7 +51,7 @@
         <div class="cp-hero-copy">
           <div class="cp-app-identity">
             {% include journal-mark.liquid, drawing: 'stars', markClass: 'cp-stars' %}
-            <img class="cp-product-icon" src="{{ product.icon }}" alt="" width="80" height="80" fetchpriority="high">
+            <img class="cp-product-icon" src="{{ productMark }}" alt="" width="80" height="80" fetchpriority="high">
             {% if product.comingSoon %}<p class="cp-status">Coming soon</p>{% elsif product.archived %}<p class="cp-status">Retired project</p>{% endif %}
             {% include journal-mark.liquid, drawing: product.panelDrawing, markClass: 'cp-hero-doodle' %}
           </div>
@@ -67,7 +76,7 @@
         </div>
       </div>
     </section>
-    {% include section-wave.liquid, waveFrom: 'var(--cp-paper)', waveTo: '#fffcf8' %}
+    {% include section-wave.liquid, waveFrom: 'var(--cp-brand)', waveTo: '#fffcf8' %}
     <ul class="cp-facts cp-wrap" aria-label="At a glance">
       {% for fact in product.facts %}<li>{% include tool-icon.liquid, glyph: 'check' %}{{ fact }}</li>{% endfor %}
     </ul>
@@ -139,7 +148,7 @@
     <section class="cp-download cp-wrap" id="download" aria-labelledby="download-heading">
       <div class="cp-download-art">
         {% include journal-mark.liquid, drawing: 'brew', markClass: 'cp-coffee' %}
-        <img class="cp-product-icon" src="{{ product.icon }}" alt="" width="72" height="72" loading="lazy">
+        <img class="cp-product-icon" src="{{ productMark }}" alt="" width="72" height="72" loading="lazy">
         {% include journal-mark.liquid, drawing: 'love', markClass: 'cp-heart' %}
       </div>
       <h2 id="download-heading">{% if product.archived %}Help for existing users.{% else %}{{ product.closing }}{% endif %}</h2>

@@ -47,8 +47,8 @@ function artwork(slug) {
 }
 
 // Render the very same line work as the page. Rasterize at twice display size.
-async function illustration({ sketch, file }, product) {
-  const key = file || [sketch, product?.color, product?.paper].join(':');
+async function illustration({ sketch, file }, brand) {
+  const key = file || [sketch, brand?.accent, brand?.background, brand?.foreground].join(':');
   if (artCache.has(key)) return artCache.get(key);
   let svg;
   if (file) {
@@ -58,9 +58,9 @@ async function illustration({ sketch, file }, product) {
   } else {
     svg = liquid.renderSync(drawing, { drawing: sketch })
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="800" ')
-      .replaceAll('class="cf-journal-accent"', 'stroke="' + (product?.color || accent) + '"')
-      .replaceAll('currentColor', product?.color || ink)
-      .replaceAll('var(--cf-paper, #fef5ec)', product?.paper || paper);
+      .replaceAll('class="cf-journal-accent"', 'stroke="' + (brand?.foreground || accent) + '"')
+      .replaceAll('currentColor', brand?.accent || ink)
+      .replaceAll('var(--cf-paper, #fef5ec)', brand?.background || paper);
     if (!svg.includes('<path')) throw new Error('Unknown journal drawing: ' + sketch);
   }
   const result = await loadImage(Buffer.from(svg));
@@ -142,20 +142,11 @@ function studioHeadline(ctx, paragraphs, output) {
 }
 
 // Mirror the product hero with its real icon, display name and short promise.
-// The accent, paper, tint and drawing all come from the same app record.
+// Place the mark directly on the app's own background, as on the page.
 async function productHeadline(ctx, product) {
-  const { displayName, tagline, color, tint, ink, icon, iconBackground } = product;
-  const image = await loadImage(path.join(root, 'src', icon));
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(529, 65, 142, 142, 34);
-  ctx.clip();
-  if (iconBackground) {
-    ctx.fillStyle = iconBackground;
-    ctx.fill();
-  }
+  const { displayName, tagline, brand, icon } = product;
+  const image = await loadImage(path.join(root, 'src', product.mark || icon));
   ctx.drawImage(image, 529, 65, 142, 142);
-  ctx.restore();
 
   function drawLine(text, face, weight, max, width, baseline, fill) {
     ctx.font = weight + ' 100px ' + face;
@@ -168,14 +159,14 @@ async function productHeadline(ctx, product) {
   }
 
   ctx.textAlign = 'center';
-  const size = drawLine(displayName, '"Helvetica Neue", Arial, sans-serif', 'bold', 116, 1030, 340, ink);
-  ctx.fillStyle = tint;
+  const size = drawLine(displayName, '"Helvetica Neue", Arial, sans-serif', 'bold', 116, 1030, 340, brand.foreground);
+  ctx.fillStyle = brand.stroke;
   ctx.beginPath();
   ctx.moveTo(350, 453);
   ctx.bezierCurveTo(396, 440, 724, 448, 848, 436);
   ctx.bezierCurveTo(868, 456, 501, 468, 358, 463);
   ctx.fill();
-  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 426, color);
+  drawLine(tagline, 'Pacifico', 'normal', 56, 760, 426, brand.accent);
   return { size, tall: false };
 }
 
@@ -184,7 +175,8 @@ async function productHeadline(ctx, product) {
 export async function renderCard({ output, paragraphs, icon, theme = 'blog', art, product }) {
   const canvas = createCanvas(1200, 630);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = product?.paper || paper;
+  const brand = product?.brand;
+  ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
   const { size, tall } = product ? await productHeadline(ctx, product) : studioHeadline(ctx, paragraphs, output);
   function place(image, x, y, width, angle = 0) {
@@ -195,15 +187,17 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
     ctx.drawImage(image, -width / 2, -h / 2, width, h);
     ctx.restore();
   }
-  const subject = product ? await illustration({ sketch: product.panelDrawing }, product)
+  const subject = product ? await illustration({ sketch: product.panelDrawing }, brand)
     : icon ? await loadImage(path.resolve(icon))
     : await illustration(art || { sketch: theme === 'blog' ? 'bookworm' : 'maker' });
-  place(await illustration({ sketch: 'stars' }, product), tall ? 88 : 103, 92, 88, -.2);
-  place(await illustration({ sketch: 'beans' }, product), tall ? 145 : 173, 141, 64, .15);
-  place(await illustration({ sketch: 'paper-plane' }, product), 1080, 103, 157, -.08);
+  place(await illustration({ sketch: 'stars' }, brand), tall ? 88 : 103, 92, 88, -.2);
+  place(await illustration({ sketch: 'beans' }, brand), tall ? 145 : 173, 141, 64, .15);
+  place(await illustration({ sketch: 'paper-plane' }, brand), 1080, 103, 157, -.08);
   if (icon && !product) place(subject, 1072, 510, Math.min(144, 144 * subject.width / subject.height));
   else place(subject, 1061, 505, art?.file && !product ? 168 : 201, -.065);
-  place(await loadImage(path.join(images, 'brand/coffee-and-fun-logo-dark.png')), 116, 505, 162);
+  const logo = brand?.wordmark === 'light' ? 'coffee-and-fun-logo.png' : 'coffee-and-fun-logo-dark.png';
+  if (brand?.wordmark === 'multiply') ctx.globalCompositeOperation = 'multiply';
+  place(await loadImage(path.join(images, 'brand', logo)), 116, 505, 162);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, canvas.toBuffer('image/png'));
   return { output, width: 1200, height: 630, size };
