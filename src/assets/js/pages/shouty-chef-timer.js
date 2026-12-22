@@ -1,4 +1,4 @@
-/* Shouty Chef Timer. Short, captioned audio clips from this site.
+/* Gordon Ramsay Focus Timer. Short, captioned audio clips from this site.
    No video, speech synthesis or third-party player. */
 (function () {
     'use strict';
@@ -49,47 +49,10 @@
 
     function clipUrl(clip) { return '/assets/sounds/shouty-chef/' + clip.file + '.mp3'; }
 
-    /* Own shouts: mono, 16-bit, 24 kHz, 15 seconds at most. */
-    var RATE = 24000, MAX_SECONDS = 15;
-    // Mixes to mono, trims the quiet ends, keeps 15 seconds and evens out the volume.
-    // Returns null when there is nothing worth hearing.
-    function tidyClip(channels, rate) {
-        var length = channels.length ? channels[0].length : 0, step = Math.round(rate * 0.05);
-        var mono = new Float32Array(length), loud = [], i, j;
-        var max = function (a, b) { return Math.max(a, b); };
-        for (i = 0; i < length; i++) {
-            for (j = 0; j < channels.length; j++) mono[i] += (channels[j][i] || 0) / channels.length;
-        }
-        for (i = 0; i < length; i += step) {
-            var sum = 0, stop = Math.min(length, i + step);
-            for (j = i; j < stop; j++) sum += mono[j] * mono[j];
-            loud.push(Math.sqrt(sum / (stop - i)));
-        }
-        var top = loud.reduce(max, 0), first = 0, last = loud.length - 1;
-        if (top < 0.003) return null;
-        while (loud[first] < top * 0.05) first++;
-        while (loud[last] < top * 0.05) last--;
-        if (last - first < 3) return null;
-        var start = Math.max(0, first - 1) * step, end = Math.min(length, (last + 5) * step), most = MAX_SECONDS * rate;
-        var cut = end - start > most, size = cut ? most : end - start, pcm = new Int16Array(size), fade = rate * 0.01;
-        var gain = Math.min(20, 0.3 / loud.slice(first, Math.ceil((start + size) / step)).reduce(max, 0));
-        for (i = 0; i < size; i++) pcm[i] = Math.tanh(mono[start + i] * gain) * 32767 * Math.min(1, i / fade, (size - i) / fade);
-        return { pcm: pcm, cut: cut };
-    }
-    function nextNumber(clips) { return clips.reduce(function (n, c) { return Math.max(n, c.n); }, 0) + 1; }
-    // The page cannot know what a recording says, so the bubble never pretends to quote it.
-    function ownLine(task) { return task ? task.charAt(0).toUpperCase() + task.slice(1) + '! Now!' : 'Back to work!'; }
-    function micMessage(name) {
-        if (name === 'NotAllowedError' || name === 'SecurityError') return 'The microphone is blocked. Allow it for this site in your browser settings, or add a file.';
-        if (name === 'NotFoundError') return 'No microphone found. Connect one, or add a file.';
-        return 'The microphone did not start. Another app may be using it. Try again, or add a file.';
-    }
-
     if (typeof module === 'object' && module.exports) {
         module.exports = {
             SHOUTS: SHOUTS, HEAT: HEAT, clampMinutes: clampMinutes, formatTime: formatTime,
-            clipUrl: clipUrl, createBag: createBag,
-            tidyClip: tidyClip, nextNumber: nextNumber, ownLine: ownLine, micMessage: micMessage
+            clipUrl: clipUrl, createBag: createBag
         };
         return;
     }
@@ -102,11 +65,10 @@
     var s = {
         state: 'idle',
         minutes: clampMinutes(saved.minutes, 15),
-        heat: Object.hasOwn(HEAT, saved.heat) ? saved.heat : 'hot',
+        heat: Object.prototype.hasOwnProperty.call(HEAT, saved.heat) ? saved.heat : 'hot',
         task: typeof saved.task === 'string' ? saved.task.slice(0, 60) : '',
         voice: saved.voice !== false,
         noise: saved.noise !== false,
-        own: saved.own === true,
         notify: saved.notify === true && 'Notification' in window && Notification.permission === 'granted',
         remaining: 0, endAt: 0, rounds: 0, worked: 0,
         shouts: 0, nextShout: 0
@@ -117,14 +79,13 @@
     var $ = function (id) { return document.getElementById(id); };
     var root = $('shouty-chef');
     var deal = createBag(Math.random);
-    var dealOwn = createBag(Math.random);
     var title = document.title;
 
     function save() {
         try {
             localStorage.setItem(KEY, JSON.stringify({
                 minutes: s.minutes, custom: s.custom, heat: s.heat, task: s.task,
-                voice: s.voice, noise: s.noise, notify: s.notify, own: s.own
+                voice: s.voice, noise: s.noise, notify: s.notify
             }));
         } catch (e) {}
     }
@@ -137,18 +98,17 @@
     var audio, out, limiter, noiseBuffer, sizzleNodes;
     function wakeAudio() {
         try {
-            if (!audio) {
+            if (!audio || audio.state === 'closed') {
                 audio = new (window.AudioContext || window.webkitAudioContext)();
                 limiter = audio.createDynamicsCompressor();
                 out = audio.createGain();
-                out.gain.value = 0.55;
+                out.gain.value = s.noise ? 0.55 : 0;
                 out.connect(limiter);
                 limiter.connect(audio.destination);
                 noiseBuffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
                 var data = noiseBuffer.getChannelData(0);
                 for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
             }
-            // iPhones also have an "interrupted" state, after a call or a trip to another app.
             if (audio.state !== 'running') audio.resume().catch(function () {});
         } catch (e) { audio = null; }
         return audio;
@@ -180,14 +140,14 @@
         n.start(at, Math.random()); n.stop(at + length + 0.02);
     }
     var sounds = {
-        whoosh: function (t) { hiss(t, 0.9, 0.9, 180, 2600); hiss(t, 1.3, 0.5, 90, 420, 'lowpass'); },
+        burner: function (t) { hiss(t, 0.9, 0.9, 180, 2600); hiss(t, 1.3, 0.5, 90, 420, 'lowpass'); },
         // A dropped pan: partials that do not line up, then a wobble as it settles.
         clang: function (t) {
             [311, 743, 1187, 1826, 2711].forEach(function (f, i) { tone('triangle', f * (0.96 + Math.random() * 0.08), t, 0.9 - i * 0.12, 0.3 / (i + 1)); });
             [0.22, 0.36, 0.46, 0.53].forEach(function (d) { tone('triangle', 640, t + d, 0.09, 0.13); });
         },
         bell: function (t) { [0, 0.16].forEach(function (d) { tone('sine', 2093, t + d, 1.1, 0.3); tone('sine', 5274, t + d, 0.5, 0.08); }); },
-        slap: function (t) { hiss(t, 0.09, 0.8, 1800, 300); tone('sine', 190, t, 0.12, 0.5, 70); },
+        chop: function (t) { hiss(t, 0.045, 0.55, 2800, 450); tone('triangle', 260, t, 0.085, 0.45, 110); },
         fizzle: function (t) { hiss(t, 1.4, 0.5, 5200, 500); }
     };
     function play(name, delay) {
@@ -213,14 +173,6 @@
        these six public files. A failed request can be retried on the next round. */
     var soundsByFile = new Map();
     var currentVoice = null;
-    var clips = [], job = null, loading; // Own shouts, further down.
-    function hasOwnShouts() { return s.own && clips.length > 0; }
-    function recordingBuffer(clip) {
-        var pcm = new Int16Array(clip.pcm), buffer = audio.createBuffer(1, pcm.length, RATE);
-        var data = buffer.getChannelData(0);
-        for (var i = 0; i < pcm.length; i++) data[i] = pcm[i] / 32768;
-        return buffer;
-    }
     function loadClip(clip) {
         if (!soundsByFile.has(clip.file)) {
             var request = fetch(clipUrl(clip), { mode: 'same-origin' })
@@ -228,14 +180,17 @@
                     if (!response.ok) throw new Error('Missing clip');
                     return response.arrayBuffer();
                 })
-                .then(function (bytes) { return audio.decodeAudioData(bytes); })
+                .then(function (bytes) {
+                    if (window.AudioContext) return audio.decodeAudioData(bytes);
+                    // Support callback-only decoding in older WebKit.
+                    return new Promise(function (resolve, reject) { audio.decodeAudioData(bytes, resolve, reject); });
+                })
                 .catch(function () { soundsByFile.delete(clip.file); return null; });
             soundsByFile.set(clip.file, request);
         }
         return soundsByFile.get(clip.file);
     }
     function hush() {
-        stopRecording();
         var voice = currentVoice;
         currentVoice = null;
         if (!voice) return;
@@ -246,10 +201,10 @@
             voice.source.disconnect();
         }
     }
-    async function playVoice(clip, force) {
+    async function playVoice(clip) {
         hush();
         $('sc-audio-note').hidden = true;
-        if (!s.voice && !force) return;
+        if (!s.voice) return;
         var voice = currentVoice = {};
         function unavailable() {
             if (currentVoice !== voice) return;
@@ -259,7 +214,7 @@
         try {
             if (!wakeAudio()) return unavailable();
             voice.timer = setTimeout(unavailable, 6000);
-            var buffer = clip.pcm ? recordingBuffer(clip) : await loadClip(clip);
+            var buffer = await loadClip(clip);
             // A mute, preview or new round can supersede either wait.
             if (currentVoice !== voice) return;
             if (audio.state !== 'running') await audio.resume();
@@ -289,8 +244,8 @@
         bubble.classList.add('is-new');
     }
     function shout() {
-        var clip = hasOwnShouts() ? dealOwn('own', clips) : deal('chef', SHOUTS);
-        var line = clip.line || ownLine(s.task.trim());
+        var clip = deal('chef', SHOUTS);
+        var line = clip.line;
         showBubble(line, s.heat !== 'mild');
         playVoice(clip);
         return line;
@@ -300,7 +255,7 @@
     function erupt() {
         setState('shouting');
         s.remaining = 0; s.worked += s.minutes * 60;
-        play('whoosh'); play('bell', 0.15); play('clang', 0.5);
+        play('burner'); play('bell', 0.15); play('clang', 0.5);
         sizzle(true);
         s.shouts = 1;
         s.nextShout = 0;
@@ -326,7 +281,7 @@
         }
     }
     function cook(seconds) {
-        if (wakeAudio() && s.voice && !hasOwnShouts()) SHOUTS.forEach(loadClip);
+        if (wakeAudio() && s.voice) SHOUTS.forEach(loadClip);
         $('sc-audio-note').hidden = true;
         s.remaining = seconds;
         s.endAt = Date.now() + seconds * 1000;
@@ -338,7 +293,7 @@
         s.rounds++;
         hush(); sizzle(false);
         addSticker(true);
-        play('slap');
+        play('chop');
         $('sc-bubble').hidden = true;
         cook(s.minutes * 60);
         announce('Round ' + (s.rounds + 1) + ' started. ' + minutesText(s.minutes) + ' on the clock.');
@@ -428,19 +383,19 @@
         $('sc-finish').hidden = !busy;
         $('sc-sample').hidden = s.state !== 'idle';
         $('sc-setup').hidden = s.state !== 'idle';
-        document.title = s.state === 'shouting' ? 'BACK TO WORK! · Shouty Chef Timer'
-            : s.state === 'cooking' || s.state === 'paused' ? formatTime(s.remaining) + ' · Shouty Chef Timer' : title;
+        document.title = s.state === 'shouting' ? 'Yes, Chef! · Gordon Ramsay Focus Timer'
+            : s.state === 'cooking' || s.state === 'paused' ? formatTime(s.remaining) + ' · Gordon Ramsay Focus Timer' : title;
     }
 
     /* ---------- notifications ---------- */
     function sendNotification(body) {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
-        var options = { body: body, icon: '/assets/images/social/192.png', tag: 'cf-shouty-chef' };
-        try { new Notification('Back to work!', options); }
+        var options = { body: body, icon: '/assets/images/apps/gordon-ramsay-timer.png', tag: 'cf-shouty-chef', silent: true };
+        try { new Notification('Gordon Ramsay Focus Timer', options); }
         catch (e) {
             // Chrome on Android only allows these through the service worker.
             if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) {
-                if (r) r.showNotification('Back to work!', options);
+                if (r) r.showNotification('Gordon Ramsay Focus Timer', options);
             }).catch(function () {});
         }
     }
@@ -449,14 +404,17 @@
         var button = $(id);
         function draw() {
             button.setAttribute('aria-pressed', String(s[key]));
-            if (key === 'voice') text('sc-sample', s.voice ? 'Play a clip' : 'Show caption');
+            if (key === 'voice') text('sc-sample', s.voice ? 'Hear Gordon' : 'Show caption');
         }
         button.addEventListener('click', function () { s[key] = !s[key]; draw(); save(); if (after) after(s[key], draw); });
         draw();
-        return draw;
     }
-    var drawVoice = toggle('sc-voice', 'voice', function (on) { if (!on) { hush(); $('sc-audio-note').hidden = true; } });
-    toggle('sc-noise', 'noise', function (on) { sizzle(on && s.state === 'shouting'); if (on) play('bell'); });
+    toggle('sc-voice', 'voice', function (on) { if (!on) { hush(); $('sc-audio-note').hidden = true; } });
+    toggle('sc-noise', 'noise', function (on) {
+        if (out) out.gain.value = on ? 0.55 : 0;
+        sizzle(on && s.state === 'shouting');
+        if (on) play('bell');
+    });
     toggle('sc-notify', 'notify', function (on, draw) {
         note('');
         if (!on) return;
@@ -497,7 +455,7 @@
         if (s.state === 'done') reset();
         hush();
         $('sc-bubble').hidden = true;
-        play('whoosh');
+        play('burner');
         cook(s.minutes * 60);
         // The setup fields just folded away. Bring him back into view on a small screen.
         if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
@@ -507,172 +465,6 @@
     $('sc-sample').addEventListener('click', function () {
         announce(shout());
     });
-
-    /* ---------- own shouts ----------
-       Recorded here or added from a file, tidied to plain samples, and kept in
-       this browser's IndexedDB. The timer never waits for any of it. */
-    var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    function shelf(mode, work) {
-        return new Promise(function (resolve, reject) {
-            setTimeout(function () { reject(new Error('slow')); }, 5000);
-            var open = indexedDB.open(KEY, 1);
-            open.onupgradeneeded = function () { open.result.createObjectStore('shouts', { keyPath: 'id', autoIncrement: true }); };
-            open.onerror = function () { reject(open.error); };
-            open.onsuccess = function () {
-                var db = open.result, t, request;
-                try { t = db.transaction('shouts', mode); request = work(t.objectStore('shouts')); }
-                catch (e) { db.close(); return reject(e); }
-                t.oncomplete = function () { db.close(); resolve(request.result); };
-                t.onabort = function () { db.close(); reject(t.error); };
-            };
-        });
-    }
-    function ready() {
-        return loading = loading || shelf('readonly', function (store) { return store.getAll(); }).then(function (rows) {
-            rows.forEach(function (row) {
-                if (!(row.pcm instanceof ArrayBuffer) || !row.pcm.byteLength) return;
-                clips.push(row);
-                addRow(row);
-            });
-        }).catch(function () {});
-    }
-    function forget(id) { shelf('readwrite', function (store) { return store.delete(id); }).catch(function () {}); }
-
-    function tell(message) { text('sc-own-say', message); }
-    function cue(message) { $('sc-own-cue').textContent = message; $('sc-own-cue').hidden = !message; }
-    function release(stream) { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
-    function drawOwn() {
-        $('sc-own').hidden = !s.own;
-        $('sc-record').hidden = !canRecord;
-        text('sc-record', job ? 'Stop' : 'Record a shout');
-        $('sc-record').classList.toggle('is-recording', !!job);
-    }
-    function endJob() {
-        var ended = job;
-        job = null;
-        clearInterval(ended.timer);
-        release(ended.stream);
-        cue('');
-        drawOwn();
-    }
-    function stopRecording() {
-        if (!job) return;
-        var recorder = job.recorder;
-        if (recorder && recorder.state !== 'inactive') recorder.stop();
-        else tell('Recording cancelled.');
-        // The microphone goes off here, not when the recording has been saved.
-        endJob();
-    }
-    function startRecorder(mine) {
-        mine.recorder = new MediaRecorder(mine.stream);
-        mine.recorder.ondataavailable = function (e) { if (e.data && e.data.size) mine.parts.push(e.data); };
-        mine.recorder.onstop = function () {
-            if (job === mine) endJob();
-            new Blob(mine.parts).arrayBuffer().then(function (bytes) { addClip(bytes, false); });
-        };
-        mine.recorder.start();
-    }
-    function record() {
-        if (job) return stopRecording();
-        hush();
-        var mine = job = { parts: [] };
-        tell('');
-        drawOwn();
-        mine.timer = setTimeout(function () { tell('Waiting for the microphone. Your browser may ask you to allow it.'); }, 500);
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-            if (job !== mine) return release(stream); // Cancelled while the browser was asking.
-            clearTimeout(mine.timer);
-            mine.stream = stream;
-            var left = 3;
-            tell('Get ready. Shout in 3 seconds.');
-            cue('3');
-            mine.timer = setInterval(function () {
-                left--;
-                if (left > 0) return cue(String(left));
-                if (!left) {
-                    try { startRecorder(mine); } catch (e) { endJob(); return tell(micMessage('')); }
-                    tell(''); // Nothing may be read aloud while the microphone is open.
-                }
-                if (left <= -MAX_SECONDS) return stopRecording();
-                cue('Shout now! ' + (MAX_SECONDS + left));
-            }, 1000);
-        }).catch(function (e) {
-            if (job !== mine) return;
-            endJob();
-            tell(micMessage(e && e.name));
-        });
-    }
-    function addClip(bytes, fromFile) {
-        return ready().then(function () {
-            return new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
-        }).then(function (sound) {
-            var channels = [], i;
-            for (i = 0; i < sound.numberOfChannels; i++) channels.push(sound.getChannelData(i));
-            var tidy = tidyClip(channels, sound.sampleRate);
-            if (!tidy) return tell('There was nothing to hear in that. Try again, a bit louder.');
-            var clip = { n: nextNumber(clips), pcm: tidy.pcm.buffer };
-            clips.push(clip);
-            addRow(clip);
-            return shelf('readwrite', function (store) { return store.add({ n: clip.n, pcm: clip.pcm }); }).then(function (id) {
-                if (clips.indexOf(clip) < 0) return forget(id); // Deleted before it was saved.
-                clip.id = id;
-                tell('Saved as shout ' + clip.n + '.' + (tidy.cut ? ' He uses the first 15 seconds.' : ''));
-            }, function () {
-                if (clips.indexOf(clip) > -1) tell('Shout ' + clip.n + ' is ready, but this browser would not save it. It lasts until you close this page.');
-            });
-        }).catch(function () {
-            tell(fromFile ? 'This browser cannot play that file. Try an .m4a or .mp3.' : 'That did not record. Try again, or add a file.');
-        });
-    }
-    // Rows are added and removed one at a time, so the keyboard focus is never lost.
-    function addRow(clip) {
-        var row = document.createElement('li'), listen = document.createElement('button'), bin = document.createElement('button'), which = document.createElement('span');
-        listen.type = bin.type = 'button';
-        listen.className = 'sc-own-btn sc-clip-play';
-        listen.textContent = 'Play shout ' + clip.n;
-        listen.addEventListener('click', function () { playVoice(clip, true); });
-        bin.className = 'sc-own-btn';
-        which.className = 'sc-only';
-        which.textContent = ' shout ' + clip.n;
-        bin.append('Delete', which);
-        bin.addEventListener('click', function () {
-            hush();
-            if (!window.confirm('Delete shout ' + clip.n + '? You cannot undo this.')) return;
-            var near = row.nextElementSibling || row.previousElementSibling;
-            clips.splice(clips.indexOf(clip), 1);
-            (near ? near.lastElementChild : $(canRecord ? 'sc-record' : 'sc-add')).focus();
-            row.remove();
-            if (clip.id) forget(clip.id);
-            tell('Deleted shout ' + clip.n + '.' + (clips.length ? '' : ' The chef will do it.'));
-        });
-        row.append(listen, bin);
-        $('sc-clips').append(row);
-    }
-    $('sc-record').addEventListener('click', record);
-    $('sc-add').addEventListener('click', function () { hush(); $('sc-file').click(); });
-    $('sc-file').addEventListener('change', function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
-        if (file.size > 5 * 1024 * 1024) tell('That file is too big. Keep it under 5 MB.');
-        else file.arrayBuffer().then(function (bytes) { return addClip(bytes, true); }, function () { tell('This browser cannot play that file. Try an .m4a or .mp3.'); });
-        e.target.value = '';
-    });
-    document.querySelectorAll('[name="sc-who"]').forEach(function (radio) {
-        radio.checked = radio.value === (s.own ? 'own' : 'chef');
-        radio.addEventListener('change', function () {
-            hush();
-            s.own = radio.value === 'own';
-            // Picking recordings and hearing nothing would look broken.
-            if (s.own && !s.voice) { s.voice = true; drawVoice(); }
-            save();
-            drawOwn();
-            if (s.own) ready().then(function () {
-                if (!clips.length && !job) tell(canRecord ? 'No shouts yet, so the chef will do it.' : 'This browser cannot record here. Add a file instead.');
-            });
-        });
-    });
-    drawOwn();
-    if (s.own) ready();
 
     /* ---------- lights, shared with the rest of the site ---------- */
     var lights = $('sc-lights');
@@ -690,13 +482,8 @@
     lights.hidden = false;
     drawLights();
 
-    document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) return tick();
-        // Never leave a microphone open in a tab nobody can see. The permission prompt
-        // itself can hide the page, so a job without a stream carries on.
-        if (job && job.stream) stopRecording();
-    });
-    window.addEventListener('pagehide', hush);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    window.addEventListener('pagehide', function () { hush(); sizzle(false); });
     $('sc-main').disabled = false;
     render();
 })();

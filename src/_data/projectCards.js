@@ -19,6 +19,7 @@ for (const [url, tool] of Object.entries(toolInfo)) {
   const [background, accent, stroke] = tones[tool.coverTone || tool.tone];
   cards[url] = {
     displayName: tool.coverTitle,
+    portrait: tool.coverPortrait,
     panelDrawing: tool.panelDrawing || tool.drawing,
     mark: '/assets/images/marks/' + url.slice(1, -1) + '.svg',
     brand: { background, foreground: '#332219', accent, stroke },

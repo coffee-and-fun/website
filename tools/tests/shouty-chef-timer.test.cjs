@@ -7,7 +7,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '../..');
 
 test('each caption has a distinct, local MP3', () => {
-    assert.equal(chef.SHOUTS.length, 6);
+    assert.deepEqual(chef.SHOUTS.map(c => c.file).sort(), ['donkey', 'get-out', 'lamb-sauce', 'raw', 'rotten', 'smell-it']);
     assert.equal(new Set(chef.SHOUTS.map(c => c.file)).size, chef.SHOUTS.length);
     assert.equal(new Set(chef.SHOUTS.map(c => c.line)).size, chef.SHOUTS.length);
     for (const clip of chef.SHOUTS) {
@@ -16,6 +16,19 @@ test('each caption has a distinct, local MP3', () => {
         assert.match(url, /^\/assets\/sounds\/shouty-chef\/[a-z-]+\.mp3$/);
         assert.ok(fs.statSync(path.join(root, 'src', url)).size > 1000, url);
     }
+});
+
+test('the timer, catalog and share card use the same name and still portrait', () => {
+    const url = '/shouty-chef-timer/';
+    const card = require('../../src/_data/projectCards.js')[url];
+    const tool = require('../../src/_data/apps.json').tools.find(entry => entry.link === url);
+    const page = fs.readFileSync(path.join(root, 'src/pages/shouty-chef-timer.liquid'), 'utf8');
+    assert.equal(tool.name, 'Gordon Ramsay Focus Timer');
+    assert.equal(card.displayName + ' ' + card.coverLines[0], tool.name);
+    assert.equal(card.coverLines[1], 'Unofficial fan project');
+    assert.ok(page.includes(card.portrait));
+    assert.ok(page.includes(tool.catalogIcon));
+    assert.ok(fs.existsSync(path.join(root, 'src', tool.catalogIcon)));
 });
 
 test('hotter settings shorten the pause and increase the volume', () => {
@@ -30,7 +43,8 @@ test('the portrait stays still and the clip credit is visible outside help', () 
     const script = fs.readFileSync(path.join(root, 'src/assets/js/pages/shouty-chef-timer.js'), 'utf8');
     assert.match(page, /class="sc-chef" src="\/assets\/images\/apps\/gordon-ramsay.webp"/);
     assert.doesNotMatch(css, /\.sc-chef\s*\{[^}]*animation/);
-    assert.doesNotMatch(page, /<(video|iframe)\b/);
+    assert.doesNotMatch(page, /<(video|iframe|audio)\b|type="file"|Me or a friend/);
+    assert.doesNotMatch(script, /getUserMedia|MediaRecorder|indexedDB|saved\.own|recordingBuffer/);
     assert.match(page, /<footer>[\s\S]*Unofficial fan project[\s\S]*Hell’s Kitchen[\s\S]*Kitchen Nightmares/);
     assert.doesNotMatch(script, /speechSynthesis|SpeechSynthesisUtterance|XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
 });
@@ -57,75 +71,8 @@ test('custom minutes stay in range and long rounds show hours', () => {
     assert.deepEqual([chef.formatTime(900), chef.formatTime(0.2), chef.formatTime(3661), chef.formatTime(-4)], ['15:00', '00:01', '1:01:01', '00:00']);
 });
 
-/* ---------- own shouts ---------- */
-const RATE = 24000;
-const tone = (seconds, level = 0.3, before = 0, after = 0) => Float32Array.from(
-    { length: Math.round((before + seconds + after) * RATE) },
-    (_, i) => (i >= before * RATE && i < (before + seconds) * RATE ? level * Math.sin(i * 0.12) : 0)
-);
-const rms = pcm => Math.sqrt(pcm.reduce((sum, v) => sum + (v / 32768) ** 2, 0) / pcm.length);
-
-test('silence, a click and an empty file are not shouts', () => {
-    for (const channels of [[], [new Float32Array(0)], [new Float32Array(RATE)], [tone(1, 0.002)], [tone(0.1)]]) {
-        assert.equal(chef.tidyClip(channels, RATE), null);
-    }
-});
-
-test('quiet ends are trimmed and the volume is evened out', () => {
-    const { pcm, cut } = chef.tidyClip([tone(1, 0.3, 2, 2)], RATE);
-    assert.equal(cut, false);
-    assert.ok(Math.abs(pcm.length / RATE - 1.25) < 0.06, `${pcm.length / RATE}s`);
-    const quiet = rms(chef.tidyClip([tone(3, 0.02)], RATE).pcm), loud = rms(chef.tidyClip([tone(3, 1)], RATE).pcm);
-    assert.ok(quiet > 0.1 && quiet < 0.35 && loud > 0.1 && loud < 0.35, `${quiet} ${loud}`);
-    assert.ok(Math.abs(quiet - loud) < 0.03, `${quiet} ${loud}`);
-});
-
-test('long recordings keep the first 15 seconds', () => {
-    const long = chef.tidyClip([tone(40)], RATE), short = chef.tidyClip([tone(3)], RATE);
-    assert.deepEqual([long.pcm.length, long.cut, short.cut], [15 * RATE, true, false]);
-});
-
-test('sound on one side survives, and a bad sample breaks nothing', () => {
-    const right = tone(1);
-    right[500] = NaN;
-    const { pcm } = chef.tidyClip([new Float32Array(right.length), right], RATE);
-    assert.ok(rms(pcm) > 0.1);
-});
-
-test('shout numbers never repeat while a later one exists', () => {
-    assert.deepEqual([chef.nextNumber([]), chef.nextNumber([{ n: 1 }, { n: 3 }])], [1, 4]);
-});
-
-test('the bubble does not pretend to know what a recording says', () => {
-    assert.deepEqual([chef.ownLine('the invoice', 15), chef.ownLine('', 15)], ['The invoice! Now!', 'Back to work!']);
-});
-
-test('microphone problems say what to do next', () => {
-    assert.match(chef.micMessage('NotAllowedError'), /blocked.*add a file/);
-    assert.match(chef.micMessage('NotFoundError'), /No microphone.*add a file/);
-    assert.match(chef.micMessage('AbortError'), /did not start.*add a file/);
-});
-
-test('recordings are dealt without repeats, and a deleted one is never dealt', () => {
-    const deal = chef.createBag(Math.random), clips = [{ n: 1 }, { n: 2 }, { n: 3 }];
-    let last = null;
-    for (let round = 0; round < 30; round++) {
-        const seen = new Set();
-        for (let i = 0; i < 3; i++) {
-            const clip = deal('own', clips);
-            assert.notEqual(clip, last);
-            last = clip;
-            seen.add(clip);
-        }
-        assert.equal(seen.size, 3);
-    }
-    deal('own', clips);
-    const gone = clips.pop();
-    for (let i = 0; i < 20; i++) assert.notEqual(deal('own', clips), gone);
-});
-
 // Exercise the browser entry point with a controllable clock and Web Audio sources.
-function timer() {
+function timer(settings = {}) {
     const elements = new Map(), requests = [], played = [];
     let beat, now = 0;
     function element(id) {
@@ -141,9 +88,13 @@ function timer() {
         currentTime = 0;
         sampleRate = 24000;
         createDynamicsCompressor() { return { connect() {} }; }
-        createGain() { return { connect() {}, gain: {} }; }
+        createGain() {
+            return { connect() {}, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } };
+        }
+        createBiquadFilter() { return { connect() {}, Q: {}, frequency: this.createGain().gain }; }
+        createOscillator() { return { connect() {}, start() {}, stop() {}, frequency: this.createGain().gain }; }
         createBuffer() { return { getChannelData: () => new Float32Array(1) }; }
-        decodeAudioData(bytes) { return { bytes, duration: 2 }; }
+        async decodeAudioData(bytes) { return { bytes, duration: 2 }; }
         createBufferSource() {
             return {
                 connect() {}, disconnect() {},
@@ -159,7 +110,7 @@ function timer() {
             createElementNS: () => element(Symbol()), querySelector: element, addEventListener() {}
         },
         window: { AudioContext, addEventListener() {} }, navigator: {}, Date: Clock,
-        localStorage: { getItem: () => JSON.stringify({ minutes: 1, noise: false, task: 'my draft' }), setItem() {} },
+        localStorage: { getItem: () => JSON.stringify({ minutes: 1, noise: false, task: 'my draft', ...settings }), setItem() {} },
         setInterval(fn) { beat = fn; return 1; }, clearInterval() { beat = null; },
         setTimeout() {}, clearTimeout() {},
         fetch(url, options) {
@@ -228,4 +179,77 @@ test('a mute or timer start cancels pending previews, and a failed clip leaves t
     offline.click('main');
     assert.equal(offline.element('sc-audio-note').hidden, true);
     assert.equal(offline.element('sc-round').textContent, 'Round 2');
+});
+
+test('legacy recording settings cannot replace Gordon on preview or at zero', async () => {
+    const { click, advance, requests, played, element } = timer({ own: true });
+    assert.equal(element('sc-sample').textContent, 'Hear Gordon');
+    click('sample');
+    await settle();
+    click('main');
+    advance(60000);
+    await settle();
+    assert.equal(played.length, 2);
+    assert.equal(played[0].stopped, true);
+    assert.deepEqual(requests.sort(), chef.SHOUTS.map(chef.clipUrl).sort());
+    assert.notDeepEqual(played[0].buffer.bytes, played[1].buffer.bytes);
+});
+
+test('a WebKit audio interruption resumes the same captioned MP3', async () => {
+    const { context, click, advance, played, element } = timer();
+    let audio;
+    context.window.webkitAudioContext = class extends context.window.AudioContext {
+        constructor() { super(); audio = this; }
+        decodeAudioData(bytes, resolve) { resolve({ bytes, duration: 2 }); }
+        async resume() { this.state = 'running'; }
+    };
+    delete context.window.AudioContext;
+    click('main');
+    await settle();
+    audio.state = 'interrupted';
+    advance(60000);
+    await settle();
+    assert.equal(audio.state, 'running');
+    assert.equal(played.length, 1);
+    assert.equal(element('sc-audio-note').hidden, true);
+    click('voice');
+    assert.equal(played[0].stopped, true);
+});
+
+test('kitchen-only mode plays no voices, silences the sizzle and requests silent alerts', async () => {
+    const { context, click, advance, played, requests, element } = timer({ voice: false, noise: true });
+    let alert;
+    context.Notification = context.window.Notification = class {
+        static permission = 'granted';
+        constructor(title, options) { alert = { title, options }; }
+    };
+    click('notify');
+    assert.equal(element('sc-sample').textContent, 'Show caption');
+    click('sample');
+    assert.equal(played.length, 0);
+    click('main');
+    advance(60000);
+    await settle();
+    assert.deepEqual(requests, []);
+    assert.equal(played.some(source => source.buffer.bytes), false);
+    const sizzle = played.find(source => source.loop && !source.stopped);
+    assert.ok(sizzle);
+    click('noise');
+    assert.equal(sizzle.stopped, true);
+    assert.equal(alert.title, 'Gordon Ramsay Focus Timer');
+    assert.equal(alert.options.silent, true);
+    assert.equal(alert.options.body, element('sc-line').textContent);
+});
+
+test('a blocked audio context leaves the captions, clock and next round available', async () => {
+    const { context, click, advance, element, played } = timer({ noise: true });
+    delete context.window.AudioContext;
+    click('main');
+    advance(60000);
+    await settle();
+    assert.equal(element('sc-audio-note').hidden, false);
+    assert.ok(chef.SHOUTS.some(c => c.line === element('sc-line').textContent));
+    assert.equal(played.length, 0);
+    click('main');
+    assert.equal(element('sc-round').textContent, 'Round 2');
 });

@@ -4,26 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC</title>
-    <meta name="title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
-    <meta name="keywords" content="angry chef timer, funny pomodoro timer, timer that yells at you, productivity timer with insults, interval timer, focus timer, back to work timer" />
+    {% assign timerTitle = toolInfo[page.url].title | append: ' (Unofficial) | Coffee & Fun' | escape %}
+    <title>{{ timerTitle }}</title>
+    <meta name="title" content="{{ timerTitle }}" />
+    <meta name="keywords" content="Gordon Ramsay timer, Hell’s Kitchen, Kitchen Nightmares, Pomodoro timer, Shouty Chef Timer, focus timer" />
     <meta name="author" content="Coffee & Fun LLC" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.coffeeandfun.com/shouty-chef-timer/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee & Fun" />
-    <meta property="og:title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
+    <meta property="og:title" content="{{ timerTitle }}" />
     <meta property="og:url" content="https://www.coffeeandfun.com/shouty-chef-timer/" />
     {% include tool-preview.liquid %}
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:creator" content="@bycoffeeandfun" />
-    <meta name="twitter:title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
+    <meta name="twitter:title" content="{{ timerTitle }}" />
 
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/shouty-chef-timer.svg" />
-    <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/apps/gordon-ramsay-timer.png" />
+    <link rel="apple-touch-icon" href="/assets/images/apps/gordon-ramsay-timer.png" />
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
     <meta name="theme-color" content="#97d8cc" />
 
@@ -31,7 +32,9 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Shouty Chef Timer",
+        "name": {{ toolInfo[page.url].title | json }},
+        "alternateName": "Shouty Chef Timer",
+        "image": "https://www.coffeeandfun.com{{ page.url | socialImage }}",
         "description": {{ toolInfo[page.url].meta | json }},
         "url": "https://www.coffeeandfun.com/shouty-chef-timer/",
         "applicationCategory": "ProductivityApplication",
@@ -43,7 +46,6 @@
           "Six captioned Gordon Ramsay audio clips from Hell’s Kitchen and Kitchen Nightmares",
           "Three heat levels for volume and time between clips",
           "An optional task reminder on the timer",
-          "Your own recorded shouts, saved in your browser",
           "Separate switches for his voice and the kitchen noise"
         ],
         "publisher": { "@id": "https://www.coffeeandfun.com/#organization" },
@@ -69,7 +71,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 5l-7 7 7 7"/></svg>
             <span>Coffee &amp; Fun</span>
         </a>
-        <h1>Shouty Chef Timer</h1>
+        <h1><span>{{ toolInfo[page.url].coverTitle }}</span> <span class="sc-stamp">{{ toolInfo[page.url].coverLines[0] }}</span></h1>
         <button type="button" class="sc-lights" id="sc-lights" data-theme-toggle hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M4 16a8 8 0 0 1 16 0ZM9 16a3 3 0 0 0 6 0"/></svg>
             <span id="sc-lights-label">Lights off</span>
@@ -104,7 +106,7 @@
                 <div class="sc-actions">
                     <button type="button" class="sc-btn sc-btn-main" id="sc-main" disabled><span id="sc-main-label">Start the clock</span></button>
                     <button type="button" class="sc-btn sc-btn-quiet" id="sc-finish" hidden>I&rsquo;m finished</button>
-                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-sample">Play a clip</button>
+                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-sample">Hear Gordon</button>
                 </div>
 
                 <div class="sc-setup" id="sc-setup">
@@ -130,25 +132,6 @@
                             <label><input type="radio" name="sc-heat" value="inferno" /><span>Inferno</span></label>
                         </div>
                     </fieldset>
-                    <fieldset>
-                        <legend>Who shouts?</legend>
-                        <div class="sc-pick sc-pick-who">
-                            <label><input type="radio" name="sc-who" value="chef" checked /><span>Gordon Ramsay</span></label>
-                            <label><input type="radio" name="sc-who" value="own" /><span>Me or a friend</span></label>
-                        </div>
-                        <div class="sc-own" id="sc-own" hidden>
-                            <div class="sc-own-add">
-                                <button type="button" class="sc-own-btn sc-own-rec" id="sc-record">Record a shout</button>
-                                <button type="button" class="sc-own-btn" id="sc-add">Add a file</button>
-                                <input type="file" id="sc-file" aria-label="Add a sound file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.oga,.opus,.webm,.aac,.mp4,.3gp" hidden />
-                            </div>
-                            <p class="sc-own-cue" id="sc-own-cue" aria-hidden="true" hidden></p>
-                            <p class="sc-own-say" id="sc-own-say" role="status"></p>
-                            <ol class="sc-clips" id="sc-clips" role="list" aria-label="Your shouts"></ol>
-                            <p class="sc-own-small">Up to 15 seconds each. Recording a friend? Ask them first.</p>
-                            <p class="sc-own-small">Saved in this browser. This page does not upload them.</p>
-                        </div>
-                    </fieldset>
                     <div class="sc-task">
                         <label for="sc-task">What should you be doing? <small>Optional</small></label>
                         <input class="sc-field" type="text" id="sc-task" maxlength="60" autocomplete="off" placeholder="the invoice" />
@@ -156,9 +139,9 @@
                 </div>
 
                 <div class="sc-switches" role="group" aria-label="Sound and alerts">
-                    <button type="button" class="sc-switch" id="sc-voice" aria-pressed="true">Voice</button>
-                    <button type="button" class="sc-switch" id="sc-noise" aria-pressed="true">Kitchen noise</button>
-                    <button type="button" class="sc-switch" id="sc-notify" aria-pressed="false">Notifications</button>
+                    <button type="button" class="sc-switch" id="sc-voice" aria-pressed="true">Gordon’s voice</button>
+                    <button type="button" class="sc-switch" id="sc-noise" aria-pressed="true">Kitchen sounds</button>
+                    <button type="button" class="sc-switch" id="sc-notify" aria-pressed="false">Alerts</button>
                 </div>
                 <p class="sc-note" id="sc-audio-note" role="status" hidden>That clip couldn’t play. You can still read the captions and use the timer.</p>
                 <p class="sc-note" id="sc-note" role="alert" hidden></p>
@@ -176,12 +159,10 @@
         <p>Gordon Ramsay shouts until you answer. Press <strong>Yes, Chef!</strong> to stop the clip, earn a sticker and start another round. Press <strong>I&rsquo;m finished</strong> to see your total time.</p>
         <h2>Pick your heat</h2>
         <p><strong>Mild</strong> is quieter, with a longer pause between clips. <strong>Hot</strong> turns up the volume. <strong>Inferno</strong> is the loudest and gives you barely two seconds to answer. Your task stays on the ticket while the clock runs.</p>
-        <h2>Use your own shouts</h2>
-        <p>Pick <strong>Me or a friend</strong>, then record a shout or add a sound file. Got a voice message? Save it to your device first. The timer plays your recordings in place of the show clips, all of them once before any repeat. <strong>How hot?</strong> still sets how fast they come. His bubble says &ldquo;Back to work!&rdquo; or asks for your task, because this page cannot tell what a recording says.</p>
         <h2>Make sure you hear him</h2>
-        <p>Try <strong>Play a clip</strong> before you start. Turn off <strong>Voice</strong> to mute the clips. Turn off <strong>Kitchen noise</strong> to silence the pots and pans. Captions stay on. Leave this tab open. Silent mode or a locked phone can mute the alarm.</p>
+        <p>Press <strong>Hear Gordon</strong> to preview a clip from <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. Turn off <strong>Gordon’s voice</strong> to mute the clips. Turn off <strong>Kitchen sounds</strong> to silence the pots and pans. Captions stay on. <strong>Alerts</strong> adds a silent browser notification. Leave this tab open. Silent mode or a locked phone can mute the alarm.</p>
         <h2>What it keeps</h2>
-        <p>Your settings, your task and your shouts are saved in this browser. The timer does not send them anywhere. The microphone is only on while you record. Clearing your browsing data deletes your shouts, and some browsers clear a site you have not visited for a while, so keep your own copy of anything you would miss.</p>
+        <p>Your settings and your task are saved in this browser. The timer does not send them anywhere.</p>
     </details>
     <footer>
         <p class="sc-credit"><strong>Unofficial fan project.</strong> We’re not affiliated with Gordon Ramsay, <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. We don’t own the show clips. All rights belong to their respective owners. The portrait is AI-generated.</p>

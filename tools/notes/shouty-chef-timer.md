@@ -1,4 +1,4 @@
-# Shouty Chef Timer: build prompt and notes
+# Gordon Ramsay Focus Timer: build prompt and notes
 
 The page is [src/pages/shouty-chef-timer.liquid](../../src/pages/shouty-chef-timer.liquid).
 Paste the prompt below into a coding agent to rebuild it, or to make a big change.
@@ -6,7 +6,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 
 ## The prompt
 
-> Build **Shouty Chef Timer** at `/shouty-chef-timer/` on the Coffee & Fun site.
+> Build **Gordon Ramsay Focus Timer** at `/shouty-chef-timer/` on the Coffee & Fun site.
 > Read `AGENTS.md` and `readme.md` first and follow them.
 >
 > **The idea.** A Pomodoro-style timer with a temper. You choose an interval: 15, 30, 45
@@ -38,10 +38,8 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 > without repeating until the set runs out. Match the bubble to each clip, even when
 > muted. Show the task separately on the ticket. Mild, Hot and Inferno control volume
 > and the pause between clips. Keep the Web Audio kitchen effects on their own switch.
->
-> **Your own shouts.** Let people swap the show clips for recordings: record up to 15
-> seconds in the browser, or add a sound file a friend sent. Keep them on the device. The
-> microphone is on only while recording. Never block the timer on any of this.
+> Only Gordon’s six clips and kitchen sounds can play. Keep browser alerts silent.
+> Leave any recordings from earlier versions alone. Never open the microphone or play a saved recording.
 >
 > **Details that matter.**
 > - Work from clock times, not a count of ticks. Keep time when the tab is in the background.
@@ -81,10 +79,8 @@ For small edits, skip to [Maintaining it](#maintaining-it).
   [smell it](https://www.myinstants.com/en/instant/gordon-ramsay-smell-it-41896/).
 - **Artwork.** The [still portrait](../../src/assets/images/apps/gordon-ramsay.webp)
   is AI-generated. The [flames and stickers](../../src/_includes/shouty-chef-art.liquid)
-  use the page’s motion preferences.
-- **Own shouts** live in the browser's IndexedDB (`cfShoutyChef`, store `shouts`) as plain
-  mono samples, 15 seconds at most. Nothing uploads them. If you ever add analytics, chat
-  or any other third-party script to this page, check that the privacy wording is still true.
+  use the page’s motion preferences. The [social preview workflow](../../readme.md#social-previews)
+  renders the share card and 192px catalog and notification icon from the same still.
 - **Page chrome.** `data-standalone` on `<body>` tells the structure audit that this page
   has its own header and footer. The audit still checks the skip link, title, H1, canonical
   link and structured data. Remove the attribute if the shared header ever comes back.

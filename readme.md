@@ -129,7 +129,7 @@ The local static preview does not apply Cloudflare redirect rules.
 - [Podcast episodes and media](src/podcast/README.md) use [data.json](src/podcast/data.json).
 - [Fantasy Premier League](tools/fpl/README.md), [coffee rankings](tools/notes/coffee-rankings.md)
   and [citizenship study material](tools/notes/citizenship-study.md) have separate guides.
-- The [Shouty Chef Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
+- The [Gordon Ramsay Focus Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
   own header, footer and CSS. Its guide lists audio sources and includes the build prompt.
   `data-standalone` on the body tells the structure audit not to expect the shared header.
 - For the PWA, edit the [manifest](src/assets/images/social/site.webmanifest),
@@ -152,6 +152,9 @@ npm run build
 npm run social
 npm run build
 ```
+
+Regenerating the Gordon Ramsay timer artwork needs `dwebp` from libwebp on your path.
+The site build uses the checked-in images.
 
 The first build supplies titles and paths. The renderer creates 1200 × 630
 images with the homepage lettering, studio logo and sketches or product artwork.

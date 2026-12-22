@@ -1,4 +1,4 @@
-/* Shouty Chef Timer. A standalone page: no daisyUI, Tailwind or shared header.
+/* Gordon Ramsay Focus Timer. A standalone page: no daisyUI, Tailwind or shared header.
    The portrait stays still. The paper flames, stickers and speech bubble
    use stepped motion when the visitor allows it. */
 
@@ -94,7 +94,8 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
 [data-state="shouting"] .sc-rays { visibility: visible; }
 
 .sc-top {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: .75rem 1rem;
     padding: clamp(.75rem, 2vw, 1.25rem) clamp(1rem, 4vw, 2.5rem);
@@ -118,14 +119,29 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
     text-decoration: none;
     box-shadow: 0 3px 0 var(--sc-ink);
 }
-.sc-lights { margin-left: auto; }
+.sc-home { justify-self: start; }
+.sc-lights { justify-self: end; }
 .sc-top svg { width: 1.2em; height: 1.2em; flex: none; }
 .sc-top h1 {
-    font-size: clamp(1.125rem, 2.6vw, 1.75rem);
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -.02em;
-    text-wrap: balance;
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    font: 1000 clamp(1.8rem, 3.6vw, 3.125rem)/1 "Arial Black", system-ui, sans-serif;
+    letter-spacing: -.05em;
+    text-align: center;
+    text-transform: uppercase;
+}
+.sc-stamp {
+    display: inline-block;
+    padding: .35em .55em;
+    border: 3px solid var(--sc-ink);
+    border-radius: .35em;
+    transform: rotate(-3deg);
+    background: var(--sc-action);
+    color: var(--sc-paper);
+    box-shadow: 0 3px 0 var(--sc-ink);
+    font-size: .55em;
+    letter-spacing: .025em;
 }
 
 .sc-main {
@@ -304,22 +320,6 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
 .sc-custom .sc-field { width: 6rem; }
 .sc-field::placeholder { color: #7a5a5d; opacity: 1; }
 
-/* ---------- own shouts ---------- */
-.sc-pick-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sc-own { display: grid; gap: .6rem; margin-top: .6rem; }
-.sc-own-add { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .4rem; }
-.sc-own-rec[hidden] + .sc-own-btn { grid-column: 1 / -1; }
-.sc-own-btn { min-height: 46px; padding: .25rem .6rem; border: 3px solid var(--sc-ink); border-radius: 13px; background: #fff; font-size: .9375rem; font-weight: 800; line-height: 1.1; cursor: pointer; }
-.sc-own-rec { background: var(--sc-yellow); }
-.sc-own-rec.is-recording { background: var(--sc-action); color: #fff; }
-.sc-own-cue { font-size: 1.5rem; font-weight: 900; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
-.sc-own-say { min-height: 1.5em; font-weight: 700; }
-.sc-own-say, .sc-own-small { font-size: .9375rem; color: var(--sc-muted); }
-.sc-clips { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
-.sc-clips:empty { display: none; }
-.sc-clips li { display: flex; gap: .4rem; }
-.sc-clip-play { flex: 1; text-align: left; }
-
 .sc-switches { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 3px dashed #35121c55; }
 .sc-switch {
     flex: 1 1 auto;
@@ -328,8 +328,7 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
     justify-content: center;
     gap: .35rem;
     min-height: 44px;
-    padding: .25rem .55rem;
-    white-space: nowrap;
+    padding: .25rem .45rem;
     border: 3px solid var(--sc-ink);
     border-radius: 99px;
     background: #fff;
@@ -404,6 +403,18 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
 @keyframes sc-stick { from { transform: scale(2.2) rotate(-24deg); } to { transform: rotate(var(--tilt)); } }
 
 /* ---------- smaller kitchens ---------- */
+@media (max-width: 960px) {
+    .sc-top { grid-template-columns: 1fr minmax(0, auto) 1fr; gap: .5rem; padding-bottom: 1.5rem; }
+    .sc-top h1 { flex-direction: column; gap: .15em; font-size: clamp(1.125rem, 4.9vw, 2rem); }
+    .sc-stamp { font-size: max(.55em, .8125rem); }
+}
+@media (max-width: 700px) {
+    .sc-top { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+    .sc-top :is(.sc-home, .sc-lights) { padding: 0; width: 44px; justify-content: center; }
+    .sc-top :is(.sc-home, .sc-lights) span {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+}
 @media (max-width: 860px) {
     .sc-main { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 5.5rem; }
     .sc-stage { align-self: auto; height: 19.5rem; min-height: 0; }
@@ -427,9 +438,6 @@ html { background: var(--sc-floor); -webkit-text-size-adjust: 100%; }
     .sc-wall svg:nth-child(8) { --x: 3.9rem; --y: 11rem; }
 }
 @media (max-width: 480px) {
-    .sc-home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .sc-home { padding: 0; width: 44px; justify-content: center; }
-    .sc-lights { padding: .25rem .7rem; }
     .sc-actions { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: .5rem; }
     .sc-btn { padding-inline: .4rem; }
     [data-state="idle"] .sc-btn-main { font-size: 1.1875rem; }

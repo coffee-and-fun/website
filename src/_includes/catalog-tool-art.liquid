@@ -2,5 +2,6 @@
   {% when '/blackjack-trainer/' %}{% include journal-mark.liquid, drawing: 'cards' %}
   {% when '/minecraft-pixel-art/' %}{% include journal-mark.liquid, drawing: 'pixel-grid' %}
   {% else %}
-    <img class="ca-tool-brand-icon" src="/assets/images/marks/{{ app.link | remove: '/' }}.svg" alt="" width="96" height="96" loading="lazy" decoding="async">
+    {%- capture mark -%}/assets/images/marks/{{ app.link | remove: '/' }}.svg{%- endcapture -%}
+    <img class="ca-tool-brand-icon" src="{{ app.catalogIcon | default: mark | escape }}" alt="" width="96" height="96" loading="lazy" decoding="async">
 {% endcase %}

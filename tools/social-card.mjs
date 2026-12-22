@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { socialPath, previewLabel } from './social-path.mjs';
+import { chefCover } from './chef-art.mjs';
 import projectCards from '../src/_data/projectCards.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -187,6 +188,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.portrait) {
+    const { size, icon } = await chefCover(ctx, product);
+    return { ...saveCard(canvas, output, size), icon };
+  }
   const { size, tall } = product ? await productHeadline(ctx, product) : studioHeadline(ctx, paragraphs, output);
   function place(image, x, y, width, angle = 0) {
     ctx.save();
@@ -207,6 +212,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const logo = brand?.wordmark === 'light' ? 'coffee-and-fun-logo.png' : 'coffee-and-fun-logo-dark.png';
   if (brand?.wordmark === 'multiply') ctx.globalCompositeOperation = 'multiply';
   place(await loadImage(path.join(images, 'brand', logo)), 116, 505, 162);
+  return saveCard(canvas, output, size);
+}
+
+function saveCard(canvas, output, size) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, canvas.toBuffer('image/png'));
   return { output, width: 1200, height: 630, size };
@@ -230,7 +239,15 @@ async function renderSite() {
     const icon = /^\/assets\/images\/[\w/-]+\.png$/.test(source) ? path.join(root, 'src', source) : undefined;
     const art = source?.startsWith('/assets/images/marks/') ? { file: path.join(root, 'src', source) } : artwork(slug);
     const title = alt.slice(0, -' · Coffee & Fun'.length);
-    await renderCard({ output, art, icon, product, paragraphs: [title] });
+    const chefIcon = path.join(images, 'apps/gordon-ramsay-timer.png');
+    try {
+      const result = await renderCard({ output, art, icon, product, paragraphs: [title] });
+      if (result.icon) fs.writeFileSync(chefIcon, result.icon);
+    } catch (error) {
+      if (error.code !== 'ENOENT' || error.path !== 'dwebp' || !fs.existsSync(output) || !fs.existsSync(chefIcon)) throw error;
+      console.warn('Install dwebp to refresh the Gordon Ramsay artwork. Kept the existing card and icon.');
+      continue;
+    }
     written.add(output);
   }
   if (!written.size) throw new Error('Run npm run build before generating previews.');
