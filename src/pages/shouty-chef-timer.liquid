@@ -40,9 +40,9 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "featureList": [
           "Intervals of 15, 30, 45 or 60 minutes, or any length up to 3 hours",
-          "A cartoon chef who keeps shouting until you answer him",
-          "Three heats: Mild, Hot and Inferno, with the swearing bleeped",
-          "Shouts for the task you are supposed to be doing",
+          "Six captioned Gordon Ramsay audio clips from Hell’s Kitchen and Kitchen Nightmares",
+          "Three heat levels for volume and time between clips",
+          "An optional task reminder on the timer",
           "Separate switches for his voice and the kitchen noise"
         ],
         "publisher": { "@id": "https://www.coffeeandfun.com/#organization" },
@@ -87,22 +87,23 @@
                     {%- capture burst -%}M34 40L62 46L70 16L112 34L146 6L184 28L226 4L256 30L306 10L320 40L372 34L362 70L396 92L366 114L384 150L336 150L318 178L270 160L236 178L214 162L182 198L172 162L128 180L108 156L60 172L58 138L14 134L36 104L6 82L40 68Z{%- endcapture -%}
                     <path class="sc-edge" d="{{ burst }}"/><path d="{{ burst }}"/>
                 </svg>
-                <p id="sc-line">Well? Are we cooking or not?</p>
+                <p id="sc-line">Where’s the lamb sauce?!</p>
             </div>
-            <div class="sc-chef">{% include shouty-chef-art.liquid, art: 'chef' %}</div>
+            <img class="sc-chef" src="/assets/images/apps/gordon-ramsay.webp" width="1254" height="1254" alt="Gordon Ramsay, arms folded, looking impatient." />
         </div>
 
         <div class="sc-ticket-wrap">
             <section class="sc-ticket" aria-label="Timer">
                 <p class="sc-order"><span id="sc-round">Round 1</span><span id="sc-tally">15 minutes a round</span></p>
                 <p class="sc-digits" id="sc-digits" role="timer" aria-live="off">15:00</p>
-                <p class="sc-status" id="sc-status">He starts shouting when this hits zero.</p>
+                <p class="sc-status" id="sc-status">When time’s up, Gordon shouts.</p>
+                <p class="sc-reminder" id="sc-reminder" hidden></p>
                 <noscript><p class="sc-status">Turn on JavaScript to start the timer.</p></noscript>
 
                 <div class="sc-actions">
                     <button type="button" class="sc-btn sc-btn-main" id="sc-main" disabled><span id="sc-main-label">Start the clock</span></button>
                     <button type="button" class="sc-btn sc-btn-quiet" id="sc-finish" hidden>I&rsquo;m finished</button>
-                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-sample">Hear him</button>
+                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-sample">Play a clip</button>
                 </div>
 
                 <div class="sc-setup" id="sc-setup">
@@ -139,6 +140,7 @@
                     <button type="button" class="sc-switch" id="sc-noise" aria-pressed="true">Kitchen noise</button>
                     <button type="button" class="sc-switch" id="sc-notify" aria-pressed="false">Notifications</button>
                 </div>
+                <p class="sc-note" id="sc-audio-note" role="status" hidden>That clip couldn’t play. You can still read the captions and use the timer.</p>
                 <p class="sc-note" id="sc-note" role="alert" hidden></p>
             </section>
         </div>
@@ -150,16 +152,17 @@
 <div class="sc-below">
     <details class="sc-help">
         <summary>How it works</summary>
-        <h2>He shouts until you answer</h2>
-        <p>Pick how often you want shouting at, then start the clock. When it runs out, Chef Scoville bursts out of the fire with a different insult every few seconds. Press <strong>Yes, Chef!</strong> to shut him up and start the next round. Press <strong>I&rsquo;m finished</strong> when you really are.</p>
+        <h2>When the clock hits zero</h2>
+        <p>Gordon Ramsay shouts until you answer. Press <strong>Yes, Chef!</strong> to stop the clip, earn a sticker and start another round. Press <strong>I&rsquo;m finished</strong> to see your total time.</p>
         <h2>Pick your heat</h2>
-        <p><strong>Mild</strong> is dry. <strong>Hot</strong> is loud. <strong>Inferno</strong> is loud with the swearing bleeped. Tell him what you should be doing and he will ask for it by name.</p>
+        <p><strong>Mild</strong> is quieter, with a longer pause between clips. <strong>Hot</strong> turns up the volume. <strong>Inferno</strong> is the loudest and gives you barely two seconds to answer. Your task stays on the ticket while the clock runs.</p>
         <h2>Make sure you hear him</h2>
-        <p>Leave this tab open and your sound on. A phone may silence him when its screen locks. His voice is one already on your device, so he sounds different from one to the next. If yours has no voice, he mumbles furiously.</p>
+        <p>Try <strong>Play a clip</strong> before you start. Turn off <strong>Voice</strong> to mute the clips. Turn off <strong>Kitchen noise</strong> to silence the pots and pans. Captions stay on. Leave this tab open. Silent mode or a locked phone can mute the alarm.</p>
         <h2>What it keeps</h2>
         <p>Your settings and your task are saved in this browser. The timer does not send them anywhere.</p>
     </details>
     <footer>
+        <p class="sc-credit"><strong>Unofficial fan project.</strong> We’re not affiliated with Gordon Ramsay, <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. We don’t own the show clips. All rights belong to their respective owners. The portrait is AI-generated.</p>
         <nav class="sc-foot" aria-label="More from Coffee and Fun">
             <a href="/apps/#tools">All tools</a>
             <a href="/help/">Help</a>

@@ -1,70 +1,20 @@
-/* Shouty Chef Timer.
-   Every line, drawing and sound here is original. There are no audio files: the
-   kitchen is synthesized with Web Audio, and the lines are read by a voice that
-   is already installed on the device. Nothing is sent anywhere. */
+/* Shouty Chef Timer. Short, captioned audio clips from this site.
+   No video, speech synthesis or third-party player. */
 (function () {
     'use strict';
 
-    /* ---------- the menu ----------
-       {task}  what the person typed. The line is skipped when that is empty.
-       {mins}  the interval, for example "15 minutes".
-       [bleep] the censor tone. Keep every insult about the work. */
-    var LINES = {
-        mild: [
-            'That tab has nothing to do with work. I can smell it from here.',
-            'Still on the first paragraph? I have watched stock reduce faster.',
-            'Lovely break. Shame nobody ordered one.',
-            'You have been stirring that idea for ages. Serve it.',
-            'I asked for progress and you have plated me a shrug.',
-            'Your to-do list has gone cold. Reheat it.',
-            'That is not a plan. That is a garnish.',
-            'Chop chop. That is not a figure of speech, it is a schedule.',
-            '{mins}, and the cutting board is still spotless. Interesting.',
-            'Table six is still waiting for {task}. They have started eating the menu.',
-            'How is {task} coming along? Blink twice if you have started.'
-        ],
-        hot: [
-            '{mins}! And all you have made is eye contact with your phone!',
-            'Put the phone down! It is not an ingredient!',
-            'You have more tabs open than I have burners!',
-            'That deadline is on fire and you are toasting marshmallows on it!',
-            'I have met frozen peas with more urgency!',
-            'This draft is so thin I can read the table through it!',
-            'You call that focus? My sieve holds more!',
-            'Stop seasoning the email and send it!',
-            'Who is cooking in here? Because it is certainly not you!',
-            'That is not multitasking! That is dropping two plates at once!',
-            'The only thing rising in this kitchen is my temperature!',
-            'Where is {task}? I ordered it {mins} ago!',
-            '{task}! On the counter! Now!'
-        ],
-        inferno: [
-            'Get back to [bleep] work before I put you on the dessert menu!',
-            'What the [bleep] is that? A spreadsheet or a cry for help?',
-            'You absolute [bleep] teaspoon! Move!',
-            'I have scraped things off this [bleep] grill with more ambition!',
-            'You tidied the desk again? [bleep] the desk!',
-            'If dawdling had a star rating, you would have [bleep] five!',
-            'Shut that tab! Shut that tab! Shut that [bleep] tab!',
-            'You soggy [bleep] breadstick! The deadline is boiling over!',
-            'I could grow the [bleep] wheat faster than you write that email!',
-            '{mins}! I have hard-boiled a [bleep] ostrich egg in less!',
-            'Where the [bleep] is {task}?',
-            'One job! {task}! One! [bleep]! Job!'
-        ]
-    };
-    var GREETING = 'Well? Are we cooking or not?';
-    var REPLIES = ['Better! Move!', 'That is the spirit. Go!', 'Did I say stop? Go!', 'Finally! Somebody can hear!', 'Good. Now cook!'];
-    var GOODBYES = [
-        'Fine. That was edible.',
-        'Not bad. Do not let it go to your head.',
-        'Kitchen is closed. You did all right.',
-        'I have seen worse. Today, even.'
+    var SHOUTS = [
+        { file: 'lamb-sauce', line: 'Where’s the lamb sauce?!' },
+        { file: 'raw', line: 'It’s raw! What’s the matter with you?' },
+        { file: 'get-out', line: 'Get out!' },
+        { file: 'rotten', line: 'It’s rotten! Look! Look!' },
+        { file: 'donkey', line: 'Donkey!' },
+        { file: 'smell-it', line: 'Smell it!' }
     ];
     var HEAT = {
-        mild: { gap: 6500, rate: 0.98, pitch: 0.7, loud: false },
-        hot: { gap: 3600, rate: 1.12, pitch: 0.75, loud: true },
-        inferno: { gap: 1900, rate: 1.22, pitch: 0.8, loud: true }
+        mild: { gap: 6500, volume: 0.5 },
+        hot: { gap: 3600, volume: 0.8 },
+        inferno: { gap: 1900, volume: 1 }
     };
 
     /* ---------- small, testable pieces ---------- */
@@ -78,14 +28,7 @@
         return (h ? h + ':' + two(m) : two(m)) + ':' + two(s % 60);
     }
     function minutesText(n) { return n === 60 ? 'An hour' : n + (n === 1 ? ' minute' : ' minutes'); }
-    function fillLine(line, task, minutes) {
-        var when = minutesText(minutes);
-        var filled = line.replace('{mins}', function (_, at) { return at ? when.replace('An hour', 'an hour') : when; });
-        return filled.replace('{task}', function (_, at) {
-            return at ? task : task.charAt(0).toUpperCase() + task.slice(1);
-        });
-    }
-    // Deals every line once before repeating, and never the same one twice running.
+    // Deals every clip once before repeating, and never the same one twice running.
     function createBag(random) {
         var piles = {}, last = '';
         return function deal(name, lines) {
@@ -103,21 +46,13 @@
             return last;
         };
     }
-    function splitBleeps(line) {
-        return line.split('[bleep]').reduce(function (out, text, i) {
-            if (i) out.push({ bleep: true });
-            if (/[\p{L}\p{N}]/u.test(text)) out.push({ text: text.trim() });
-            return out;
-        }, []);
-    }
-    function usableLines(heat, task) {
-        return LINES[heat].filter(function (l) { return task || l.indexOf('{task}') < 0; });
-    }
+
+    function clipUrl(clip) { return '/assets/sounds/shouty-chef/' + clip.file + '.mp3'; }
 
     if (typeof module === 'object' && module.exports) {
         module.exports = {
-            LINES: LINES, HEAT: HEAT, clampMinutes: clampMinutes, formatTime: formatTime,
-            fillLine: fillLine, createBag: createBag, splitBleeps: splitBleeps, usableLines: usableLines
+            SHOUTS: SHOUTS, HEAT: HEAT, clampMinutes: clampMinutes, formatTime: formatTime,
+            clipUrl: clipUrl, createBag: createBag
         };
         return;
     }
@@ -130,13 +65,13 @@
     var s = {
         state: 'idle',
         minutes: clampMinutes(saved.minutes, 15),
-        heat: HEAT[saved.heat] ? saved.heat : 'hot',
+        heat: Object.hasOwn(HEAT, saved.heat) ? saved.heat : 'hot',
         task: typeof saved.task === 'string' ? saved.task.slice(0, 60) : '',
         voice: saved.voice !== false,
         noise: saved.noise !== false,
         notify: saved.notify === true && 'Notification' in window && Notification.permission === 'granted',
         remaining: 0, endAt: 0, rounds: 0, worked: 0,
-        shouts: 0, talking: false, talkUntil: 0, nextShout: 0
+        shouts: 0, nextShout: 0
     };
     s.custom = saved.custom === true || PRESETS.indexOf(s.minutes) < 0;
     s.remaining = s.minutes * 60;
@@ -160,12 +95,12 @@
     }
 
     /* ---------- the kitchen, synthesized ---------- */
-    var audio, out, noiseBuffer, sizzleNodes;
+    var audio, out, limiter, noiseBuffer, sizzleNodes;
     function wakeAudio() {
         try {
             if (!audio) {
                 audio = new (window.AudioContext || window.webkitAudioContext)();
-                var limiter = audio.createDynamicsCompressor();
+                limiter = audio.createDynamicsCompressor();
                 out = audio.createGain();
                 out.gain.value = 0.55;
                 out.connect(limiter);
@@ -174,7 +109,7 @@
                 var data = noiseBuffer.getChannelData(0);
                 for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
             }
-            if (audio.state === 'suspended') audio.resume();
+            if (audio.state !== 'running') audio.resume().catch(function () {});
         } catch (e) { audio = null; }
         return audio;
     }
@@ -213,7 +148,6 @@
         },
         bell: function (t) { [0, 0.16].forEach(function (d) { tone('sine', 2093, t + d, 1.1, 0.3); tone('sine', 5274, t + d, 0.5, 0.08); }); },
         slap: function (t) { hiss(t, 0.09, 0.8, 1800, 300); tone('sine', 190, t, 0.12, 0.5, 70); },
-        steam: function (t) { tone('sine', 1500, t, 1.1, 0.12, 2300); hiss(t, 1.1, 0.35, 3000, 6500, 'highpass'); },
         fizzle: function (t) { hiss(t, 1.4, 0.5, 5200, 500); }
     };
     function play(name, delay) {
@@ -234,115 +168,96 @@
         sizzleNodes.start();
     }
 
-    /* ---------- the voice ---------- */
-    var talkId = 0;
-    function pickVoice() {
-        if (!('speechSynthesis' in window)) return null;
-        // Some browsers offer voices that send the text to a server. Skip those.
-        var voices = speechSynthesis.getVoices().filter(function (v) { return v.localService && /^en/i.test(v.lang); });
-        var liked = /Daniel|Arthur|Oliver|George|Ryan|Rishi|Lee|Aaron|David|Mark/i;
-        return voices.filter(function (v) { return liked.test(v.name); })[0] || voices[0] || null;
-    }
-    // Furious mumbling, for a device with no voice of its own. One growl per syllable or so.
-    function grumble(text, done) {
-        var t = audio.currentTime + 0.03, beats = Math.min(26, Math.max(4, Math.round(text.length / 4)));
-        for (var i = 0; i < beats; i++) {
-            var o = audio.createOscillator(), f = audio.createBiquadFilter(), at = t + i * 0.125;
-            o.type = 'sawtooth';
-            o.frequency.setValueAtTime(130 + Math.random() * 90, at);
-            o.frequency.linearRampToValueAtTime(95 + Math.random() * 60, at + 0.11);
-            f.type = 'bandpass'; f.Q.value = 3.5;
-            f.frequency.setValueAtTime(450 + Math.random() * 900, at);
-            f.frequency.linearRampToValueAtTime(400 + Math.random() * 1200, at + 0.11);
-            o.connect(f); f.connect(envelope(at, 0.85, 0.015, 0.118));
-            o.start(at); o.stop(at + 0.13);
+    /* ---------- the voice ----------
+       Decode on the first Start or preview gesture, never on page load. Cache only
+       these six public files. A failed request can be retried on the next round. */
+    var soundsByFile = new Map();
+    var currentVoice = null;
+    function loadClip(clip) {
+        if (!soundsByFile.has(clip.file)) {
+            var request = fetch(clipUrl(clip), { mode: 'same-origin' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('Missing clip');
+                    return response.arrayBuffer();
+                })
+                .then(function (bytes) { return audio.decodeAudioData(bytes); })
+                .catch(function () { soundsByFile.delete(clip.file); return null; });
+            soundsByFile.set(clip.file, request);
         }
-        setTimeout(done, beats * 125 + 60);
-    }
-    function bleep(done) {
-        if (!wakeAudio()) return done();
-        tone('sine', 1000, audio.currentTime + 0.01, 0.42, 0.4);
-        setTimeout(done, 430);
+        return soundsByFile.get(clip.file);
     }
     function hush() {
-        talkId++;
-        s.talking = false;
-        root.classList.remove('is-talking', 'sc-sampling');
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        var voice = currentVoice;
+        currentVoice = null;
+        if (!voice) return;
+        clearTimeout(voice.timer);
+        if (voice.source) {
+            voice.source.onended = null;
+            try { voice.source.stop(); } catch (e) {}
+            voice.source.disconnect();
+        }
     }
-    function speak(line) {
+    async function playVoice(clip) {
         hush();
-        var id = talkId, parts = splitBleeps(line), voice = s.voice ? pickVoice() : null, heat = HEAT[s.heat];
-        // The bubble stays up long enough to read, even with every sound off.
-        s.talkUntil = Date.now() + 1400 + line.length * 45;
-        s.talking = true;
-        root.classList.add('is-talking');
-        function finish() {
-            if (id !== talkId) return;
-            s.talking = false;
-            root.classList.remove('is-talking', 'sc-sampling');
+        $('sc-audio-note').hidden = true;
+        if (!s.voice) return;
+        var voice = currentVoice = {};
+        function unavailable() {
+            if (currentVoice !== voice) return;
+            hush();
+            $('sc-audio-note').hidden = false;
         }
-        function next() {
-            if (id !== talkId) return;
-            var part = parts.shift();
-            if (!part) return finish();
-            if (part.bleep) return s.voice ? bleep(next) : next();
-            if (!voice) return s.voice && wakeAudio() ? grumble(part.text, next) : next();
-            var u = new SpeechSynthesisUtterance(part.text), moved = false;
-            var on = function () { if (!moved) { moved = true; next(); } };
-            u.voice = voice; u.lang = voice.lang; u.rate = heat.rate; u.pitch = heat.pitch;
-            u.onend = u.onerror = on;
-            speechSynthesis.speak(u);
-            // Engines sometimes drop the end event. Do not leave him stuck mid-rant.
-            setTimeout(on, 2500 + part.text.length * 110);
-        }
-        if (s.voice) next();
-        else setTimeout(finish, Math.max(0, s.talkUntil - Date.now()));
+        try {
+            if (!wakeAudio()) return unavailable();
+            voice.timer = setTimeout(unavailable, 6000);
+            var buffer = await loadClip(clip);
+            // A mute, preview or new round can supersede either wait.
+            if (currentVoice !== voice) return;
+            if (audio.state !== 'running') await audio.resume();
+            if (currentVoice !== voice) return;
+            if (!buffer || audio.state !== 'running') return unavailable();
+            var gain = audio.createGain(), source = voice.source = audio.createBufferSource();
+            gain.gain.value = HEAT[s.heat].volume;
+            source.buffer = buffer;
+            source.connect(gain);
+            gain.connect(limiter);
+            source.onended = function () { if (currentVoice === voice) hush(); };
+            // Leave a beat for the order bell. Guard against a suspended tab
+            // swallowing the ended event and silencing all further alarms.
+            var delay = s.noise && s.state === 'shouting' && s.shouts === 1 ? 0.75 : 0;
+            source.start(audio.currentTime + delay);
+            clearTimeout(voice.timer);
+            voice.timer = setTimeout(unavailable, (delay + buffer.duration + 2) * 1000);
+        } catch (e) { unavailable(); }
     }
-
-    /* ---------- what he says ---------- */
     function showBubble(line, loud) {
-        var p = $('sc-line'), bubble = $('sc-bubble');
-        p.textContent = '';
-        line.split('[bleep]').forEach(function (text, i) {
-            if (i) {
-                var b = document.createElement('span'), sr = document.createElement('span');
-                b.className = 'sc-bleep'; b.setAttribute('aria-hidden', 'true');
-                b.textContent = ['#@!%', '%&#!', '@#$!'][i % 3];
-                sr.className = 'sc-only'; sr.textContent = 'bleep';
-                p.append(b, sr);
-            }
-            p.append(text);
-        });
+        var bubble = $('sc-bubble');
+        text('sc-line', line);
         bubble.hidden = false;
         bubble.classList.toggle('is-loud', loud);
         bubble.classList.remove('is-new');
         void bubble.offsetWidth;
         bubble.classList.add('is-new');
     }
-    function nextLine() {
-        var task = s.task.trim();
-        return fillLine(deal(s.heat + (task ? '+' : ''), usableLines(s.heat, task)), task, s.minutes);
-    }
     function shout() {
-        var line = nextLine();
-        s.shouts++;
-        showBubble(line, HEAT[s.heat].loud);
-        if (s.shouts > 1) play(s.shouts % 3 ? 'clang' : 'steam');
-        speak(line);
-        s.nextShout = 0;
+        var clip = deal('chef', SHOUTS);
+        var line = clip.line;
+        showBubble(line, s.heat !== 'mild');
+        playVoice(clip);
         return line;
     }
 
     /* ---------- the loop ---------- */
     function erupt() {
         setState('shouting');
-        s.remaining = 0; s.shouts = 0; s.worked += s.minutes * 60;
+        s.remaining = 0; s.worked += s.minutes * 60;
         play('whoosh'); play('bell', 0.15); play('clang', 0.5);
         sizzle(true);
-        var line = shout(), plain = line.replace(/\[bleep\]/g, 'bleep');
-        announce('Time is up. ' + plain + ' Press Yes, Chef to start the next round.');
-        if (s.notify) sendNotification(line.replace(/\[bleep\]/g, '#@!%'));
+        s.shouts = 1;
+        s.nextShout = 0;
+        var line = shout();
+        announce('Time is up. ' + line + ' Press Yes, Chef to start the next round.');
+        if (s.notify) sendNotification(line);
         render();
     }
     function tick() {
@@ -350,14 +265,20 @@
         if (s.state === 'cooking') {
             s.remaining = Math.max(0, (s.endAt - now) / 1000);
             if (!s.remaining) erupt(); else render();
-        } else if (s.state === 'shouting' && !s.talking && now >= s.talkUntil) {
+        } else if (s.state === 'shouting' && !currentVoice) {
             // No limit on purpose. He stops when somebody answers him.
             if (!s.nextShout) s.nextShout = now + HEAT[s.heat].gap;
-            else if (now >= s.nextShout) shout();
+            else if (now >= s.nextShout) {
+                s.nextShout = 0;
+                s.shouts++;
+                if (!s.voice || !$('sc-audio-note').hidden) play('bell');
+                shout();
+            }
         }
     }
     function cook(seconds) {
-        wakeAudio();
+        if (wakeAudio() && s.voice) SHOUTS.forEach(loadClip);
+        $('sc-audio-note').hidden = true;
         s.remaining = seconds;
         s.endAt = Date.now() + seconds * 1000;
         setState('cooking');
@@ -369,11 +290,8 @@
         hush(); sizzle(false);
         addSticker(true);
         play('slap');
-        var reply = REPLIES[(s.rounds - 1) % REPLIES.length];
+        $('sc-bubble').hidden = true;
         cook(s.minutes * 60);
-        showBubble(reply, false);
-        clearTimeout(yesChef.timer);
-        yesChef.timer = setTimeout(function () { if (s.state === 'cooking') $('sc-bubble').hidden = true; }, 3200);
         announce('Round ' + (s.rounds + 1) + ' started. ' + minutesText(s.minutes) + ' on the clock.');
     }
     function finish() {
@@ -384,17 +302,16 @@
         if (wasShouting) addSticker(false);
         setState('done');
         play('fizzle');
-        var line = deal('bye', GOODBYES);
-        showBubble(line, false);
-        if (s.voice) speak(line);
-        announce('Finished. ' + line);
+        $('sc-audio-note').hidden = true;
+        showBubble('Service complete!', false);
+        announce('Finished. Kitchen closed.');
         render();
     }
     function reset() {
         hush();
         s.rounds = 0; s.worked = 0; s.remaining = s.minutes * 60;
         $('sc-wall').textContent = '';
-        showBubble(GREETING, false);
+        showBubble(SHOUTS[0].line, false);
         setState('idle');
         render();
     }
@@ -417,7 +334,7 @@
     }
 
     /* ---------- stickers ---------- */
-    // The stylesheet places these around his hat. There is room for eight.
+    // The stylesheet places these around the portrait. There is room for eight.
     var WALL_SPACE = 8;
     function addSticker(fresh) {
         var n = s.rounds - 1;
@@ -443,14 +360,19 @@
         var heat = busy ? 1 - s.remaining / (s.minutes * 60) : 0;
         root.style.setProperty('--heat', Math.floor(heat * 12) / 12);
         // Once he is done, the ticket shows the time you put in.
-        text('sc-digits', formatTime(s.state === 'done' ? Math.floor(s.worked) : s.remaining));
+        var digits = formatTime(s.state === 'done' ? Math.floor(s.worked) : s.remaining);
+        text('sc-digits', digits);
+        $('sc-digits').classList.toggle('has-hours', digits.length > 5);
         text('sc-round', s.state === 'done' ? 'Kitchen closed' : 'Round ' + (s.rounds + 1));
         text('sc-tally', s.rounds ? s.rounds + (s.rounds === 1 ? ' round survived' : ' rounds survived') : minutesText(s.minutes) + ' a round');
+        var task = s.task.trim();
+        $('sc-reminder').hidden = !busy || !task;
+        text('sc-reminder', task);
         text('sc-status', {
-            idle: 'He starts shouting when this hits zero.',
-            cooking: 'He goes off at ' + clock(s.endAt) + '.',
+            idle: 'When time’s up, Gordon shouts.',
+            cooking: 'Time’s up at ' + clock(s.endAt) + '.',
             paused: 'Paused. He is watching you.',
-            shouting: 'He will not stop until you answer.',
+            shouting: 'Answer to start the next round.',
             done: minutes < 1 ? 'Less than a minute in the kitchen.' : minutes + (minutes === 1 ? ' minute' : ' minutes') + ' in the kitchen.'
         }[s.state]);
         text('sc-main-label', { idle: 'Start the clock', cooking: 'Pause', paused: 'Resume', shouting: 'Yes, Chef!', done: 'Start again' }[s.state]);
@@ -476,11 +398,14 @@
     function note(message) { $('sc-note').textContent = message; $('sc-note').hidden = !message; }
     function toggle(id, key, after) {
         var button = $(id);
-        function draw() { button.setAttribute('aria-pressed', String(s[key])); }
+        function draw() {
+            button.setAttribute('aria-pressed', String(s[key]));
+            if (key === 'voice') text('sc-sample', s.voice ? 'Play a clip' : 'Show caption');
+        }
         button.addEventListener('click', function () { s[key] = !s[key]; draw(); save(); if (after) after(s[key], draw); });
         draw();
     }
-    toggle('sc-voice', 'voice', function (on) { if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+    toggle('sc-voice', 'voice', function (on) { if (!on) { hush(); $('sc-audio-note').hidden = true; } });
     toggle('sc-noise', 'noise', function (on) { sizzle(on && s.state === 'shouting'); if (on) play('bell'); });
     toggle('sc-notify', 'notify', function (on, draw) {
         note('');
@@ -530,12 +455,7 @@
     });
     $('sc-finish').addEventListener('click', function () { finish(); $('sc-main').focus({ preventScroll: true }); });
     $('sc-sample').addEventListener('click', function () {
-        wakeAudio(); play('clang');
-        var line = nextLine();
-        showBubble(line, HEAT[s.heat].loud);
-        speak(line);
-        root.classList.add('sc-sampling');
-        announce(line.replace(/\[bleep\]/g, 'bleep'));
+        announce(shout());
     });
 
     /* ---------- lights, shared with the rest of the site ---------- */
@@ -555,8 +475,7 @@
     drawLights();
 
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
-    window.addEventListener('pagehide', function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
-    if ('speechSynthesis' in window) speechSynthesis.getVoices();
+    window.addEventListener('pagehide', hush);
     $('sc-main').disabled = false;
     render();
 })();

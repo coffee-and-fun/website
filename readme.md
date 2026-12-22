@@ -130,7 +130,7 @@ The local static preview does not apply Cloudflare redirect rules.
 - [Fantasy Premier League](tools/fpl/README.md), [coffee rankings](tools/notes/coffee-rankings.md)
   and [citizenship study material](tools/notes/citizenship-study.md) have separate guides.
 - The [Shouty Chef Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
-  own header, footer and CSS. Its guide covers adding lines and includes the build prompt.
+  own header, footer and CSS. Its guide lists audio sources and includes the build prompt.
   `data-standalone` on the body tells the structure audit not to expect the shared header.
 - For the PWA, edit the [manifest](src/assets/images/social/site.webmanifest),
   [worker source](src/assets/js/service-worker.js) or [offline page](src/_includes/offline.html).
