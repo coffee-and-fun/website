@@ -57,6 +57,73 @@ test('custom minutes stay in range and long rounds show hours', () => {
     assert.deepEqual([chef.formatTime(900), chef.formatTime(0.2), chef.formatTime(3661), chef.formatTime(-4)], ['15:00', '00:01', '1:01:01', '00:00']);
 });
 
+/* ---------- own shouts ---------- */
+const RATE = 24000;
+const tone = (seconds, level = 0.3, before = 0, after = 0) => Float32Array.from(
+    { length: Math.round((before + seconds + after) * RATE) },
+    (_, i) => (i >= before * RATE && i < (before + seconds) * RATE ? level * Math.sin(i * 0.12) : 0)
+);
+const rms = pcm => Math.sqrt(pcm.reduce((sum, v) => sum + (v / 32768) ** 2, 0) / pcm.length);
+
+test('silence, a click and an empty file are not shouts', () => {
+    for (const channels of [[], [new Float32Array(0)], [new Float32Array(RATE)], [tone(1, 0.002)], [tone(0.1)]]) {
+        assert.equal(chef.tidyClip(channels, RATE), null);
+    }
+});
+
+test('quiet ends are trimmed and the volume is evened out', () => {
+    const { pcm, cut } = chef.tidyClip([tone(1, 0.3, 2, 2)], RATE);
+    assert.equal(cut, false);
+    assert.ok(Math.abs(pcm.length / RATE - 1.25) < 0.06, `${pcm.length / RATE}s`);
+    const quiet = rms(chef.tidyClip([tone(3, 0.02)], RATE).pcm), loud = rms(chef.tidyClip([tone(3, 1)], RATE).pcm);
+    assert.ok(quiet > 0.1 && quiet < 0.35 && loud > 0.1 && loud < 0.35, `${quiet} ${loud}`);
+    assert.ok(Math.abs(quiet - loud) < 0.03, `${quiet} ${loud}`);
+});
+
+test('long recordings keep the first 15 seconds', () => {
+    const long = chef.tidyClip([tone(40)], RATE), short = chef.tidyClip([tone(3)], RATE);
+    assert.deepEqual([long.pcm.length, long.cut, short.cut], [15 * RATE, true, false]);
+});
+
+test('sound on one side survives, and a bad sample breaks nothing', () => {
+    const right = tone(1);
+    right[500] = NaN;
+    const { pcm } = chef.tidyClip([new Float32Array(right.length), right], RATE);
+    assert.ok(rms(pcm) > 0.1);
+});
+
+test('shout numbers never repeat while a later one exists', () => {
+    assert.deepEqual([chef.nextNumber([]), chef.nextNumber([{ n: 1 }, { n: 3 }])], [1, 4]);
+});
+
+test('the bubble does not pretend to know what a recording says', () => {
+    assert.deepEqual([chef.ownLine('the invoice', 15), chef.ownLine('', 15)], ['The invoice! Now!', 'Back to work!']);
+});
+
+test('microphone problems say what to do next', () => {
+    assert.match(chef.micMessage('NotAllowedError'), /blocked.*add a file/);
+    assert.match(chef.micMessage('NotFoundError'), /No microphone.*add a file/);
+    assert.match(chef.micMessage('AbortError'), /did not start.*add a file/);
+});
+
+test('recordings are dealt without repeats, and a deleted one is never dealt', () => {
+    const deal = chef.createBag(Math.random), clips = [{ n: 1 }, { n: 2 }, { n: 3 }];
+    let last = null;
+    for (let round = 0; round < 30; round++) {
+        const seen = new Set();
+        for (let i = 0; i < 3; i++) {
+            const clip = deal('own', clips);
+            assert.notEqual(clip, last);
+            last = clip;
+            seen.add(clip);
+        }
+        assert.equal(seen.size, 3);
+    }
+    deal('own', clips);
+    const gone = clips.pop();
+    for (let i = 0; i < 20; i++) assert.notEqual(deal('own', clips), gone);
+});
+
 // Exercise the browser entry point with a controllable clock and Web Audio sources.
 function timer() {
     const elements = new Map(), requests = [], played = [];
