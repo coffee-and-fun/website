@@ -16,8 +16,11 @@ for (const file of pages) {
   const ids = $('[id]').toArray().map(e => e.attribs.id);
   targets.set(url, new Set(ids));
   const check = (ok, issue) => { if (!ok) failures.push({ url, issue }); };
-  check($('.cf-header').length === 1, 'Expected exactly one shared header');
-  check($('.cf-site-footer').length === 1, 'Expected exactly one shared footer');
+  // A page that brings its own chrome says so with <body data-standalone>.
+  // It still needs the skip link, title, H1 and everything else below.
+  const shared = $('body').is('[data-standalone]') ? 0 : 1;
+  check($('.cf-header').length === shared, shared ? 'Expected exactly one shared header' : 'Standalone page should not load the shared header');
+  check($('.cf-site-footer').length === shared, shared ? 'Expected exactly one shared footer' : 'Standalone page should not load the shared footer');
   check(ids.length === targets.get(url).size, 'Duplicate element IDs');
   const skip = $('.cf-skip').attr('href');
   check(skip && targets.get(url).has(skip.slice(1)), 'Skip link must target a real element');

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC</title>
+    <meta name="title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
+    <meta name="keywords" content="angry chef timer, funny pomodoro timer, timer that yells at you, productivity timer with insults, interval timer, focus timer, back to work timer" />
+    <meta name="author" content="Coffee & Fun LLC" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.coffeeandfun.com/shouty-chef-timer/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Coffee & Fun" />
+    <meta property="og:title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
+    <meta property="og:url" content="https://www.coffeeandfun.com/shouty-chef-timer/" />
+    {% include tool-preview.liquid %}
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@bycoffeeandfun" />
+    <meta name="twitter:creator" content="@bycoffeeandfun" />
+    <meta name="twitter:title" content="Shouty Chef Timer: The Pomodoro Timer That Yells at You - Coffee & Fun LLC" />
+
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/shouty-chef-timer.svg" />
+    <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
+    <link rel="manifest" href="/assets/images/social/site.webmanifest" />
+    <meta name="theme-color" content="#97d8cc" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Shouty Chef Timer",
+        "description": {{ toolInfo[page.url].meta | json }},
+        "url": "https://www.coffeeandfun.com/shouty-chef-timer/",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Intervals of 15, 30, 45 or 60 minutes, or any length up to 3 hours",
+          "A cartoon chef who keeps shouting until you answer him",
+          "Three heats: Mild, Hot and Inferno, with the swearing bleeped",
+          "Shouts for the task you are supposed to be doing",
+          "Separate switches for his voice and the kitchen noise"
+        ],
+        "publisher": { "@id": "https://www.coffeeandfun.com/#organization" },
+        "creator": { "@id": "https://www.coffeeandfun.com/#founder" },
+        "isAccessibleForFree": true,
+        "inLanguage": "en"
+      }
+    </script>
+    {% include schema-org.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "shouty-chef-timer" %}
+    {% pageJs "shouty-chef-timer" %}
+</head>
+
+{%- comment -%} data-standalone: this page has its own chrome instead of the shared header and footer. {%- endcomment -%}
+<body class="sc-page" data-standalone>
+<a href="#sc-timer" class="cf-skip">Skip to the timer</a>
+<div class="sc-kitchen" id="shouty-chef" data-state="idle" data-heat="hot">
+    <div class="sc-rays" aria-hidden="true"></div>
+
+    <header class="sc-top">
+        <a class="sc-home" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 5l-7 7 7 7"/></svg>
+            <span>Coffee &amp; Fun</span>
+        </a>
+        <h1>Shouty Chef Timer</h1>
+        <button type="button" class="sc-lights" id="sc-lights" data-theme-toggle hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M4 16a8 8 0 0 1 16 0ZM9 16a3 3 0 0 0 6 0"/></svg>
+            <span id="sc-lights-label">Lights off</span>
+        </button>
+    </header>
+
+    <div class="sc-flames sc-flames-behind" aria-hidden="true">{% include shouty-chef-art.liquid, art: 'fire-behind' %}</div>
+
+    <main class="sc-main" id="sc-timer" tabindex="-1">
+        <p class="sc-only" id="sc-announce" role="status"></p>
+
+        <div class="sc-stage">
+            <div class="sc-wall" id="sc-wall" aria-hidden="true"></div>
+            <div class="sc-bubble" id="sc-bubble">
+                <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    {%- capture burst -%}M34 40L62 46L70 16L112 34L146 6L184 28L226 4L256 30L306 10L320 40L372 34L362 70L396 92L366 114L384 150L336 150L318 178L270 160L236 178L214 162L182 198L172 162L128 180L108 156L60 172L58 138L14 134L36 104L6 82L40 68Z{%- endcapture -%}
+                    <path class="sc-edge" d="{{ burst }}"/><path d="{{ burst }}"/>
+                </svg>
+                <p id="sc-line">Well? Are we cooking or not?</p>
+            </div>
+            <div class="sc-chef">{% include shouty-chef-art.liquid, art: 'chef' %}</div>
+        </div>
+
+        <div class="sc-ticket-wrap">
+            <section class="sc-ticket" aria-label="Timer">
+                <p class="sc-order"><span id="sc-round">Round 1</span><span id="sc-tally">15 minutes a round</span></p>
+                <p class="sc-digits" id="sc-digits" role="timer" aria-live="off">15:00</p>
+                <p class="sc-status" id="sc-status">He starts shouting when this hits zero.</p>
+                <noscript><p class="sc-status">Turn on JavaScript to start the timer.</p></noscript>
+
+                <div class="sc-actions">
+                    <button type="button" class="sc-btn sc-btn-main" id="sc-main" disabled><span id="sc-main-label">Start the clock</span></button>
+                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-finish" hidden>I&rsquo;m finished</button>
+                    <button type="button" class="sc-btn sc-btn-quiet" id="sc-sample">Hear him</button>
+                </div>
+
+                <div class="sc-setup" id="sc-setup">
+                    <fieldset>
+                        <legend>Shout at me every</legend>
+                        <div class="sc-pick sc-pick-time">
+                            <label><input type="radio" name="sc-minutes" value="15" checked /><span>15 min</span></label>
+                            <label><input type="radio" name="sc-minutes" value="30" /><span>30 min</span></label>
+                            <label><input type="radio" name="sc-minutes" value="45" /><span>45 min</span></label>
+                            <label><input type="radio" name="sc-minutes" value="60" /><span>1 hour</span></label>
+                            <label><input type="radio" name="sc-minutes" value="custom" /><span>Other</span></label>
+                        </div>
+                        <div class="sc-custom" id="sc-custom" hidden>
+                            <input class="sc-field" type="number" id="sc-custom-minutes" min="1" max="180" inputmode="numeric" value="20" />
+                            <label for="sc-custom-minutes">minutes, up to 180</label>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>How hot?</legend>
+                        <div class="sc-pick sc-pick-heat">
+                            <label><input type="radio" name="sc-heat" value="mild" /><span>Mild</span></label>
+                            <label><input type="radio" name="sc-heat" value="hot" checked /><span>Hot</span></label>
+                            <label><input type="radio" name="sc-heat" value="inferno" /><span>Inferno</span></label>
+                        </div>
+                    </fieldset>
+                    <div class="sc-task">
+                        <label for="sc-task">What should you be doing? <small>Optional</small></label>
+                        <input class="sc-field" type="text" id="sc-task" maxlength="60" autocomplete="off" placeholder="the invoice" />
+                    </div>
+                </div>
+
+                <div class="sc-switches" role="group" aria-label="Sound and alerts">
+                    <button type="button" class="sc-switch" id="sc-voice" aria-pressed="true">Voice</button>
+                    <button type="button" class="sc-switch" id="sc-noise" aria-pressed="true">Kitchen noise</button>
+                    <button type="button" class="sc-switch" id="sc-notify" aria-pressed="false">Notifications</button>
+                </div>
+                <p class="sc-note" id="sc-note" role="alert" hidden></p>
+            </section>
+        </div>
+    </main>
+
+    <div class="sc-flames" aria-hidden="true">{% include shouty-chef-art.liquid, art: 'flames' %}</div>
+</div>
+
+<div class="sc-below">
+    <details class="sc-help">
+        <summary>How it works</summary>
+        <h2>He shouts until you answer</h2>
+        <p>Pick how often you want shouting at, then start the clock. When it runs out, Chef Scoville bursts out of the fire with a different insult every few seconds. Press <strong>Yes, Chef!</strong> to shut him up and start the next round. Press <strong>I&rsquo;m finished</strong> when you really are.</p>
+        <h2>Pick your heat</h2>
+        <p><strong>Mild</strong> is dry. <strong>Hot</strong> is loud. <strong>Inferno</strong> is loud with the swearing bleeped. Tell him what you should be doing and he will ask for it by name.</p>
+        <h2>Make sure you hear him</h2>
+        <p>Leave this tab open and your sound on. A phone may silence him when its screen locks. His voice is one already on your device, so he sounds different from one to the next. If yours has no voice, he mumbles furiously.</p>
+        <h2>What it keeps</h2>
+        <p>Your settings and your task are saved in this browser. The timer does not send them anywhere.</p>
+    </details>
+    <footer>
+        <nav class="sc-foot" aria-label="More from Coffee and Fun">
+            <a href="/apps/#tools">All tools</a>
+            <a href="/help/">Help</a>
+            <a href="/privacy/">Privacy</a>
+        </nav>
+    </footer>
+</div>
+{% include shouty-chef-art.liquid, art: 'stickers' %}
+</body>
+</html>
