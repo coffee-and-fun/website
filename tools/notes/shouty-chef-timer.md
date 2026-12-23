@@ -10,18 +10,20 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 > Read `AGENTS.md` and `readme.md` first and follow them.
 >
 > **The idea.** A Pomodoro-style timer with a temper. You choose an interval: 15, 30, 45
-> or 60 minutes, or your own. Each time it runs out, a short Gordon Ramsay audio clip
-> plays to send you back to work.
+> or 60 minutes, or your own. Gordon interrupts during the round and calls for an answer
+> when time runs out.
 >
 > **The loop.** This is the heart of it.
-> 1. Start the clock. The flames climb as time runs out.
+> 1. Start the clock. The flames climb as time runs out. Space one interruption on Mild,
+>    two on Hot and four on Inferno evenly across each round. Skip missed clips after sleep.
 > 2. At zero a clip plays. More clips follow until you press
 >    **Yes, Chef!** Nothing else shuts him up, and he never gives up by himself.
 > 3. Pressing it slaps a sticker on the kitchen wall and starts the next round.
 > 4. Repeat until you press **I'm finished**. Show the total focus time.
 >
-> **The chef.** Keep the Gordon Ramsay cutout still. Use audio only. Include the visible
-> fan credit in the footer and identify the generated portrait.
+> **The chef.** Keep the Gordon Ramsay cutout still. A click, tap, Enter or Space plays
+> another line without changing the countdown. Include the visible fan credit in the
+> footer and identify the generated portrait.
 >
 > **The look.** Die-cut stickers stuck on a tiled kitchen wall.
 > - Hot-rod flames in red, orange and yellow with a dark outline, a thick white sticker
@@ -30,15 +32,16 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 >   timing and swap hand-cut frames. Never glide.
 > - Entirely custom, page-scoped CSS. No daisyUI and no Tailwind on this page.
 > - No shared header or footer. The page brings its own: a small home link, the title, a
->   lights switch, and three links at the bottom.
+>   lights switch, a Share button and three links at the bottom. Share only the public
+>   URL and title. Keep the task and countdown private.
 > - Teal tiles behind the red and orange, so the fire jumps out. The wall turns
 >   hot while he is shouting.
 >
-> **The sound.** Shuffle the six local clips from Hell’s Kitchen and Kitchen Nightmares
+> **The sound.** Shuffle the twelve local clips from Hell’s Kitchen and Kitchen Nightmares
 > without repeating until the set runs out. Match the bubble to each clip, even when
 > muted. Show the task separately on the ticket. Mild, Hot and Inferno control volume
 > and the pause between clips. Keep the Web Audio kitchen effects on their own switch.
-> Only Gordon’s six clips and kitchen sounds can play. Keep browser alerts silent.
+> Only Gordon’s clips and kitchen sounds can play. Keep browser alerts silent.
 > Leave any recordings from earlier versions alone. Never open the microphone or play a saved recording.
 >
 > **Details that matter.**
@@ -75,8 +78,13 @@ For small edits, skip to [Maintaining it](#maintaining-it).
   [raw](https://www.myinstants.com/en/instant/its-raw-87371/),
   [get out](https://www.myinstants.com/en/instant/gordon-ramsay-you-you-you-15464/),
   [rotten](https://www.myinstants.com/en/instant/gordon-ramsay-rotteeeeennnn-47393/),
-  [donkey](https://www.myinstants.com/en/instant/gordon-you-donkey-90239/) and
-  [smell it](https://www.myinstants.com/en/instant/gordon-ramsay-smell-it-41896/).
+  [donkey](https://www.myinstants.com/en/instant/gordon-you-donkey-90239/),
+  [smell it](https://www.myinstants.com/en/instant/gordon-ramsay-smell-it-41896/),
+  [making me mad](https://www.myinstants.com/en/instant/youre-making-me-mad-14335/),
+  [teamwork](https://www.myinstants.com/en/instant/gordon-teamwork-65071/),
+  [rubber](https://www.myinstants.com/en/instant/rubber-rubber-rubber-404/),
+  [burnt duck and leave it](https://www.myinstants.com/en/instant/gordon-burnt-duck-55779/) and
+  [look at this](https://www.myinstants.com/en/instant/look-at-this-gordon-ramsay-87174/).
 - **Artwork.** The [still portrait](../../src/assets/images/apps/gordon-ramsay.webp)
   is AI-generated. The [flames and stickers](../../src/_includes/shouty-chef-art.liquid)
   use the page’s motion preferences. The [social preview workflow](../../readme.md#social-previews)

@@ -7,7 +7,10 @@ const path = require('node:path');
 const root = path.join(__dirname, '../..');
 
 test('each caption has a distinct, local MP3', () => {
-    assert.deepEqual(chef.SHOUTS.map(c => c.file).sort(), ['donkey', 'get-out', 'lamb-sauce', 'raw', 'rotten', 'smell-it']);
+    assert.deepEqual(chef.SHOUTS.map(c => c.file).sort(), [
+        'burnt-duck', 'donkey', 'get-out', 'lamb-sauce', 'leave-it', 'look-at-this',
+        'making-me-mad', 'raw', 'rotten', 'rubber', 'smell-it', 'teamwork'
+    ]);
     assert.equal(new Set(chef.SHOUTS.map(c => c.file)).size, chef.SHOUTS.length);
     assert.equal(new Set(chef.SHOUTS.map(c => c.line)).size, chef.SHOUTS.length);
     for (const clip of chef.SHOUTS) {
@@ -78,7 +81,8 @@ function timer(settings = {}) {
     function element(id) {
         if (!elements.has(id)) elements.set(id, {
             dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {} },
-            getBoundingClientRect: () => ({ top: 0 }), appendChild() {}, focus() {}, setAttribute() {},
+            getBoundingClientRect: () => ({ top: 0 }), appendChild() {}, focus() { this.focused = true; },
+            setAttribute(key, value) { this[key] = value; }, select() { this.selected = true; },
             addEventListener(type, listener) { this[type] = listener; }
         });
         return elements.get(id);
@@ -119,11 +123,140 @@ function timer(settings = {}) {
             return Promise.resolve({ ok: true, arrayBuffer: () => fs.readFileSync(path.join(root, 'src', url)) });
         }
     };
+    element('sc-share-options').hidden = true;
+    element('sc-share-url').value = 'https://www.coffeeandfun.com/shouty-chef-timer/';
     require('node:vm').runInNewContext(fs.readFileSync(path.join(root, 'src/assets/js/pages/shouty-chef-timer.js'), 'utf8'), context);
-    return { element, requests, played, context, click: id => element('sc-' + id).click(), advance(ms) { now += ms; beat(); } };
+    return { element, requests, played, context, click: id => element('sc-' + id).click(), advance(ms) { now += ms; if (beat) beat(); } };
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test('heat spaces the right number of clips across every round and keeps zero separate', async () => {
+    for (const [heat, interval, count] of [['mild', 30000, 1], ['hot', 20000, 2], ['inferno', 12000, 4]]) {
+        const { click, advance, element, played } = timer({ heat });
+        click('main');
+        for (let i = 0; i < count; i++) {
+            advance(interval - 250);
+            await settle();
+            assert.equal(played.length, i);
+            assert.equal(element('sc-bubble').hidden, true);
+            advance(250);
+            await settle();
+            assert.equal(played.length, i + 1);
+            assert.equal(element('sc-bubble').hidden, false);
+            assert.equal(element('sc-main-label').textContent, 'Pause');
+            played[i].onended();
+        }
+        advance(interval);
+        await settle();
+        assert.equal(element('sc-main-label').textContent, 'Yes, Chef!');
+        assert.equal(played.length, count + 1);
+        click('main');
+        advance(interval);
+        await settle();
+        assert.equal(played.length, count + 2);
+        assert.equal(element('sc-round').textContent, 'Round 2');
+    }
+});
+
+test('pausing cancels a shout and resuming preserves the remaining cues', async () => {
+    const { click, advance, element, played } = timer();
+    click('main');
+    advance(20000);
+    await settle();
+    click('main');
+    assert.equal(played[0].stopped, true);
+    advance(90000);
+    assert.equal(element('sc-digits').textContent, '00:40');
+    click('main');
+    advance(20000);
+    await settle();
+    assert.equal(played.length, 2);
+    assert.equal(element('sc-digits').textContent, '00:20');
+    click('finish');
+    advance(60000);
+    assert.equal(played[1].stopped, true);
+    assert.equal(played.length, 2);
+});
+
+test('portrait plays one clip at a time without resetting the clock or delaying the alarm', async () => {
+    const { click, advance, played, element } = timer({ heat: 'inferno' });
+    click('main');
+    advance(11000);
+    click('gordon');
+    await settle();
+    advance(1000);
+    await settle();
+    assert.equal(played.length, 1);
+    assert.equal(element('sc-digits').textContent, '00:48');
+    click('gordon');
+    await settle();
+    assert.equal(played[0].stopped, true);
+    assert.equal(played.length, 2);
+    played[1].onended();
+    advance(47000);
+    await settle();
+    assert.equal(played.length, 2, 'no backlog when a tab wakes up');
+    click('gordon');
+    await settle();
+    advance(1000);
+    await settle();
+    assert.equal(played[2].stopped, true);
+    assert.equal(played.length, 4);
+    assert.equal(element('sc-digits').textContent, '00:00');
+    click('gordon');
+    await settle();
+    assert.equal(played[3].stopped, true);
+    assert.equal(element('sc-main-label').textContent, 'Yes, Chef!');
+    assert.equal(played.length, 5);
+});
+
+test('muted portrait and scheduled shouts still show captions and request no MP3s', () => {
+    const { click, advance, element, requests } = timer({ voice: false });
+    click('gordon');
+    const preview = element('sc-line').textContent;
+    assert.ok(preview);
+    click('main');
+    advance(20000);
+    assert.notEqual(element('sc-line').textContent, preview);
+    assert.equal(element('sc-bubble').hidden, false);
+    advance(6000);
+    assert.equal(element('sc-bubble').hidden, true);
+    assert.deepEqual(requests, []);
+});
+
+test('sharing uses only the public URL and title, and Escape closes the choices', async () => {
+    const { click, context, element } = timer();
+    const url = 'https://www.coffeeandfun.com/shouty-chef-timer/';
+    let copied, shared;
+    context.navigator.share = async payload => { shared = payload; };
+    context.navigator.clipboard = { writeText: async value => { copied = value; } };
+    click('main');
+    click('share');
+    assert.equal(element('sc-share')['aria-expanded'], 'true');
+    await click('copy');
+    assert.equal(copied, url);
+    assert.equal(element('sc-share-status').textContent, 'Link copied!');
+    element('sc-share-wrap').keydown({ key: 'Escape' });
+    assert.equal(element('sc-share-options').hidden, true);
+    assert.equal(element('sc-share').focused, true);
+    click('share');
+    await click('more');
+    assert.deepEqual({ ...shared }, { title: 'Gordon Ramsay Focus Timer', url });
+    assert.equal(element('sc-share-options').hidden, true);
+    assert.equal(element('sc-main-label').textContent, 'Pause');
+});
+
+test('a cancelled share stays private and a blocked clipboard exposes a selectable URL', async () => {
+    const { click, context, element } = timer();
+    context.navigator.share = async () => { throw { name: 'AbortError' }; };
+    click('share');
+    await click('more');
+    assert.equal(element('sc-share-status').textContent, '');
+    await click('copy');
+    assert.equal(element('sc-share-url').hidden, false);
+    assert.equal(element('sc-share-url').selected, true);
+});
 
 test('only local audio loads, the captions follow playback and answering stops the clip', async () => {
     const { element, requests, played, click, advance } = timer();

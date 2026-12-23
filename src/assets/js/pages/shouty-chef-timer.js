@@ -9,12 +9,18 @@
         { file: 'get-out', line: 'Get out!' },
         { file: 'rotten', line: 'It’s rotten! Look! Look!' },
         { file: 'donkey', line: 'Donkey!' },
-        { file: 'smell-it', line: 'Smell it!' }
+        { file: 'smell-it', line: 'Smell it!' },
+        { file: 'making-me-mad', line: 'You’re making me mad!' },
+        { file: 'teamwork', line: 'None of you are working as a team!' },
+        { file: 'rubber', line: 'Rubber! Rubber! Rubber!' },
+        { file: 'burnt-duck', line: 'The duck’s burnt!' },
+        { file: 'leave-it', line: 'Oh my God! Leave it! Leave it! Leave it!' },
+        { file: 'look-at-this', line: 'Look at this!' }
     ];
     var HEAT = {
-        mild: { gap: 6500, volume: 0.5 },
-        hot: { gap: 3600, volume: 0.8 },
-        inferno: { gap: 1900, volume: 1 }
+        mild: { gap: 6500, volume: 0.5, interruptions: 1 },
+        hot: { gap: 3600, volume: 0.8, interruptions: 2 },
+        inferno: { gap: 1900, volume: 1, interruptions: 4 }
     };
 
     /* ---------- small, testable pieces ---------- */
@@ -71,7 +77,7 @@
         noise: saved.noise !== false,
         notify: saved.notify === true && 'Notification' in window && Notification.permission === 'granted',
         remaining: 0, endAt: 0, rounds: 0, worked: 0,
-        shouts: 0, nextShout: 0
+        shouts: 0, nextShout: 0, interruptions: [], hideCaptionAt: 0
     };
     s.custom = saved.custom === true || PRESETS.indexOf(s.minutes) < 0;
     s.remaining = s.minutes * 60;
@@ -170,7 +176,7 @@
 
     /* ---------- the voice ----------
        Decode on the first Start or preview gesture, never on page load. Cache only
-       these six public files. A failed request can be retried on the next round. */
+       these public files. A failed request can be retried on the next round. */
     var soundsByFile = new Map();
     var currentVoice = null;
     function loadClip(clip) {
@@ -247,11 +253,23 @@
         var clip = deal('chef', SHOUTS);
         var line = clip.line;
         showBubble(line, s.heat !== 'mild');
+        if (s.state === 'cooking') s.hideCaptionAt = Date.now() + 5500;
         playVoice(clip);
         return line;
     }
 
     /* ---------- the loop ---------- */
+    function checkIn(now) {
+        if (s.hideCaptionAt && now >= s.hideCaptionAt && !currentVoice) {
+            $('sc-bubble').hidden = true;
+            s.hideCaptionAt = 0;
+        }
+        // Discard missed cues after a sleeping tab. Never talk over a tap on Gordon.
+        while (s.interruptions.length && s.remaining <= s.interruptions[0]) {
+            var due = s.interruptions.shift();
+            if (due - s.remaining <= 3 && !currentVoice && !s.hideCaptionAt) announce(shout());
+        }
+    }
     function erupt() {
         setState('shouting');
         s.remaining = 0; s.worked += s.minutes * 60;
@@ -268,7 +286,9 @@
         var now = Date.now();
         if (s.state === 'cooking') {
             s.remaining = Math.max(0, (s.endAt - now) / 1000);
-            if (!s.remaining) erupt(); else render();
+            if (!s.remaining) return erupt();
+            checkIn(now);
+            render();
         } else if (s.state === 'shouting' && !currentVoice) {
             // No limit on purpose. He stops when somebody answers him.
             if (!s.nextShout) s.nextShout = now + HEAT[s.heat].gap;
@@ -281,6 +301,15 @@
         }
     }
     function cook(seconds) {
+        // Store time remaining at each cue so pausing never moves or repeats it.
+        if (s.state !== 'paused') {
+            var count = HEAT[s.heat].interruptions;
+            s.interruptions = [];
+            for (var i = count; i > 0; i--) s.interruptions.push(seconds * i / (count + 1));
+        }
+        hush();
+        s.hideCaptionAt = 0;
+        $('sc-bubble').hidden = true;
         if (wakeAudio() && s.voice) SHOUTS.forEach(loadClip);
         $('sc-audio-note').hidden = true;
         s.remaining = seconds;
@@ -291,10 +320,9 @@
     }
     function yesChef() {
         s.rounds++;
-        hush(); sizzle(false);
+        sizzle(false);
         addSticker(true);
         play('chop');
-        $('sc-bubble').hidden = true;
         cook(s.minutes * 60);
         announce('Round ' + (s.rounds + 1) + ' started. ' + minutesText(s.minutes) + ' on the clock.');
     }
@@ -373,7 +401,7 @@
         $('sc-reminder').hidden = !busy || !task;
         text('sc-reminder', task);
         text('sc-status', {
-            idle: 'When time’s up, Gordon shouts.',
+            idle: 'Gordon interrupts ' + { mild: 'once', hot: 'twice', inferno: 'four times' }[s.heat] + ' before zero.',
             cooking: 'Time’s up at ' + clock(s.endAt) + '.',
             paused: 'Paused. He is watching you.',
             shouting: 'Answer to start the next round.',
@@ -404,7 +432,10 @@
         var button = $(id);
         function draw() {
             button.setAttribute('aria-pressed', String(s[key]));
-            if (key === 'voice') text('sc-sample', s.voice ? 'Hear Gordon' : 'Show caption');
+            if (key === 'voice') {
+                text('sc-sample', s.voice ? 'Hear Gordon' : 'Show caption');
+                $('sc-gordon').setAttribute('aria-label', s.voice ? 'Play a Gordon Ramsay clip' : 'Show a Gordon Ramsay caption');
+            }
         }
         button.addEventListener('click', function () { s[key] = !s[key]; draw(); save(); if (after) after(s[key], draw); });
         draw();
@@ -450,21 +481,79 @@
 
     $('sc-main').addEventListener('click', function () {
         if (s.state === 'shouting') return yesChef();
-        if (s.state === 'cooking') { tick(); if (s.state === 'cooking') { setState('paused'); stopHeart(); render(); announce('Paused with ' + formatTime(s.remaining) + ' left.'); } return; }
+        if (s.state === 'cooking') {
+            tick();
+            if (s.state !== 'cooking') return;
+            setState('paused');
+            stopHeart();
+            hush();
+            $('sc-bubble').hidden = true;
+            render();
+            return announce('Paused with ' + formatTime(s.remaining) + ' left.');
+        }
         if (s.state === 'paused') { cook(s.remaining); return announce('Back on the clock.'); }
         if (s.state === 'done') reset();
-        hush();
-        $('sc-bubble').hidden = true;
         play('burner');
         cook(s.minutes * 60);
         // The setup fields just folded away. Bring him back into view on a small screen.
         if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
-        announce('The clock is running. ' + minutesText(s.minutes) + ' until he shouts.');
+        announce('The clock is running. ' + minutesText(s.minutes) + ' on the clock.');
     });
     $('sc-finish').addEventListener('click', function () { finish(); $('sc-main').focus({ preventScroll: true }); });
-    $('sc-sample').addEventListener('click', function () {
+    function previewClip() {
+        if (s.state === 'shouting') {
+            s.shouts++;
+            s.nextShout = 0;
+        }
         announce(shout());
+    }
+    $('sc-sample').addEventListener('click', previewClip);
+    $('sc-gordon').addEventListener('click', previewClip);
+
+    /* Share only the public page. The task and running clock stay on this device. */
+    var share = $('sc-share'), shareWrap = $('sc-share-wrap'), shareOptions = $('sc-share-options');
+    var shareUrl = $('sc-share-url');
+    function showShareOptions(open) {
+        shareOptions.hidden = !open;
+        share.setAttribute('aria-expanded', String(open));
+        text('sc-share-status', '');
+        shareUrl.hidden = true;
+    }
+    share.addEventListener('click', function () { showShareOptions(shareOptions.hidden); });
+    $('sc-more').hidden = typeof navigator.share !== 'function';
+    $('sc-more').addEventListener('click', async function () {
+        try {
+            await navigator.share({ title: 'Gordon Ramsay Focus Timer', url: shareUrl.value });
+            showShareOptions(false);
+            share.focus();
+        } catch (error) {
+            if (error.name !== 'AbortError') text('sc-share-status', 'Try Copy link or choose a service above.');
+        }
     });
+    $('sc-copy').addEventListener('click', async function () {
+        try {
+            await navigator.clipboard.writeText(shareUrl.value);
+            text('sc-share-status', 'Link copied!');
+            shareUrl.hidden = true;
+        } catch (error) {
+            if (shareOptions.hidden) return;
+            text('sc-share-status', 'Copy the link below.');
+            shareUrl.hidden = false;
+            shareUrl.focus();
+            shareUrl.select();
+        }
+    });
+    shareWrap.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || shareOptions.hidden) return;
+        showShareOptions(false);
+        share.focus();
+    });
+    function dismissShare(event) {
+        if (!shareOptions.hidden && !shareWrap.contains(event.target)) showShareOptions(false);
+    }
+    document.addEventListener('click', dismissShare);
+    document.addEventListener('focusin', dismissShare);
+    shareWrap.hidden = false;
 
     /* ---------- lights, shared with the rest of the site ---------- */
     var lights = $('sc-lights');

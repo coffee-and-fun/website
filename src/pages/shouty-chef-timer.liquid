@@ -10,12 +10,13 @@
     <meta name="keywords" content="Gordon Ramsay timer, Hell’s Kitchen, Kitchen Nightmares, Pomodoro timer, Shouty Chef Timer, focus timer" />
     <meta name="author" content="Coffee & Fun LLC" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://www.coffeeandfun.com/shouty-chef-timer/" />
+    {% assign timerUrl = 'https://www.coffeeandfun.com' | append: page.url %}
+    <link rel="canonical" href="{{ timerUrl }}" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee & Fun" />
     <meta property="og:title" content="{{ timerTitle }}" />
-    <meta property="og:url" content="https://www.coffeeandfun.com/shouty-chef-timer/" />
+    <meta property="og:url" content="{{ timerUrl }}" />
     {% include tool-preview.liquid %}
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,15 +37,16 @@
         "alternateName": "Shouty Chef Timer",
         "image": "https://www.coffeeandfun.com{{ page.url | socialImage }}",
         "description": {{ toolInfo[page.url].meta | json }},
-        "url": "https://www.coffeeandfun.com/shouty-chef-timer/",
+        "url": "{{ timerUrl }}",
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "Any (web browser)",
         "browserRequirements": "Requires JavaScript.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "featureList": [
           "Intervals of 15, 30, 45 or 60 minutes, or any length up to 3 hours",
-          "Six captioned Gordon Ramsay audio clips from Hell’s Kitchen and Kitchen Nightmares",
-          "Three heat levels for volume and time between clips",
+          "Twelve captioned Gordon Ramsay audio clips from Hell’s Kitchen and Kitchen Nightmares",
+          "One, two or four interruptions per round, plus an alarm at zero",
+          "Tap Gordon for another clip at any time",
           "An optional task reminder on the timer",
           "Separate switches for his voice and the kitchen noise"
         ],
@@ -72,10 +74,27 @@
             <span>Coffee &amp; Fun</span>
         </a>
         <h1><span>{{ toolInfo[page.url].coverTitle }}</span> <span class="sc-stamp">{{ toolInfo[page.url].coverLines[0] }}</span></h1>
-        <button type="button" class="sc-lights" id="sc-lights" data-theme-toggle hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M4 16a8 8 0 0 1 16 0ZM9 16a3 3 0 0 0 6 0"/></svg>
-            <span id="sc-lights-label">Lights off</span>
-        </button>
+        <div class="sc-tools">
+            <button type="button" class="sc-lights" id="sc-lights" data-theme-toggle hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M4 16a8 8 0 0 1 16 0ZM9 16a3 3 0 0 0 6 0"/></svg>
+                <span id="sc-lights-label">Lights off</span>
+            </button>
+            <div class="sc-share-wrap" id="sc-share-wrap" hidden>
+                <button type="button" class="sc-share" id="sc-share" aria-controls="sc-share-options" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v8a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8h-2"/></svg>
+                    Share<span class="sc-only"> this timer</span>
+                </button>
+                <div class="sc-share-options" id="sc-share-options" role="group" aria-label="Share this timer" hidden>
+                    <button type="button" id="sc-copy">Copy link</button>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ timerUrl | url_encode }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+                    <a href="https://twitter.com/intent/tweet?text={{ toolInfo[page.url].title | url_encode }}&amp;url={{ timerUrl | url_encode }}" target="_blank" rel="noopener noreferrer">Share on X</a>
+                    <a href="https://wa.me/?text={{ timerUrl | url_encode }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" id="sc-more" hidden>More ways to share</button>
+                    <p id="sc-share-status" role="status"></p>
+                    <input class="sc-field" id="sc-share-url" aria-label="Timer link" value="{{ timerUrl }}" readonly hidden />
+                </div>
+            </div>
+        </div>
     </header>
 
     <div class="sc-flames sc-flames-behind" aria-hidden="true">{% include shouty-chef-art.liquid, art: 'fire-behind' %}</div>
@@ -92,14 +111,16 @@
                 </svg>
                 <p id="sc-line">Where’s the lamb sauce?!</p>
             </div>
-            <img class="sc-chef" src="/assets/images/apps/gordon-ramsay.webp" width="1254" height="1254" alt="Gordon Ramsay, arms folded, looking impatient." />
+            <button class="sc-gordon" type="button" id="sc-gordon" aria-label="Play a Gordon Ramsay clip" title="Tap for another line">
+                <img class="sc-chef" src="/assets/images/apps/gordon-ramsay.webp" width="1254" height="1254" alt="Gordon Ramsay, arms folded, looking impatient." />
+            </button>
         </div>
 
         <div class="sc-ticket-wrap">
             <section class="sc-ticket" aria-label="Timer">
                 <p class="sc-order"><span id="sc-round">Round 1</span><span id="sc-tally">15 minutes a round</span></p>
                 <p class="sc-digits" id="sc-digits" role="timer" aria-live="off">15:00</p>
-                <p class="sc-status" id="sc-status">When time’s up, Gordon shouts.</p>
+                <p class="sc-status" id="sc-status">Gordon interrupts twice before zero.</p>
                 <p class="sc-reminder" id="sc-reminder" hidden></p>
                 <noscript><p class="sc-status">Turn on JavaScript to start the timer.</p></noscript>
 
@@ -111,7 +132,7 @@
 
                 <div class="sc-setup" id="sc-setup">
                     <fieldset>
-                        <legend>Shout at me every</legend>
+                        <legend>Round length</legend>
                         <div class="sc-pick sc-pick-time">
                             <label><input type="radio" name="sc-minutes" value="15" checked /><span>15 min</span></label>
                             <label><input type="radio" name="sc-minutes" value="30" /><span>30 min</span></label>
@@ -158,11 +179,11 @@
         <h2>When the clock hits zero</h2>
         <p>Gordon Ramsay shouts until you answer. Press <strong>Yes, Chef!</strong> to stop the clip, earn a sticker and start another round. Press <strong>I&rsquo;m finished</strong> to see your total time.</p>
         <h2>Pick your heat</h2>
-        <p><strong>Mild</strong> is quieter, with a longer pause between clips. <strong>Hot</strong> turns up the volume. <strong>Inferno</strong> is the loudest and gives you barely two seconds to answer. Your task stays on the ticket while the clock runs.</p>
+        <p>Gordon interrupts you once on <strong>Mild</strong>, twice on <strong>Hot</strong> and four times on <strong>Inferno</strong>. He gets louder as you turn up the heat. The clock keeps running until zero, when he starts asking for an answer.</p>
         <h2>Make sure you hear him</h2>
-        <p>Press <strong>Hear Gordon</strong> to preview a clip from <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. Turn off <strong>Gordon’s voice</strong> to mute the clips. Turn off <strong>Kitchen sounds</strong> to silence the pots and pans. Captions stay on. <strong>Alerts</strong> adds a silent browser notification. Leave this tab open. Silent mode or a locked phone can mute the alarm.</p>
+        <p>Tap Gordon any time or press <strong>Hear Gordon</strong> to play a clip from <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. Turn off <strong>Gordon’s voice</strong> to mute the clips. Turn off <strong>Kitchen sounds</strong> to silence the pots and pans. Captions stay on. <strong>Alerts</strong> adds a silent browser notification. Leave this tab open. Silent mode or a locked phone can mute the alarm.</p>
         <h2>What it keeps</h2>
-        <p>Your settings and your task are saved in this browser. The timer does not send them anywhere.</p>
+        <p>Your settings and your task stay in this browser. <strong>Share</strong> sends only the public timer link and title.</p>
     </details>
     <footer>
         <p class="sc-credit"><strong>Unofficial fan project.</strong> We’re not affiliated with Gordon Ramsay, <cite>Hell’s Kitchen</cite> or <cite>Kitchen Nightmares</cite>. We don’t own the show clips. All rights belong to their respective owners. The portrait is AI-generated.</p>
