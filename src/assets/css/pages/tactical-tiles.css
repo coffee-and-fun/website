@@ -1,273 +1,597 @@
-/* The board and its controls use the same ink as the rest of the sketchbook. */
+/* A four-column game table. The dark ink around the keys doubles as the gutter. */
+@font-face {
+  font-family: 'Caveat';
+  font-weight: 700;
+  src: url('/assets/fonts/Caveat-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #211c37;
+  --paper: #fff9e9;
+  --gold: #ffd43d;
+  --table: #d9ccff;
+  --grid: #7152a422;
+  --dots: #7152a421;
+  --on-table: var(--ink);
+  --tray: #40395d;
+  --key: var(--paper);
+  --rim: #d9c8b9;
+  --panel: var(--paper);
+  --on-panel: var(--ink);
+  --muted: #504268;
+  --line: 3px solid var(--ink);
+  --lift: 0 4px 0 var(--ink);
+  --font: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --display: 'Arial Black', system-ui, sans-serif;
+}
+:root[data-scheme="dark"] {
+  --table: #242037;
+  --grid: #b3a1e01c;
+  --dots: #b3a1e019;
+  --on-table: #fff9ea;
+  --tray: #706790;
+  --key: #423e5e;
+  --rim: #2a2643;
+  --panel: #39334f;
+  --on-panel: #fff9ea;
+  --muted: #e2dafa;
+}
+* { box-sizing: border-box; }
+html { background-color: var(--table); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--on-table);
+  background: linear-gradient(90deg,var(--grid) 1px, transparent 1px) center / 40px 40px,
+              linear-gradient(var(--grid) 1px, transparent 1px) center / 40px 40px, var(--table);
+  font: 550 1rem/1.35 var(--font);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(var(--dots) 1.5px, transparent 1.6px) 0 0 / 7px 7px;
+  mask-image: radial-gradient(ellipse farthest-side at center, transparent 59%, #000 130%);
+}
+h1,h2,h3,p,dl,dd { margin: 0; }
+button,select,input,a { font: inherit; color: inherit; }
+a { text-underline-offset: .18em; }
+button,select,summary { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { padding: 0; border: 0; background: transparent; }
+button:disabled,button[aria-disabled="true"] { cursor: default; }
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white, 0 0 0 8px white;
+  position: relative;
+  z-index: 4;
+}
+#main-content:focus { outline: 0; box-shadow: none; }
+[hidden],[v-cloak] { display: none !important; }
 .tt-symbols { position: absolute; }
-.tt-help { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
-.tt-help:hover { background-color: var(--tool-tint); }
-.tt-help:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
-.app-loading { padding: 4rem 1rem; }
-body[data-tool="tactical-tiles"] > #app {
-  --tt-coral: #a93825;
-  --tt-teal: #08634f;
-  --tt-paper: #fffdf8;
-  --tt-lilac: #ded4fc;
-  --tt-edge: #8973a9;
-  --tt-x: #ffddd0;
-  --tt-o: #c6efdf;
-  width: min(100%, 29rem);
-  padding: .75rem 1rem 1.5rem;
+.tt-only,.cf-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-:root[data-scheme="dark"] #app {
-  --tt-coral: #ffab98;
-  --tt-teal: #82e9ca;
-  --tt-paper: #30282f;
-  --tt-lilac: #4e405d;
-  --tt-edge: #a790bf;
-  --tt-x: #562e27;
-  --tt-o: #1f433b;
+.cf-skip:focus { position: fixed; inset: 1rem auto auto 1rem; background: white; color: var(--ink); padding: 1rem; z-index: 6; }
+#app-loading,.tt-message { text-align: center; padding: 15vh 1rem 1rem; }
+.tool-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  flex: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
 }
-#main-content { display: grid; align-items: center; grid-template-areas: "mode" "score" "hint" "board" "guide"; grid-template-columns: minmax(0, 1fr); }
-#app button { cursor: pointer; touch-action: manipulation; font: inherit; }
-#app button:disabled, #app button[aria-disabled=true] { cursor: default; opacity: 1; }
-#app .tool-icon { stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tt-options { grid-area: mode; }
-.tile-controls { display: grid; grid-template-columns: .9fr 1.35fr 1fr; gap: .2rem; background: var(--tool-tint); border-radius: 1.25rem; padding: .25rem; }
-#app :is(.tile-controls button,.tt-difficulty,.tt-link,.tile-replay,.tt-prompt button) {
+#app { position: relative; padding: 0 clamp(1rem, 3vw, 3rem) 1rem; }
+
+/* The wordmark and the small control buttons sit directly on the table. */
+.tt-top {
+  max-width: 90rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding-block: clamp(1rem, 2.8svh, 2rem) clamp(1.1rem, 3svh, 2rem);
+}
+.tt-top h1 {
+  color: var(--paper);
+  font: italic 1000 clamp(2.3rem, min(4.6vw, 6.5svh), 4.5rem)/1 var(--display);
+  letter-spacing: -.065em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  -webkit-text-stroke: .105em var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 .075em 0 var(--ink));
+}
+.tt-top h1 span:last-child { color: var(--gold); }
+.tt-actions,.tt-control,.tile-controls button,.tt-new,.tt-replay,.tt-dialog button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
-  min-height: 44px;
-  border-radius: 1rem;
-  color: var(--tool-action);
-  font-size: .9rem;
-  line-height: 1.2;
-  font-weight: 640;
+  gap: .45rem;
 }
-#app .tile-controls button[aria-pressed="true"], #app .tt-prompt button { background: var(--tool-action); color: var(--tool-action-text); }
-#app .tt-difficulty { margin-top: .45rem; color: var(--tool-muted); }
-.tt-difficulty select, .tt-dialog input { min-height: 44px; background: var(--tt-paper); border-radius: .8rem; padding: .4rem .75rem; border: 1px solid var(--tool-muted); color: var(--tool-ink); }
-.tt-options > .tt-link { margin-inline: auto; }
-.tile-summary { grid-area: score; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; margin-top: .85rem; }
-[data-side="X"] { --piece: var(--tt-coral); --wash: var(--tt-x); }
-[data-side="O"] { --piece: var(--tt-teal); --wash: var(--tt-o); }
+.tt-actions { justify-self: end; gap: .7rem; }
+.tt-control,.tt-dialog button {
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--paper);
+  border: var(--line);
+  color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+  border-radius: 2rem;
+  font-weight: 780;
+  font-size: .94rem;
+  text-decoration: none;
+}
+.tt-home { justify-self: start; padding-inline: .9rem; }
+.tt-home svg { transform: rotate(180deg); }
+.tt-help { padding: 0 .95rem; }
+.tt-help span:first-child { font: 1000 1.35rem/1 var(--display); }
+.tt-control[aria-pressed=true],.tt-dialog button.tt-primary { background: var(--gold); }
+
+/* All three modes share the same board, scores and power tray. */
+#main-content {
+  --size: clamp(20rem, min(43vw, 100svh - 25.5rem), 30rem);
+  --board: var(--size);
+  --gap: clamp(1rem, 3.5vw, 3.6rem);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--board) minmax(0,1fr);
+  grid-template-areas: "mode mode mode" "x board o" "powers powers powers";
+  align-items: center;
+  column-gap: var(--gap);
+  max-width: 71rem;
+  margin: 0 auto;
+}
+#main-content[data-rows="5"] { --board: max(17rem, var(--size) * .8); }
+#main-content[data-rows="6"] { --board: max(16rem, var(--size) * .667); }
+.tile-controls {
+  grid-area: mode;
+  justify-self: center;
+  display: flex;
+  padding: .2rem;
+  border: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2rem;
+  box-shadow: 0 3px var(--ink);
+  margin-bottom: clamp(1.1rem, 2.6svh, 2rem);
+}
+.tile-controls button {
+  min-height: 42px;
+  padding: .25rem clamp(.85rem, 1.55vw, 1.5rem);
+  border-radius: 2rem;
+  font-size: .96rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.tile-controls button[aria-pressed=true] { color: var(--paper); background: var(--ink); }
+[data-side="X"] { --mark: 0%; --lean: -6deg; }
+[data-side="O"] { --mark: 100%; --lean: 6deg; }
+.tt-player[data-side="X"] { grid-area: x; justify-self: end; }
+.tt-player[data-side="O"] { grid-area: o; justify-self: start; }
 .tt-player {
+  width: min(100%, 15.5rem);
+  display: grid;
+  justify-items: center;
+  position: relative;
+  gap: 1rem;
+}
+.tt-sticker {
+  display: block;
+  aspect-ratio: 1;
+  width: 100%;
+  background: url('/assets/images/apps/tactical-tiles.webp') var(--mark) center / 200% 100% no-repeat;
+}
+.tt-rival {
+  position: relative;
+  width: min(72%, 20svh);
+  transform: rotate(var(--lean));
+  color: var(--ink);
+  pointer-events: none;
+}
+.tt-rival .tt-sticker { filter: drop-shadow(1px 5px 0 var(--ink)); }
+.tt-spark,.tt-ticks { position: absolute; }
+.tt-spark { width: 37%; left: -25%; top: 37%; transform: rotate(-12deg); }
+[data-side="O"] .tt-spark { left: 87%; width: 30%; top: 18%; }
+.tt-ticks { width: 30%; top: -23%; left: 93%; color: var(--on-table); visibility: hidden; }
+[data-side="O"] .tt-ticks { left: -24%; transform: scaleX(-1); }
+.tt-active .tt-ticks { visibility: visible; }
+.tt-score {
   position: relative;
   display: flex;
   align-items: center;
-  gap: .55rem;
-  padding: .55rem clamp(.5rem, 2vw, .875rem);
-  border-radius: 1.2rem;
-  color: var(--tool-ink);
+  gap: .65rem;
+  border: var(--line);
+  border-radius: .8rem;
+  box-shadow: var(--lift);
+  padding: .55rem .85rem;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(calc(var(--lean) * .45));
 }
-.tt-player.tt-active { background-color: var(--wash); }
-.tt-player-text { display: grid; gap: .15rem; font-size: .98rem; line-height: 1.2; }
-.tt-player-text span { font-size: .8rem; color: var(--tool-muted); }
-.tt-active .tt-player-text span { font-weight: 650; color: var(--piece); }
-.tt-ink { color: var(--piece); stroke: currentColor; fill: none; stroke-width: 9.5; stroke-linecap: round; stroke-linejoin: round; }
-.tt-player .tt-ink { width: 2.1rem; height: 2.1rem; }
-.tt-player .tt-emoji { font-size: 1.5rem; }
-.tile-score { margin-left: auto; font-size: 1.38rem; line-height: 1; font-weight: 740; font-variant-numeric: tabular-nums; }
-.tt-prompt {
-  grid-area: hint;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .6rem;
-  min-height: 3.4rem;
-  padding-block: .3rem;
-  font: 700 1.39rem/1.12 Caveat, cursive;
-  text-align: center;
-  text-wrap: balance;
-}
-#app .tt-prompt button { padding: .5rem 1rem; font-family: system-ui, sans-serif; flex: none; border-radius: 2rem; }
-.tt-result { color: var(--tool-action); font-size: 1.65rem; }
-.tile-board {
+.tt-active .tt-score { background: var(--gold); }
+.tt-score strong { display: flex; align-items: center; gap: .25rem; font-size: clamp(1rem, 1.45vw, 1.25rem); font-weight: 900; letter-spacing: -.04em; }
+.tt-wins { font-weight: 750; border-left: 2px solid; padding-left: .65rem; font-variant-numeric: tabular-nums; }
+/* The whole CPU score opens the settings, even on the smallest phones. */
+.tt-settings { display: flex; }
+.tt-settings svg { width: 1em; height: 1em; }
+.tt-settings::after { content: ''; position: absolute; inset: 0; min-height: 44px; border-radius: .8rem; }
+.tt-settings:focus-visible { position: static; box-shadow: none; outline: none; }
+.tt-settings:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 9px white; }
+
+/* Raised keys, flush seams and a single, reserved line for the turn or result. */
+.tt-console {
   grid-area: board;
   position: relative;
-  justify-self: center;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 1.9rem;
+  box-shadow: 0 7px 0 #100e20, 0 11px 0 #2b195839;
+}
+.tt-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding-inline: 1.35rem;
+  min-height: 3.45rem;
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+.tt-prompt strong { letter-spacing: -.02em; font-weight: 850; }
+.tt-prompt strong::before {
+  content: '';
+  display: inline-block;
+  width: .67em;
+  height: .67em;
+  background: var(--gold);
+  border-radius: 100%;
+  margin-right: .45em;
+}
+.tt-goal { font: 700 1.46rem/1 Caveat, cursive; white-space: nowrap; transform: rotate(-3deg); color: var(--gold); }
+.tt-prompt button {
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 1.4rem;
+  min-height: 42px;
+  padding: .35rem .85rem;
+  font-weight: 800;
+  font-size: .97rem;
+  flex: none;
+  margin-left: auto;
+}
+.tt-replay:only-child { margin-inline: auto; }
+.tile-board {
+  --inset: clamp(7px, .87vw, 12px);
+  --gutter: clamp(5px, .65vw, 9px);
+  --key-depth: 5px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(100%, max(15rem, calc(200svh / var(--rows))));
-  gap: clamp(5px, 1.8vw, 9px);
-  padding: clamp(8px, 2.7vw, 13px);
-  background: var(--tt-lilac);
-  border-radius: 1.8rem;
-  user-select: none;
-  -webkit-user-select: none;
+  gap: var(--gutter);
+  padding: var(--inset);
+  background: var(--tray);
+  border-radius: 1.65rem;
   container-type: inline-size;
 }
-.tile-board[data-turn="X"] { --ghost: var(--tt-coral); }
-.tile-board[data-turn="O"] { --ghost: var(--tt-teal); }
-#app .game-cell, #app .tt-lesson button {
-  display: grid;
-  place-items: center;
+.game-cell,.tt-lesson button {
   position: relative;
+  width: 100%;
   aspect-ratio: 1;
-  background: var(--tt-paper);
-  border-radius: 19%;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  box-shadow: inset 0 0 0 1.2px var(--tt-edge), 0 1.5px var(--tt-edge);
-  -webkit-tap-highlight-color: transparent;
-}
-#app .game-cell.has-piece { background: var(--wash); }
-.game-cell .tt-ink { width: 71%; height: 71%; }
-.game-cell .tt-emoji { font-size: 11cqw; line-height: 1; }
-.game-cell .tt-ghost { opacity: 0; color: var(--ghost); }
-#app .game-cell.tt-target { box-shadow: inset 0 0 0 2px var(--tool-action); }
-#app .game-cell.tt-target:not(.has-piece)::after {
-  content: "";
-  width: 16%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--tool-action);
-}
-#app .game-cell.tt-target.has-piece:not(.tt-selected)::after {
-  content: "";
-  position: absolute;
-  top: 9%;
-  left: 9%;
-  width: 12%;
-  aspect-ratio: 1;
-  background: var(--tool-action);
-  border-radius: 50%;
-}
-#app .tt-lesson button:enabled { outline: 2.5px dashed var(--tool-action); outline-offset: -5px; }
-#app .game-cell.tt-selected { outline: 4px solid var(--tool-action); outline-offset: -4px; }
-#app .game-cell:focus-visible, #app .tt-lesson button:focus-visible { outline: 3px solid var(--tool-ink); outline-offset: 1px; z-index: 2; }
-.game-cell:focus-visible .tt-ghost { opacity: .4; }
-.tt-targeting .game-cell[aria-disabled=true] .tt-ink { opacity: .58; }
-.tt-protected {
   display: grid;
   place-items: center;
+  border: var(--line);
+  border-radius: clamp(.65rem, 3.6cqi, 1.25rem);
+  background: var(--key);
+  box-shadow: inset 0 calc(-1 * var(--key-depth, 5px)) 0 var(--rim), 0 2px 0 var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.game-cell:focus-visible,.tt-lesson button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 8px var(--gold), 0 0 0 3px var(--gold);
+  z-index: 2;
+}
+.tt-ink,.tt-emoji {
   position: absolute;
-  top: .12rem;
-  right: .12rem;
-  font-size: .8rem;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 72%;
+  height: 72%;
+  top: calc(14% - var(--key-depth) / 2);
+  left: 14%;
+  pointer-events: none;
+  overflow: hidden;
+  filter: drop-shadow(0 2px 0 #211c3766);
+}
+.tt-emoji { display: grid; place-items: center; font-size: 13cqi; line-height: 1; }
+.tt-ghost { visibility: hidden; }
+.game-cell:focus-visible .tt-ghost { visibility: visible; opacity: .38; }
+.tt-protected,.tt-target::after {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  display: grid;
+  place-items: center;
+  background: #85e8ce;
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  color: #352820;
-  background: #ffd571;
+  width: 27%;
+  aspect-ratio: 1;
+  color: var(--ink);
 }
-#app .game-cell.winning-cell, #app .tt-lesson button.winning-cell { background: #ffe7a0; --piece: #493523; }
-#app .tt-lesson button { padding: 0; }
-#app .tt-lesson button:enabled { background-color: var(--tt-paper); }
-.tt-strike { position: absolute; inset: 2%; width: 96%; height: 96%; pointer-events: none; stroke: #543d25; stroke-width: 5; stroke-linecap: round; }
-.tt-guide { grid-area: guide; min-width: 0; }
-.tt-art { display: none; }
-.tt-tools, .tt-extras { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.tt-tools { margin: .62rem 0 .3rem; }
-.tt-tools h2 { margin: 0; font-weight: 740; font-size: 1.15rem; letter-spacing: -.035em; }
-.tile-powers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
-#app .tile-powers button {
-  position: relative;
-  color: #37271d;
+.tt-protected svg { width: 80%; height: 80%; }
+.game-cell.tt-target { background: #ffe797; }
+.tt-target::after { content: ''; width: 17%; right: auto; left: 6%; top: 6%; background: var(--ink); }
+.game-cell.tt-selected { box-shadow: inset 0 0 0 7px #1546be; background: #c6e4ff; }
+button.winning-cell { background: var(--gold); --rim: #e7a427; }
+.tt-strike {
+  position: absolute;
+  z-index: 3;
+  transform: translateY(calc(var(--key-depth) / -2));
+  inset: calc(var(--inset) - var(--gutter) / 2);
+  width: calc(100% - var(--inset) * 2 + var(--gutter));
+  height: calc(100% - var(--inset) * 2 + var(--gutter));
+  pointer-events: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 0 #fff);
+}
+
+/* A hand of three one-use powers. Keep the labels visible even while locked. */
+.tt-guide {
+  grid-area: powers;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  margin-top: clamp(1.35rem, 3svh, 2.5rem);
+  width: min(100%, 34rem);
+}
+.tt-guide h2,.tt-new {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: .18rem;
-  background-color: #c7efdf;
-  padding: .65rem .16rem;
-  border-radius: 1.1rem;
-  font-size: .94rem;
-  line-height: 1.24;
-}
-#app .tile-powers button:nth-child(2) { background-color: #ffe7a4; }
-#app .tile-powers button:nth-child(3) { background-color: #ffd6c5; }
-#app .tile-powers button[aria-pressed=true] { outline: 3px solid var(--tool-action); outline-offset: 2px; }
-#app .tile-powers .tt-spent { background: var(--tool-tint); color: var(--tool-muted); }
-.tt-lock { position: absolute; top: .5rem; right: .5rem; font-size: .73rem; }
-.tt-glyph svg { width: 1.9rem; height: 1.9rem; margin-bottom: .1rem; }
-.tile-powers small { font-size: .77rem; }
-.tt-power-tip { font-size: .875rem; line-height: 1.4; color: var(--tool-muted); margin: .85rem auto; min-height: 2.8em; text-align: center; text-wrap: balance; }
-.tt-extras { border-top: 1px solid var(--cf-line); padding-top: .25rem; }
-.tt-dialog {
-  box-sizing: border-box;
-  position: fixed;
-  width: min(25rem, calc(100% - 1.5rem));
-  max-height: 90svh;
-  padding: clamp(1rem, 5vw, 1.6rem);
-  margin: auto;
-  border-radius: 1.6rem;
-  background: var(--cf-paper-soft);
-  color: var(--tool-ink);
+  gap: .3rem;
+  font-weight: 850;
+  letter-spacing: -.025em;
   font-size: 1rem;
-  line-height: 1.5;
+}
+.tt-guide h2 .tool-icon { fill: var(--gold); stroke: var(--ink); }
+.tile-powers { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; width: 100%; }
+.tile-powers button {
+  --badge: #b1e7c5;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  align-items: center;
+  column-gap: .6rem;
+  padding: .7rem .65rem;
+  background: var(--panel);
+  color: var(--on-panel);
+  border: var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--lift);
+  line-height: 1.15;
+}
+.tile-powers button:nth-child(2) { --badge: #ffb3ac; }
+.tile-powers button:nth-child(3) { --badge: #99d7ff; }
+.tt-glyph {
+  grid-row: 1 / 3;
+  color: var(--ink);
+  width: 2.45rem;
+  height: 2.45rem;
+  background: var(--badge);
+  display: grid;
+  place-items: center;
+  transform: rotate(-6deg);
+  border: 2px solid;
+  border-radius: .65rem;
+}
+.tt-glyph svg { width: 84%; }
+.tt-lock {
+  position: absolute;
+  right: -.28rem;
+  top: -.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+.tt-lock svg { width: .9rem; height: .9rem; }
+.tile-powers strong { font-size: 1rem; letter-spacing: -.02em; font-weight: 850; }
+.tile-powers small { font-size: .81rem; font-weight: 630; }
+.tile-powers button[aria-pressed=true] { background: var(--gold); color: var(--ink); transform: translateY(3px); box-shadow: 0 1px var(--ink); }
+.tile-powers .tt-spent { background: var(--table); color: var(--on-table); box-shadow: none; border-style: dashed; transform: translateY(3px); }
+.tt-spent strong { text-decoration: line-through; }
+.tt-spent .tt-glyph { background: var(--paper); }
+.tt-power-tip { color: var(--muted); font-size: .9rem; text-align: center; line-height: 1.4; margin-top: .25rem; text-wrap: balance; }
+.tt-notice { color: var(--on-table); font-weight: 760; }
+.tt-guide { position: relative; }
+.tt-new { position: absolute; top: -.7rem; right: 0; min-height: 44px; padding: .4rem; border-radius: .65rem; font-size: .88rem; }
+.tt-new:disabled { visibility: hidden; }
+.tt-new svg { width: 1.1rem; }
+
+/* Shared native dialog controls. */
+.tt-dialog {
+  width: min(29rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 3rem);
+  padding: clamp(1.1rem,4vw,1.8rem);
+  border: var(--line);
+  border-radius: 1.5rem;
+  background: var(--panel);
+  color: var(--on-panel);
+  box-shadow: 0 7px var(--ink);
   overscroll-behavior: contain;
 }
-.tt-dialog::backdrop { background: #1c15257a; }
-.tt-dialog h2 { color: var(--tool-ink); font: 700 1.6rem/1.25 system-ui,sans-serif; letter-spacing: -.035em; }
-.tt-dialog h3 { font: 700 1.4rem/1.2 Caveat,cursive; margin-top: 1rem; }
-.tt-dialog p { margin: .6rem 0; }
-#app .tt-dialog button { padding: .65rem .9rem; min-height: 44px; background: var(--tool-tint); color: var(--tool-action); font-weight: 650; border-radius: 1rem; }
-#app .tt-dialog .tt-primary { background: var(--tool-action); color: var(--tool-action-text); }
-.tt-dialog form, .tt-themes { margin-top: 1rem; display: flex; gap: .6rem; }
-.tt-dialog form > * { flex: 1; }
-#multiplayer-modal form { flex-direction: column; }
-.tt-dialog code { display: block; overflow-wrap: anywhere; padding-block: .5rem; }
-#multiplayer-modal :is(input,button) { width: 100%; }
-.tt-themes { display: grid; grid-template-columns: repeat(2,1fr); }
-.tt-themes span { display: block; font-size: 1.5rem; }
-.tt-themes button[aria-pressed=true] { outline: 2px solid var(--tool-action); }
-.tt-lesson { width: min(100%, 11rem); margin: 1rem auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
-.tt-lesson .tt-ink { width: 70%; }
-@media (hover: hover) {
-  .game-cell:hover .tt-ghost { opacity: .4; }
-  #app .tt-link:hover { text-decoration: underline; text-underline-offset: .24rem; }
-  #app .tile-controls button[aria-pressed=false]:hover { background: var(--tt-paper); }
-  .tile-powers button:enabled:hover, .tt-dialog button:enabled:hover { filter: brightness(.94); }
+.tt-dialog::backdrop { background: #19122ac2; }
+body:has(.tt-dialog[open]) { overflow: hidden; }
+.tt-dialog h2 { font: 950 1.65rem/1.15 var(--display); letter-spacing: -.05em; margin-bottom: .7rem; }
+.tt-dialog h3 { margin: .8rem 0 .3rem; font-size: 1.12rem; font-weight: 840; }
+.tt-dialog p { margin: .45rem 0 .7rem; line-height: 1.45; }
+.tt-dialog summary { min-height: 44px; font-weight: 790; line-height: 44px; }
+.tt-dialog dl div { margin-bottom: .5rem; }
+.tt-dialog dt { font-weight: 820; }
+.tt-dialog form { display: flex; flex-wrap: wrap; gap: .8rem; }
+.tt-dialog button { padding: .5rem 1rem; flex: auto; }
+#tt-levels form { display: grid; grid-template-columns: repeat(2, 1fr); }
+#tt-levels button { padding-inline: .45rem; }
+#tt-levels button[aria-pressed=true] { background: var(--gold); }
+#tt-levels button:last-child { grid-column: 1 / -1; }
+#tt-levels .tool-icon { display: block; width: 1rem; }
+.tt-dialog button:disabled { cursor: default; }
+.tt-dialog .tt-close { position: absolute; top: .85rem; right: .85rem; }
+.tt-close button { padding: 0; font-size: 1.5rem; }
+.tt-lesson,.tt-themes { display: grid; gap: .4rem; margin: .8rem auto 1.15rem; }
+.tt-lesson { grid-template-columns: repeat(3, 1fr); width: min(100%, 10.5rem); }
+.tt-lesson button { grid-template-columns: 100%; padding: 0; border-radius: .8rem; }
+.tt-lesson .tt-sticker { width: 70%; margin-bottom: .2rem; }
+.tt-dialog button:focus-visible,.tt-control:focus-visible,.tile-powers button:focus-visible,.game-cell.tt-selected:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white, 0 0 0 8px white;
 }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes tt-place { from { opacity: .4; transform: scale(.72) rotate(-7deg); } }
-  @keyframes tt-win { from { stroke-dashoffset: 480; } }
-  .game-cell.has-piece > :first-child, .flash-effect > :first-child { animation: tt-place .19s ease-out; }
-  .tt-strike path { stroke-dasharray: 480; animation: tt-win .36s ease-out; }
-  #app button { transition: background-color .16s, transform .12s; }
-  #app button:enabled:not([aria-disabled=true]):active { transform: scale(.97); }
+.tt-themes { grid-template-columns: repeat(2,1fr); gap: .65rem; }
+.tt-themes button { flex-direction: column; border-radius: 1rem; }
+.tt-themes button:disabled { background: #9de3c7; }
+.tt-themes button span { font-size: 1.6rem; }
+#multiplayer-modal button { width: 100%; }
+.tt-join { padding: 1rem 0; margin-top: 1.3rem; border-top: 2px dashed; }
+.tt-join label { display: grid; gap: .4rem; width: 100%; font-weight: 750; }
+.tt-join input,.tt-dialog code {
+  display: block;
+  border: var(--line);
+  border-radius: .65rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: .65rem;
+  background: white;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
-@media (max-width: 370px) {
-  body[data-tool="tactical-tiles"] > #app { padding-inline: .7rem; }
-  #app .tile-controls button, .tt-player-text { font-size: .84rem; gap: .22rem; }
-  .tt-player { gap: .22rem; }
-  .tt-player .tt-ink { width: 1.65rem; }
-  .tile-powers small { font-size: .71rem; }
-  .tile-powers { gap: .35rem; }
-  .tt-prompt { font-size: 1.2rem; }
-  .tt-result { font-size: 1.3rem; }
-  #app .tt-prompt button { padding-inline: .75rem; }
-}
-@media (max-width: 799px) and (max-height: 730px) {
-  body[data-tool="tactical-tiles"] > #app { padding-top: .25rem; }
-  .tile-summary, .tt-tools { margin-top: .25rem; }
-  .tt-player { padding-block: .4rem; }
-  .tt-prompt { min-height: 2.7rem; }
-  #app .tile-powers button { padding-block: .45rem; }
-  .tt-glyph svg { width: 1.55rem; height: 1.55rem; }
-}
-@media (min-width: 800px) {
-  body[data-tool="tactical-tiles"] > #app { width: min(100%, 62rem); margin-block: auto; padding: 2rem; }
-  #main-content {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-areas: "score mode" "hint guide" "board guide";
-    column-gap: clamp(2rem, 6vw, 5rem);
+.tt-dialog code { margin: .5rem 0 1rem; user-select: all; }
+#multiplayer-modal form[method] { margin-top: .85rem; }
+
+@media (hover:hover) {
+  .tt-score:has(.tt-settings:hover) { background: #ffe99c; }
+  .game-cell[aria-disabled="false"]:hover .tt-ghost { visibility: visible; opacity: .35; }
+  .game-cell[aria-disabled="false"]:not(.tt-target):hover { background: #fff0b7; }
+  .tt-control:hover,.tile-powers button:enabled:hover,.tt-dialog button:enabled:hover,.tile-controls button[aria-pressed=false]:hover {
+    background: #ffe99c;
+    color: var(--ink);
   }
-  .tile-summary { margin: 0; }
-  .tt-options { align-self: start; }
-  .tt-art { display: flex; flex-direction: column; align-items: center; }
-  .tt-art svg { width: min(56%, 24svh); }
-  .tt-art p { font: 700 1.85rem/1.2 Caveat,cursive; transform: rotate(-2deg); }
-  .tt-tools { margin-top: 1rem; }
-  .tt-player-text { font-size: 1.12rem; }
-  .tile-summary { width: min(100%, 50svh); min-width: min(100%, 22rem); justify-self: center; }
-  .tt-prompt { font-size: 1.55rem; }
-  .game-cell .tt-emoji { font-size: 12cqw; }
-  .tt-power-tip { font-size: 1rem; }
-  .tile-powers small { font-size: .84rem; }
+  .tt-new:hover { text-decoration: underline; text-underline-offset: .22rem; }
+}
+:where(.tt-control,.tt-dialog button,.tile-powers button):active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.game-cell[aria-disabled="false"]:active { transform: translateY(3px); box-shadow: inset 0 -1px var(--rim); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tt-ink mask path { stroke-dasharray: 1; animation: paint .15s ease-out both; }
+  .tt-ink mask path + path { animation-delay: .12s; }
+  [data-side="O"] .tt-ink mask path { animation-duration: .27s; }
+  .tt-strike path { stroke-dasharray: 1; animation: paint .32s ease-out .22s both; }
+  .tt-active .tt-sticker,.tt-emoji:not(.tt-ghost),.tt-protected,.tt-lesson .tt-sticker { animation: stamp .28s both; }
+  .tt-victor .tt-rival { animation: cheer .42s ease-out 2; }
+  .game-cell.flash-effect,.tt-target::after,.tt-spent .tt-glyph { animation: pop .35s ease-out; }
+  .tt-expanding .game-cell:nth-last-of-type(-n+4) { animation: stamp .25s ease-out; }
+  .tt-dialog[open] { animation: stamp .2s both; }
+  .tt-new:active svg { transform: rotate(-90deg); }
+  .tt-ghost,.tt-new svg,.tt-control,.game-cell,.tile-powers button { transition: transform .12s, background-color .12s; }
+  @keyframes paint { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes stamp { from { transform: scale(.74) rotate(-5deg); } 68% { transform: scale(1.06) rotate(1deg); } }
+  @keyframes cheer { 45% { translate: 0 -13%; rotate: var(--lean); } }
+  @keyframes pop { 35% { transform: scale(.88) rotate(-4deg); } 70% { transform: scale(1.04); } }
+}
+
+@media (max-width: 930px) {
+  .tt-help span:last-child { display: none; }
+  .tt-help { padding: 0; }
+  .tt-score { padding: .5rem .65rem; gap: .45rem; }
+  .tt-wins { font-size: .9rem; padding-left: .45rem; }
+}
+@media (max-width: 760px) {
+  #app { padding-inline: clamp(.75rem, 3vw, 1.5rem); }
+  .tt-top { position: relative; padding: .8rem 0 1rem; gap: .5rem; }
+  .tt-top h1 { font-size: clamp(1.55rem, 5.75vw, 2.5rem); }
+  .tt-home span { display: none; }
+  .tt-home { padding: 0; }
+  .tt-actions { gap: .4rem; }
+  #main-content {
+    --size: min(100%, max(18rem, 100svh - 26rem), 25rem);
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "mode mode" "x o" "board board" "powers powers";
+    gap: 0 .75rem;
+    max-width: 29rem;
+  }
+  .tile-controls { width: 100%; margin: 0 0 .85rem; }
+  .tile-controls button { flex: auto; padding: 0 .35rem; font-size: .9rem; gap: .3rem; }
+  .tile-controls svg { width: 1.1rem; }
+  .tt-player {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    justify-content: center;
+    margin-bottom: .8rem;
+  }
+  .tt-player[data-side="O"] { flex-direction: row-reverse; }
+  .tt-rival { width: clamp(2.75rem, 14vw, 4.25rem); flex: none; }
+  .tt-rival .tt-sticker { filter: drop-shadow(1px 2px 0 var(--ink)); }
+  .tt-spark,.tt-ticks { display: none; }
+  .tt-score { flex-direction: column; justify-content: center; min-width: 4rem; min-height: 44px; gap: 0; padding: .2rem .55rem; border-width: 2px; box-shadow: 0 2px var(--ink); }
+  .tt-score strong { font-size: .94rem; }
+  .tt-wins { border: 0; padding-left: 0; font-size: .81rem; }
+  .tt-console { width: var(--board); justify-self: center; max-width: 100%; border-radius: 1.4rem; }
+  .tile-board { border-radius: 1.2rem; }
+  .tt-prompt { min-height: 3rem; padding-inline: .85rem; font-size: 1rem; }
+  .tt-goal { font-size: 1.28rem; }
+  .tt-guide { margin-top: 1rem; gap: .4rem; }
+  .tile-powers { gap: .45rem; }
+  .tile-powers button { grid-template-columns: 1fr; text-align: center; padding: .35rem .12rem .45rem; gap: .2rem; justify-items: center; }
+  .tt-glyph { grid-row: auto; width: 2rem; height: 2rem; }
+  .tile-powers strong { font-size: .9rem; }
+  .tile-powers small { font-size: .75rem; }
+  .tt-power-tip { font-size: .85rem; }
+  .tt-new { position: static; }
+}
+@media (max-width: 530px) {
+  .tt-top { grid-template-columns: auto 1fr auto; }
+  .tt-top h1 { justify-self: center; }
+  .tt-actions { gap: .25rem; }
+  .tt-control { width: 40px; min-width: 40px; min-height: 40px; border-width: 2px; }
+}
+@media (max-width: 412px) {
+  .tt-top h1 { font-size: clamp(1.1rem, calc(12vw - 1.55rem), 1.37rem); }
+  .tile-controls button { font-size: .84rem; }
+  .tt-score { padding-inline: .35rem; }
+  .tt-score strong { font-size: .87rem; }
+  .tt-rival { width: 2.7rem; }
+}
+@media (max-width: 360px) {
+  .tt-top h1 span { display: block; }
+  .tt-top h1 { font-size: 1.15rem; text-align: center; }
+  .tile-controls button svg { display: none; }
+  .tt-prompt { padding-inline: .65rem; }
+  .tt-goal { font-size: 1.1rem; }
 }
 @media (forced-colors: active) {
-  #app button, .game-cell { border: 1px solid ButtonText; }
-  #app button[aria-pressed=true], .tt-active { outline: 3px solid Highlight; }
-  .tt-strike { stroke: Highlight; }
+  .tt-active .tt-score,.tt-target,.winning-cell,.tile-controls button[aria-pressed=true] { outline: 3px solid Highlight; }
+  .tt-sticker { forced-color-adjust: none; }
 }

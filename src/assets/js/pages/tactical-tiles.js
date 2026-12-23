@@ -1,60 +1,16 @@
-window.addEventListener("error", (event) => {
-  console.error("Global error:", event.error);
-  showErrorBoundary();
-});
-
-window.addEventListener("unhandledrejection", (event) => {
-  console.error("Unhandled promise rejection:", event.reason);
-  showErrorBoundary();
-});
-
 function showErrorBoundary() {
-  document.getElementById("error-boundary").style.display = "flex";
-  document.getElementById("app").style.display = "none";
+  document.getElementById("app-loading").hidden = true;
+  document.getElementById("error-boundary").hidden = false;
+  document.getElementById("app").hidden = true;
 }
 
-   
-const debounce = (func, wait) => {
-  let timeout;
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
-};
-
-const throttle = (func, limit) => {
-  let inThrottle;
-  return function () {
-    const args = arguments;
-    const context = this;
-    if (!inThrottle) {
-      func.apply(context, args);
-      inThrottle = true;
-      setTimeout(() => (inThrottle = false), limit);
-    }
-  };
-};
-
 document.addEventListener("DOMContentLoaded", () => {
-  if (typeof Vue === "undefined") {
-    setTimeout(() => {
-      if (typeof Vue === "undefined") {
-        showErrorBoundary();
-        return;
-      }
-      initializeApp();
-    }, 1000);
-  } else {
-    initializeApp();
-  }
+  if (typeof Vue === "undefined") return showErrorBoundary();
+  initializeApp();
 });
 
 function initializeApp() {
-  const { createApp } = Vue;
+  const { createApp, markRaw } = Vue;
 
   const app = createApp({
     data() {
@@ -66,6 +22,9 @@ function initializeApp() {
         noticeTimer: null,
         announceTimer: null,
         soundOn: false,
+        dark: false,
+        connecting: false,
+        connectionTimeout: null,
         lesson: [],
         lessonWon: false,
         lessonMessage: "",
@@ -165,46 +124,44 @@ function initializeApp() {
         const player = this.playerName(this.winner);
         return player === "You" ? "You win!" : player + " wins!";
       },
+      usedCount() {
+        return this.usedRandomPowerUps.X.length + this.usedRandomPowerUps.O.length;
+      },
+      allPowers() {
+        return Object.values(this.powerUpCategories).flat();
+      },
       movePrompt() {
         if (this.gameMode === "multiplayer" && !this.conn?.open) return "Invite a friend to start.";
-        if (!this.isMyTurn) return this.gameMode === "ai" ? "Computer is thinking…" : "Waiting for your friend…";
+        if (!this.isMyTurn) return this.gameMode === "ai" ? "Thinking…" : "Friend’s turn";
         if (this.activePower) {
           const next = this.selectedSquare !== null;
           return {
-            remove: this.isMultiplayer ? "Pick a rival piece." : "Pick a piece to remove.",
-            swap: next ? "Pick a second piece." : "Pick a piece to swap.",
-            slide: next ? "Pick a nearby space." : "Pick your piece to slide.",
-            shield: "Pick your piece to protect.",
+            remove: "Pick a piece to remove.",
+            swap: next ? "Pick the second piece." : "Pick a piece to swap.",
+            slide: next ? "Pick a nearby dot." : "Pick your piece to slide.",
+            shield: "Pick a piece to shield.",
             teleport: next ? "Pick a destination." : "Pick your piece to move.",
           }[this.activePower];
         }
-        if (!this.moveHistory.length) return "Pick a square. Three in a row wins!";
-        return this.gameMode === "offline" ? this.currentPlayer + "’s turn. Pick an empty square." : "Your turn. Pick an empty square.";
+        return this.gameMode === "offline" ? this.currentPlayer + "’s turn" : "Your turn";
       },
       powerTip() {
-        if (this.gameOver) return "Play again for a fresh set of powers.";
+        if (this.gameOver) return "Play again for three new powers.";
         if (this.activePower) return this.powerDescription(this.activePower);
         if (this.gameNotice) return this.gameNotice;
-        return "Use each once per round, before placing a piece.";
+        if (this.gameMode === "multiplayer" && !this.conn?.open) return "Invite a friend or join with a code.";
+        if (!this.isMyTurn) return "Your powers will be ready on your turn.";
+        return "Powers are optional. Use each once before placing a piece.";
       },
       strikePath() {
         const [a, , b] = this.winningCombo;
         const x = n => (n % 4) * 100 + 50;
         const y = n => Math.floor(n / 4) * 100 + 50;
-        const dx = (x(b) - x(a)) * .14;
-        const dy = (y(b) - y(a)) * .14;
+        const dx = Math.sign(x(b) - x(a)) * 28;
+        const dy = Math.sign(y(b) - y(a)) * 28;
         return "M" + (x(a) - dx) + " " + (y(a) - dy) + "L" + (x(b) + dx) + " " + (y(b) + dy);
       },
 
-      opponentPowerUps() {
-        const opponent = this.currentPlayer === "X" ? "O" : "X";
-        return this.playerPowerUps[opponent] || [];
-      },
-
-      opponentUsedPowerUps() {
-        const opponent = this.currentPlayer === "X" ? "O" : "X";
-        return this.usedRandomPowerUps[opponent] || [];
-      },
       aiShouldMove() {
         return (
           this.gameMode === "ai" &&
@@ -213,28 +170,10 @@ function initializeApp() {
         );
       },
 
-      isPlayerTurn() {
-        return (
-          this.gameMode !== "ai" || this.currentPlayer !== this.aiPlayer
-        );
-      },
-
       isMultiplayer() {
         return this.gameMode === "multiplayer" && this.conn !== null;
       },
 
-      gameStatusText() {
-        switch (this.gameMode) {
-          case "offline":
-            return "Local Play";
-          case "ai":
-            return `vs AI (${this.getAIDifficultyName()})`;
-          case "multiplayer":
-            return this.conn ? "Online Multiplayer" : "Connecting...";
-          default:
-            return "Game";
-        }
-      },
       emojiSet() {
         return this.emojiThemes[this.themeIndex];
       },
@@ -291,6 +230,12 @@ function initializeApp() {
     },
 
     watch: {
+      "moveHistory.length"(count, previous) {
+        if (count > previous && !this.gameOver) this.playSound("move");
+      },
+      usedCount(count, previous) {
+        if (count > previous && !this.gameOver) this.playSound("power");
+      },
       currentPlayer: {
         handler(newPlayer, oldPlayer) {
           console.log(
@@ -338,17 +283,21 @@ function initializeApp() {
       playerName(side) {
         if (this.gameMode === "offline") return "Player " + side;
         if (side === this.powerOwner) return "You";
-        return this.gameMode === "ai" ? "Computer" : "Friend";
+        return this.gameMode === "ai" ? "CPU" : "Friend";
       },
-      playerStatus(side) {
-        if (this.gameOver) return this.isDraw ? "Draw" : this.winner === side ? "Winner" : "Runner-up";
-        if (this.gameMode === "multiplayer" && !this.conn?.open) return "Waiting";
-        if (side !== this.currentPlayer) return "Up next";
-        if (this.aiThinking) return "Thinking…";
-        return this.moveHistory.length ? "To play" : "Goes first";
+      updateTableColor() {
+        document.querySelector('meta[name="theme-color"]').content = this.dark ? "#242037" : "#d9ccff";
+      },
+      toggleDark() {
+        this.dark = !this.dark;
+        const scheme = this.dark ? "dark" : "light";
+        document.documentElement.dataset.scheme = scheme;
+        this.updateTableColor();
+        try { localStorage.setItem("cf-scheme", scheme); } catch { /* Session only. */ }
       },
       toggleSound() {
         this.soundOn = !this.soundOn;
+        this.playSound("move");
         try { localStorage.setItem("tiles-sound", String(this.soundOn)); } catch { /* Session only. */ }
       },
       tryLesson(i) {
@@ -372,7 +321,7 @@ function initializeApp() {
         }
       },
       dismissInvite() {
-        if (this.gameMode === "multiplayer" && !this.conn && !this.peer) this.setGameMode("offline");
+        if (this.gameMode === "multiplayer" && !this.conn?.open && !this.peerId) this.setGameMode("offline");
       },
       requestReset() {
         if (this.gameOver) return this.resetGame();
@@ -395,7 +344,7 @@ function initializeApp() {
         return this.usedRandomPowerUps[this.powerOwner].includes(power);
       },
       powerName(power) {
-        return power === "themeSwitch" ? "Pieces" : this.getPowerUpInfo(power).name;
+        return power === "themeSwitch" ? "Pieces" : power.charAt(0).toUpperCase() + power.slice(1);
       },
       powerDetail(power) {
         return {
@@ -442,6 +391,7 @@ function initializeApp() {
             detail: this.powerDescription(power), label: this.powerName(power) });
           return;
         }
+        this.gameNotice = "";
         this.activePower = power;
         this.focusNextTarget();
       },
@@ -566,7 +516,6 @@ function initializeApp() {
             return;
           }
 
-          const oldTheme = this.emojiThemes[this.themeIndex];
           this.themeIndex = themeIndex;
           const newTheme = this.emojiThemes[this.themeIndex];
 
@@ -604,82 +553,10 @@ function initializeApp() {
         return names[index] || `Theme ${index + 1}`;
       },
 
-      toggleEmojiTheme() {
-        if (
-          this.usedRandomPowerUps[this.currentPlayer].includes(
-            "themeSwitch",
-          )
-        ) {
-          this.toaster(
-            "You've already switched themes this game!",
-            "warning",
-          );
-          return;
-        }
-
-        const nextIndex = (this.themeIndex + 1) % this.emojiThemes.length;
-        this.switchToTheme(nextIndex);
-      },
-
-      // Random power-up modal
-
-      // Use one of the player's assigned power-ups
-
-      getPowerUpInfo(powerUpType) {
-        const info = {
-          undo: { icon: "↶", name: "Undo", color: "btn-secondary" },
-          remove: { icon: "🗑️", name: "Remove", color: "btn-neutral" },
-          swap: { icon: "🔄", name: "Swap", color: "btn-info" },
-          expand: { icon: "📏", name: "Expand", color: "btn-warning" },
-          slide: { icon: "➡️", name: "Slide", color: "btn-accent" },
-          shield: { icon: "🛡️", name: "Shield", color: "btn-success" },
-          teleport: { icon: "🚀", name: "Teleport", color: "btn-error" },
-          themeSwitch: {
-            icon: "🎨",
-            name: "Theme Switch",
-            color: "btn-primary",
-          },
-        };
-        return (
-          info[powerUpType] || {
-            icon: "❓",
-            name: "Unknown",
-            color: "btn-ghost",
-          }
-        );
-      },
-
-      // Check if random power-up is available
-      isRandomPowerUpDisabled(powerUpType) {
-        // Check if this power-up is available to current player
-        if (
-          !this.playerPowerUps[this.currentPlayer].includes(powerUpType)
-        )
-          return true;
-
-        // Check if already used
-        if (
-          this.usedRandomPowerUps[this.currentPlayer].includes(
-            powerUpType,
-          )
-        )
-          return true;
-
-        // Use existing logic for specific power-up constraints
-        return this.isPowerUpDisabled(powerUpType);
-      },
-
-      // Get available random power-ups for current player
-      getAvailableRandomPowerUps() {
-        return this.playerPowerUps[this.currentPlayer].filter(
-          (powerUp) =>
-            !this.usedRandomPowerUps[this.currentPlayer].includes(
-              powerUp,
-            ) && !this.isPowerUpDisabled(powerUp),
-        );
-      },
-
       createGame() {
+        if (this.connecting || this.peerId) return;
+        if (typeof Peer === "undefined") return this.toaster("Online play is unavailable. Try reloading the page.");
+        this.connecting = true;
         console.log("Creating new multiplayer game...");
 
         // Clean up any existing peer connection
@@ -698,7 +575,7 @@ function initializeApp() {
         this.peerId = "";
 
         // Create new peer with enhanced configuration
-        this.peer = new Peer({
+        this.peer = markRaw(new Peer({
           debug: 1, // Reduced debug level
           config: {
             iceServers: [
@@ -707,10 +584,17 @@ function initializeApp() {
               { urls: "stun:stun1.l.google.com:19302" },
             ],
           },
-        });
+        }));
 
         // Set up peer event handlers
+        const host = this.peer;
+        this.connectionTimeout = setTimeout(() => {
+          if (this.peer === host && this.connecting) this.handleConnectionFailure("The invite timed out.");
+        }, 20000);
         this.peer.on("open", (id) => {
+          if (this.peer !== host) return;
+          clearTimeout(this.connectionTimeout);
+          this.connecting = false;
           this.peerId = id;
           console.log("Game created with ID:", id);
 
@@ -735,7 +619,8 @@ function initializeApp() {
           console.log("Incoming connection from:", incomingConn.peer);
 
           incomingConn.on("open", () => {
-            this.conn = incomingConn;
+            if (this.peer !== host || this.conn?.open) return incomingConn.close();
+            this.conn = markRaw(incomingConn);
             this.setupConnection();
 
             // FIXED: Send complete game state immediately
@@ -758,6 +643,7 @@ function initializeApp() {
 
         // Handle peer errors
         this.peer.on("error", (err) => {
+          if (this.peer !== host) return;
           console.error("Peer creation error:", err);
           this.handleConnectionFailure(
             "Failed to create game: " + (err.message || "Unknown error"),
@@ -769,7 +655,7 @@ function initializeApp() {
         this.peer.on("disconnected", () => {
           console.log("Peer disconnected from signaling server");
 
-          if (this.peer && !this.peer.destroyed) {
+          if (this.peer === host && !this.peer.destroyed) {
             console.log("Attempting to reconnect to signaling server...");
             this.peer.reconnect();
           }
@@ -904,10 +790,8 @@ function initializeApp() {
         this.resetGame(false);
       },
       cleanupCurrentMode() {
-        // Store peerIdToConnect if we're trying to join a game
-        const preservePeerIdToConnect =
-          this.peerIdToConnect && !this.isHost;
-
+        this.connecting = false;
+        clearTimeout(this.connectionTimeout);
         // Clear any pending AI timeouts
         if (this.aiMoveTimeout) {
           clearTimeout(this.aiMoveTimeout);
@@ -932,11 +816,8 @@ function initializeApp() {
           this.peer = null;
         }
 
-        // Only clear peer IDs if we're not trying to join
-        if (!preservePeerIdToConnect) {
-          this.peerId = "";
-          this.peerIdToConnect = "";
-        }
+        this.peerId = "";
+        this.peerIdToConnect = "";
 
         this.cleanUrl();
       },
@@ -955,9 +836,7 @@ function initializeApp() {
 
       setupMultiplayerMode() {
         this.isAIMode = false;
-        if (!this.peerIdToConnect) {
-          this.showMultiplayerModal();
-        }
+        this.showMultiplayerModal();
       },
       startAIGame() {
         this.setGameMode("ai");
@@ -978,7 +857,7 @@ function initializeApp() {
         if (this.gameMode === "ai") {
           this.generateAIPersonality();
           this.toaster(
-            `🎯 AI difficulty set to ${this.getAIDifficultyName()}`,
+            "CPU difficulty set to " + difficulty + ".",
             "info",
             2000,
           );
@@ -2178,22 +2057,12 @@ function initializeApp() {
 
       focusCell(index) {
         const gameButtons =
-          document.querySelectorAll('#main-content > .tile-board .game-cell');
+          document.querySelectorAll('.tile-board .game-cell');
         if (gameButtons[index]) {
           gameButtons[index].focus();
         }
       },
 
-      // Enhanced performance methods
-      debouncedFlashSquare: debounce(function (index) {
-        this.flashSquare(index);
-      }, 100),
-
-      throttledToaster: throttle(function (message, type, duration) {
-        this.toaster(message, type, duration);
-      }, 1000),
-
-      // Game logic methods
       getValidSlideCount(index) {
         if (index < 0 || index >= this.cells.length) return 0;
         if (this.cells[index] !== this.currentPlayer) return 0;
@@ -2427,11 +2296,14 @@ function initializeApp() {
 
       cleanUrl() {
         const url = new URL(window.location);
+        url.searchParams.delete("mode");
         url.searchParams.delete("gameId");
-        window.history.replaceState({}, document.title, url.pathname);
+        window.history.replaceState({}, document.title, url.toString());
       },
 
       handleConnectionFailure(message, error = null) {
+        this.connecting = false;
+        clearTimeout(this.connectionTimeout);
         if (error) {
           console.error("Connection error:", error);
         }
@@ -2457,7 +2329,7 @@ function initializeApp() {
         }
 
         this.setGameMode("offline");
-        this.toaster("Couldn’t connect. Check the invite code and try again.", "error", 5000);
+        this.toaster("Couldn’t connect. Check the invite code or your connection and try again.", "error", 5500);
       },
 
       switchTurn() {
@@ -2527,23 +2399,14 @@ function initializeApp() {
         }, 600);
       },
 
-      shakeScreen() {
-        if (this.isShaking) return;
-        this.isShaking = true;
-        document.body.classList.add("tilt-n-move-shaking");
-        setTimeout(() => {
-          document.body.classList.remove("tilt-n-move-shaking");
-          this.isShaking = false;
-        }, 500);
-      },
-
       showMultiplayerModal() {
-        document.getElementById("multiplayer-modal").showModal();
+        const dialog = document.getElementById("multiplayer-modal");
+        if (!dialog.open) dialog.showModal();
       },
 
       showAboutModal() {
         this.lesson = ["X", "O", null, null, "X", null, "O", null, null];
-        this.lessonMessage = "Where can X play to win?";
+        this.lessonMessage = "Tap the tile that gives X three in a row.";
         this.lessonWon = false;
         document.getElementById("about-modal").showModal();
       },
@@ -2630,22 +2493,16 @@ function initializeApp() {
             return;
           if (!this.isMultiplayer && this.cells[index] === null) return;
 
-          // Shield check
-          if (this.shieldedSquares[index]) {
+          const blocked = this.shieldedSquares[index];
+          if (blocked) {
             this.shieldedSquares[index] = false;
-            this.toaster("🛡️ Shield blocked the removal!", "info");
           } else {
-            // Just null out the cell:
             this.cells[index] = null;
           }
 
-          // Mark it used, close modal, toast, switch turn
           this.usedRandomPowerUps[this.currentPlayer].push("remove");
           this.activePower = null;
-          this.toaster(
-            `${this.getEmoji(this.currentPlayer)} used Remove!`,
-            "warning",
-          );
+          this.toaster(blocked ? "The shield blocked the removal." : "Piece removed.");
 
           // And notify your opponent
           if (this.conn?.open) {
@@ -2780,7 +2637,9 @@ function initializeApp() {
           return;
         }
 
-        this.conn.on("data", (data) => {
+        const connection = this.conn;
+        connection.on("data", (data) => {
+          if (connection !== this.conn) return;
           try {
             console.log("Received data:", data);
 
@@ -2795,7 +2654,7 @@ function initializeApp() {
                 // show a toast immediately
                 const who =
                   data.by === this.currentPlayer ? "You" : "Opponent";
-                const name = this.getPowerUpInfo(data.powerUpType).name;
+                const name = this.powerName(data.powerUpType);
                 this.toaster(`${who} used ${name}!`, "info", 2000);
                 break;
 
@@ -2982,26 +2841,16 @@ function initializeApp() {
           }
         });
 
-        const connection = this.conn;
-        this.conn.on("close", () => {
+        connection.on("close", () => {
           if (connection !== this.conn) return;
           this.conn = null;
           this.setGameMode("offline");
           this.toaster("Your friend disconnected. Pass & play is ready.", "info");
         });
 
-        this.conn.on("error", (err) => {
-          console.error("Connection error:", err);
-          this.toaster(
-            `Connection error: ${err.message || "Unknown error"}`,
-            "error",
-          );
-          this.conn = null;
-
-          if (this.peer) {
-            this.peer.destroy();
-            this.peer = null;
-          }
+        connection.on("error", (err) => {
+          if (connection !== this.conn) return;
+          this.handleConnectionFailure("The game disconnected.", err);
         });
       },
       getUrlParameter(name) {
@@ -3009,120 +2858,44 @@ function initializeApp() {
         return params.get(name);
       },
 
-      // FIXED: Enhanced connectToPeer method with better timing and error handling
       connectToPeer() {
-        if (!this.peerIdToConnect.trim()) {
-          this.toaster("Please enter a game ID", "error");
+        if (this.connecting) return;
+        let code = this.peerIdToConnect.trim();
+        if (/^https?:/i.test(code)) {
+          try {
+            code = new URL(code).searchParams.get("gameId") || "";
+          } catch { code = ""; }
+        }
+        if (!/^[a-z0-9_-]{1,128}$/i.test(code)) {
+          this.toaster("Enter the game code or the invite link from your friend.", "error");
           return;
         }
-
-        console.log("Attempting to connect to:", this.peerIdToConnect);
-
+        if (typeof Peer === "undefined") return this.toaster("Online play is unavailable. Try reloading the page.");
         this.setGameMode("multiplayer");
         this.isHost = false;
-
-        // Clean up existing peer
-        if (this.peer) {
-          try {
-            this.peer.destroy();
-          } catch (error) {
-            console.warn("Error destroying existing peer:", error);
-          }
-          this.peer = null;
-        }
-
-        // Create new peer for connecting
-        this.peer = new Peer();
-
-        // Set connection timeout
-        const connectionTimeout = setTimeout(() => {
-          console.log("Connection timeout");
-          this.handleConnectionFailure(
-            "Connection timeout - unable to connect to game",
-          );
-        }, 30000);
-
-        this.peer.on("open", (myId) => {
-          console.log("My peer ID:", myId);
-          console.log(
-            "Attempting to connect to peer:",
-            this.peerIdToConnect,
-          );
-          // FIXED: Wait a bit for peer to be fully ready, then connect
-          setTimeout(() => {
-            console.log(
-              "Attempting to connect to peer:",
-              this.peerIdToConnect,
-            );
-
-            if (!this.peer || this.gameMode !== "multiplayer") return;
-            this.conn = this.peer.connect(this.peerIdToConnect);
-
-            if (!this.conn) {
-              console.error("Failed to create connection object");
-              clearTimeout(connectionTimeout);
-              this.handleConnectionFailure("Failed to create connection");
-              return;
-            }
-
-            // FIXED: Set up connection handlers immediately after creating connection
-            this.conn.on("open", () => {
-              clearTimeout(connectionTimeout);
-              console.log("Connection established successfully!");
-
-              // Set up data handlers
-              this.setupConnection();
-
-              this.toaster(
-                "Connected to game! You are O, host is X.",
-                "success",
-              );
-
-              // Close modal
-              const modal = document.getElementById("multiplayer-modal");
-              if (modal && modal.open) {
-                modal.close();
-              }
-            });
-
-            this.conn.on("error", (err) => {
-              clearTimeout(connectionTimeout);
-              console.error("Connection error:", err);
-              this.handleConnectionFailure(
-                "Failed to connect: " + (err.message || "Unknown error"),
-              );
-            });
-
-            setTimeout(() => {
-              if (!this.conn || !this.conn.open) {
-                clearTimeout(connectionTimeout);
-                this.handleConnectionFailure(
-                  "Connection failed to establish - game may not exist",
-                );
-              }
-            }, 20000);
-          }, 2000); // Increased wait time for peer stability
-        });
-
-        this.peer.on("error", (err) => {
-          clearTimeout(connectionTimeout);
-          console.error("Peer error:", err);
-
-          let errorMessage = "Connection failed";
-
-          if (err.type === "peer-unavailable") {
-            errorMessage = "Game not found - please check the game ID";
-          } else if (err.type === "network") {
-            errorMessage =
-              "Network error - check your internet connection";
-          } else if (err.type === "disconnected") {
-            errorMessage = "Disconnected from signaling server";
-          } else {
-            errorMessage =
-              "Failed to connect: " + (err.message || "Unknown error");
-          }
-
-          this.handleConnectionFailure(errorMessage);
+        this.peerIdToConnect = code;
+        this.connecting = true;
+        this.peer = markRaw(new Peer());
+        const guest = this.peer;
+        const fail = err => {
+          if (this.peer === guest && this.connecting) this.handleConnectionFailure("Couldn’t join the game.", err);
+        };
+        this.connectionTimeout = setTimeout(fail, 20000);
+        guest.on("error", fail);
+        guest.on("open", () => {
+          if (this.peer !== guest || !this.connecting) return;
+          const connection = guest.connect(code);
+          if (!connection) return fail();
+          connection.on("error", fail);
+          connection.on("open", () => {
+            if (this.peer !== guest || !this.connecting) return connection.close();
+            clearTimeout(this.connectionTimeout);
+            this.conn = markRaw(connection);
+            this.connecting = false;
+            this.setupConnection();
+            this.toaster("Connected. You’re O. Your friend plays first.", "success");
+            document.getElementById("multiplayer-modal").close();
+          });
         });
       },
 
@@ -3246,7 +3019,7 @@ function initializeApp() {
         const board = document.querySelector(".tile-board").getBoundingClientRect();
         confetti({
           particleCount: 54, spread: 84, startVelocity: 24, ticks: 85,
-          colors: ["#ff927c", "#86d9c0", "#ffca5e", "#b99ce7"],
+          colors: ["#e13b1e", "#489cff", "#ffd43d", "#84d6bd"],
           origin: { x: (board.left + board.width / 2) / innerWidth, y: (board.top + board.height / 2) / innerHeight },
         });
       },
@@ -3281,7 +3054,7 @@ function initializeApp() {
         this.playerPowerUps = { X: [], O: [] };
         this.generateBalancedPowerUps();
         if (replay) {
-          this.$nextTick(() => document.querySelector('#main-content > .tile-board button')?.focus());
+          this.$nextTick(() => document.querySelector('.tile-board button')?.focus());
         }
         if (sync && this.conn?.open) {
           this.conn.send({
@@ -3302,16 +3075,20 @@ function initializeApp() {
 
     mounted() {
       try {
-        document.getElementById("app-loading").style.display = "none";
-        document.getElementById("app").style.display = "block";
+        document.getElementById("app-loading").hidden = true;
+        this.dark = document.documentElement.dataset.scheme === "dark";
+        this.updateTableColor();
 
         try { this.soundOn = localStorage.getItem("tiles-sound") === "true"; } catch { /* Session only. */ }
         this.generateBalancedPowerUps();
-        document.querySelector(".tt-help")?.addEventListener("click", this.showAboutModal);
+
         try {
           const saved = localStorage.getItem("tictactoe-score");
           if (saved) {
-            this.score = JSON.parse(saved);
+            const scores = JSON.parse(saved);
+            if (["X", "O"].every(side => Number.isSafeInteger(scores?.[side]) && scores[side] >= 0)) {
+              this.score = { X: scores.X, O: scores.O };
+            }
           }
         } catch (error) {
           console.warn("Failed to load saved score:", error);
@@ -3350,10 +3127,10 @@ function initializeApp() {
     },
 
     beforeUnmount() {
-      document.querySelector(".tt-help")?.removeEventListener("click", this.showAboutModal);
+
       clearTimeout(this.noticeTimer);
       clearTimeout(this.announceTimer);
-      // MISSING: Clear AI timeouts
+      clearTimeout(this.connectionTimeout);
       if (this.aiMoveTimeout) {
         clearTimeout(this.aiMoveTimeout);
       }
@@ -3374,5 +3151,9 @@ function initializeApp() {
     },
   });
 
+  app.config.errorHandler = (error) => {
+    console.error("Tactical Tiles:", error);
+    showErrorBoundary();
+  };
   app.mount("#app");
 }
