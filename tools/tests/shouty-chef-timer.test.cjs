@@ -49,6 +49,23 @@ test('the announcement links to the timer and includes the cover and heat artwor
     }
 });
 
+test('the app and announcement describe a Pomodoro timer across search and sharing', () => {
+    const url = '/shouty-chef-timer/';
+    const info = require('../../src/_data/toolInfo.json')[url];
+    const tool = require('../../src/_data/apps.json').tools.find(entry => entry.link === url);
+    const post = require('../../src/_data/blog.json').posts.find(entry => entry.link === '/blog/gordon-ramsay-focus-timer/');
+    const story = fs.readFileSync(path.join(root, 'src/pages', post.link.slice(0, -1) + '.md'), 'utf8');
+    assert.equal(info.title, tool.name);
+    assert.ok(post.name.includes(info.title));
+    assert.ok(story.includes('title: "' + post.name + '"'));
+    for (const text of [info.title, info.subtitle, info.meta, tool.shortDescription, post.description]) {
+        assert.match(text, /\bPomodoro timer\b/i);
+    }
+    for (const field of ['subtitle', 'description', 'socialImageAlt']) {
+        assert.match(story, new RegExp('^' + field + ': .*Pomodoro timer', 'im'));
+    }
+});
+
 test('hotter settings shorten the pause and increase the volume', () => {
     const { mild, hot, inferno } = chef.HEAT;
     assert.ok(mild.gap > hot.gap && hot.gap > inferno.gap && inferno.gap > 0);
@@ -138,6 +155,7 @@ function timer(settings = {}) {
             return Promise.resolve({ ok: true, arrayBuffer: () => fs.readFileSync(path.join(root, 'src', url)) });
         }
     };
+    element('h1').textContent = 'Gordon Ramsay Pomodoro Timer';
     element('sc-share-options').hidden = true;
     element('sc-share-url').value = 'https://www.coffeeandfun.com/shouty-chef-timer/';
     require('node:vm').runInNewContext(fs.readFileSync(path.join(root, 'src/assets/js/pages/shouty-chef-timer.js'), 'utf8'), context);
@@ -145,6 +163,18 @@ function timer(settings = {}) {
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test('the tab keeps the Pomodoro timer name while running, paused and ringing', () => {
+    const { click, context, advance } = timer({ voice: false });
+    click('main');
+    advance(1000);
+    assert.equal(context.document.title, '00:59 · Gordon Ramsay Pomodoro Timer');
+    click('main');
+    assert.equal(context.document.title, '00:59 · Gordon Ramsay Pomodoro Timer');
+    click('main');
+    advance(59000);
+    assert.equal(context.document.title, 'Yes, Chef! · Gordon Ramsay Pomodoro Timer');
+});
 
 test('heat spaces the right number of clips across every round and keeps zero separate', async () => {
     for (const [heat, interval, count] of [['mild', 30000, 1], ['hot', 20000, 2], ['inferno', 12000, 4]]) {
