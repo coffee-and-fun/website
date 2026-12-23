@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { socialPath, previewLabel } from './social-path.mjs';
 import { chefCover } from './chef-art.mjs';
+import { tilesCover } from './tiles-art.mjs';
 import projectCards from '../src/_data/projectCards.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -240,6 +241,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.panelDrawing === 'tiles') {
+    await tilesCover(ctx, product);
+    return saveCard(canvas, output, 96);
+  }
   if (product?.slug === 'markdown-editor') {
     await editorCover(ctx, product);
     return saveCard(canvas, output, 86);
@@ -300,8 +305,8 @@ async function renderSite() {
       const result = await renderCard({ output, art, icon, product, paragraphs: [title] });
       if (result.icon) fs.writeFileSync(chefIcon, result.icon);
     } catch (error) {
-      if (error.code !== 'ENOENT' || error.path !== 'dwebp' || !fs.existsSync(output) || !fs.existsSync(chefIcon)) throw error;
-      console.warn('Install dwebp to refresh the Gordon Ramsay artwork. Kept the existing card and icon.');
+      if (error.code !== 'ENOENT' || error.path !== 'dwebp' || !fs.existsSync(output) || (product?.portrait && !fs.existsSync(chefIcon))) throw error;
+      console.warn('Install dwebp to refresh the artwork for ' + product.displayName + '. Kept the existing artwork.');
       continue;
     }
     written.add(output);

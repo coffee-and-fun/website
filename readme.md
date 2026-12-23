@@ -131,6 +131,10 @@ The local static preview does not apply Cloudflare redirect rules.
 - [Podcast episodes and media](src/podcast/README.md) use [data.json](src/podcast/data.json).
 - [Fantasy Premier League](tools/fpl/README.md), [coffee rankings](tools/notes/coffee-rankings.md)
   and [citizenship study material](tools/notes/citizenship-study.md) have separate guides.
+- [Tactical Tiles](src/pages/tactical-tiles.liquid) uses standalone CSS and a two-piece
+  [sprite](src/assets/images/apps/tactical-tiles.webp) shared with its preview. Keep X
+  on the left and O on the right, with one square per piece. Run
+  `node --test tools/tests/tactical-tiles.test.cjs` after changing the rules or controls.
 - The [Gordon Ramsay Pomodoro Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
   own header, footer and CSS. Its guide lists audio sources and includes the build prompt.
   `data-standalone` on the body tells the structure audit not to expect the shared header.
@@ -155,7 +159,7 @@ npm run social
 npm run build
 ```
 
-Regenerating the Gordon Ramsay timer artwork needs `dwebp` from libwebp on your path.
+Regenerating the timer and Tactical Tiles artwork needs `dwebp` from libwebp on your path.
 The site build uses the checked-in images.
 
 The first build supplies titles and paths. The renderer creates 1200 × 630
