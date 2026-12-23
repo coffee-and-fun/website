@@ -180,6 +180,60 @@ async function productHeadline(ctx, product) {
   return { size, tall: false };
 }
 
+// Use the same editor capture and companion as the product page.
+async function editorCover(ctx, { brand, coverLines, displayName }) {
+  const [logo, screenshot, cat] = await Promise.all([
+    'brand/coffee-and-fun-logo.png', 'apps/markdown-editor-app@2x.png', 'products/markdown-editor-cat.png'
+  ].map(file => loadImage(path.join(images, file))));
+  const glow = ctx.createRadialGradient(850, 540, 0, 850, 540, 680);
+  glow.addColorStop(0, '#53496b');
+  glow.addColorStop(1, brand.background);
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.drawImage(logo, 56, 48, 96, 96 * logo.height / logo.width);
+  ctx.fillStyle = brand.foreground;
+  ctx.font = 'bold 86px Georgia';
+  displayName.split(' ').forEach((word, i) => ctx.fillText(word, 60, 251 + i * 91, 458));
+  ctx.fillStyle = brand.accent;
+  ctx.font = 'bold 30px Arial';
+  ctx.fillText(coverLines[0], 64, 425, 455);
+  ctx.fillStyle = brand.foreground;
+  ctx.font = '27px Arial';
+  ctx.fillText(coverLines[1], 64, 472, 455);
+
+  const width = 596, height = Math.round(width * screenshot.height / screenshot.width);
+  ctx.save();
+  ctx.translate(548, 150);
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, height, 16);
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 16;
+  ctx.shadowColor = '#0009';
+  ctx.fillStyle = brand.background;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.clip();
+  ctx.drawImage(screenshot, 0, 0, width, height);
+  ctx.strokeStyle = '#fff5ec66';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(1120, 150);
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(-1, 1);
+  ctx.drawImage(cat, 0, 192, 96, 96, 0, -144, 144, 144);
+  ctx.scale(-1, 1);
+  ctx.fillStyle = brand.accent;
+  ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((row, y) => {
+    [...row].forEach((pixel, x) => {
+      if (pixel === '1') ctx.fillRect(-174 + 5 * x, -98 + 5 * y, 5, 5);
+    });
+  });
+  ctx.restore();
+}
+
 // The logo and sketches stay in the margins. The title gets the same offset
 // coral lettering and tapered brush underline as the studio's front page.
 export async function renderCard({ output, paragraphs, icon, theme = 'blog', art, product }) {
@@ -188,6 +242,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.slug === 'markdown-editor') {
+    await editorCover(ctx, product);
+    return saveCard(canvas, output, 86);
+  }
   if (product?.portrait) {
     const { size, icon } = await chefCover(ctx, product);
     return { ...saveCard(canvas, output, size), icon };

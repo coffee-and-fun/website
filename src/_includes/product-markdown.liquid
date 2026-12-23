@@ -1,0 +1,60 @@
+<section class="md-hero" id="overview" aria-labelledby="product-heading">
+  <div class="cp-wrap md-intro">
+    <div class="md-copy">
+      <h1 id="product-heading">{{ product.displayName }}</h1>
+      <p class="md-tagline">{{ product.headline }}</p>
+      <p class="md-summary">{{ product.description }}</p>
+      <div class="cp-actions">
+        <a class="cp-button cp-primary" href="#download">Get the editor {% include tool-icon.liquid, glyph: 'download' %}</a>
+        <a class="cp-button cp-secondary" href="#features">See how it works {% include tool-icon.liquid, glyph: 'arrow' %}</a>
+      </div>
+      <p class="md-availability">Free for Chrome, Edge and Firefox.<br>One purchase for Mac, iPad, iPhone and Safari.</p>
+    </div>
+    <figure id="preview" class="md-screen">
+      <div class="md-perch" data-cat>
+        <button type="button" hidden aria-controls="md-companion">
+          Toss yarn
+          <svg aria-hidden="true" viewBox="0 0 50 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q12 22 44 10m-12-6 13 5-8 12"/></svg>
+        </button>
+        <span aria-hidden="true" class="md-yarn"></span>
+        <span aria-hidden="true" class="md-cat" id="md-companion"></span>
+        <span class="md-status" role="status"></span>
+      </div>
+      <a class="md-shot" data-capture href="/assets/images/apps/{{ product.image }}">
+        <img src="/assets/images/apps/{{ product.image }}" srcset="/assets/images/apps/{{ product.image | remove: '@2x' }} 1140w, /assets/images/apps/{{ product.image }} 2280w"
+          sizes="(max-width: 740px) 94vw, (max-width: 980px) 680px, min(52vw, 680px)"
+          alt="{{ product.imageAlt | escape }}" width="2280" height="1504" fetchpriority="high">
+        <span>Enlarge screenshot {% include tool-icon.liquid, glyph: 'expand' %}</span>
+      </a>
+    </figure>
+  </div>
+</section>
+<div class="md-strip">
+  <ul class="cp-wrap" aria-label="At a glance">
+    {% for fact in product.facts %}<li>{% include tool-icon.liquid, glyph: 'check' %}{{ fact }}</li>{% endfor %}
+  </ul>
+</div>
+<section class="md-tour cp-wrap" id="features" aria-labelledby="screenshots">
+  <h2 id="screenshots"><span id="features-heading">Inside Markdown Editor</span></h2>
+  {% for shot in product.screenshots %}
+    {% assign detail = product.features[forloop.index0] %}
+    {% assign shotPath = shot[0] | prepend: '/assets/images/products/' %}
+    <article class="md-feature">
+      <div>
+        <p class="md-kicker">{{ shot[2] | escape }}</p>
+        <h3>{{ detail[0] | escape }}</h3>
+        <p>{{ detail[1] | escape }}</p>
+        {% case forloop.index %}
+          {% when 1 %}<a class="md-help" href="/help/markdown-editor-formatting-and-shortcuts/">Formatting and shortcuts
+          {% when 2 %}<a class="md-help" href="/help/markdown-editor-templates-and-version-history/">How to restore a draft
+          {% when 3 %}<a class="md-help" href="/help/markdown-editor-themes-and-chaos-zone/">Explore the themes and effects
+        {% endcase %}
+        {% include tool-icon.liquid, glyph: 'arrow' %}</a>
+      </div>
+      <a class="md-shot" data-capture href="{{ shotPath }}">
+        <img src="{{ shotPath }}" alt="{{ shot[1] | escape }}" width="{{ shotPath | imageWidth }}" height="{{ shotPath | imageHeight }}" loading="lazy" decoding="async">
+        <span>Enlarge {{ shot[2] | escape }} {% include tool-icon.liquid, glyph: 'expand' %}</span>
+      </a>
+    </article>
+  {% endfor %}
+</section>

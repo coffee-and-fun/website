@@ -20,12 +20,13 @@
   <meta name="twitter:title" content="{{ product.seo | escape }}">
   <meta name="twitter:description" content="{{ product.meta | escape }}">
   {% pageCss "product" %}
+  {% if productKey == 'markdown-editor' %}{% pageCss "markdown-editor" %}{% endif %}
   {% if productKey == "stillkeys" %}<link rel="apple-touch-icon" href="/assets/images/stillkeys/icon.png">{% endif %}
   {% include schema-org.liquid %}
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"WebPage","@id":"https://www.coffeeandfun.com/{{ product.slug }}/#webpage","url":"https://www.coffeeandfun.com/{{ product.slug }}/","name":{{ product.seo | json }},"description":{{ product.meta | json }},"inLanguage":"en","isPartOf":{"@id":"https://www.coffeeandfun.com/#website"},"mainEntity":{"@id":"https://www.coffeeandfun.com/{{ product.slug }}/#app"}},
-    {"@type":"SoftwareApplication","@id":"https://www.coffeeandfun.com/{{ product.slug }}/#app","name":{{ product.name | json }},"url":"https://www.coffeeandfun.com/{{ product.slug }}/","description":{{ product.meta | json }},"applicationCategory":{{ product.category | json }},"operatingSystem":{{ product.os | json }},"image":"https://www.coffeeandfun.com{{ product.icon }}","publisher":{"@id":"https://www.coffeeandfun.com/#organization"}},
+    {"@type":"SoftwareApplication","@id":"https://www.coffeeandfun.com/{{ product.slug }}/#app","name":{{ product.name | json }},"url":"https://www.coffeeandfun.com/{{ product.slug }}/","description":{{ product.meta | json }},"applicationCategory":{{ product.category | json }},"operatingSystem":{{ product.os | json }},"image":"https://www.coffeeandfun.com{{ product.icon }}",{% if productKey == 'markdown-editor' %}"screenshot":["https://www.coffeeandfun.com/assets/images/apps/{{ product.image }}"{% for shot in product.screenshots %},"https://www.coffeeandfun.com/assets/images/products/{{ shot[0] }}"{% endfor %}],"featureList":{{ product.facts | json }},"downloadUrl":[{% for link in product.downloads %}{{ link[1] | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],{% endif %}"publisher":{"@id":"https://www.coffeeandfun.com/#organization"}},
     {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.coffeeandfun.com/"},{"@type":"ListItem","position":2,"name":"Apps","item":"https://www.coffeeandfun.com/apps/"},{"@type":"ListItem","position":3,"name":{{ product.name | json }},"item":"https://www.coffeeandfun.com/{{ product.slug }}/"}]}
   ]}
   </script>
@@ -44,6 +45,9 @@
     <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ productMark }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Availability{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
   </nav>
   <main id="main-content" tabindex="-1">
+    {% if productKey == 'markdown-editor' %}
+      {% include product-markdown.liquid %}
+    {% else %}
     <section class="cp-hero" id="overview" aria-labelledby="product-heading">
       <div class="cp-wrap cp-intro">
         <div class="cp-hero-copy">
@@ -125,6 +129,8 @@
       </section>
     {% endif %}
 
+    {% endif %}
+
     <section class="cp-how cp-wrap" id="how-it-works" aria-labelledby="how-heading">
       <div class="cp-section-heading">
         <p class="cp-eyebrow">{% if product.comingSoon %}What to expect{% elsif product.archived %}How it worked{% else %}Getting started{% endif %}</p>
@@ -181,6 +187,7 @@
   {% endif %}
   {% include footer.liquid %}
   {% pageJs "product" %}
+  {% if productKey == 'markdown-editor' %}{% pageJs "markdown-editor" %}{% endif %}
   {% if productKey == 'procrastinot' %}{% pageJs "procrastinot" %}{% endif %}
   {% if productKey == 'stillkeys' %}{% pageJs "stillkeys" %}{% endif %}
 </body>
