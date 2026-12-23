@@ -12,7 +12,7 @@ app: Markdown Editor
 category: Writing tools
 img: /assets/images/social/help/markdown-editor-math-and-diagrams.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 3 min read
 related:
   - title: "Formatting toolbar & shortcuts"
@@ -26,15 +26,13 @@ tags:
 
 ## Turn them on
 
-Both are one toggle away, and off by default to keep the editor light:
-
-1. Open **Settings** (gear icon).
-2. Under **Writing tools**, switch on **Math (LaTeX)** and/or **Diagrams (Mermaid)**.
+1. Open **More actions → Settings → Writing**.
+2. Enable **Render math in previews** or **Render diagrams in previews**.
+3. Try the examples below in **Read** or **Split**.
 
 ## Write math with KaTeX
 
-- Inline math: wrap it in single dollars: `$e = mc^2$`
-- Block math: wrap it in double dollars:
+For inline math, type `$e = mc^2$`. For an equation on its own line, use double dollars.
 
 ```
 $$
@@ -42,11 +40,11 @@ $$
 $$
 ```
 
-The preview renders it instantly. No internet needed, KaTeX ships inside the app.
+KaTeX comes with the editor, so the preview works offline.
 
 ## Draw diagrams with Mermaid
 
-Use a fenced code block with the `mermaid` language tag:
+Use a fenced code block with the `mermaid` language tag.
 
 ````
 ```mermaid
@@ -56,8 +54,3 @@ graph TD
   B -->|no| D[Coffee first]
 ```
 ````
-
-- Flowcharts, sequence diagrams, pie charts, and everything else Mermaid supports.
-- Diagrams render in the preview and in HTML exports.
-
-> **Performance tip:** both engines load only when you enable them, so leaving them off keeps startup instant.

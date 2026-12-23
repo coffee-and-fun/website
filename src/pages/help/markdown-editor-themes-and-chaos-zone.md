@@ -2,8 +2,8 @@
 new: true
 submit: false
 layout: templates/help-doc.liquid
-title: "Themes & the chaos zone"
-description: "Switch between eight color themes, and meet the optional toys: the pet cat, Matrix rain, typewriter sounds, and more."
+title: "Themes & Playroom"
+description: "Choose from ten themes and six fonts. Meet the desk cat in Playroom, toss yarn and try sounds, typing streaks and confetti."
 keywords: markdown editor themes, dark mode markdown, pet cat, chaos zone, night theme, Coffee and Fun
 url: help/markdown-editor-themes-and-chaos-zone/
 isHelp: true
@@ -12,7 +12,7 @@ app: Markdown Editor
 category: Customize
 img: /assets/images/social/help/markdown-editor-themes-and-chaos-zone.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 3 min read
 related:
   - title: "Install & write your first note"
@@ -24,30 +24,28 @@ tags:
   - markdown-editor
 ---
 
-## Eight themes
+<span id="eight-themes"></span>
 
-Open **Settings → Appearance → Theme** and pick your mood:
+## Choose a theme
 
-- **Night** (the default), **Dracula**, **Coffee**, **Sunset**, **Dim**, **Nord**, **Synthwave**: and **Cupcake** if you like it bright.
-- The whole editor re-skins instantly, preview included.
+Open **More actions → Settings → Appearance**. Try **Ink** for a dark desk, **Paper** for a light page or **Grove** for a wash of green. The other choices are Espresso, Dracula, Sunset, Dim, Nord, Cupcake and Synthwave.
 
 ## Fonts
 
-- **Settings → Editor font**: system, serif, JetBrains Mono, and an **OpenDyslexic** option for easier reading.
+Under **Writing font**, try DM Sans, Literata, JetBrains Mono, System Sans, Georgia Serif or OpenDyslexic. Adjust size and line spacing until a paragraph feels easy to read. Turn off **Full width** if you like a narrower column.
 
-## The chaos zone
+<span id="the-chaos-zone"></span>
 
-At the bottom of Settings lives a drawer of completely optional toys. **Everything is off by default.**
+## Meet the cat in Playroom
 
-- 🐱 **Pet cat**: a pixel cat wanders your editor. She reacts if you click her.
-- 🟩 **Matrix rain**: write inside the code.
-- 🌴 **Vaporwave mode**: A E S T H E T I C.
-- 🔥 **Combo counter**: fighting-game combos for typing streaks.
-- ⚡️ **Power mode**: keystrokes explode.
-- ⌨️ **Typewriter sounds**: clack clack.
-- 🎉 **Emoji rain**: it rains what you type.
-- 🎵 **Music mode**: every key plays a note.
-- 🚨 **Rage-quit alarm**: mass-deleting shakes the screen before you do something you regret.
-- 📈 **WPM tracker**: type fast enough and it catches fire.
+Open **More actions → Playroom** and turn on **Desk cat**.
 
-> Toys never touch your words. They're pure decoration on top of the editor. Switch any of them off and everything is instantly serious again.
+- Tap the cat to pet it. Double-tap to throw yarn, or choose **Toss yarn** in Playroom.
+- With the keyboard, focus the cat and press **P** to play. Use the arrow keys to move it.
+- Turn on **Extra playful cat** for more activity. Turn **Desk cat** off to hide it.
+
+## Try a sound or effect
+
+Try **Typewriter sounds** for a click with each letter, **Musical keys** for a melody or **Confetti as you type** for a celebration. You can also track typing streaks and words per minute, or try **Matrix rain** and **Vaporwave**.
+
+Each switch works independently. Effects stay out of your exported document.

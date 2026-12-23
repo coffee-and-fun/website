@@ -3,7 +3,7 @@ new: true
 submit: false
 layout: templates/help-doc.liquid
 title: "Documents, saving & backups"
-description: "Where your documents live, how auto-save works, and how to download .md files or back everything up as a .zip."
+description: "Search and pin notes, check autosave, download a Markdown file, or move your library between devices with a JSON backup."
 keywords: markdown editor documents, markdown backup, export zip, download md file, auto save, Coffee and Fun
 url: help/markdown-editor-documents-and-backups/
 isHelp: true
@@ -12,7 +12,7 @@ app: Markdown Editor
 category: Getting started
 img: /assets/images/social/help/markdown-editor-documents-and-backups.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 4 min read
 related:
   - title: "Recover lost notes"
@@ -26,32 +26,32 @@ tags:
 
 ## How saving works
 
-- The editor **auto-saves as you type**: watch for *saved ✓* in the status bar.
-- Each document keeps its own name, content, and dates.
-- Everything is stored **on your device** in the browser's or app's local storage. Nothing is uploaded.
+The editor saves while you type. Check the icon beside the title or choose **More actions → Save**. If a save fails, copy the draft somewhere safe before closing the editor.
+
+Your library belongs to this app or browser profile. Make a backup before switching devices, clearing local data or uninstalling the editor.
 
 ## The Documents list
 
-Click the **file icon** in the header to open your documents.
+Open **More actions → Documents & templates**. Search by name or by a phrase inside the note, then select a result to open it.
 
-- **New**: start a blank document (your current one is saved first).
-- **Load**: click any document to open it.
-- **Delete**: click twice to confirm; there's a rage-quit guard so one stray click can't wipe a note.
-- **Recent**: the clock icon in the header jumps straight to recently opened documents.
+- Choose **New** for a blank page or **Open** for an existing file.
+- Use the pin beside a favorite to keep it near the top of the sidebar.
+- Choose **Delete**, then confirm. If you change your mind, choose **Undo** while the message is visible.
 
 ## Download a single document
 
-- Click the **download icon** and choose **Download .md**: you get a standard markdown file, readable everywhere.
+Choose **Share and export → Download Markdown**. You can open the resulting `.md` file in any text editor.
 
 ## Back up everything at once
 
-1. Open the **download menu** in the header.
-2. Choose **Export .zip**.
-3. You get one zip with every document as its own `.md` file, perfect for backups or moving machines.
+To move notes to another device, use JSON.
 
-> **Make zip backups a habit.** Browser storage is wiped if you uninstall the extension or clear site data. A monthly `.zip` means that's never a disaster.
+1. Open **More actions → Documents & templates** and expand **Backup**.
+2. Choose **Export All JSON** and save the file somewhere you can find it.
+3. In the other editor, open **Backup → Import JSON** and choose that file. Check the imported notes before removing the originals.
+
+For a folder of individual Markdown files, choose **Share and export → Download library as ZIP**. Unzip it to read or edit each file.
 
 ## Import files
 
-- Drag any `.md` file onto the editor, or use **Open file** in the header.
-- Only markdown files are accepted. If an import fails, check the file ends in `.md`.
+Choose **More actions → Open file**. In a browser you can also drag a Markdown or plain text file into the editor.

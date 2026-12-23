@@ -12,7 +12,7 @@ app: Markdown Editor
 category: Troubleshooting
 img: /assets/images/social/help/markdown-editor-troubleshooting.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 4 min read
 related:
   - title: "Recover lost notes"
@@ -26,31 +26,27 @@ tags:
 
 ## A document won't save
 
-- Look for an error toast. The editor **tells you** when a save fails instead of failing silently.
-- The usual cause is **full browser storage**. Export a `.zip` backup, then delete documents you no longer need.
-- Copy your current text somewhere safe before troubleshooting further.
+Copy your current text somewhere safe first. Check available device storage, then try **More actions → Save**. [Make a backup](/help/markdown-editor-documents-and-backups/) before deleting any notes.
 
 ## My notes disappeared
 
-- Don't panic, and don't keep typing. Follow the dedicated guide: [Recover lost notes](/help/recover-markdown-editor-notes/).
+Check that you opened the same app or browser profile. If you still cannot find your draft, follow [Recover lost notes](/help/recover-markdown-editor-notes/).
 
 ## Import fails
 
-- Only markdown files are accepted. The file must end in `.md` (any capitalization is fine).
-- Exports from other apps sometimes use `.txt`. Rename the file to `.md` and try again.
+Use **More actions → Open file** for one Markdown or plain text file. For an editor backup, use **Documents & templates → Backup → Import JSON**. Unzip ZIP archives before opening individual files.
 
 ## Math or diagrams don't render
 
-- Both are **off by default**. Turn them on in **Settings → Writing tools**.
-- Check delimiters: `$...$` for inline math, ```` ```mermaid ```` fenced blocks for diagrams.
+Enable the corresponding switch under **Settings → Writing**. Check the [example math and diagram syntax](/help/markdown-editor-math-and-diagrams/) and try **Read**.
 
 ## The preview looks different from GitHub
 
-- The editor renders GitHub-flavored markdown plus extras (footnotes, front matter, highlights). Front matter between `---` fences is shown as metadata, not text.
+The editor supports additional features such as footnotes, highlights and front matter. Check the Markdown source if something looks unexpected.
 
 ## A feature seems missing on my platform
 
-- It isn't. Every feature ships on every platform. If something looks absent, update to the latest version from your store; older versions predate the newer tools.
+Widen the window or rotate your iPad to find **Split**. On smaller screens, use **Write** and **Read**. More formatting options live under the three dots at the end of the formatting bar.
 
 ## Still stuck?
 

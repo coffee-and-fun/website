@@ -12,41 +12,39 @@ app: Markdown Editor
 category: Export & share
 img: /assets/images/social/help/markdown-editor-export-print-share.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 3 min read
 related:
   - title: "Documents, saving & backups"
     url: /help/markdown-editor-documents-and-backups/
-  - title: "Themes & the chaos zone"
+  - title: "Themes & Playroom"
     url: /help/markdown-editor-themes-and-chaos-zone/
 tags:
   - help
   - markdown-editor
 ---
 
-## The download menu
+<span id="the-download-menu"></span>
 
-Click the **download icon** in the header:
+## Share and export
 
-- **Download .md**: your document as a plain markdown file.
-- **Export to HTML**: a fully styled, standalone HTML file. Pick from several **export themes** in Settings.
-- **Export .zip**: every document at once, each as its own `.md` file.
+Choose **Share and export** at the top of the editor.
+
+- **Download Markdown** saves the current note as a `.md` file.
+- **View HTML** lets you pick an export theme and inspect the markup. Choose **Download HTML** to save the page.
+- **Download library as ZIP** saves each document as a separate Markdown file.
+- **Share document** opens the system share sheet on supported devices.
 
 ## Print (and print to PDF)
 
-- Click the **print icon**: the rendered preview prints, not the raw markdown.
-- Choose **Save as PDF** in the print dialog to make a PDF.
+Choose **Print or save PDF** to print the rendered page. If your print dialog offers **Save as PDF**, select it to keep a copy.
 
 ## Share to ChatGPT, Claude, or Perplexity
 
-Working on a draft with an AI? Skip the copy-paste dance:
+Only use this with text you want to share with that service. Short documents go into the link, which may appear in your browser history. For long documents the editor copies the text and opens a blank chat.
 
-1. Click the **share icon** in the header.
-2. Choose **ChatGPT**, **Claude**, or **Perplexity**.
-3. A new tab opens with your document ready to go in the chat.
-
-- You can also **Copy text** or use your device's native share sheet on Mac, iPad, and iPhone.
+Choose **Open in ChatGPT**, **Open in Claude** or **Open in Perplexity**. Paste if needed, then review the draft in the chat.
 
 ## Copy as HTML
 
-Need the rendered HTML for a blog or CMS? Use **Copy HTML**. The generated markup lands on your clipboard.
+Choose **Copy HTML** for a blog or CMS. Use **Copy Markdown** to keep the original Markdown syntax.

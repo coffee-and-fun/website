@@ -3,7 +3,7 @@ new: true
 submit: false
 layout: templates/help-doc.liquid
 title: "Templates & version history"
-description: "Start from a README or meeting-notes template, and restore any earlier version of a document from automatic snapshots."
+description: "Start with a template, find the history beside a saved note and restore an earlier draft by date and time."
 keywords: markdown templates, version history, restore document, snapshots, readme template, Coffee and Fun
 url: help/markdown-editor-templates-and-version-history/
 isHelp: true
@@ -12,7 +12,7 @@ app: Markdown Editor
 category: Writing tools
 img: /assets/images/social/help/markdown-editor-templates-and-version-history.png
 date: 2026-07-31T12:00:00.000Z
-updated: 2026-07-31T12:00:00.000Z
+updated: 2026-12-23T06:58:00.000Z
 time: 3 min read
 related:
   - title: "Documents, saving & backups"
@@ -26,25 +26,21 @@ tags:
 
 ## Start from a template
 
-1. Open **Documents** and choose **Start new**.
-2. Pick **Blank**, or one of the templates: README, meeting notes, blog post, and more.
-3. The template drops in ready-to-edit placeholder structure: headings, lists, and links you replace with your own words.
+1. Open **More actions → Documents & templates**.
+2. Expand **Start with a template** and choose README, Meeting notes, Blog post, Changelog or Project plan.
+3. Replace the sample text with your own. For a blank page, choose **New** instead.
 
 ## Version history
 
-The editor takes **automatic snapshots** of your document as you work. No setup needed.
+As you write, the editor keeps snapshots on this device. Each note has its own history. The clock appears once a note has an earlier version to show.
 
 ## Restore an earlier version
 
-1. Open the **history** panel from the header.
-2. Browse snapshots by time.
-3. Click **Restore** on the one you want.
-4. The restored text lands in your editor. **Save it** to keep it.
-
-> Restoring never destroys anything: the snapshot replaces your editor content, but it only becomes permanent when you save. Change your mind? Restore a different snapshot.
+1. Open **More actions → Documents & templates**.
+2. Search for your note and select **History**, the clock beside its title.
+3. Check the date, time and character count. Select **Restore** on the version you want.
+4. Review the restored text. To go back, open **History** again and select the version you were just editing.
 
 ## Good to know
 
-- Snapshots are stored on your device, like everything else.
-- Each document keeps its own history.
-- A snapshot is taken when meaningful changes accumulate, so you don't get spammed with one per keystroke.
+History lives in the same app or browser as your drafts. [Make a separate backup](/help/markdown-editor-documents-and-backups/) before you clear data or move to a new device.
