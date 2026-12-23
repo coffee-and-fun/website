@@ -21,16 +21,20 @@ test('each caption has a distinct, local MP3', () => {
     }
 });
 
-test('the timer, catalog and share card use the same name and still portrait', () => {
+test('the timer keeps its still portrait and appears once in Free web tools with its flame sticker', () => {
     const url = '/shouty-chef-timer/';
     const card = require('../../src/_data/projectCards.js')[url];
-    const tool = require('../../src/_data/apps.json').tools.find(entry => entry.link === url);
+    const { apps, tools } = require('../../src/_data/apps.json');
+    const tool = tools.find(entry => entry.link === url);
+    assert.equal(apps.concat(tools).filter(entry => entry.link === url).length, 1);
     const page = fs.readFileSync(path.join(root, 'src/pages/shouty-chef-timer.liquid'), 'utf8');
     assert.equal(tool.name, 'Gordon Ramsay Focus Timer');
     assert.equal(card.displayName + ' ' + card.coverLines[0], tool.name);
     assert.equal(card.coverLines[1], 'Unofficial fan project');
     assert.ok(page.includes(card.portrait));
-    assert.ok(page.includes(tool.catalogIcon));
+    assert.ok(page.includes('/assets/images/apps/gordon-ramsay-timer.png'));
+    assert.equal(tool.catalogIcon, '/assets/images/apps/gordon-ramsay-sticker.webp');
+    assert.equal(tool.image, tool.catalogIcon);
     assert.ok(fs.existsSync(path.join(root, 'src', tool.catalogIcon)));
 });
 

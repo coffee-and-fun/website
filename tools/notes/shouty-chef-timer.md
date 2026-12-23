@@ -88,7 +88,8 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 - **Artwork.** The [still portrait](../../src/assets/images/apps/gordon-ramsay.webp)
   is AI-generated. The [flames and stickers](../../src/_includes/shouty-chef-art.liquid)
   use the page’s motion preferences. The [social preview workflow](../../readme.md#social-previews)
-  renders the share card and 192px catalog and notification icon from the same still.
+  renders the timer share card and 192px notification icon from the same still.
+  Free web tools uses the [flame sticker](../../src/assets/images/apps/gordon-ramsay-sticker.webp).
 - **Page chrome.** `data-standalone` on `<body>` tells the structure audit that this page
   has its own header and footer. The audit still checks the skip link, title, H1, canonical
   link and structured data. Remove the attribute if the shared header ever comes back.
