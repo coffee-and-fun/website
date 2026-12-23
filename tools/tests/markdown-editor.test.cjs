@@ -59,10 +59,18 @@ test('examples, downloads and FAQ structured data match the visible page', () =>
   assert.equal(samples.length, $('[data-example]').length);
   assert.equal($('#md-source').val(), samples[0][2]);
   for (const [index, [name, filename, content]] of samples.entries()) {
-    assert.equal($('[data-example]').eq(index).text(), name);
+    assert.equal($('[data-example]').eq(index).text().trim(), name);
+    assert.equal($('.md-file-picker option').eq(index).text(), name);
     assert.match(filename, /^[\w-]+\.md$/);
     assert.match(content, /^# /);
   }
+  const themes = $('.md-theme-picker option').map((_, el) => $(el).attr('value')).get();
+  assert.equal(new Set(themes).size, 10);
+  assert.equal($('[data-view-mode][aria-pressed=true]').attr('data-view-mode'), 'split');
+  assert.deepEqual($('[data-view-mode]').map((_, el) => $(el).text().trim()).get(), ['Write', 'Split', 'Read']);
+  const companions = $('[data-cat] button').map((_, el) => $(el).attr('aria-controls')).get();
+  assert.equal(new Set(companions).size, 2);
+  for (const id of companions) assert.equal($('#' + id).length, 1);
   const faq = JSON.parse($('script[type="application/ld+json"]').text());
   assert.equal(faq['@type'], 'FAQPage');
   const entries = $('.cp-faq-list details');

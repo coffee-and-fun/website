@@ -25,7 +25,11 @@
   <meta name="twitter:title" content="{{ product.seo | escape }}">
   <meta name="twitter:description" content="{{ product.meta | escape }}">
   {% pageCss "product" %}
-  {% if productKey == 'markdown-editor' %}{% pageCss "markdown-editor" %}{% endif %}
+  {% if productKey == 'markdown-editor' %}
+    {% pageCss "site-header" %}
+    {% pageCss "journal" %}
+    {% pageCss "markdown-editor" %}
+  {% endif %}
   {% if productKey == "stillkeys" %}<link rel="apple-touch-icon" href="/assets/images/stillkeys/icon.png">{% endif %}
   {% include schema-org.liquid %}
   <script type="application/ld+json">
@@ -36,7 +40,7 @@
   ]}
   </script>
 </head>
-<body {% if productKey == 'markdown-editor' %}data-standalone {% endif %}class="cf-product-page cp-{{ productKey }}" data-wordmark="{{ product.brand.wordmark }}" style="
+<body {% if productKey == 'markdown-editor' %}data-standalone="header" {% endif %}class="cf-product-page cp-{{ productKey }}" data-wordmark="{{ product.brand.wordmark }}" style="
   --cp-brand: {{ product.brand.background }};
   --cp-foreground: {{ product.brand.foreground }};
   --cp-highlight: {{ product.brand.accent }};
@@ -188,7 +192,7 @@
       </div>
     </dialog>
   {% endif %}
-  {% unless productKey == 'markdown-editor' %}{% include footer.liquid %}{% endunless %}
+  {% include footer.liquid %}
   {% pageJs "product" %}
   {% if productKey == 'markdown-editor' %}
     <script src="/assets/vendor/markdown-it-14.3.0.min.js" defer></script>

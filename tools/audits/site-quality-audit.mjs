@@ -20,7 +20,9 @@ for (const file of pages) {
   // It still needs the skip link, title, H1 and everything else below.
   const shared = $('body').is('[data-standalone]') ? 0 : 1;
   check($('.cf-header').length === shared, shared ? 'Expected exactly one shared header' : 'Standalone page should not load the shared header');
-  check($('.cf-site-footer').length === shared, shared ? 'Expected exactly one shared footer' : 'Standalone page should not load the shared footer');
+  // A product with its own header can still opt into the shared footer.
+  const sharedFooter = shared || $('body').is('[data-standalone="header"]');
+  check($('.cf-site-footer').length === Number(sharedFooter), sharedFooter ? 'Expected exactly one shared footer' : 'Standalone page should not load the shared footer');
   check(ids.length === targets.get(url).size, 'Duplicate element IDs');
   const skip = $('.cf-skip').attr('href');
   check(skip && targets.get(url).has(skip.slice(1)), 'Skip link must target a real element');

@@ -1,26 +1,67 @@
 <section class="md-demo" id="how-it-works" aria-labelledby="how-heading">
   <div class="md-wrap">
-    <h2 id="how-heading">Try the live Markdown preview.</h2>
-    <p class="md-lede" id="demo-hint">Markdown lets you format plain text as you write. Put <code>#</code> and a space before a heading, or wrap a word in <code>**</code> to make it bold. Edit an example and watch the preview change.</p>
-    <div class="md-workbench" data-demo>
-      <div class="md-demo-bar">
-        <div role="group" aria-label="Example documents">
+    <h2 id="how-heading">Try the live Markdown editor.</h2>
+    <p class="md-lede" id="demo-hint">Edit a sample and watch the preview change. Try a new theme, check off a task or tap the cat to toss a ball of yarn.</p>
+    <div class="md-workbench" data-demo data-palette="paper" data-view="split">
+      <div class="md-desk">
+        <div class="md-library" role="group" aria-label="Example documents">
+          <p>Examples</p>
           {% for example in product.examples %}
-            <button type="button" disabled data-example="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ example[0] }}</button>
+            <button type="button" disabled data-example="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+              {% include product-markdown-icon.liquid, glyph: 'file' %}{{ example[0] }}
+            </button>
           {% endfor %}
+          <button type="button" disabled class="md-scenery" aria-label="Switch to Ink" title="Switch to Ink"></button>
         </div>
-        <button type="button" disabled data-save-example>{% include tool-icon.liquid, glyph: 'download' %}Download .md</button>
-      </div>
-      <div class="md-panes">
-        <div>
-          <label for="md-source">Markdown</label>
-          <textarea id="md-source" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="5000" aria-describedby="demo-hint demo-note" readonly>{{ product.examples[0][2] | escape }}</textarea>
+        <label class="md-picker md-file-picker">
+          <select aria-label="Example document" disabled>
+            {% for example in product.examples %}<option value="{{ forloop.index0 }}">{{ example[0] }}</option>{% endfor %}
+          </select>
+          {% include product-markdown-icon.liquid, glyph: 'down' %}
+        </label>
+        <label class="md-picker md-theme-picker">
+          <select aria-label="Editor theme" disabled>
+            <option value="paper">Paper</option>
+            <option value="night">Ink</option>
+            <option value="sage">Grove</option>
+            <option value="coffee">Espresso</option>
+            <option value="dracula">Dracula</option>
+            <option value="sunset">Sunset</option>
+            <option value="dim">Dim</option>
+            <option value="nord">Nord</option>
+            <option value="cupcake">Cupcake</option>
+            <option value="synthwave">Synthwave</option>
+          </select>
+          {% include product-markdown-icon.liquid, glyph: 'down' %}
+        </label>
+        <div class="md-demo-bar">
+          <span class="md-doc-title" data-doc-title>Markdown</span>
+          <div class="md-views" role="group" aria-label="Editor view">
+            <button type="button" disabled data-view-mode="write" aria-pressed="false">{% include product-markdown-icon.liquid, glyph: 'write' %}Write</button>
+            <button type="button" disabled data-view-mode="split" aria-pressed="true">{% include product-markdown-icon.liquid, glyph: 'split' %}Split</button>
+            <button type="button" disabled data-view-mode="read" aria-pressed="false">{% include product-markdown-icon.liquid, glyph: 'preview' %}Read</button>
+          </div>
         </div>
-        <div>
-          <span id="md-output-label">Live preview</span>
-          <div class="md-output" role="region" aria-labelledby="md-output-label" tabindex="0">
+        <button type="button" data-save-example disabled title="Download .md" aria-label="Download .md">
+          {% include tool-icon.liquid, glyph: 'download' %}
+        </button>
+        <div class="md-panes">
+          <textarea id="md-source" aria-label="Markdown" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="5000" aria-describedby="demo-hint demo-note" readonly>{{ product.examples[0][2] | escape }}</textarea>
+          <div class="md-output" role="region" aria-label="Live preview" tabindex="0">
             <p>Enable JavaScript to try the live preview. The editor screenshots and downloads are available below.</p>
           </div>
+        </div>
+        <div class="md-desk-bottom">
+          <span class="md-words"></span>
+          <div class="md-tools" role="group" aria-label="Format Markdown">
+            {% assign formats = 'heading,bold,italic,code,task,quote' | split: ',' %}
+            {% for format in formats %}
+              {% assign label = format | capitalize %}
+              {% if format == 'task' %}{% assign label = 'Checklist item' %}{% endif %}
+              <button type="button" data-format="{{ format }}" disabled aria-label="{{ label }}" title="{{ label }}">{% include product-markdown-icon.liquid, glyph: format %}</button>
+            {% endfor %}
+          </div>
+          {% include product-markdown-cat.liquid, catId: 'md-demo-cat', catLabel: 'Play with the desk cat' %}
         </div>
       </div>
     </div>
