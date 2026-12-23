@@ -24,6 +24,17 @@ test('the Markdown Editor tour pairs each benefit with a real screenshot and alt
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
 
+test('the editor has compact and wide cabin scenes in both appearances', () => {
+  for (const theme of ['night', 'dawn']) {
+    for (const [suffix, width] of [['', 600], ['-compact', 286]]) {
+      const png = asset('/assets/images/products/markdown-editor-' + theme + suffix + '.png');
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, 276]);
+    }
+  }
+  const paper = asset('/assets/images/products/markdown-editor-paper.webp');
+  assert.equal(paper.toString('ascii', 8, 12), 'WEBP');
+});
+
 test('the editor listing, help links and store destinations stay connected', () => {
   const listing = apps.filter(app => app.link === '/markdown-editor/');
   assert.equal(listing.length, 1);

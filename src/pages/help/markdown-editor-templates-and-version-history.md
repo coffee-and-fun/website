@@ -27,8 +27,8 @@ tags:
 ## Start from a template
 
 1. Open **More actions → Documents & templates**.
-2. Expand **Start with a template** and choose README, Meeting notes, Blog post, Changelog or Project plan.
-3. Replace the sample text with your own. For a blank page, choose **New** instead.
+2. Select the **Templates** tab and choose README, Meeting notes, Blog post, Changelog or Project plan.
+3. Replace the sample text with your own. For a blank page, select **New** in the **Library** tab.
 
 ## Version history
 

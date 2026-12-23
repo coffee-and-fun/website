@@ -8,7 +8,12 @@
   <title>{{ product.seo | escape }}</title>
   <meta name="description" content="{{ product.meta | escape }}">
   <link rel="canonical" href="https://www.coffeeandfun.com/{{ product.slug }}/">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/{{ page.url | remove: '/' }}.svg">
+  {% if productKey == 'markdown-editor' %}
+    <link rel="icon" type="image/png" href="{{ productMark }}">
+    <link rel="apple-touch-icon" href="{{ productMark }}">
+  {% else %}
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/{{ page.url | remove: '/' }}.svg">
+  {% endif %}
   <meta name="theme-color" content="{{ product.brand.background }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Coffee &amp; Fun">
@@ -31,7 +36,7 @@
   ]}
   </script>
 </head>
-<body class="cf-product-page cp-{{ productKey }}" data-wordmark="{{ product.brand.wordmark }}" style="
+<body {% if productKey == 'markdown-editor' %}data-standalone {% endif %}class="cf-product-page cp-{{ productKey }}" data-wordmark="{{ product.brand.wordmark }}" style="
   --cp-brand: {{ product.brand.background }};
   --cp-foreground: {{ product.brand.foreground }};
   --cp-highlight: {{ product.brand.accent }};
@@ -40,14 +45,14 @@
   --cp-ink: {{ product.ink }};
   --cp-accent: {{ product.color }};
   --cp-tint: {{ product.tint }};">
+  {% if productKey == 'markdown-editor' %}
+    {% include product-markdown.liquid %}
+  {% else %}
   {% include header.liquid, wordmark: product.brand.wordmark %}
   <nav class="cp-product-nav" aria-label="{{ product.name | escape }}">
     <div class="cp-wrap"><a class="cp-product-name" href="#overview"><img src="{{ productMark }}" alt="" width="28" height="28">{{ product.displayName }}</a><div class="cp-product-links"><a href="#features">Features</a><a href="#questions">FAQ</a><a class="cp-nav-download" href="#download">{% if product.comingSoon %}Availability{% elsif product.archived %}Project links{% else %}Get the app{% endif %}</a></div></div>
   </nav>
   <main id="main-content" tabindex="-1">
-    {% if productKey == 'markdown-editor' %}
-      {% include product-markdown.liquid %}
-    {% else %}
     <section class="cp-hero" id="overview" aria-labelledby="product-heading">
       <div class="cp-wrap cp-intro">
         <div class="cp-hero-copy">
@@ -129,8 +134,6 @@
       </section>
     {% endif %}
 
-    {% endif %}
-
     <section class="cp-how cp-wrap" id="how-it-works" aria-labelledby="how-heading">
       <div class="cp-section-heading">
         <p class="cp-eyebrow">{% if product.comingSoon %}What to expect{% elsif product.archived %}How it worked{% else %}Getting started{% endif %}</p>
@@ -168,8 +171,8 @@
     <section class="cp-details cp-wrap" id="questions" aria-labelledby="questions-heading"><div><p class="cp-eyebrow">Good to know</p><h2 id="questions-heading">A few answers.</h2><ul class="cp-guide-links">{% for guide in product.guides %}<li><a href="{{ guide[1] }}">{{ guide[0] }}</a></li>{% endfor %}</ul></div>
       {% if productKey == 'stillkeys' %}{% include product-stillkeys-faq.liquid %}{% else %}<div class="cp-faq-list">{% for faq in product.faqs %}<details><summary>{{ faq[0] }}<span aria-hidden="true">+</span></summary><div class="cp-answer"><p>{{ faq[1] }}</p></div></details>{% endfor %}</div>{% endif %}
     </section>
-    {% if productKey == 'markdown-editor' %}<details class="cp-history cp-wrap"><summary>Release notes <span aria-hidden="true">+</span></summary>{% include product-markdown-changelog.liquid %}</details>{% endif %}
   </main>
+  {% endif %}
   {% if product.screenshots.size > 0 or product.image or productKey == 'stillkeys' %}
     <dialog class="cp-viewer" aria-labelledby="shot-title">
       <form method="dialog">
@@ -185,7 +188,7 @@
       </div>
     </dialog>
   {% endif %}
-  {% include footer.liquid %}
+  {% unless productKey == 'markdown-editor' %}{% include footer.liquid %}{% endunless %}
   {% pageJs "product" %}
   {% if productKey == 'markdown-editor' %}{% pageJs "markdown-editor" %}{% endif %}
   {% if productKey == 'procrastinot' %}{% pageJs "procrastinot" %}{% endif %}

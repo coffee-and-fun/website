@@ -32,9 +32,9 @@ Your library belongs to this app or browser profile. Make a backup before switch
 
 ## The Documents list
 
-Open **More actions → Documents & templates**. Search by name or by a phrase inside the note, then select a result to open it.
+Open **More actions → Documents & templates**. Once you have saved a document, you can search the **Library** tab by name or by a phrase inside the note. Select a result to open it.
 
-- Choose **New** for a blank page or **Open** for an existing file.
+- In an empty library, choose **New document** or **Open file**. These buttons shorten to **New** and **Open** once you have saved a document.
 - Use the pin beside a favorite to keep it near the top of the sidebar.
 - Choose **Delete**, then confirm. If you change your mind, choose **Undo** while the message is visible.
 
@@ -46,7 +46,7 @@ Choose **Share and export → Download Markdown**. You can open the resulting `.
 
 To move notes to another device, use JSON.
 
-1. Open **More actions → Documents & templates** and expand **Backup**.
+1. Open **More actions → Documents & templates** and select the **Backup** tab.
 2. Choose **Export All JSON** and save the file somewhere you can find it.
 3. In the other editor, open **Backup → Import JSON** and choose that file. Check the imported notes before removing the originals.
 

@@ -180,57 +180,55 @@ async function productHeadline(ctx, product) {
   return { size, tall: false };
 }
 
-// Use the same editor capture and companion as the product page.
+// Match the product page's Ink preview. Keep the landscape and sprite pixel sharp.
 async function editorCover(ctx, { brand, coverLines, displayName }) {
-  const [logo, screenshot, cat] = await Promise.all([
-    'brand/coffee-and-fun-logo.png', 'apps/markdown-editor-app@2x.png', 'products/markdown-editor-cat.png'
+  const [scene, screenshot, cat] = await Promise.all([
+    'products/markdown-editor-night.png', 'apps/markdown-editor-app@2x.png', 'products/markdown-editor-cat.png'
   ].map(file => loadImage(path.join(images, file))));
-  const glow = ctx.createRadialGradient(850, 540, 0, 850, 540, 680);
-  glow.addColorStop(0, '#53496b');
-  glow.addColorStop(1, brand.background);
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 1200, 630);
-  ctx.drawImage(logo, 56, 48, 96, 96 * logo.height / logo.width);
-  ctx.fillStyle = brand.foreground;
-  ctx.font = 'bold 86px Georgia';
-  displayName.split(' ').forEach((word, i) => ctx.fillText(word, 60, 251 + i * 91, 458));
-  ctx.fillStyle = brand.accent;
-  ctx.font = 'bold 30px Arial';
-  ctx.fillText(coverLines[0], 64, 425, 455);
-  ctx.fillStyle = brand.foreground;
-  ctx.font = '27px Arial';
-  ctx.fillText(coverLines[1], 64, 472, 455);
-
-  const width = 596, height = Math.round(width * screenshot.height / screenshot.width);
   ctx.save();
-  ctx.translate(548, 150);
+  ctx.fillStyle = '#08090f';
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(scene, 0, 0, 1200, 552);
+  const sky = ctx.createLinearGradient(0, 0, 0, 68);
+  sky.addColorStop(.04, brand.background);
+  sky.addColorStop(1, brand.background + '00');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1200, 68);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 90px "Helvetica Neue", Arial';
+  ctx.fillText(displayName, 600, 134, 825);
+  ctx.font = '36px "Helvetica Neue", Arial';
+  ctx.fillText(coverLines[0], 600, 196, 800);
+  ctx.fillStyle = '#eeeefe';
+  ctx.font = '27px "Helvetica Neue", Arial';
+  ctx.fillText(coverLines[1], 600, 241, 750);
+
+  const width = 784, height = Math.round(width * screenshot.height / screenshot.width);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.quality = 'best';
+  ctx.translate((1200 - width) / 2, 320);
   ctx.beginPath();
-  ctx.roundRect(0, 0, width, height, 16);
-  ctx.shadowBlur = 42;
-  ctx.shadowOffsetY = 16;
+  ctx.roundRect(0, 0, width, height, 18);
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 12;
   ctx.shadowColor = '#0009';
   ctx.fillStyle = brand.background;
   ctx.fill();
   ctx.shadowColor = 'transparent';
   ctx.clip();
   ctx.drawImage(screenshot, 0, 0, width, height);
-  ctx.strokeStyle = '#fff5ec66';
+  ctx.strokeStyle = '#ffffff88';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
 
-  ctx.save();
-  ctx.translate(1120, 150);
-  ctx.imageSmoothingEnabled = false;
+  ctx.translate(965, 320);
   ctx.scale(-1, 1);
-  ctx.drawImage(cat, 0, 192, 96, 96, 0, -144, 144, 144);
-  ctx.scale(-1, 1);
-  ctx.fillStyle = brand.accent;
-  ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((row, y) => {
-    [...row].forEach((pixel, x) => {
-      if (pixel === '1') ctx.fillRect(-174 + 5 * x, -98 + 5 * y, 5, 5);
-    });
-  });
+  ctx.drawImage(cat, 0, 192, 96, 96, 0, -106, 106, 106);
   ctx.restore();
 }
 
