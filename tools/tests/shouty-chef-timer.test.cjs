@@ -28,7 +28,7 @@ test('the timer keeps its still portrait and appears once in Free web tools with
     const tool = tools.find(entry => entry.link === url);
     assert.equal(apps.concat(tools).filter(entry => entry.link === url).length, 1);
     const page = fs.readFileSync(path.join(root, 'src/pages/shouty-chef-timer.liquid'), 'utf8');
-    assert.equal(tool.name, 'Gordon Ramsay Focus Timer');
+    assert.equal(tool.name, 'Gordon Ramsay Pomodoro Timer');
     assert.equal(card.displayName + ' ' + card.coverLines[0], tool.name);
     assert.equal(card.coverLines[1], 'Unofficial fan project');
     assert.ok(page.includes(card.portrait));
@@ -257,7 +257,7 @@ test('sharing uses only the public URL and title, and Escape closes the choices'
     assert.equal(element('sc-share').focused, true);
     click('share');
     await click('more');
-    assert.deepEqual({ ...shared }, { title: 'Gordon Ramsay Focus Timer', url });
+    assert.deepEqual({ ...shared }, { title: 'Gordon Ramsay Pomodoro Timer', url });
     assert.equal(element('sc-share-options').hidden, true);
     assert.equal(element('sc-main-label').textContent, 'Pause');
 });
@@ -384,7 +384,7 @@ test('kitchen-only mode plays no voices, silences the sizzle and requests silent
     assert.ok(sizzle);
     click('noise');
     assert.equal(sizzle.stopped, true);
-    assert.equal(alert.title, 'Gordon Ramsay Focus Timer');
+    assert.equal(alert.title, 'Gordon Ramsay Pomodoro Timer');
     assert.equal(alert.options.silent, true);
     assert.equal(alert.options.body, element('sc-line').textContent);
 });

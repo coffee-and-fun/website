@@ -1,4 +1,4 @@
-/* Gordon Ramsay Focus Timer. Short, captioned audio clips from this site.
+/* Gordon Ramsay Pomodoro Timer. Short, captioned audio clips from this site.
    No video, speech synthesis or third-party player. */
 (function () {
     'use strict';
@@ -86,6 +86,7 @@
     var root = $('shouty-chef');
     var deal = createBag(Math.random);
     var title = document.title;
+    var timerName = document.querySelector('h1').textContent.trim();
 
     function save() {
         try {
@@ -411,19 +412,19 @@
         $('sc-finish').hidden = !busy;
         $('sc-sample').hidden = s.state !== 'idle';
         $('sc-setup').hidden = s.state !== 'idle';
-        document.title = s.state === 'shouting' ? 'Yes, Chef! · Gordon Ramsay Focus Timer'
-            : s.state === 'cooking' || s.state === 'paused' ? formatTime(s.remaining) + ' · Gordon Ramsay Focus Timer' : title;
+        document.title = s.state === 'shouting' ? 'Yes, Chef! · ' + timerName
+            : s.state === 'cooking' || s.state === 'paused' ? formatTime(s.remaining) + ' · ' + timerName : title;
     }
 
     /* ---------- notifications ---------- */
     function sendNotification(body) {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
         var options = { body: body, icon: '/assets/images/apps/gordon-ramsay-timer.png', tag: 'cf-shouty-chef', silent: true };
-        try { new Notification('Gordon Ramsay Focus Timer', options); }
+        try { new Notification(timerName, options); }
         catch (e) {
             // Chrome on Android only allows these through the service worker.
             if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) {
-                if (r) r.showNotification('Gordon Ramsay Focus Timer', options);
+                if (r) r.showNotification(timerName, options);
             }).catch(function () {});
         }
     }
@@ -523,7 +524,7 @@
     $('sc-more').hidden = typeof navigator.share !== 'function';
     $('sc-more').addEventListener('click', async function () {
         try {
-            await navigator.share({ title: 'Gordon Ramsay Focus Timer', url: shareUrl.value });
+            await navigator.share({ title: timerName, url: shareUrl.value });
             showShareOptions(false);
             share.focus();
         } catch (error) {

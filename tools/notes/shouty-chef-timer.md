@@ -1,4 +1,4 @@
-# Gordon Ramsay Focus Timer: build prompt and notes
+# Gordon Ramsay Pomodoro Timer: build prompt and notes
 
 The page is [src/pages/shouty-chef-timer.liquid](../../src/pages/shouty-chef-timer.liquid).
 Paste the prompt below into a coding agent to rebuild it, or to make a big change.
@@ -6,7 +6,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 
 ## The prompt
 
-> Build **Gordon Ramsay Focus Timer** at `/shouty-chef-timer/` on the Coffee & Fun site.
+> Build **Gordon Ramsay Pomodoro Timer** at `/shouty-chef-timer/` on the Coffee & Fun site.
 > Read `AGENTS.md` and `readme.md` first and follow them.
 >
 > **The idea.** A Pomodoro-style timer with a temper. You choose an interval: 15, 30, 45
