@@ -95,6 +95,7 @@ The local static preview does not apply Cloudflare redirect rules.
 | `title` | Search and sharing titles, structured headline and default artwork text |
 | `cardTitle` | Visible article heading, falling back to `title` |
 | `socialTitle` | Optional shorter wording for the preview artwork |
+| `socialImageAlt` | Full alt text for a custom cover. Supply the finished 1200 × 630 PNG in `src/assets/images/social/blog/` using the post slug. The preview renderer keeps custom covers intact. |
 | `omitTitleSuffix: true` | Keeps the exact title without the company suffix on search and sharing tags |
 
 ### Help guides

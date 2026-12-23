@@ -71,7 +71,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 
 - **Clips.** Put each MP3 in [shouty-chef](../../src/assets/sounds/shouty-chef/) and
   match its filename and caption in `SHOUTS` in [the timer script](../../src/assets/js/pages/shouty-chef-timer.js).
-  Keep the clip count in the template and tests in sync. Check redistribution rights
+  Keep the clip count in the template, tests and [announcement](../../src/pages/blog/gordon-ramsay-focus-timer.md) in sync. Check redistribution rights
   before publishing. The fan credit describes the project.
 - **Audio sources.** Short excerpts from Myinstants, trimmed and levelled for the timer.
   [Lamb sauce](https://www.myinstants.com/en/instant/wheres-the-lamb-sauce-60694/),
@@ -90,6 +90,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
   use the page’s motion preferences. The [social preview workflow](../../readme.md#social-previews)
   renders the timer share card and 192px notification icon from the same still.
   Free web tools uses the [flame sticker](../../src/assets/images/apps/gordon-ramsay-sticker.webp).
+  The announcement has its own [custom cover](../../src/assets/images/social/blog/gordon-ramsay-focus-timer.png).
 - **Page chrome.** `data-standalone` on `<body>` tells the structure audit that this page
   has its own header and footer. The audit still checks the skip link, title, H1, canonical
   link and structured data. Remove the attribute if the shared header ever comes back.

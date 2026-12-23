@@ -38,6 +38,17 @@ test('the timer keeps its still portrait and appears once in Free web tools with
     assert.ok(fs.existsSync(path.join(root, 'src', tool.catalogIcon)));
 });
 
+test('the announcement links to the timer and includes the cover and heat artwork', () => {
+    const post = require('../../src/_data/blog.json').posts.find(entry => entry.link === '/blog/gordon-ramsay-focus-timer/');
+    const story = fs.readFileSync(path.join(root, 'src/pages', post.link.slice(0, -1) + '.md'), 'utf8');
+    assert.ok(story.includes('](/shouty-chef-timer/)'));
+    assert.ok(story.includes(chef.SHOUTS.length + ' clips'));
+    for (const image of [post.image, '/assets/images/blog/gordon-ramsay-heat-settings.webp']) {
+        assert.ok(story.includes('](' + image + ')') || story.includes('src="' + image + '"'));
+        assert.ok(fs.existsSync(path.join(root, 'src', image)));
+    }
+});
+
 test('hotter settings shorten the pause and increase the volume', () => {
     const { mild, hot, inferno } = chef.HEAT;
     assert.ok(mild.gap > hot.gap && hot.gap > inferno.gap && inferno.gap > 0);
