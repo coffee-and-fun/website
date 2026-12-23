@@ -1,9 +1,10 @@
 <a class="cf-skip" href="#main-content">Skip to main content</a>
 <header class="md-header">
   <nav aria-label="Markdown Editor" class="md-wrap">
-    <a class="md-name" href="#overview"><img src="{{ productMark }}" width="32" height="32" alt="">{{ product.displayName }}</a>
+    <a class="md-name" href="#overview"><img src="{{ productMark }}" width="32" height="32" alt=""><span>{{ product.displayName }}</span></a>
     <div class="md-links">
       <a href="#features">Features</a>
+      <a href="#changelog">What’s new</a>
       <a href="#questions">FAQ</a>
       <a href="/help/markdown-editor-getting-started/">Help</a>
     </div>
@@ -24,7 +25,7 @@
       <p class="md-platforms">{{ product.description }}</p>
       <div class="md-actions">
         <a href="#download">Get the editor {% include tool-icon.liquid, glyph: 'download' %}</a>
-        <a href="#features">Explore features <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></a>
+        <a href="#how-it-works">Try it here <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg></a>
       </div>
     </div>
     <figure id="preview" class="md-screen">
@@ -45,13 +46,16 @@
         <span><span class="md-hidden">Enlarge screenshot</span>{% include tool-icon.liquid, glyph: 'expand' %}</span>
       </a>
     </figure>
+    <p class="md-overview">Draft meeting notes on your iPad, edit a README in your browser or finish a chapter on your Mac. Markdown Editor saves your work on the device you’re using, even offline.</p>
     <ul class="md-facts" aria-label="At a glance">
       {% for fact in product.facts %}<li>{% include tool-icon.liquid, glyph: 'check' %}{{ fact }}</li>{% endfor %}
     </ul>
   </section>
 
+  {% include product-markdown-demo.liquid %}
+
   <section class="md-tour" id="features" aria-labelledby="screenshots">
-    <h2 class="md-hidden" id="screenshots"><span id="features-heading">Inside Markdown Editor</span></h2>
+    <h2 class="md-hidden" id="screenshots"><span id="features-heading"></span>Inside Markdown Editor</h2>
     {% for shot in product.screenshots %}
       {% assign detail = product.features[forloop.index0] %}
       {% assign shotPath = shot[0] | prepend: '/assets/images/products/' %}
@@ -77,16 +81,17 @@
     {% endfor %}
   </section>
 
-  <section class="md-basics md-wrap" id="how-it-works" aria-labelledby="how-heading">
-    <h2 id="how-heading">Your first note.</h2>
-    <ol>
-      {% for step in product.steps %}
-        <li>
-          <h3>{{ step[0] }}</h3>
-          <p>{{ step[1] }}</p>
-        </li>
-      {% endfor %}
-    </ol>
+  <section class="md-export md-wrap" aria-labelledby="export-heading">
+    <div>
+      <h2 id="export-heading">Write once.<br>Share it your way.</h2>
+      <p>Turn a single Markdown document into a blog post, a printable handout or a file you can keep editing anywhere.</p>
+      <a href="/help/markdown-editor-export-print-share/">How to export a document {% include tool-icon.liquid, glyph: 'arrow' %}</a>
+    </div>
+    <ul>
+      <li><span aria-hidden="true">.md</span><div><h3>Keep the original</h3><p>Take plain Markdown into another editor or add a README to your repository.</p></div></li>
+      <li><span aria-hidden="true">&lt;/&gt;</span><div><h3>Publish a web page</h3><p>Pick an HTML theme, preview the page and download it, or copy the HTML into your blog.</p></div></li>
+      <li><span aria-hidden="true">PDF</span><div><h3>Send a finished copy</h3><p>Print a handout or save a PDF to share with someone who doesn’t use Markdown.</p></div></li>
+    </ul>
   </section>
 
   <section class="md-download" id="download" aria-labelledby="download-heading">
@@ -98,9 +103,11 @@
     </div>
   </section>
 
+  {% include product-markdown-changelog.liquid %}
+
   <section class="cp-details md-wrap" id="questions" aria-labelledby="questions-heading">
     <div>
-      <h2 id="questions-heading">Questions?</h2>
+      <h2 id="questions-heading">Markdown Editor FAQ</h2>
       <ul class="cp-guide-links">
         {% for guide in product.guides %}<li><a href="{{ guide[1] }}">{{ guide[0] }}</a></li>{% endfor %}
       </ul>
@@ -111,10 +118,18 @@
       {% endfor %}
     </div>
   </section>
-  <details class="cp-history md-wrap">
-    <summary>Release notes <span aria-hidden="true">+</span></summary>
-    {% include product-markdown-changelog.liquid %}
-  </details>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": "https://www.coffeeandfun.com/markdown-editor/#questions",
+      "mainEntity": [
+        {% for faq in product.faqs %}
+          {"@type":"Question","name":{{ faq[0] | json }},"acceptedAnswer":{"@type":"Answer","text":{{ faq[1] | json }}}}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+  </script>
 </main>
 
 <footer class="md-footer">

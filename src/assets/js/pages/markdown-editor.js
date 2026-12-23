@@ -69,3 +69,70 @@ daylight.addEventListener('click', () => {
   preview.alt = day ? preview.dataset.paperAlt : ink.alt;
   capture.href = preview.src;
 });
+
+// A small, local sample of Split view. Keep each example's edits in this tab.
+const demo = document.querySelector('[data-demo]');
+if (demo && window.markdownit) {
+  const samples = JSON.parse(document.getElementById('md-samples').textContent);
+  const source = demo.querySelector('textarea');
+  const output = demo.querySelector('.md-output');
+  const buttons = demo.querySelectorAll('[data-example]');
+  const download = demo.querySelector('[data-save-example]');
+  let selected = 0;
+
+  // Only the parser may create markup. Pasted HTML stays text, and image
+  // syntax cannot cause a network request. Map tasks back to their source.
+  const md = window.markdownit({ html: false }).disable(['image', 'autolink', 'link']);
+  md.core.ruler.after('inline', 'tasks', ({ tokens }) => {
+    tokens.forEach((item, i) => {
+      // Keep authored headings below the section heading in the page outline.
+      if (item.type === 'heading_open' || item.type === 'heading_close') {
+        item.tag = 'h' + Math.min(6, Number(item.tag.slice(1)) + 2);
+      }
+      if (item.type !== 'list_item_open' || tokens[i + 1]?.type !== 'paragraph_open') return;
+      const text = tokens[i + 2]?.children?.[0];
+      if (text?.type !== 'text' || !/^\[[ xX]\] /.test(text.content)) return;
+      text.content = text.content.slice(4);
+      item.attrSet('data-task', item.map[0]);
+    });
+  });
+  function renderExample() {
+    const lines = source.value.split('\n');
+    download.disabled = !source.value.trim();
+    output.innerHTML = md.render(source.value);
+    if (download.disabled) output.textContent = 'Type in the Markdown pane to see a preview.';
+    for (const item of output.querySelectorAll('[data-task]')) {
+      const line = Number(item.dataset.task);
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = lines[line].match(/\[([ xX])\] /)?.[1].toLowerCase() === 'x';
+      check.setAttribute('aria-label', item.textContent.trim() || 'Task');
+      check.addEventListener('change', () => {
+        lines[line] = lines[line].replace(/\[[ xX]\] /, check.checked ? '[x] ' : '[ ] ');
+        source.value = lines.join('\n');
+      });
+      item.prepend(check);
+    }
+  }
+  for (const button of buttons) {
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      samples[selected][2] = source.value;
+      selected = Number(button.dataset.example);
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      source.value = samples[selected][2];
+      source.scrollTop = output.scrollTop = 0;
+      renderExample();
+    });
+  }
+  source.readOnly = false;
+  source.addEventListener('input', renderExample);
+  download.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([source.value], { type: 'text/markdown;charset=utf-8' }));
+    link.download = samples[selected][1];
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  });
+  renderExample();
+}

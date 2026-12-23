@@ -66,6 +66,7 @@ export default function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy({ 'src/assets/': '/assets/' });
 	// Versioned browser builds shared by the tools and games.
 	eleventyConfig.addPassthroughCopy({
+		'node_modules/markdown-it/dist/markdown-it.min.js': 'assets/vendor/markdown-it-14.3.0.min.js',
 		'node_modules/jszip/dist/jszip.min.js': 'assets/vendor/jszip-3.10.1.min.js',
 		'node_modules/exifreader/dist/exif-reader.js': 'assets/vendor/exif-reader-4.58.0.js',
 		'node_modules/peerjs/dist/peerjs.min.js': 'assets/vendor/peerjs-1.5.5.min.js',

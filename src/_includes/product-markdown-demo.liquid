@@ -1,0 +1,30 @@
+<section class="md-demo" id="how-it-works" aria-labelledby="how-heading">
+  <div class="md-wrap">
+    <h2 id="how-heading">Try the live Markdown preview.</h2>
+    <p class="md-lede" id="demo-hint">Markdown lets you format plain text as you write. Put <code>#</code> and a space before a heading, or wrap a word in <code>**</code> to make it bold. Edit an example and watch the preview change.</p>
+    <div class="md-workbench" data-demo>
+      <div class="md-demo-bar">
+        <div role="group" aria-label="Example documents">
+          {% for example in product.examples %}
+            <button type="button" disabled data-example="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ example[0] }}</button>
+          {% endfor %}
+        </div>
+        <button type="button" disabled data-save-example>{% include tool-icon.liquid, glyph: 'download' %}Download .md</button>
+      </div>
+      <div class="md-panes">
+        <div>
+          <label for="md-source">Markdown</label>
+          <textarea id="md-source" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="5000" aria-describedby="demo-hint demo-note" readonly>{{ product.examples[0][2] | escape }}</textarea>
+        </div>
+        <div>
+          <span id="md-output-label">Live preview</span>
+          <div class="md-output" role="region" aria-labelledby="md-output-label" tabindex="0">
+            <p>Enable JavaScript to try the live preview. The editor screenshots and downloads are available below.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="md-demo-note" id="demo-note">This sample stays in your browser tab. Download the .md file to keep your changes.</p>
+    <script type="application/json" id="md-samples">{{ product.examples | json }}</script>
+  </div>
+</section>

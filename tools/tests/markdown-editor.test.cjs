@@ -47,3 +47,31 @@ test('the editor listing, help links and store destinations stay connected', () 
     assert.ok(fs.existsSync(path.join(src, 'pages', url.slice(0, -1) + '.md')), url);
   }
 });
+
+test('examples, downloads and FAQ structured data match the visible page', () => {
+  const { Liquid } = require('liquidjs');
+  const { load } = require('cheerio');
+  const liquid = new Liquid({ root: path.join(src, '_includes'), dynamicPartials: false });
+  const $ = load(liquid.renderFileSync('product-markdown.liquid', {
+    product, productKey: product.slug, productMark: product.icon
+  }));
+  const samples = JSON.parse($('#md-samples').text());
+  assert.equal(samples.length, $('[data-example]').length);
+  assert.equal($('#md-source').val(), samples[0][2]);
+  for (const [index, [name, filename, content]] of samples.entries()) {
+    assert.equal($('[data-example]').eq(index).text(), name);
+    assert.match(filename, /^[\w-]+\.md$/);
+    assert.match(content, /^# /);
+  }
+  const faq = JSON.parse($('script[type="application/ld+json"]').text());
+  assert.equal(faq['@type'], 'FAQPage');
+  const entries = $('.cp-faq-list details');
+  assert.equal(faq.mainEntity.length, entries.length);
+  for (const [index, item] of faq.mainEntity.entries()) {
+    const entry = entries.eq(index);
+    assert.equal(item.name, entry.find('summary').children().remove().end().text());
+    assert.equal(item.acceptedAnswer.text, entry.find('.cp-answer').text());
+  }
+  assert.equal($('#changelog time').length, 3);
+  assert.equal($('.cp-store-link').length, product.downloads.length);
+});
