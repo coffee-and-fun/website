@@ -1,0 +1,136 @@
+/* Local classifieds, with the watcher's own color preference inside the site. */
+body[data-tool="craigslist-feed-builder"] {
+    --tool-ink: #122b47;
+    --tool-action: #1b4f8e;
+    background: #f6f7f1;
+}
+:root[data-scheme=dark] body[data-tool="craigslist-feed-builder"] {
+    --tool-ink: #e5ecf4;
+    --tool-action: #bcdaff;
+    background: #111f32;
+}
+body[data-tool] .tool-bar #tool-title span { background: none; }
+#app[v-cloak] { display: none; }
+body[data-tool] #app[data-theme] {
+    --paper: #f6f7f1;
+    --ink: #122b47;
+    --muted: #3c5673;
+    --wash: #dbeaff;
+    --action: #184780;
+    --rule: #8191a5;
+    --color-primary: var(--action);
+    --color-primary-content: var(--paper);
+    background: var(--paper);
+    color: var(--ink);
+}
+body[data-tool] #app[data-theme=dark] {
+    --paper: #111f32;
+    --ink: #e5ecf4;
+    --muted: #c6d6e9;
+    --wash: #1e3654;
+    --action: #bcdaff;
+    --rule: #8da2bb;
+}
+#app[data-theme] #main-content.watch-panel {
+    max-width: 60rem;
+    padding-block: 1.25rem 2.5rem;
+    color: var(--ink);
+    --tool-ink: var(--ink);
+    --tool-action: var(--action);
+    --tool-action-text: var(--paper);
+    --tool-muted: var(--muted);
+}
+.masthead, .news-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75em;
+    padding-block: .75em;
+    border-block: 1px solid;
+    border-bottom: 4px double;
+}
+.masthead h2, .news-head h2, .edition h3, #app .modal-box h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+}
+.masthead h2 { display: flex; gap: .4em; align-items: center; font-size: clamp(1.65em,4vw,2.5em); }
+.masthead img { width: 1.45em; }
+#app .masthead .btn { color: var(--action); height: 44px; font-size: .95em; }
+#app .btn-ghost:not(.text-error):hover { background: var(--wash); color: var(--ink); }
+.edition { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1em; margin: 1.25em 0; }
+.edition.first { gap: 0; margin: 2em 0; }
+.edition .watch-actions { margin-top: 0; display: flex; flex-direction: column; gap: 1.25em; }
+.edition:not(.first) .watch-actions > div { display: none; }
+.edition.first .watch-actions { align-items: center; padding: .75em clamp(1.25em,4vw,3.75em); text-align: center; }
+.edition.first .watch-actions + .watch-actions { border-left: 1px solid var(--rule); }
+.watch-actions > div { flex: 1; }
+.watch-actions > div svg { margin: 0 auto 1em; color: var(--action); }
+.edition h3 { font-size: clamp(1.6em,3vw,2em); text-wrap: balance; }
+.edition p { margin-top: .6em; font-size: 1.05em; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+#app[data-theme] #main-content .watch-actions .tool-action {
+    font-size: 1em;
+    color: var(--paper);
+    background: var(--action);
+    border: 2px solid var(--action);
+    border-radius: .35em;
+    flex: none;
+    width: 100%;
+    white-space: normal;
+}
+#app[data-theme] #main-content .watch-actions .tool-action-outline { color: var(--action); background: var(--wash); }
+#app[data-theme] #main-content .watch-actions .tool-action:hover { background: var(--ink); color: var(--paper); }
+.colophon { padding-top: 1em; border-top: 4px double; text-align: center; color: var(--muted); font: .87em/1.6 ui-monospace,monospace; }
+.subscriptions li { padding: .75em .4em; border-color: var(--rule); }
+.subscriptions li:has(button[aria-pressed=true]) { background: var(--wash); }
+.subscriptions button { cursor: pointer; }
+.subscriptions button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .18em; }
+.open-watch, #app .news-head .link { font-weight: 700; color: var(--action); padding-block: .7em; text-decoration: underline; text-underline-offset: .22em; }
+.news-head { margin-top: 1.25em; }
+.news-head h2 { font-size: 1.65em; }
+.news-empty { margin: 1.8em auto; text-align: center; color: var(--muted); max-width: 48ch; text-wrap: pretty; }
+.watch-list > ul + .colophon { margin-top: 1.5em; }
+.listing-price {
+    font-weight: 700;
+    color: var(--action);
+    flex: none;
+    max-width: 40%;
+    font-family: ui-monospace, monospace;
+}
+.watch-list li a { overflow-wrap: anywhere; }
+#app .modal-box { scroll-padding-bottom: 6rem; background: var(--paper); color: var(--ink); border-radius: .8rem; border: 1px solid var(--rule); }
+#app .modal-box h3 { padding-bottom: .5em; margin-bottom: .35em; border-bottom: 4px double; font-size: 1.85rem; }
+#app .modal-box :is(.fieldset-legend,.label) { color: var(--ink); font-size: .93rem; white-space: normal; }
+#app .modal-box :is(.input,.btn,.select) { min-height: 44px; }
+#app .modal-box :is(.input,.select) { background-color: var(--color-base-100); border-color: var(--rule); color: var(--ink); font-size: 1rem; }
+#app .modal-box :is(.input,.select)::placeholder { color: var(--muted); }
+#app .modal-box .btn-primary:enabled { background: var(--action); border-color: var(--action); color: var(--paper); }
+#app .modal-box .btn-primary:enabled:hover { background: var(--ink); }
+@media(min-height: 30rem) {
+    #app .modal-box .modal-action {
+        position: sticky;
+        bottom: -1rem;
+        background: var(--paper);
+        padding-block: .75rem;
+        border-top: 1px solid var(--rule);
+        z-index: 1;
+    }
+}
+.watch-error { font-weight: 650; margin-top: .6em; }
+.preview-url { overflow-wrap: anywhere; font: .85rem/1.6 ui-monospace,monospace; background: var(--wash); padding: .65em; margin-top: .5em; }
+#app[data-theme] :is(button,a,select,input):focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+@media(max-width: 40rem) {
+    .edition { grid-template-columns: 100%; gap: .65em; }
+    .edition.first { margin: .5em 0; }
+    .edition.first .watch-actions { padding: 1.25em .25em; gap: .85em; }
+    .edition.first .watch-actions + .watch-actions { border-left: 0; border-top: 1px dashed var(--rule); }
+    .watch-actions > div svg { width: 76px; height: auto; margin-bottom: .6em; }
+    .edition p { font-size: .96em; }
+    .subscriptions li { gap: .55em; }
+    .subscriptions .avatar { display: none; }
+    #app .modal-box { padding: 1rem; }
+    #app .modal-action { flex-wrap: wrap; gap: .5rem; }
+    #app .modal-action .btn { padding-inline: .9rem; }
+}

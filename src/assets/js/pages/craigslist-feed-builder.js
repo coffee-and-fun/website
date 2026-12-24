@@ -1,10 +1,7 @@
 /* Listing Watcher.
    Builds Craigslist searches and watches RSS/Atom feeds, entirely in the
-   browser. Everything is localStorage, nothing is sent anywhere.
-
-   Styling is daisyUI and Tailwind only, so there is no stylesheet for this
-   page: theme is a data-theme swap and text size is a utility class, both
-   applied from here.
+   browser. Saved watches and settings use localStorage. Reading a feed
+   contacts that site directly or the user's configured proxy.
 
    The constraint this app is shaped around: browsers refuse cross-site reads
    unless the far end sends Access-Control-Allow-Origin, and almost nothing
@@ -48,8 +45,8 @@
     var site = (w.site || 'sfbay').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
     var q = new URLSearchParams();
     if (w.query) q.set('query', w.query);
-    if (w.minPrice) q.set('min_price', w.minPrice);
-    if (w.maxPrice) q.set('max_price', w.maxPrice);
+    if (w.minPrice || w.minPrice === 0) q.set('min_price', w.minPrice);
+    if (w.maxPrice || w.maxPrice === 0) q.set('max_price', w.maxPrice);
     if (w.postal) q.set('postal', w.postal);
     if (w.distance) q.set('search_distance', w.distance);
     if (w.hasImage) q.set('hasPic', '1');
@@ -153,17 +150,28 @@
         return out;
       },
       preview: function () { return this.editing ? urlFor(this.editing) : ''; },
+      watchError: function () {
+        var e = this.editing;
+        if (!e) return '';
+        if (e.kind === 'feed') {
+          if (!e.feedUrl.trim()) return '';
+          try {
+            if (['http:', 'https:'].includes(new URL(e.feedUrl.trim()).protocol)) return '';
+          } catch (error) { /* Show the same guidance for incomplete addresses. */ }
+          return 'Enter the full feed address, including https:// or http://.';
+        }
+        if (e.site && !/^[a-z0-9-]+$/i.test(e.site.trim())) return 'Choose a city from the list or enter a Craigslist site code.';
+        if (e.minPrice < 0 || e.maxPrice < 0 || e.distance < 0) return 'Prices and distance must be zero or more.';
+        if (e.minPrice !== '' && e.maxPrice !== '' && Number(e.minPrice) > Number(e.maxPrice)) return 'Maximum price must be at least the minimum price.';
+        return '';
+      },
       canSave: function () {
         var e = this.editing;
-        if (!e || !e.name.trim()) return false;
-        return e.kind === 'craigslist' ? !!e.site.trim() : /^https?:\/\//i.test((e.feedUrl || '').trim());
+        if (!e || !e.name.trim() || this.watchError) return false;
+        return e.kind === 'craigslist' ? !!e.site.trim() : !!e.feedUrl.trim();
       },
-      blocked: function () {
-        var self = this;
-        return this.watches.filter(function (w) {
-          return (self.status[w.id] || {}).state === 'blocked'
-            && (self.active === 'all' || self.active === w.id);
-        });
+      hasFeeds: function () {
+        return this.watches.some(w => w.kind === 'feed' || this.settings.proxy);
       }
     },
 
@@ -213,7 +221,8 @@
           try { return new URL(w.feedUrl).hostname.replace(/^www\./, ''); }
           catch (e) { return 'Feed'; }
         }
-        return [w.site, this.catLabels[w.category] || w.category, w.query || null]
+        var category = w.category === 'sss' ? 'All for sale' : this.catLabels[w.category] || w.category;
+        return [w.site, category, w.query || null]
           .filter(Boolean).join(' · ');
       },
 
@@ -276,6 +285,7 @@
         } else {
           w.id = 'w' + Date.now().toString(36);
           this.watches.push(w);
+          this.active = 'all';
         }
         this.persist();
         this.editing = null;
@@ -311,6 +321,11 @@
         var self = this;
         var url = urlFor(w);
         if (!url) return Promise.resolve();
+        // Craigslist serves HTML, so its saved searches always open directly unless a proxy supplies a feed.
+        if (w.kind === 'craigslist' && !this.settings.proxy) {
+          this.status[w.id] = { state: 'blocked' };
+          return Promise.resolve();
+        }
         var target = this.settings.proxy
           ? (this.settings.proxy.indexOf('{url}') !== -1
             ? this.settings.proxy.replace('{url}', encodeURIComponent(url))

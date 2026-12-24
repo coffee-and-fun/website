@@ -45,6 +45,7 @@
   {% bundledCss %}
   {% include schema-org.liquid %}
   {% include tool-styles.liquid %}
+  {% pageCss "craigslist-feed-builder" %}
 </head>
 
 <body data-tool="craigslist-feed-builder" class="min-h-dvh">
@@ -58,30 +59,48 @@
     <main id="main-content" tabindex="-1" class="watch-panel max-w-4xl px-4 sm:px-8">
       <div class="watch-list">
 
-        <!-- Chrome, kept to two controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 v-if="watches.length" class="text-xl font-bold">Watching</h2>
+        <div class="masthead">
+          <h2><img src="/assets/images/marks/craigslist-feed-builder.svg" width="60" height="60" alt="" />My classifieds</h2>
           <div class="flex items-center gap-1">
-            <button v-if="watches.length" class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
+            <button v-if="hasFeeds" class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
               <span v-if="checking" class="loading loading-spinner loading-xs"></span>
               <span>{% raw %}{{ checking ? 'Checking' : 'Check' }}{% endraw %}</span>
             </button>
-            <button class="btn btn-sm btn-circle btn-ghost" @click="showSettings = true" aria-label="Settings">
+            <button class="btn btn-sm btn-circle btn-ghost" title="Settings" @click="showSettings = true" aria-label="Settings">
               <svg viewBox="0 -960 960 960" class="size-5" fill="currentColor" aria-hidden="true"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>
             </button>
           </div>
         </div>
 
-          <div v-if="!watches.length" class="watch-empty">
-            {% include tool-art.liquid %}
-            <p>Add a search or feed to start watching for new listings.</p>
+        <div class="edition" :class="{ first: !watches.length }">
+          <div class="watch-actions">
+            <div>
+              <svg v-if="!watches.length" viewBox="0 0 120 76" width="120" height="76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 51V28Q20 15 33 15h54q13 0 13 13v23M40 16v20m40-20v20M20 32a9 9 0 0 1 9 9v9h62v-9a9 9 0 1 1 18 0v21H11V41a9 9 0 0 1 9-9ZM21 62v7m78-7v7M60 39v11"/>
+                <path d="M29 44q15-10 31-5 16-5 31 5M50 24h.1m20 0h.1"/>
+              </svg>
+              <h3>Craigslist searches</h3>
+              <p>Save a city, a price range and a few keywords. Open matching listings on Craigslist in a new tab.</p>
+            </div>
+            <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>
           </div>
           <div class="watch-actions">
-            <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>
+            <div>
+              <svg v-if="!watches.length" viewBox="0 0 120 76" width="120" height="76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <g transform="rotate(-7 57 37)">
+                  <path d="M18 10h77v51a6 6 0 0 0 6 6H24a6 6 0 0 1-6-6ZM95 23h12v38a6 6 0 0 1-6 6"/>
+                  <path d="M28 21h56M28 29h56M28 39h27v18H28Zm36 0h20m-20 9h20m-20 9h20"/>
+                </g>
+              </svg>
+              <h3>RSS &amp; Atom feeds</h3>
+              <p>Check new posts from sites that allow feed access. Read the headlines here and mark them as seen.</p>
+            </div>
             <button class="btn tool-action tool-action-outline" @click="newWatch('feed')">{% include tool-icon.liquid, glyph: 'feed' %} Add an RSS feed</button>
           </div>
+        </div>
+        <p v-if="!watches.length" class="colophon">Your watch list is saved in this browser.</p>
 
-          <ul v-if="watches.length" class="mt-2">
+          <ul v-if="watches.length" class="subscriptions">
             <li v-for="w in watches" :key="w.id" class="border-base-200 flex items-center gap-4 border-b py-5 last:border-0">
               <div class="avatar avatar-placeholder shrink-0" aria-hidden="true">
                 <div class="w-11 rounded-full text-gray-900"
@@ -90,14 +109,18 @@
                 </div>
               </div>
 
-              <button class="min-w-0 flex-1 text-left" @click="active = active === w.id ? 'all' : w.id"
+              <div v-if="w.kind === 'craigslist' && !settings.proxy" class="min-w-0 flex-1">
+                <span class="block truncate font-bold">{% raw %}{{ w.name }}{% endraw %}</span>
+                <span class="block truncate text-sm">{% raw %}{{ source(w) }}{% endraw %}</span>
+              </div>
+              <button v-else class="min-w-0 flex-1 text-left" @click="active = active === w.id ? 'all' : w.id"
                 :aria-pressed="active === w.id ? 'true' : 'false'">
                 <span class="block truncate font-bold">{% raw %}{{ w.name }}{% endraw %}</span>
                 <span class="block truncate text-sm ">{% raw %}{{ source(w) }}{% endraw %}</span>
               </button>
 
-              <a v-if="(status[w.id] || {}).state === 'blocked'" class="badge badge-warning badge-sm gap-1 font-semibold whitespace-nowrap"
-                 :href="urlFor(w)" target="_blank" rel="noopener">Open it</a>
+              <a v-if="(status[w.id] || {}).state === 'blocked' || (w.kind === 'craigslist' && !settings.proxy)" class="open-watch" :aria-label="'Open ' + w.name + ' in a new tab'"
+                 :href="urlFor(w)" target="_blank" rel="noopener">Open ↗</a>
               <span v-else-if="(counts[w.id] || {}).fresh" class="badge badge-primary badge-sm font-bold">{% raw %}{{ counts[w.id].fresh }}{% endraw %} new</span>
               <span v-else class="badge badge-ghost badge-sm">{% raw %}{{ (counts[w.id] || {}).total || 0 }}{% endraw %}</span>
 
@@ -109,9 +132,9 @@
           </ul>
 
           <!-- Listings -->
-          <template v-if="watches.length">
-            <div class="mt-12 flex items-center gap-4">
-              <h2 class="text-accent text-xs font-bold tracking-widest uppercase">
+          <template v-if="hasFeeds">
+            <div class="news-head">
+              <h2>
                 {% raw %}{{ active === 'all' ? 'Listings' : 'Just this watch' }}{% endraw %}
               </h2>
               <span class="bg-base-300 h-px flex-1"></span>
@@ -119,9 +142,8 @@
               <button v-if="freshCount" class="link link-primary text-sm font-semibold no-underline" @click="markSeen">Mark all seen</button>
             </div>
 
-            <p v-if="!shown.length" class="mx-auto max-w-md py-12 text-center leading-relaxed ">
-              Craigslist blocks reading its searches from a browser, so those open in a tab
-              instead. Feeds that allow it will fill this in.
+            <p v-if="!shown.length" role="status" class="news-empty">
+              {% raw %}{{ checking ? 'Checking your watches…' : 'No headlines here yet. Open a search directly, or check an RSS feed that allows browser access.' }}{% endraw %}
             </p>
 
             <ul v-else class="mt-2">
@@ -138,36 +160,36 @@
                     <span v-if="i.desc" class="mt-1 line-clamp-2 block text-sm ">{% raw %}{{ i.desc }}{% endraw %}</span>
                     <span class="mt-1 block text-xs ">{% raw %}{{ i.watchName }}{{ i.time ? ' · ' + ago(i.time) : '' }}{% endraw %}</span>
                   </span>
-                  <span v-if="i.price" class="badge badge-success badge-outline shrink-0 font-bold">{% raw %}{{ i.price }}{% endraw %}</span>
+                  <span v-if="i.price" class="listing-price">{% raw %}{{ i.price }}{% endraw %}</span>
                 </a>
               </li>
             </ul>
           </template>
 
-          <p v-if="watches.length" class="mt-12 text-center text-sm">
-            {% raw %}{{ checkedAt ? 'Checked ' + ago(checkedAt) : 'Not checked yet' }}{% endraw %} · Everything stays in this browser
+          <p v-if="watches.length" class="colophon">
+            <span v-if="hasFeeds">{% raw %}{{ checkedAt ? 'Checked ' + ago(checkedAt) : 'Not checked yet' }}{% endraw %} · </span>Watch list saved in this browser
           </p>
       </div>
     </main>
 
     <!-- Watch editor -->
-    <dialog ref="watchEditor" class="modal" aria-label="Edit a watch" @close="editing = null">
+    <dialog ref="watchEditor" class="modal" aria-labelledby="watch-title" @close="editing = null">
       <template v-if="editing">
       <div class="modal-box max-w-lg rounded-[1.75rem] p-8">
-        <h3 class="text-2xl font-extrabold tracking-tight">
+        <h3 id="watch-title" class="text-2xl font-extrabold tracking-tight">
           {% raw %}{{ editing.id ? 'Edit watch' : (editing.kind === 'craigslist' ? 'New search' : 'New feed') }}{% endraw %}
         </h3>
 
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">Name</legend>
-          <input aria-label="Name" v-model="editing.name" class="input w-full" placeholder="Cheap couches" />
+          <legend class="fieldset-legend">Watch name (required)</legend>
+          <input required aria-label="Name" v-model="editing.name" class="input w-full" placeholder="Cheap couches" />
         </fieldset>
 
         <template v-if="editing.kind === 'craigslist'">
           <div class="grid gap-3 sm:grid-cols-2">
             <fieldset class="fieldset">
-              <legend class="fieldset-legend">City</legend>
-              <input aria-label="City" v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
+              <legend class="fieldset-legend">City (required)</legend>
+              <input required aria-label="City" v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
               <datalist id="cl-sites">
                 <option v-for="s in sites" :key="s[0]" :value="s[0]">{% raw %}{{ s[1] }}{{ s[2] ? ', ' + s[2] : '' }}{{ s[3] ? ' (' + s[3] + ')' : '' }}{% endraw %}</option>
               </datalist>
@@ -176,6 +198,7 @@
             <fieldset class="fieldset">
               <legend class="fieldset-legend">Category</legend>
               <select aria-label="Category" v-model="editing.category" class="select w-full">
+                <option value="sss">All for sale</option>
                 <optgroup v-for="(list, group) in categoryGroups" :key="group" :label="group">
                   <option v-for="c in list" :key="c[0]" :value="c[0]">{% raw %}{{ c[1] }}{% endraw %}</option>
                 </optgroup>
@@ -202,11 +225,12 @@
         </template>
 
         <fieldset v-else class="fieldset">
-          <legend class="fieldset-legend">Feed address</legend>
-          <input aria-label="Feed address" v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
+          <legend class="fieldset-legend">Feed address (required)</legend>
+          <input required aria-label="Feed address" v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
         </fieldset>
 
-        <p class="mt-4 font-mono text-xs break-all ">{% raw %}{{ preview || '—' }}{% endraw %}</p>
+        <p v-if="watchError" class="watch-error" role="status">{% raw %}{{ watchError }}{% endraw %}</p>
+        <p class="preview-url">{% raw %}{{ preview || '—' }}{% endraw %}</p>
 
         <div class="modal-action mt-8">
           <button v-if="editing.id" class="btn btn-ghost text-error mr-auto rounded-full" @click="removeWatch(editing)">Delete</button>
@@ -238,7 +262,7 @@
           <div class="join">
             <button v-for="(s, i) in sizes" :key="s"
               class="btn join-item" :class="{ 'btn-primary': settings.size === i }"
-              @click="setSize(i)">{% raw %}{{ s }}{% endraw %}</button>
+              :aria-pressed="settings.size === i" @click="setSize(i)">{% raw %}{{ s }}{% endraw %}</button>
           </div>
         </fieldset>
 
@@ -256,7 +280,7 @@
         <fieldset class="fieldset">
           <legend class="fieldset-legend">Read through a proxy (optional)</legend>
           <input aria-label="Read through a proxy (optional)" v-model="settings.proxy" @change="persist" class="input w-full" placeholder="https://your-proxy.example/?url={url}" autocapitalize="off" spellcheck="false" />
-          <p class="label whitespace-normal">Browsers refuse to read another site's feed unless that site allows it, and almost none do. Craigslist blocks it outright and dropped RSS, so its searches open in a tab. Put your own proxy here and use {url} for the address. Nothing is sent anywhere until you fill this in.</p>
+          <p class="label whitespace-normal">Browsers refuse to read another site's feed unless that site allows it, and almost none do. Craigslist blocks it outright and dropped RSS, so its searches open in a tab. If you add your own proxy, checks send the search or feed address to it. Use {url} as the placeholder.</p>
         </fieldset>
 
         <div class="modal-action mt-8">
@@ -268,7 +292,7 @@
       </template>
     </dialog>
 
-    <div v-if="note" class="toast toast-center z-50">
+    <div v-if="note" class="toast toast-center z-50" role="status">
       <div class="alert alert-info rounded-full">{% raw %}{{ note }}{% endraw %}</div>
     </div>
    </div>
