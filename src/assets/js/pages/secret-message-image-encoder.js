@@ -57,6 +57,11 @@ createApp({
     },
 
     methods: {
+        editNote() {
+            this.encodedImage = null;
+            this.$nextTick(() => this.$refs.message?.focus());
+        },
+
         setMode(m) {
             this.mode = m;
             this.announcement = m === 'encode' ? 'Hide mode' : 'Reveal mode';
