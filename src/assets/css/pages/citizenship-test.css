@@ -1,5 +1,5 @@
 /* A focused, USA-themed study app. Page presentation stays in this file. */
-.ct-body { margin: 0; background: #f3f5f9; color: #152b4d; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.ct-body { margin: 0; color: var(--tool-ink); }
 .ct-app { --ct-ink: var(--tool-ink); --ct-muted: var(--tool-muted); --ct-line: var(--cf-line); --ct-red: #b62d41; max-width: 680px; margin: auto; padding: 26px 28px 24px; font-size: 1rem; line-height: 1.6; }
 .ct-app *, .ct-app *::before, .ct-app *::after { box-sizing: border-box; }
 .ct-app [hidden] { display: none !important; }
@@ -170,7 +170,7 @@
  body.ct-body > :not(main), .ct-app.ct-print-ready > :not(.ct-print-only) { display: none !important; }
  .ct-app { max-width: none; padding: 0; margin: 0; font-size: 10pt; }
  .ct-app.ct-print-ready .ct-print-only { display: block; color: #000; }
- .ct-print-only h1 { font-size: 20pt; margin-bottom: 8pt; }
+ .ct-print-only .ct-print-title { font-weight: bold; font-size: 20pt; margin-bottom: 8pt; }
  .ct-print-only h2 { font-size: 14pt; margin: 15pt 0 8pt; break-after: avoid; }
  .ct-print-only h3 { font-size: 11pt; margin-top: 10pt; }
  .ct-print-only p, .ct-print-only .ct-small { font-size: 9pt; color: #222; }
@@ -229,7 +229,9 @@
     --tool-tint: #dfebfc;
     --cf-line: #98a9bf;
     --ct-postcard: #fffdf4;
-    --ct-sky: #e2ebf6;
+    --ct-sky: #c4ddde;
+    --tool-action-text: #fff;
+    --tool-field: #fff;
     background: var(--ct-sky);
   }
   :root[data-scheme=dark] body[data-tool="citizenship-test"] {
@@ -243,11 +245,9 @@
     --ct-postcard: #182c48;
     --ct-sky: #0f1b2d;
   }
-  body[data-tool="citizenship-test"] .tool-bar #tool-title { font: bold clamp(1.15rem, 3vw, 1.85rem)/1.3 Georgia, serif; }
-  body[data-tool="citizenship-test"] #tool-title span { background: none; border-bottom: 3px double #d45555; }
   body[data-tool="citizenship-test"] .ct-app { max-width: 47rem; padding-top: .5rem; color: var(--ct-ink); }
   .ct-app .ct-test-label { font-size: .9rem; margin: 0; color: var(--tool-action); }
-  .ct-app .ct-test-label:hover { text-decoration: underline; }
+
   .ct-app .ct-settings-button { background: var(--ct-postcard); border-radius: .3rem; }
   .ct-app .ct-nav { border: 0; gap: 0; padding: 0; border-bottom: 2px solid var(--tool-action); margin-block: .7rem 1.2rem; }
   .ct-app .ct-nav button { flex-direction: row; gap: .5rem; border-radius: .35rem .35rem 0 0; font-size: .96rem; color: var(--tool-muted); min-height: 48px; }
@@ -306,4 +306,57 @@
   .ct-app .ct-card-tools + .ct-hint[hidden] + .ct-answer[hidden] + .ct-reveal { margin-top: .6rem; }
   .ct-app .ct-under-card > p { font-size: .78rem; }
   .ct-app .ct-facts { grid-template-columns: minmax(0,1fr); }
+}
+
+@media screen {
+  @font-face { font-family: 'Caveat'; src: url('/assets/fonts/Caveat-Bold.woff2') format('woff2'); font-display: swap; }
+  .ct-body { isolation: isolate; }
+  .ct-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url('/assets/images/apps/citizenship-coast.webp') center / 100% 100% no-repeat;
+    z-index: -1;
+  }
+  [data-scheme=dark] .ct-body::before { opacity: .24; }
+  .ct-body .play-nav { max-width: 64rem; margin: auto; padding-block: .25rem; }
+  .ct-body .play-nav button { background: var(--ct-sky); }
+  .ct-app h1 {
+    font: 700 clamp(1.8rem,4vw,3rem)/1.1 Georgia,serif;
+    text-align: center;
+    letter-spacing: -.055em;
+    text-wrap: balance;
+    margin: 0 0 .75rem;
+  }
+  .ct-app-header .ct-test-label { line-height: 1.4; }
+  .ct-app .ct-settings-button { border: 1px solid var(--tool-action); }
+  .ct-app .ct-nav { margin-block: .4rem .8rem; gap: .3rem; }
+  .ct-app .ct-nav button { background: var(--ct-postcard); min-height: 48px; }
+  .ct-app .ct-nav button[aria-pressed=true] { background: var(--tool-action); }
+  .ct-app .ct-under-card, .ct-app .ct-grade {
+    background: var(--ct-postcard);
+    border-radius: .3rem;
+    padding: .2rem .65rem;
+    margin-top: .85rem;
+  }
+  .ct-app .ct-grade { padding: .9rem; }
+  .ct-app .ct-under-card > p { color: var(--ct-ink); }
+  .ct-app .ct-text-btn:not(:disabled) { color: var(--tool-action); }
+  .ct-app .ct-card .ct-question-number { color: var(--tool-muted); }
+  .ct-app .ct-card-tools button { min-height: 44px; }
+  .ct-app .ct-card .ct-reveal { border-radius: .35rem; }
+  .ct-app .study-status { margin-bottom: .75rem; }
+  .ct-app .study-status .ct-session-head { margin-bottom: .18rem; }
+  .ct-app .study-status .ct-session-head > :first-child { font: 700 1.3rem/1.2 'Caveat', cursive; }
+  .ct-app .ct-dialog { color: var(--ct-ink); }
+  .ct-app :is(select,input) { background: var(--tool-field); }
+}
+@media screen and (max-width: 960px) {
+  .ct-body::before { background-size: 100% auto; background-position: center bottom; opacity: .65; }
+  .ct-body .ct-app { margin-bottom: 4rem; }
+  .ct-app h1 { margin-bottom: .4rem; }
+}
+@media screen and (max-width: 500px) {
+  .ct-app .ct-nav button { font-size: .84rem; gap: .15rem; min-height: 54px; }
+  .ct-app .ct-nav { margin-bottom: .6rem; }
 }

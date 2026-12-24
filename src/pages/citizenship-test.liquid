@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
   <meta name="author" content="Coffee & Fun LLC" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://www.coffeeandfun.com/citizenship-test/" />
-  <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/citizenship-test.svg">
   <meta name="theme-color" content="#142b50" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Coffee & Fun" />
@@ -48,19 +48,19 @@
   }
   </script>
   {% include schema-org.liquid %}
-  {% bundledCss %}
-  {% include tool-styles.liquid %}
+  {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
   {% pageCss "citizenship-test" %}
 </head>
-<body data-tool="citizenship-test" class="ct-body">
-{% assign toolPage = true %}
+<body data-standalone data-tool="citizenship-test" class="ct-body">
 {% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
+{% include play-nav.liquid %}
 
   <main tabindex="-1" id="main-content" class="ct-app" data-ct>
+    <h1>U.S. Citizenship Practice</h1>
     <header class="ct-app-header">
-      <button type="button" class="ct-test-label" data-test-label data-open-settings>2025 test · Filed Oct 20, 2025 or later ›</button>
-      <button type="button" class="ct-settings-button" data-open-settings aria-label="Set up study settings and your state">{% include tool-icon.liquid, glyph: 'tune' %}<span>Set up</span></button>
+      <span class="ct-test-label" data-test-label>2025 test · Filed Oct 20, 2025 or later ›</span>
+      <button type="button" class="ct-settings-button" aria-haspopup="dialog" data-open-settings aria-label="Set up study settings and your state">{% include tool-icon.liquid, glyph: 'tune' %}<span>Set up</span></button>
     </header>
     <div class="ct-notice" data-load-error role="alert" hidden>We couldn’t load your cards. <button type="button" data-retry>Try again</button> Or download the <a href="https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf">official questions (PDF)</a>.</div>
     <p class="ct-notice" data-save-error role="status" hidden>Progress couldn’t be saved in this browser. You can keep studying, but closing the page may lose this session.</p>
@@ -181,6 +181,5 @@
   </main>
   {% pageJs "citizenship-study" %}
   {% pageJs "citizenship-test" %}
-{% include footer.liquid %}
 </body>
 </html>
