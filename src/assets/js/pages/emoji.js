@@ -41,12 +41,15 @@ createApp({
     data() {
         return {
             allEmojis: EMOJI_DATA,
+            prize: EMOJI_DATA.find(e => e.codes === '1F60E') || EMOJI_DATA[0],
             searchQuery: '',
             appliedQuery: '',
             selectedGroup: 'all',
+            showNames: false,
             displayLimit: PAGE_SIZE,
             gridIndex: 0,
             recentEmojis: [],
+            showRecent: false,
             announcement: '',
             toastVisible: false,
             toastChar: '',
@@ -218,6 +221,15 @@ createApp({
                 + ' of ' + this.filteredEmojis.length.toLocaleString() + ' emoji.');
             this.$nextTick(() => this.$refs.grid.children[firstNew]?.focus());
         },
+        inspect(emoji) {
+            if (!this.toastVisible) this.prize = emoji;
+        },
+        copyFirst() {
+            if (this.searchTimer) clearTimeout(this.searchTimer);
+            this.applySearch();
+            const first = this.filteredEmojis[0];
+            if (this.appliedQuery && first) this.copyEmoji(first);
+        },
         async copyEmoji(emoji) {
             let ok = false;
             try {
@@ -254,6 +266,7 @@ createApp({
             return ok;
         },
         showToast(emoji, error) {
+            this.prize = emoji;
             this.toastChar = emoji.char;
             this.toastPhrase = error || COPY_PHRASES[this.phraseIndex % COPY_PHRASES.length];
             this.phraseIndex++;
@@ -297,6 +310,7 @@ createApp({
         clearRecent() {
             this.recentEmojis = [];
             this.saveRecent();
+            this.$refs.recentButton.focus();
             this.announce('Recently used list cleared.');
         }
     }
