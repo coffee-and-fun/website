@@ -123,7 +123,7 @@ coffeeandfun.com/vibe-check`;
                 },
 
                 makeGuess(option) {
-                    if (this.gameState !== 'playing') return;
+                    if (this.gameState !== 'playing' || this.isWrong(option)) return;
 
                     this.currentGuess = option;
                     this.attempts++;
@@ -133,6 +133,7 @@ coffeeandfun.com/vibe-check`;
                         this.feedback = null;
                         this.gameState = 'won';
                         this.saveGameState();
+                        this.$nextTick(() => this.$refs.result?.focus());
                         this.announce('You got it! The vibe was ' + this.currentPuzzle.answer +
                             '. Solved in ' + this.attempts + ' of ' + this.maxAttempts + ' tries.');
                         this.showConfetti();
@@ -144,12 +145,14 @@ coffeeandfun.com/vibe-check`;
                                 message: 'Out of tries! 😢'
                             };
                             this.saveGameState();
+                            this.$nextTick(() => this.$refs.result?.focus());
                             this.announce('Out of tries. The answer was ' + this.currentPuzzle.answer + '.');
                         } else {
                             this.feedback = {
                                 type: 'wrong',
                                 message: 'Not quite! Try again! 🤔'
                             };
+                            this.saveGameState();
                             this.announce('Not quite, ' + option + ' isn’t it. ' +
                                 (this.maxAttempts - this.attempts) + ' ' +
                                 ((this.maxAttempts - this.attempts) === 1 ? 'try' : 'tries') + ' left.');
@@ -220,7 +223,7 @@ coffeeandfun.com/vibe-check`;
                         attempts: this.attempts,
                         currentGuess: this.currentGuess
                     };
-                    localStorage.setItem('vibeCheckGame', JSON.stringify(state));
+                    try { localStorage.setItem('vibeCheckGame', JSON.stringify(state)); } catch { /* Session only. */ }
                 },
 
                 loadGameState() {
@@ -235,6 +238,7 @@ coffeeandfun.com/vibe-check`;
                         } catch { return; }
                         // Only load if it's today's puzzle
                         if (state && state.puzzleNumber === this.puzzleNumber) {
+                            if (!['playing', 'won', 'lost'].includes(state.gameState) || !Number.isInteger(state.attempts) || state.attempts < 0 || state.attempts > this.maxAttempts) return;
                             this.gameState = state.gameState;
                             this.attempts = state.attempts;
                             this.currentGuess = state.currentGuess;
