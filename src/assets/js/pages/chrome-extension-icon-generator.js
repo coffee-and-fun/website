@@ -5,6 +5,12 @@ createApp({
         return {
             image: null,
             fit: 'fit',
+            source: null,
+            frames: [
+                { value: 'fit', preview: 'contain', name: 'Keep all' },
+                { value: 'crop', preview: 'cover', name: 'Center crop' },
+                { value: 'stretch', preview: 'fill', name: 'Stretch' }
+            ],
             fileName: '',
             imgW: 0,
             imgH: 0,
@@ -95,13 +101,14 @@ createApp({
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
+                    this.source = img;
                     this.imgW = img.width;
                     this.imgH = img.height;
                     this.image = e.target.result;
                     this.icons = [];
                     this.zipError = '';
                     this.$nextTick(() => document.getElementById('h-pick').focus());
-                    this.announce('Picture added, ' + img.width + ' by ' + img.height + ' pixels. Ready to generate.');
+                    this.generate();
                 };
                 img.onerror = () => {
                     this.fileError = 'That file could not be read as a picture. Try a PNG, JPG, or WEBP.';
@@ -114,18 +121,15 @@ createApp({
 
         // ---------- generate ----------
         async generate() {
-            if (!this.image || this.generating) return;
+            if (!this.source || this.generating) return;
             this.generating = true;
-            this.icons = [];
             this.zipError = '';
-
-            // Let the button repaint into its busy state first
-            await new Promise(resolve => setTimeout(resolve, 60));
-
-            const img = new Image();
-            img.onload = () => {
-                const out = [];
-                this.sizes.forEach(size => {
+            this.fileError = '';
+            // Let the new framing control paint before drawing the nine canvases.
+            await new Promise(resolve => setTimeout(resolve, 20));
+            const img = this.source;
+            try {
+                this.icons = this.sizes.map(size => {
                     const canvas = document.createElement('canvas');
                     canvas.width = size;
                     canvas.height = size;
@@ -136,18 +140,16 @@ createApp({
                     const width = this.fit === 'stretch' ? size : size * img.width / edge;
                     const height = this.fit === 'stretch' ? size : size * img.height / edge;
                     ctx.drawImage(img, (size - width) / 2, (size - height) / 2, width, height);
-                    out.push({ size: size, dataUrl: canvas.toDataURL('image/png') });
+                    return { size, dataUrl: canvas.toDataURL('image/png') };
                 });
-                this.icons = out;
+                this.announce('All ' + this.icons.length + ' sizes are ready to download.');
+            } catch {
+                this.icons = [];
+                this.fileError = 'Couldn’t create these icons. Try a smaller picture.';
+                this.announce(this.fileError);
+            } finally {
                 this.generating = false;
-                this.$nextTick(() => document.getElementById('h-download').focus());
-                this.announce('Done, all ' + out.length + ' sizes are ready to download below.');
-            };
-            img.onerror = () => {
-                this.generating = false;
-                this.announce('Something went wrong reading that picture. Try a different file.');
-            };
-            img.src = this.image;
+            }
         },
 
         // ---------- download all as zip ----------
@@ -224,6 +226,7 @@ createApp({
         // ---------- reset ----------
         reset() {
             this.image = null;
+            this.source = null;
             this.fileName = '';
             this.imgW = 0;
             this.imgH = 0;

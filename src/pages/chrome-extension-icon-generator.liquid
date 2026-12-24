@@ -119,7 +119,7 @@
                 </svg>
                 <span class="spec">Chrome extension icons</span>
                 <span class="tool-purpose">One image.<br>Nine <em>icon sizes.</em></span>
-                <span class="sub" id="drop-formats">Use a PNG, JPG or WebP. A 1024 × 1024 image gives the sharpest results.</span>
+                <span class="sub" id="drop-formats">Choose a PNG, JPG or WebP to build your set. Start with 1024 × 1024 px for sharp edges.</span>
                 <span class="pick"><span class="tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'photo' %}{% raw %} Choose an image</span>
                 <span class="drop-hint" aria-hidden="true">or drop it here</span></span>
                 <input id="icon-file" ref="fileInput" type="file"
@@ -141,11 +141,13 @@
                 <span>{{ fileError }}</span>
             </div>
 
-            <fieldset v-if="image && imgW !== imgH" :disabled="generating || zipBusy" class="framing">
-                <legend>Fit to square</legend>
-                <label><input type="radio" name="fit" value="fit" v-model="fit" @change="icons = []"> Fit with transparent edges</label>
-                <label><input type="radio" name="fit" value="crop" v-model="fit" @change="icons = []"> Center crop</label>
-                <label><input type="radio" name="fit" value="stretch" v-model="fit" @change="icons = []"> Stretch</label>
+            <fieldset v-if="image && imgW !== imgH" :disabled="zipBusy" class="framing">
+                <legend id="h-make">Fit to square</legend>
+                <label v-for="option in frames" :key="option.value">
+                    <input type="radio" name="fit" :value="option.value" v-model="fit" @change="generate">
+                    <img alt="" :src="image" width="44" height="44" :style="{ objectFit: option.preview }">
+                    {{ option.name }}
+                </label>
             </fieldset>
             <div v-if="sizeBanner" class="banner" :class="sizeBanner.tone">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
@@ -157,24 +159,15 @@
             <span v-for="size in sizes" :key="size">{{ size }}<small>px</small></span>
         </div>
 
-        <!-- ===== Step 2: generate ===== -->
-        <section class="cf-step" v-if="image && !icons.length" aria-labelledby="h-make">
-            <h2 class="step-label" id="h-make">Build the set</h2>
-            <button type="button" class="tool-action" @click="generate" :disabled="!image || generating">
-                {% endraw %}{% include tool-icon.liquid, glyph: 'clean' %}{% raw %}
-                {{ generating ? 'Generating…' : 'Generate all icon sizes' }}
-            </button>
-            <p class="hint">Includes nine sizes from 16 to 1024 px.</p>
-        </section>
-
-        <!-- ===== Step 3: download ===== -->
-        <section class="cf-step" v-if="icons.length" aria-labelledby="h-download">
+        <!-- ===== Export as soon as a picture is ready. ===== -->
+        <p class="working" v-if="generating && !icons.length" role="status">Drawing nine icon sizes…</p>
+        <section class="cf-step" v-if="icons.length" :aria-busy="generating" aria-labelledby="h-download">
             <h2 class="step-label" id="h-download" tabindex="-1">PNG exports</h2>
 
             <div class="dl-all">
-                <button type="button" class="tool-action" @click="downloadAll" :disabled="zipBusy">
+                <button type="button" class="tool-action" @click="downloadAll" :disabled="zipBusy || generating">
                     {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
-                    {{ zipBusy ? 'Zipping…' : 'Download all ' + icons.length + ' as a zip' }}
+                    {{ zipBusy ? 'Zipping…' : 'Download all ' + icons.length + ' as ZIP' }}
                 </button>
                 <p v-if="zipError" class="copy-note bad" role="alert">{{ zipError }}</p>
                 <p v-else class="copy-note">Each PNG is named for its width, like <code>128.png</code>.</p>
@@ -194,7 +187,7 @@
             </ul>
         </section>
 
-        <!-- ===== Step 4: manifest snippet ===== -->
+        <!-- ===== Manifest snippet ===== -->
         <section class="cf-step" v-if="icons.length" aria-labelledby="h-manifest">
             <h2 class="step-label" id="h-manifest">Manifest snippet</h2>
 
