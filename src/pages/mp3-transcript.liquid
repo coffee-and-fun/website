@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<html
-  class="brand-color-background scroll-smooth antialiased"
-  lang="en"
-  data-theme="light"
->
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,7 +16,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/mp3-transcript/" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/mp3-transcript.svg">
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
     <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
 
@@ -90,38 +86,44 @@
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
     {% include scripts.html %}
 
-    <!-- Preload favicon -->
-    <link rel="preload" href="/assets/images/brand/favicon.png" as="image" />
-
-
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "mp3-transcript" %}
-      {% include tool-styles.liquid %}
 </head>
 
-  <body data-tool="mp3-transcript" class="brand-color-background scroll-smooth antialiased">
-    {% include header.liquid %}
+  <body data-standalone>
+    {% include play-nav.liquid %}
 
-
-    <main tabindex="-1" id="main-content" class="mx-auto max-w-2xl px-4 pb-12">
-        <section class="grid gap-4" aria-labelledby="audio-label">
-            <div class="audio-art">{% include tool-art.liquid %}</div>
-            <p id="messageAI" role="status">Checking audio support in this browser…</p>
-            <label id="audio-label" for="audioInput" class="font-bold">Choose an MP3 <span class="tool-muted font-normal">(up to 2 MB)</span></label>
-            <input type="file" id="audioInput" accept=".mp3,audio/mpeg" class="file-input w-full" disabled />
-            <button class="btn tool-action" id="transcribe" disabled>{% include tool-icon.liquid, glyph: 'audio' %} Transcribe</button>
-            <div id="transcript" hidden>
-                <label for="transcriptArea" class="font-bold">Your transcript</label>
-                <textarea id="transcriptArea" class="textarea w-full mt-2" rows="12" readonly></textarea>
-            </div>
-        </section>
+    <main tabindex="-1" id="main-content">
+      <div class="tape" aria-hidden="true">
+        <div class="label">
+          <div class="tape-title"><b>A</b><span id="track-name">Voice notes</span></div>
+          <div class="window"><i></i><span></span><i></i></div>
+          <span class="tape-type">NORMAL &nbsp; • &nbsp; TYPE I</span>
+        </div>
+        <div class="tape-end"></div>
+      </div>
+      <section class="deck" aria-labelledby="recorder">
+        <h1 id="recorder">MP3 to text</h1>
+        <p>Turn a short recording into a transcript on your device.</p>
+        <label class="drop" id="audio-label">
+          <strong>Choose or drop an MP3</strong> (up to 2 MB)
+          <input type="file" id="audioInput" accept=".mp3,audio/mpeg" aria-describedby="messageAI" disabled>
+        </label>
+        <button id="transcribe" disabled><span aria-hidden="true"></span> Transcribe</button>
+        <p id="messageAI" role="status">Checking audio support in this browser…</p>
+        <noscript>Turn on JavaScript to transcribe an MP3.</noscript>
+      </section>
+      <section id="transcript" aria-labelledby="output-label" hidden>
+        <h2 id="output-label"><label for="transcriptArea">Your transcript</label></h2>
+        <textarea id="transcriptArea" rows="9" readonly></textarea>
+        <button id="copy-text" disabled>Copy text</button>
+        <button id="save-text" disabled>Save as .txt</button>
+        <span role="status" id="export-status"></span>
+      </section>
     </main>
-
     {% pageJs "mp3-transcript" %}
-
-
-    {% include footer.liquid %}
   </body>
 </html>
