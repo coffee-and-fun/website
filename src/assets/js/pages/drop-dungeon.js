@@ -5,6 +5,14 @@ if (typeof Vue === 'undefined') {
 const { createApp } = Vue;
 const PEER_OK = typeof Peer !== 'undefined';
 
+// A private window can block storage. Keep the game usable for this session.
+function preference(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+function savePreference(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* Session only. */ }
+}
+
 /* ---------- Deterministic RNG (host seeds, both sides replay) ---------- */
 function mulberry32(a) {
     return function () {
@@ -47,7 +55,7 @@ createApp({
             mode: 'solo',          // solo | duel
             isHost: true,
             mePlayer: 1,           // 1 = coral, 2 = amber
-            myName: localStorage.getItem('ddName') || '',
+            myName: preference('ddName') || '',
             oppName: 'Rival',
             // net
             peer: null, conn: null, peerId: '', joinId: '',
@@ -79,7 +87,7 @@ createApp({
             runEnd: null,
             emoteShown: '', emoteTimer: null,
             announcement: '',
-            muted: localStorage.getItem('ddMuted') === '1',
+            muted: preference('ddMuted') === '1',
             audioCtx: null
         };
     },
@@ -193,7 +201,7 @@ createApp({
         /* ---------- audio ---------- */
         toggleMute() {
             this.muted = !this.muted;
-            localStorage.setItem('ddMuted', this.muted ? '1' : '0');
+            savePreference('ddMuted', this.muted ? '1' : '0');
         },
         sfx(kind, opt) {
             if (this.muted) return;
@@ -761,14 +769,24 @@ createApp({
             });
         },
         connectToHost() {
-            if (!PEER_OK || !this.joinId.trim()) return;
+            if (!PEER_OK || this.connecting || !this.joinId.trim()) return;
+            const input = this.joinId.trim();
+            let code = input;
+            if (input.includes('?')) {
+                code = new URLSearchParams(input.slice(input.indexOf('?') + 1).split('#')[0]).get('gameId');
+            }
+            if (!code || !/^[a-z0-9_-]+$/i.test(code)) {
+                this.netError = 'Check the game code or paste the full invite link.';
+                return;
+            }
+            this.joinId = code;
             this.cleanupPeer();
             this.mode = 'duel';
             this.isHost = false;
             this.mePlayer = 2;
             this.netError = '';
             this.connecting = true;
-            localStorage.setItem('ddName', this.myName || '');
+            savePreference('ddName', this.myName || '');
             this.peer = new Peer({
                 config: {
                     iceServers: [
@@ -781,7 +799,7 @@ createApp({
                 if (this.connecting) this.netFail({ type: 'timeout' });
             }, 25000);
             this.peer.on('open', () => {
-                this.conn = this.peer.connect(this.joinId.trim());
+                this.conn = this.peer.connect(code);
                 if (!this.conn) { clearTimeout(timeout); this.netFail({ type: 'network' }); return; }
                 this.conn.on('open', () => {
                     clearTimeout(timeout);
@@ -813,7 +831,7 @@ createApp({
             switch (data.t) {
                 case 'hello': // host receives joiner's name
                     this.oppName = String(data.name || 'The Challenger').slice(0, 20);
-                    localStorage.setItem('ddName', this.myName || '');
+                    savePreference('ddName', this.myName || '');
                     this.beginRun();
                     break;
                 case 'setup': // joiner receives seed + host name
@@ -895,7 +913,7 @@ createApp({
         },
         backToMenu() {
             this.cleanupPeer();
-            localStorage.setItem('ddName', this.myName || '');
+            savePreference('ddName', this.myName || '');
             this.screen = 'menu';
             this.runEnd = null;
             this.floorResult = null;

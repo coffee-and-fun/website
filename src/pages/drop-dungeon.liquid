@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +29,7 @@
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:title" content="Drop Dungeon: Roguelike Connect Four - Coffee & Fun LLC" />
 
-    <meta name="theme-color" content="#141009" />
+    <meta name="theme-color" content="#100d20" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -66,27 +66,19 @@
       }
     </script>
 
-    <!-- Dungeon display font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet" />
-
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
 
+    {% pageCss "play-nav" %}
     {% pageCss "drop-dungeon" %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body class="dark-tool">
-{% assign toolPage = true %}
+<body data-standalone>
 {% assign skipTarget = 'app' %}
-{% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include play-nav.liquid %}
 
-    <div class="torch l" aria-hidden="true"></div>
-    <div class="torch r" aria-hidden="true"></div>
 {% raw %}
 
     <!-- The app stays hidden if the required scripts fail. -->
@@ -114,12 +106,7 @@
         <!-- ===================== MENU ===================== -->
         <section v-if="screen === 'menu'" id="tool">
             <div class="dungeon-title">
-                <h1>Drop Dungeon</h1>
-                <svg width="145" height="112" viewBox="0 0 210 160" aria-hidden="true" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 145H192M34 143V80L25 71V49H40V60H54V49H69V71L60 80V94H150V80L141 71V49H156V60H170V49H185V71L176 80V143M34 80H60M150 80H176"/>
-                    <path d="M78 94V57L105 31L132 57V94M71 62L105 30L139 62M105 30V7Q115 1 131 10L123 15L131 23Q118 15 105 20M48 98V110M163 98V110M99 77V72A6 6 0 0 1 111 72V77"/>
-                    <path d="M86 144V126A19 19 0 0 1 124 126V144M60 94V143M150 94V143M28 30H47M37 20V39M165 14V31M157 23H174M193 100H205M199 94V106"/>
-                </svg>
+                <h1>Drop <span>Dungeon</span></h1>
             </div>
             <p class="lede">Get four in a row to clear a floor. Pick a relic after each win and climb all seven floors.</p>
 
@@ -128,21 +115,21 @@
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'play' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Play solo</span>
-                        <span class="mc-sub">You against the dungeon. It gets smarter every floor.</span>
+                        <span class="mc-sub">Face seven increasingly tricky opponents.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" ref="host" @click="startHost" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'plus' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Invite a friend</span>
-                        <span class="mc-sub">Get an invite link. First to win 4 floors takes the run.</span>
+                        <span class="mc-sub">Send a link and race to win four floors.</span>
                     </span>
                 </button>
                 <button type="button" class="menu-card" ref="join" @click="screen = 'join'" :disabled="!peerOk">
                     <span class="mc-ico" aria-hidden="true">{% endraw %}{% include tool-icon.liquid, glyph: 'link' %}{% raw %}</span>
                     <span>
                         <span class="mc-title">Join a duel</span>
-                        <span class="mc-sub">Got a link or a game code? Jump into their dungeon.</span>
+                        <span class="mc-sub">Use a friend’s invite link or game code.</span>
                     </span>
                 </button>
             </div>
@@ -165,7 +152,7 @@
         <!-- ===================== JOIN ===================== -->
         <section v-else-if="screen === 'join'">
             <h1 ref="screenTitle" tabindex="-1">Join a duel</h1>
-            <p class="lede">Paste the game code from your friend&rsquo;s invite link, or if you opened their link, it&rsquo;s already filled in.</p>
+            <p class="lede">Paste your friend’s link or game code. If you opened their link, the code is filled in for you.</p>
             <div class="name-row">
                 <div>
                     <label class="f-label" for="dd-name">Your name</label>
@@ -174,8 +161,8 @@
             </div>
             <div class="name-row">
                 <div>
-                    <label class="f-label" for="dd-code">Game code</label>
-                    <input id="dd-code" class="field" type="text" v-model="joinId" spellcheck="false" autocapitalize="off" placeholder="e.g. 3f2a1b…" />
+                    <label class="f-label" for="dd-code">Invite link or game code</label>
+                    <input id="dd-code" class="field" type="text" v-model="joinId" @keydown.enter.prevent="connectToHost" spellcheck="false" autocapitalize="off" placeholder="e.g. 3f2a1b…" />
                 </div>
                 <button type="button" class="btn btn-primary" @click="connectToHost" :disabled="!joinId.trim() || connecting">
                     {{ connecting ? 'Connecting…' : 'Join' }}
@@ -353,8 +340,6 @@
     </main>
 {% endraw %}
 
-
     {% pageJs "drop-dungeon" %}
-{% include footer.liquid %}
 </body>
 </html>
