@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const chef = require('../../src/assets/js/pages/shouty-chef-timer.js');
+const chef = require('../../src/assets/js/pages/gordon-ramsay-pomodoro-timer.js');
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,12 +22,12 @@ test('each caption has a distinct, local MP3', () => {
 });
 
 test('the timer keeps its still portrait and appears once in Free web tools with its flame sticker', () => {
-    const url = '/shouty-chef-timer/';
+    const url = '/gordon-ramsay-pomodoro-timer/';
     const card = require('../../src/_data/projectCards.js')[url];
     const { apps, tools } = require('../../src/_data/apps.json');
     const tool = tools.find(entry => entry.link === url);
     assert.equal(apps.concat(tools).filter(entry => entry.link === url).length, 1);
-    const page = fs.readFileSync(path.join(root, 'src/pages/shouty-chef-timer.liquid'), 'utf8');
+    const page = fs.readFileSync(path.join(root, 'src/pages/gordon-ramsay-pomodoro-timer.liquid'), 'utf8');
     assert.equal(tool.name, 'Gordon Ramsay Pomodoro Timer');
     assert.equal(card.displayName + ' ' + card.coverLines[0], tool.name);
     assert.equal(card.coverLines[1], 'Unofficial fan project');
@@ -41,7 +41,7 @@ test('the timer keeps its still portrait and appears once in Free web tools with
 test('the announcement links to the timer and includes the cover and heat artwork', () => {
     const post = require('../../src/_data/blog.json').posts.find(entry => entry.link === '/blog/gordon-ramsay-focus-timer/');
     const story = fs.readFileSync(path.join(root, 'src/pages', post.link.slice(0, -1) + '.md'), 'utf8');
-    assert.ok(story.includes('](/shouty-chef-timer/)'));
+    assert.ok(story.includes('](/gordon-ramsay-pomodoro-timer/)'));
     assert.ok(story.includes(chef.SHOUTS.length + ' clips'));
     for (const image of [post.image, '/assets/images/blog/gordon-ramsay-heat-settings.webp']) {
         assert.ok(story.includes('](' + image + ')') || story.includes('src="' + image + '"'));
@@ -50,7 +50,7 @@ test('the announcement links to the timer and includes the cover and heat artwor
 });
 
 test('the app and announcement describe a Pomodoro timer across search and sharing', () => {
-    const url = '/shouty-chef-timer/';
+    const url = '/gordon-ramsay-pomodoro-timer/';
     const info = require('../../src/_data/toolInfo.json')[url];
     const tool = require('../../src/_data/apps.json').tools.find(entry => entry.link === url);
     const post = require('../../src/_data/blog.json').posts.find(entry => entry.link === '/blog/gordon-ramsay-focus-timer/');
@@ -73,9 +73,9 @@ test('hotter settings shorten the pause and increase the volume', () => {
 });
 
 test('the portrait stays still and the clip credit is visible outside help', () => {
-    const page = fs.readFileSync(path.join(root, 'src/pages/shouty-chef-timer.liquid'), 'utf8');
-    const css = fs.readFileSync(path.join(root, 'src/assets/css/pages/shouty-chef-timer.css'), 'utf8');
-    const script = fs.readFileSync(path.join(root, 'src/assets/js/pages/shouty-chef-timer.js'), 'utf8');
+    const page = fs.readFileSync(path.join(root, 'src/pages/gordon-ramsay-pomodoro-timer.liquid'), 'utf8');
+    const css = fs.readFileSync(path.join(root, 'src/assets/css/pages/gordon-ramsay-pomodoro-timer.css'), 'utf8');
+    const script = fs.readFileSync(path.join(root, 'src/assets/js/pages/gordon-ramsay-pomodoro-timer.js'), 'utf8');
     assert.match(page, /class="sc-chef" src="\/assets\/images\/apps\/gordon-ramsay.webp"/);
     assert.doesNotMatch(css, /\.sc-chef\s*\{[^}]*animation/);
     assert.doesNotMatch(page, /<(video|iframe|audio)\b|type="file"|Me or a friend/);
@@ -157,8 +157,8 @@ function timer(settings = {}) {
     };
     element('h1').textContent = 'Gordon Ramsay Pomodoro Timer';
     element('sc-share-options').hidden = true;
-    element('sc-share-url').value = 'https://www.coffeeandfun.com/shouty-chef-timer/';
-    require('node:vm').runInNewContext(fs.readFileSync(path.join(root, 'src/assets/js/pages/shouty-chef-timer.js'), 'utf8'), context);
+    element('sc-share-url').value = 'https://www.coffeeandfun.com/gordon-ramsay-pomodoro-timer/';
+    require('node:vm').runInNewContext(fs.readFileSync(path.join(root, 'src/assets/js/pages/gordon-ramsay-pomodoro-timer.js'), 'utf8'), context);
     return { element, requests, played, context, click: id => element('sc-' + id).click(), advance(ms) { now += ms; if (beat) beat(); } };
 }
 
@@ -272,7 +272,7 @@ test('muted portrait and scheduled shouts still show captions and request no MP3
 
 test('sharing uses only the public URL and title, and Escape closes the choices', async () => {
     const { click, context, element } = timer();
-    const url = 'https://www.coffeeandfun.com/shouty-chef-timer/';
+    const url = 'https://www.coffeeandfun.com/gordon-ramsay-pomodoro-timer/';
     let copied, shared;
     context.navigator.share = async payload => { shared = payload; };
     context.navigator.clipboard = { writeText: async value => { copied = value; } };

@@ -135,7 +135,7 @@ The local static preview does not apply Cloudflare redirect rules.
   [sprite](src/assets/images/apps/tactical-tiles.webp) shared with its preview. Keep X
   on the left and O on the right, with one square per piece. Run
   `node --test tools/tests/tactical-tiles.test.cjs` after changing the rules or controls.
-- The [Gordon Ramsay Pomodoro Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
+- The [Gordon Ramsay Pomodoro Timer](tools/notes/gordon-ramsay-pomodoro-timer.md) is a standalone page with its
   own header, footer and CSS. Its guide lists audio sources and includes the build prompt.
   `data-standalone` on the body tells the structure audit not to expect the shared header.
 - [Tweet Cleanup](src/pages/tweet-cleanup.liquid) builds a script for review and copying.

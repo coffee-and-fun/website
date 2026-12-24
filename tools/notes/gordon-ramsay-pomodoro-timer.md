@@ -1,12 +1,12 @@
 # Gordon Ramsay Pomodoro Timer: build prompt and notes
 
-The page is [src/pages/shouty-chef-timer.liquid](../../src/pages/shouty-chef-timer.liquid).
+The page is [src/pages/gordon-ramsay-pomodoro-timer.liquid](../../src/pages/gordon-ramsay-pomodoro-timer.liquid).
 Paste the prompt below into a coding agent to rebuild it, or to make a big change.
 For small edits, skip to [Maintaining it](#maintaining-it).
 
 ## The prompt
 
-> Build **Gordon Ramsay Pomodoro Timer** at `/shouty-chef-timer/` on the Coffee & Fun site.
+> Build **Gordon Ramsay Pomodoro Timer** at `/gordon-ramsay-pomodoro-timer/` on the Coffee & Fun site.
 > Read `AGENTS.md` and `readme.md` first and follow them.
 >
 > **The idea.** A Pomodoro-style timer with a temper. You choose an interval: 15, 30, 45
@@ -70,7 +70,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 ## Maintaining it
 
 - **Clips.** Put each MP3 in [shouty-chef](../../src/assets/sounds/shouty-chef/) and
-  match its filename and caption in `SHOUTS` in [the timer script](../../src/assets/js/pages/shouty-chef-timer.js).
+  match its filename and caption in `SHOUTS` in [the timer script](../../src/assets/js/pages/gordon-ramsay-pomodoro-timer.js).
   Keep the clip count in the template, tests and [announcement](../../src/pages/blog/gordon-ramsay-focus-timer.md) in sync. Check redistribution rights
   before publishing. The fan credit describes the project.
 - **Audio sources.** Short excerpts from Myinstants, trimmed and levelled for the timer.
@@ -94,7 +94,7 @@ For small edits, skip to [Maintaining it](#maintaining-it).
 - **Page chrome.** `data-standalone` on `<body>` tells the structure audit that this page
   has its own header and footer. The audit still checks the skip link, title, H1, canonical
   link and structured data. Remove the attribute if the shared header ever comes back.
-- **Check it** with `node --test tools/tests/shouty-chef-timer.test.cjs`, then the
+- **Check it** with `node --test tools/tests/gordon-ramsay-pomodoro-timer.test.cjs`, then the
   [site checks](../../readme.md#checks).
 
 ### Portrait prompt

@@ -24,7 +24,7 @@ tags:
   - web
 ---
 
-We’ve just added the [Gordon Ramsay Pomodoro Timer](/shouty-chef-timer/) to our [free web tools](/apps/#tools). It’s for those days when you sit down to answer one email and somehow end up watching someone restore a toaster from 1954.
+We’ve just added the [Gordon Ramsay Pomodoro Timer](/gordon-ramsay-pomodoro-timer/) to our [free web tools](/apps/#tools). It’s for those days when you sit down to answer one email and somehow end up watching someone restore a toaster from 1954.
 
 Now, a few minutes into that video, Gordon wants to know where the lamb sauce is.
 
@@ -52,6 +52,6 @@ Gordon keeps shouting until you answer. Choose **I’m finished** to see your to
 
 Working somewhere quiet? Turn off **Gordon’s voice** and **Kitchen sounds**. The captions stay on. You can also use **Share** to send a friend the timer. Your task stays private.
 
-[Try the free Pomodoro timer](/shouty-chef-timer/)
+[Try the free Pomodoro timer](/gordon-ramsay-pomodoro-timer/)
 
 *This is an unofficial Coffee & Fun fan project. We’re unaffiliated with Gordon Ramsay or either show. The clips belong to their respective owners. We used AI to create the portrait and sticker artwork.*
