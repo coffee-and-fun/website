@@ -7,7 +7,7 @@
 		<link rel="canonical" href="https://www.coffeeandfun.com/receipt-generator/" />
 		<meta name="robots" content="index, follow" />
 		<meta name="theme-color" content="#f7f5ff" />
-		<link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+		<link rel="icon" href="/assets/images/marks/receipt-generator.svg" type="image/svg+xml" sizes="any" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Coffee &amp; Fun" />
 		<meta property="og:title" content="Free Receipt &amp; Invoice Generator" />
@@ -45,19 +45,17 @@
 		{% pageJs "receipt-core" %}
 		<script src="/assets/vendor/qrcode-2.0.4.js" defer></script>
 		{% pageJs "receipt-pdf" %} {% pageJs "receipt-generator" %}
-	{% include tool-styles.liquid %}
+	{% include theme-script.liquid %}
+	{% pageCss "play-nav" %}
 	{% pageCss "receipt-generator" %}
 </head>
-	<body data-tool="receipt-generator">
-{% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
+	<body data-tool="receipt-generator" data-standalone="header">
+		{% include play-nav.liquid %}
 
 		<main tabindex="-1" id="main-content">
 			<noscript
 				><p class="notice">
-					Enable JavaScript to use the receipt editor. Your receipt is created in your browser; no
-					account is needed.
+					Turn on JavaScript to create a receipt in your browser.
 				</p></noscript
 			>
 			<p id="receipt-loading" class="loading-notice">
@@ -70,7 +68,7 @@
 					<div class="tool-heading">
 						<img src="/assets/images/marks/receipt-generator.svg" width="66" height="66" alt="" />
 						<div>
-							<h2 id="editor-title">{{ isInvoice ? 'Your invoice' : 'Your receipt' }}</h2>
+							<h1 id="tool-title">Receipt generator</h1>
 							<span class="till-number">{{ receipt.receiptNumber || numberLabel }}</span>
 						</div>
 					</div>
@@ -84,6 +82,12 @@
 					</div>
 				</div>
 				<div class="studio-tools">
+					<div class="quick-total">
+						<span>Total <small>{{ receipt.currency }}</small>
+							<small class="unit-count">{{ itemCount }} {{ itemCount === 1 ? 'item' : 'items' }}</small>
+						</span>
+						<strong>{{ totalLabel }}</strong>
+					</div>
 					<fieldset class="template-picker" id="receipt-styles">
 						<legend class="sr-only">Receipt style</legend>
 						<div class="template-options">
@@ -100,14 +104,8 @@
 									v-model="receipt.template"
 									:aria-describedby="'template-hint-' + template.id"
 								/>
-								<span class="template-thumb" :class="'thumb-' + template.id" aria-hidden="true"
-									><span class="mini-paper"
-										><b>{{ template.id === 'invoice' ? 'Invoice' : 'STORE' }}</b
-										><i></i><i></i><strong></strong><span class="mini-barcode"></span></span
-								></span>
 								<span class="template-copy"
 									><strong>{{ template.name }}</strong>
-									<span class="paper-size" aria-hidden="true">{{ template.size }}</span>
 									<span class="sr-only" :id="'template-hint-' + template.id"
 										>{{ template.description }}. {{ template.size }}.</span
 									></span
@@ -150,6 +148,7 @@
 							</ul>
 						</div>
 						<section class="essentials" aria-labelledby="editor-title">
+							<h2 class="sr-only" id="editor-title">{{ isInvoice ? 'Invoice details' : 'Receipt details' }}</h2>
 							<div class="business-basics">
 								<div class="field">
 									<label for="f-bizname">Business name <span aria-hidden="true">*</span></label>
@@ -157,6 +156,7 @@
 										id="f-bizname"
 										type="text"
 										v-model="receipt.businessName"
+										@keydown.enter.prevent="focusField('item-desc-' + receipt.items[0].id)"
 										required
 										autocomplete="organization"
 										placeholder="e.g. Sunday Supply"
@@ -284,14 +284,9 @@
 									{% endraw %}{% include tool-icon.liquid, glyph: 'plus' %}{% raw %} Add item
 								</button>
 							</div>
-							<div class="quick-total">
-								<span>Total <small>{{ receipt.currency }}</small>
-									<small class="unit-count">{{ itemCount }} {{ itemCount === 1 ? 'item' : 'items' }}</small>
-								</span>
-								<strong>{{ money(totals.total) }}</strong>
-							</div>
 						</section>
-						<h3 class="optional-heading">Optional details</h3>
+					<details class="options-drawer">
+						<summary>More options <small>Tax, payment, logo &amp; more</small></summary>
 						<details class="option-panel" id="business-options">
 							<summary>
 								<span><strong>Business details</strong><small>Address, contact &amp; logo</small></span
@@ -845,6 +840,7 @@
 								</div>
 							</div>
 						</details>
+					</details>
 						<p class="editor-footnote">
 							<span class="save-indicator" role="status" :title="saveStatus"><span aria-hidden="true"></span>{{ shortSaveStatus }}</span>
 							<span>Dates and receipt numbers are filled in for you.</span
@@ -856,7 +852,7 @@
 							<div class="preview-heading">
 								<div>
 									<span class="live-dot" aria-hidden="true"></span>
-									<h2 id="preview-title">Live preview</h2>
+									<h2 id="preview-title">{{ activeTemplate.name }} preview</h2>
 								</div>
 								<span>{{ activeTemplate.size }}</span>
 							</div>
@@ -1230,19 +1226,18 @@
 									@click="printReceipt"
 									:disabled="busy || logoBusy"
 								>
-									Print document
+									Print
 								</button>
 								<p class="export-hint">
 									{{
 										isInvoice
-											? 'A4 PDF · ready to send or print'
-											: '80 mm PDF · ready for a receipt printer'
+											? 'A4 PDF'
+											: '80 mm PDF'
 									}}
-									<br><span id="export-purpose">For bookkeeping only.</span>
+									 · <span id="export-purpose">For bookkeeping only.</span>
 								</p>
 								<p v-if="exportError" role="alert" class="field-error">{{ exportError }}</p>
 							</div>
-							<p class="preview-note">Your selected style is used for the PDF and printout.</p>
 						</div>
 					</aside>
 				</div>
