@@ -1,272 +1,146 @@
-:root {
-    /* Brand tokens, not the old cool greys. --bg was #f4f4f2, which read
-       grey against the rest of the site. The surface stays near-white so
-       the drop zone and cards keep their contrast against the cream page. */
-    --bg: var(--color-cream);
-    --surface: #fffcf7;
-    --ink: var(--color-cocoa);
-    --muted: #6b6259;
-    --faint: #8a7f74;
-    /* --line only ever edges non-interactive cards and table rows, so it has
-       no contrast minimum to meet. --line-strong draws control boundaries
-       (the drop zone, the details disclosure, the Download button) and was
-       #dbcab8, which measured 1.48:1 on cream and 1.56:1 on the surface,
-       failing WCAG 1.4.11. Mocha is 4.18:1 on cream and stays in palette. */
-    --line: #ece0d4;
-    --line-strong: var(--color-mocha);
-    --good: #0f7b4f;
-    --good-bg: #eaf6ef;
-    /* 8.80:1 on --warn-bg. Was #b4341f with no consumer at all while
-       .banner.warn hardcoded the same value it now reads from here. */
-    --warn: #7a2314;
-    --warn-bg: #fbecea;
-    --radius: 14px;
-    /* House monospace stack. The old one named 'JetBrains Mono', which
-       branding.md reserves for one page and this one never loads, so anyone
-       with it installed locally saw a different metadata table. */
-    --mono: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-}
-
-* { box-sizing: border-box; }
-
-html, body { background: var(--bg); }
-body {
-    margin: 0;
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-    accent-color: var(--ink);
-}
 [v-cloak] { display: none; }
+*, *::before, *::after { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+main :is(input, textarea, button, fieldset) { margin: 0; color: inherit; font: inherit; }
+main :is(h2, h3, p, pre) { margin: 0; }
+main :is(button, summary, label) { cursor: pointer; }
+main a { color: inherit; text-underline-offset: .16em; }
+main button { min-height: 44px; border: 0; background: none; }
+main :is(fieldset, legend) { min-width: 0; padding: 0; border: 0; }
+main svg { flex-shrink: 0; }
+main ::placeholder { color: var(--muted); opacity: 1; }
+body { min-height: 100vh; min-height: 100svh; margin: 0; display: flex; flex-direction: column; font: 1rem/1.5 system-ui, sans-serif; }
 
-.sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-}
-
-a.skip {
-    position: absolute; left: -9999px; top: 0;
-    background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 50;
-    border-radius: 0 0 8px 0;
-}
-a.skip:focus { left: 0; }
-
-.wrap {
-    width: 100%;
-    max-width: 620px;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
-    flex: 1;
+:root[data-scheme="dark"] main :focus-visible,
+body main .negative :focus-visible,
+body main label.drop:has(input:focus-visible) {
+    outline-color: #fff;
+    box-shadow: 0 0 0 3px #191625, 0 0 0 7px #191625;
 }
 
-/* The doodles are absolutely positioned against this block. */
-header#tool { position: relative; }
-
-/* No font-size here on purpose: the h1 carries .brand-heading with Tailwind's
-   text-3xl / sm:text-4xl, and an unlayered page rule would beat the utility. */
-h1 {
-    line-height: 1.25;
-    margin: 0 0 0.6rem;
-}
-.lede {
-    color: var(--muted);
-    font-size: 1rem;
-    line-height: 1.55;
-    margin: 0 0 2.25rem;
-    max-width: 52ch;
-}
-
-h2.step-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin: 0 0 0.8rem;
-}
-section.step { margin-bottom: 2.25rem; }
-
-/* Drop zone */
-.drop {
-    display: block;
-    border: 1.5px dashed var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 2rem 1.25rem;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-}
-/* .drag is the drag-over state, not a hover state, so it stays unconditional.
-   The hover half is gated the way daisyUI gates its own, or a touch device
-   keeps the hover fill after the tap that opened the file picker. */
-.drop.drag { border-color: var(--ink); background: #faf5ee; }
-@media (hover: hover) {
-    .drop:hover { border-color: var(--ink); background: #faf5ee; }
-}
-.drop:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-.drop .ico { color: var(--faint); margin-bottom: 0.6rem; }
-.drop .main { font-weight: 600; font-size: 0.95rem; }
-.drop .sub { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
-
-/* Teaser (empty state) */
-.teaser { list-style: none; margin: 1.1rem 0 0; padding: 0; }
-.teaser li {
-    display: flex; align-items: flex-start; gap: 0.55rem;
-    font-size: 0.88rem; color: var(--muted); line-height: 1.5;
-    margin-bottom: 0.45rem;
-}
-.teaser svg { flex-shrink: 0; margin-top: 2px; color: var(--faint); }
-.teaser-cap { font-size: 0.85rem; color: var(--muted); margin: 0.7rem 0 0; }
-
-/* Thumb row */
-.thumb-row {
-    display: flex; align-items: center; gap: 0.9rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 0.75rem;
-}
-.thumb {
-    width: 56px; height: 56px; border-radius: 9px;
-    object-fit: cover; background: #f3ece2; flex-shrink: 0;
-    border: 1px solid var(--line);
-}
-.thumb-meta { flex: 1; min-width: 0; }
-.thumb-meta .name { font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.thumb-meta .dim { color: var(--muted); font-size: 0.82rem; }
-
-/* Verdict card */
-.result {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.3rem 1.4rem;
-}
-.verdict-head { font-size: 1rem; font-weight: 650; margin: 0 0 0.9rem; line-height: 1.5; }
-ul.verdict { list-style: none; margin: 0; padding: 0; }
-ul.verdict li {
-    display: flex; align-items: flex-start; gap: 0.6rem;
-    font-size: 0.95rem; line-height: 1.55;
-    padding: 0.5rem 0;
-    border-top: 1px dashed var(--line);
-}
-ul.verdict li:first-child { border-top: 0; padding-top: 0; }
-ul.verdict svg { flex-shrink: 0; margin-top: 3px; color: var(--ink); }
-/* The highest-risk finding, the one that can point at somebody's front door,
-   gets the AA-safe coral. 4.70:1 on cream, 4.79:1 on the card surface. */
-ul.verdict li.is-high > svg { color: var(--color-coral-deep); }
-ul.verdict .risk-tag { margin-left: 0.4rem; }
-ul.verdict .sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
-/* Tailwind preflight strips link underlines, and the anchor inherited the exact
-   colour of the sentence around it, so the map link measured 1.00:1 against its
-   own context with no underline. Colour alone fails WCAG 1.4.1 anyway. */
-ul.verdict a {
-    color: var(--color-espresso);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-ul.verdict a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
-
-/* Details disclosure + table. The disclosure is interactive, so its edge takes
-   --line-strong like every other control boundary on the page. */
-details.more {
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 0.25rem 1rem;
-    margin-top: 1rem;
-}
-details.more summary {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9rem;
-    padding: 0.65rem 0.1rem;
+/* Contact sheet. The perforations are outside the interactive area. */
+body {
+    --paper: #fff1d6;
+    --ink: #292927;
+    --muted: #5f5346;
+    --orange: #a53511;
+    --sep: #ad9b7f;
+    --strip: #292927;
+    --type: ui-monospace, Menlo, Consolas, monospace;
+    background: var(--paper);
     color: var(--ink);
-    border-radius: 8px;
 }
-details.more summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-details.more[open] { padding-bottom: 0.9rem; }
-h3.group-label {
-    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.07em; color: var(--muted); margin: 1.1rem 0 0.3rem;
+:root[data-scheme="dark"] body {
+    --paper: #22211e;
+    --ink: #fff1d6;
+    --muted: #dacbb5;
+    --orange: #ffab87;
+    --sep: #9d8d74;
+    --strip: #11100f;
 }
-table.meta-table { width: 100%; border-collapse: collapse; }
-table.meta-table caption { text-align: left; }
-table.meta-table th[scope="row"] {
-    text-align: left; font-weight: 600; font-size: 0.85rem;
-    padding: 0.4rem 0.75rem 0.4rem 0; vertical-align: top;
-    width: 40%; word-break: break-word;
+body .cf-header.tool-bar, body .tool-footer { background: var(--paper); --cf-note: var(--ink); }
+main.wrap { width: min(92%, 60rem); margin: auto; padding-block: 2rem; }
+.negative { position: relative; background: var(--strip); padding: 2.65rem 1rem; }
+.negative::before, .negative::after {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1rem;
+    top: .85rem;
+    background: linear-gradient(90deg, #fff1d6 53%, transparent 53%) repeat space;
+    background-repeat: round no-repeat;
+    background-size: 1.75rem 100%;
 }
-table.meta-table td {
-    font-family: var(--mono); font-size: 0.8rem; color: var(--muted);
-    padding: 0.4rem 0; word-break: break-word; vertical-align: top;
+.negative::after { top: auto; bottom: .85rem; }
+.drop {
+    display: flex;
+    align-items: center;
+    gap: 6%;
+    background: #fffbeb;
+    padding: clamp(1.5rem, 5vw, 4rem) 6%;
+    color: #292927;
+    border: 3px dashed transparent;
 }
-table.meta-table tr { border-top: 1px dashed var(--line); }
-table.meta-table tr:first-child { border-top: 0; }
-
-/* Buttons are real daisyUI buttons now. Everything the five hand-rolled classes
-   used to re-implement (padding, radius, inline-flex centring, gap, transition,
-   focus-visible) already ships in the bundle. What is left is sizing, scoped
-   through element and cf- selectors, never a bare .btn rule. */
-.cf-make { --size: 3rem; --fontsize: 0.98rem; }
-/* daisyUI's default button border is a near-white grey that measured about
-   1.1:1 against the green card. A control edge needs 3:1 under WCAG 1.4.11.
-   The link-style reset button has no boundary to draw, so it is excluded. */
-.clean-card .actions > button:not(.btn-link) { --btn-border: var(--color-mocha); }
-
-.clean-card {
-    background: var(--good-bg);
-    border: 1px solid #cfe8db;
-    border-radius: var(--radius);
-    padding: 1.3rem 1.4rem;
-    overflow-wrap: anywhere; /* long camera filenames must wrap, not overflow */
+.drop:is(:hover, .drag) { background: #fff1d6; border-color: #ba3b11; }
+.photo-lab { width: 44%; height: auto; }
+.pick-info { display: grid; justify-items: start; gap: 1rem; }
+.film-id, .step-label {
+    font: 700 .9rem/1.5 var(--type);
+    color: #9c380f;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
-.clean-card .headline {
-    display: flex; align-items: center; gap: 0.55rem;
-    font-weight: 650; font-size: 1rem; margin: 0 0 0.5rem; color: #143d2b;
+.tool-purpose { font-size: clamp(2.5rem, 5.15vw, 4.1rem); letter-spacing: -.055em; font-weight: 830; line-height: 1; }
+.intro { max-width: 26rem; font-size: 1.06rem; }
+.sub, .file-line { font-size: .9rem; }
+.pick-info .sub { color: #5f5346; }
+.tool-action, .change {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    padding: .85rem 1.25rem;
+    border-radius: 2rem;
+    color: #fff;
+    background: #a53511;
+    font-weight: 700;
 }
-.clean-card .headline svg { color: var(--good); flex-shrink: 0; }
-.clean-card .file-line { font-size: 0.88rem; color: #2c5942; margin: 0 0 1rem; }
-.clean-card .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
-
-.note {
-    display: flex; gap: 0.55rem; align-items: flex-start;
-    font-size: 0.85rem; line-height: 1.5; color: var(--muted);
-    margin-top: 0.9rem;
+.drop:is(:hover, .drag) .tool-action, .tool-action:enabled:hover { background: #292927; }
+.note, .headline, .banner, .verdict li, .actions { display: flex; align-items: center; gap: .6rem; }
+.note { color: var(--muted); font-size: .93rem; margin-top: 1rem; }
+main > .note { justify-content: center; margin-top: 1.5rem; }
+.banner { padding: .8rem; color: #fff1d6; background: #802709; }
+main.wrap:has(.thumb-row) {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr);
+    gap: 1.5rem 3rem;
+    align-items: start;
+    overflow-wrap: anywhere;
 }
-.note svg { flex-shrink: 0; margin-top: 2px; }
-
-.banner {
-    display: flex; gap: 0.55rem; align-items: flex-start;
-    border-radius: 10px; padding: 0.75rem 0.9rem;
-    font-size: 0.88rem; line-height: 1.45; margin-top: 1rem;
+main.wrap:has(.thumb-row) .negative { grid-row: span 2; color: #fff1d6; }
+main.wrap:has(.thumb-row) > .note { grid-column: 1 / -1; margin: 0; }
+.step-label { color: var(--orange); margin-bottom: .85rem; border-bottom: 1px solid var(--sep); padding-bottom: .55rem; }
+.negative .step-label { color: #ffb18b; border: 0; padding: 0; }
+.thumb { display: block; width: 100%; max-height: 19rem; object-fit: contain; background: #171614; }
+.thumb-meta { margin-block: .9rem; }
+.name, .headline { font-weight: 700; }
+.dim { font-size: .9rem; color: #e3dac9; }
+.change { background: #fff1d6; color: #292927; padding: .65rem 1.2rem; }
+.change:hover { background: #ffb18b; }
+.verdict-head { line-height: 1.32; font-size: 1.45rem; font-weight: 740; letter-spacing: -.02em; }
+.verdict { list-style: none; margin: .8rem 0; padding: 0; }
+.verdict li, .step .note { align-items: baseline; }
+.verdict li { padding-block: .4rem; }
+.verdict .sub { color: var(--muted); }
+.risk-tag { display: inline-block; font-size: .82rem; background: #8e3010; padding: .2rem .4rem; color: white; }
+.verdict a, .more summary, .text-button { color: var(--orange); text-decoration: underline; text-underline-offset: .25em; font-weight: 650; }
+.more summary { padding-block: .8rem; }
+.group-label { font-size: 1rem; margin: .8rem 0 .3rem; }
+.meta-table { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: .9rem; }
+.meta-table th, .meta-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--sep); padding: .45rem .35rem; }
+.meta-table th { width: 40%; }
+.headline { font-size: 1.2rem; }
+.file-line { margin: .5rem 0 .9rem; }
+.actions { flex-wrap: wrap; }
+@media (max-width: 46rem) {
+    main.wrap { width: min(93%, 30rem); padding-block: 1.5rem; }
+    .negative { padding: 2rem .7rem; }
+    .negative::before, .negative::after { height: .7rem; left: .9rem; right: .9rem; background-size: 1.35rem 100%; }
+    .negative::before { top: .65rem; }
+    .negative::after { bottom: .65rem; }
+    .drop { flex-direction: column; gap: .8rem; text-align: center; padding: 1.4rem 1rem; }
+    .photo-lab { width: min(68%, 11rem); }
+    .pick-info { justify-items: center; gap: .75rem; }
+    .intro { font-size: 1rem; }
+    main.wrap:has(.thumb-row) { grid-template-columns: minmax(0, 1fr); }
+    .thumb { max-height: 11rem; }
+    .tool-purpose { font-size: clamp(2rem, 10vw, 2.5rem); }
 }
-.banner.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0ccc5; }
-.banner.warn svg { flex-shrink: 0; margin-top: 1px; }
-
-.spin {
-    width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.4);
-    border-top-color: #fff; border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.foot {
-    text-align: center; padding: 1.5rem 1rem 2rem;
-    font-size: 0.8rem; color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .drop, .cf-make, .thumb-row button, .clean-card .actions > button { transition: none; }
-    .spin { animation: none; }
-}
-
-@media (max-width: 480px) {
-    .wrap { padding-top: 1.5rem; }
-    /* Thumb-sized targets. "Change" rendered 82x41 and "Check another photo"
-       rendered 137x21, under the 24px floor of WCAG 2.5.8 before this. */
-    .thumb-row button, .clean-card .actions > button { min-height: 44px; }
-}
+:root[data-scheme="dark"] .drop { background: #2d2c28; color: var(--ink); }
+:root[data-scheme="dark"] .drop:is(:hover, .drag) { border-color: var(--orange); background: #35302c; }
+:root[data-scheme="dark"] .film-id { color: var(--orange); }
+:root[data-scheme="dark"] .pick-info .sub { color: var(--muted); }
+:root[data-scheme="dark"] .tool-action { background: var(--orange); color: #292927; }
+:root[data-scheme="dark"] .drop:is(:hover, .drag) .tool-action,
+:root[data-scheme="dark"] .tool-action:hover { background: var(--ink); color: #292927; }

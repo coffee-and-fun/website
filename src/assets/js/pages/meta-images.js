@@ -114,16 +114,17 @@ createApp({
         },
         verdictHead() {
             if (!this.exifOk) {
-                return 'This page couldn’t load its metadata reader, so it can’t show what’s inside, but the clean copy below still works and still removes everything.';
+                return 'The metadata reader didn’t load. You can still make a clean copy.';
             }
             if (this.readFailed) {
-                return 'This photo’s hidden data couldn’t be read, the file may be unusual or very large. The clean copy below still removes everything.';
+                return 'The metadata couldn’t be read. You can still make a clean copy.';
             }
+            if (!this.tags) return 'Checking photo metadata…';
             const n = this.findings.length;
-            if (n === 0) return 'Good news, this photo keeps its secrets. Nothing personal found inside.';
-            if (n === 1) return 'This photo is telling people one thing:';
+            if (n === 0) return 'No personal details detected in the metadata we checked.';
+            if (n === 1) return 'Found one detail worth checking.';
             const words = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
-            return 'This photo is telling people ' + (words[n] || n) + ' things:';
+            return 'Found ' + (words[n] || n) + ' details worth checking.';
         },
         fieldGroups() {
             if (!this.tags) return [];
@@ -243,6 +244,7 @@ createApp({
             this.readFailed = false;
             this.img = { file, name: file.name, size: file.size, type: file.type, url, w: probe.naturalWidth, h: probe.naturalHeight };
 
+            this.$nextTick(() => document.getElementById('h-photo').focus());
             if (this.exifOk) {
                 let tags = null;
                 try {
@@ -266,9 +268,9 @@ createApp({
             if (!this.exifOk) {
                 summary = 'Photo added. The metadata reader didn’t load, but you can still make a clean copy.';
             } else if (this.readFailed) {
-                summary = 'Photo added, but its hidden data couldn’t be read. The clean copy still removes everything.';
+                summary = 'Photo added, but its hidden data couldn’t be read. You can still make a clean copy.';
             } else if (this.findings.length === 0) {
-                summary = 'Photo read. It reveals nothing personal, ' + this.fieldCount + ' fields in all.';
+                summary = 'No personal details detected in the metadata we checked. ' + this.fieldCount + ' fields in all.';
             } else {
                 const kinds = { gps: 'your location', date: 'when it was taken', camera: 'your camera', software: 'your editing software', person: 'a name', thumb: 'a hidden thumbnail' };
                 const list = this.findings.map(f => kinds[f.kind]).filter(Boolean);
@@ -314,7 +316,8 @@ createApp({
                     changedFormat: blob.type !== source.type
                 };
                 this.busy = false;
-                this.announce('Done. The clean copy is ' + this.prettySize(blob.size) + ' and says nothing at all. The download button is just below.');
+                this.$nextTick(() => this.$refs.downloadButton?.focus());
+                this.announce('Clean copy ready. File size ' + this.prettySize(blob.size) + '.');
             } catch (err) {
                 this.busy = false;
                 if (gen !== this.gen) return; // user cleared the photo mid-scrub, not an error
