@@ -4,6 +4,7 @@ createApp({
     data() {
         return {
             image: null,
+            fit: 'fit',
             fileName: '',
             imgW: 0,
             imgH: 0,
@@ -35,15 +36,17 @@ createApp({
             const w = this.imgW, h = this.imgH;
             if (w === 1024 && h === 1024) return null;
             if (w !== h) {
-                return {
-                    tone: 'warn',
-                    text: 'Your picture is ' + w + ' × ' + h + ', not square. Icons are square, so it will be stretched to fit and may look distorted.'
+                const guide = {
+                    fit: "The full image stays visible. Empty space will be transparent.",
+                    crop: "The edges will be trimmed to a square around the center.",
+                    stretch: "This can distort the image by changing its proportions."
                 };
+                return { tone: this.fit === 'stretch' ? 'warn' : 'note', text: guide[this.fit] };
             }
             if (w < 1024) {
                 return {
                     tone: 'warn',
-                    text: 'Your picture is ' + w + ' × ' + h + '. It will work, but the biggest icons have to be scaled up and may look soft, 1024 × 1024 gives the sharpest results.'
+                    text: 'The larger icons may look soft. Use a 1024 × 1024 source for sharper results.'
                 };
             }
             return {
@@ -86,6 +89,7 @@ createApp({
         },
         acceptFile(file) {
             this.fileName = file.name;
+            this.fit = 'fit';
             this.fileError = '';
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -96,6 +100,7 @@ createApp({
                     this.image = e.target.result;
                     this.icons = [];
                     this.zipError = '';
+                    this.$nextTick(() => document.getElementById('h-pick').focus());
                     this.announce('Picture added, ' + img.width + ' by ' + img.height + ' pixels. Ready to generate.');
                 };
                 img.onerror = () => {
@@ -127,11 +132,15 @@ createApp({
                     const ctx = canvas.getContext('2d');
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(img, 0, 0, size, size);
+                    const edge = this.fit === 'crop' ? Math.min(img.width, img.height) : Math.max(img.width, img.height);
+                    const width = this.fit === 'stretch' ? size : size * img.width / edge;
+                    const height = this.fit === 'stretch' ? size : size * img.height / edge;
+                    ctx.drawImage(img, (size - width) / 2, (size - height) / 2, width, height);
                     out.push({ size: size, dataUrl: canvas.toDataURL('image/png') });
                 });
                 this.icons = out;
                 this.generating = false;
+                this.$nextTick(() => document.getElementById('h-download').focus());
                 this.announce('Done, all ' + out.length + ' sizes are ready to download below.');
             };
             img.onerror = () => {
@@ -225,6 +234,7 @@ createApp({
             this.copyFailed = false;
             if (this.copyTimer) clearTimeout(this.copyTimer);
             if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+            this.$nextTick(() => this.$refs.fileInput?.focus());
             this.announce('Picture removed. Pick a new one to start over.');
         }
     }

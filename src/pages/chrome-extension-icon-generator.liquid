@@ -38,7 +38,7 @@
 
     <!-- Web App Manifest -->
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
-    <meta name="theme-color" content="#fef5ec" />
+    <meta name="theme-color" content="#1746ac" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -83,9 +83,11 @@
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/jszip-3.10.1.min.js"></script>
 
-    {% bundledCss %}
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/chrome-extension-icon-generator.svg">
+    {% assign themeable = true %}
+    {% include theme-script.liquid %}
+    {% pageCss "tool-controls" %}
     {% pageCss "chrome-extension-icon-generator" %}
-    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
@@ -101,18 +103,28 @@
 
         <!-- ===== Step 1: upload ===== -->
         <section class="cf-step" aria-labelledby="h-pick">
-            <h2 class="step-label" :class="{ 'sr-only': !image }" id="h-pick">1. Pick your icon</h2>
+            <h2 class="step-label" :class="{ 'sr-only': !image }" id="h-pick" tabindex="-1">Source image</h2>
 
             <label v-if="!image" for="icon-file" class="drop tool-pick" :class="{ drag: dragging }"
                    @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
-                {% endraw %}{% include tool-art.liquid %}{% raw %}
-                <span class="tool-purpose">One image. Nine icon sizes.</span>
-                <span class="tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'photo' %}{% raw %} Choose an image</span>
-                <span class="sub" id="drop-formats">PNG, JPG or WebP. Square images work best.</span>
-                <span class="drop-hint" aria-hidden="true">or drop it here</span>
+                <svg class="drawing" viewBox="0 0 296 300" width="296" height="300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <circle cx="145" cy="145" r="114" stroke-dasharray="5 4"/>
+                    <path d="M145 6v273M10 145h270M32 32l226 226M32 258 258 32" opacity=".57"/>
+                    <rect x="42" y="42" width="206" height="206" rx="42"/>
+                    <path d="M42 21v260m206-260v260M21 42h250M21 248h250M42 269h56m94 0h56M49 264l-7 5 7 5m192-10 7 5-7 5"/>
+                    <text x="145" y="275" fill="currentColor" text-anchor="middle" stroke="none" font-family="monospace" font-size="16">1024 px</text>
+                    <path d="M68 93h45a27 27 0 1 1 51 0h44v39a27 27 0 1 1 0 51v39h-45a27 27 0 1 0-49 0H68v-43a25 25 0 1 0 0-46z" fill="#ffcd53" stroke="#0d244e" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M80 104h48l-5-16q-4-15 8-22M189 105h7v38" stroke="#fff4c8" stroke-width="5" stroke-linecap="round"/>
+                    <g fill="currentColor"><rect x="38" y="38" width="8" height="8"/><rect x="244" y="38" width="8" height="8"/><rect x="38" y="244" width="8" height="8"/><rect x="244" y="244" width="8" height="8"/></g>
+                </svg>
+                <span class="spec">Chrome extension icons</span>
+                <span class="tool-purpose">One image.<br>Nine <em>icon sizes.</em></span>
+                <span class="sub" id="drop-formats">Use a PNG, JPG or WebP. A 1024 × 1024 image gives the sharpest results.</span>
+                <span class="pick"><span class="tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'photo' %}{% raw %} Choose an image</span>
+                <span class="drop-hint" aria-hidden="true">or drop it here</span></span>
                 <input id="icon-file" ref="fileInput" type="file"
                        accept="image/png,image/jpeg,image/jpg,image/webp"
-                       class="sr-only" @change="onFileChange" aria-describedby="drop-formats" />
+                       class="sr-only" aria-label="Choose an image" @change="onFileChange" aria-describedby="drop-formats" />
             </label>
 
             <div v-else class="thumb-row">
@@ -121,7 +133,7 @@
                     <div class="name">{{ fileName || 'Your picture' }}</div>
                     <div class="dim">{{ imgW }} &times; {{ imgH }} px</div>
                 </div>
-                <button type="button" class="btn btn-ghost" style="--btn-color: var(--color-cocoa)" @click="reset" aria-label="Remove this picture and start over">Change</button>
+                <button type="button" class="change" :disabled="generating || zipBusy" @click="reset" aria-label="Change image and start over">Change</button>
             </div>
 
             <div v-if="fileError" class="banner warn" role="alert">
@@ -129,16 +141,26 @@
                 <span>{{ fileError }}</span>
             </div>
 
+            <fieldset v-if="image && imgW !== imgH" :disabled="generating || zipBusy" class="framing">
+                <legend>Fit to square</legend>
+                <label><input type="radio" name="fit" value="fit" v-model="fit" @change="icons = []"> Fit with transparent edges</label>
+                <label><input type="radio" name="fit" value="crop" v-model="fit" @change="icons = []"> Center crop</label>
+                <label><input type="radio" name="fit" value="stretch" v-model="fit" @change="icons = []"> Stretch</label>
+            </fieldset>
             <div v-if="sizeBanner" class="banner" :class="sizeBanner.tone">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
                 <span>{{ sizeBanner.text }}</span>
             </div>
         </section>
 
+        <div v-if="!image" class="sizes" role="group" aria-label="Output sizes in pixels">
+            <span v-for="size in sizes" :key="size">{{ size }}<small>px</small></span>
+        </div>
+
         <!-- ===== Step 2: generate ===== -->
-        <section class="cf-step" v-if="image" aria-labelledby="h-make">
-            <h2 class="step-label" id="h-make">2. Make every size</h2>
-            <button type="button" class="btn tool-action" @click="generate" :disabled="!image || generating">
+        <section class="cf-step" v-if="image && !icons.length" aria-labelledby="h-make">
+            <h2 class="step-label" id="h-make">Build the set</h2>
+            <button type="button" class="tool-action" @click="generate" :disabled="!image || generating">
                 {% endraw %}{% include tool-icon.liquid, glyph: 'clean' %}{% raw %}
                 {{ generating ? 'Generating…' : 'Generate all icon sizes' }}
             </button>
@@ -147,7 +169,16 @@
 
         <!-- ===== Step 3: download ===== -->
         <section class="cf-step" v-if="icons.length" aria-labelledby="h-download">
-            <h2 class="step-label" id="h-download">3. Download your sizes</h2>
+            <h2 class="step-label" id="h-download" tabindex="-1">PNG exports</h2>
+
+            <div class="dl-all">
+                <button type="button" class="tool-action" @click="downloadAll" :disabled="zipBusy">
+                    {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
+                    {{ zipBusy ? 'Zipping…' : 'Download all ' + icons.length + ' as a zip' }}
+                </button>
+                <p v-if="zipError" class="copy-note bad" role="alert">{{ zipError }}</p>
+                <p v-else class="copy-note">Each PNG is named for its width, like <code>128.png</code>.</p>
+            </div>
 
             <ul class="icon-grid">
                 <li class="icon-card" v-for="icon in icons" :key="icon.size">
@@ -156,32 +187,23 @@
                              :width="Math.min(icon.size, 64)" :height="Math.min(icon.size, 64)" />
                     </div>
                     <p class="size" aria-hidden="true">{{ icon.size }} &times; {{ icon.size }}</p>
-                    <a class="btn btn-outline dl" style="--btn-color: var(--color-cocoa)" :href="icon.dataUrl" :download="icon.size + '.png'"
+                    <a class="dl" :href="icon.dataUrl" :download="icon.size + '.png'"
                        :aria-label="'Download the ' + icon.size + ' by ' + icon.size + ' pixel icon as ' + icon.size + '.png'"
                        @click="announce(icon.size + ' by ' + icon.size + ' icon downloaded.')">Download</a>
                 </li>
             </ul>
-
-            <div class="dl-all">
-                <button type="button" class="btn tool-action" @click="downloadAll" :disabled="zipBusy">
-                    {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
-                    {{ zipBusy ? 'Zipping…' : 'Download all ' + icons.length + ' as a zip' }}
-                </button>
-                <p v-if="zipError" class="copy-note bad" role="alert">{{ zipError }}</p>
-                <p v-else class="copy-note">One file, <code>extension-icons.zip</code>, with every size named by its pixel width, 16.png, 19.png, and so on.</p>
-            </div>
         </section>
 
         <!-- ===== Step 4: manifest snippet ===== -->
         <section class="cf-step" v-if="icons.length" aria-labelledby="h-manifest">
-            <h2 class="step-label" id="h-manifest">4. Paste into your manifest</h2>
+            <h2 class="step-label" id="h-manifest">Manifest snippet</h2>
 
-            <button type="button" class="btn tool-action" @click="copyManifest">
+            <button type="button" class="tool-action" @click="copyManifest">
                 {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
                 {{ copied ? 'Copied ✓' : 'Copy the snippet' }}
             </button>
             <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the snippet below is selected, press Ctrl+C or Cmd+C.</p>
-            <p class="paste-hint">Add this to your <code>manifest.json</code>. The paths assume the icons live in an <code>icons/</code> folder next to it, rename them to match your project.</p>
+            <p class="paste-hint">Add this to your <code>manifest.json</code>. Put the PNGs in an <code>icons/</code> folder next to it.</p>
             <div class="code-scroll" tabindex="0" role="region" aria-label="Your manifest.json icons snippet">
                 <pre ref="codePre">{{ manifestSnippet }}</pre>
             </div>
