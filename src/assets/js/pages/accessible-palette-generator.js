@@ -153,7 +153,12 @@
 
   var ramp = [], neutral = [], format = 'css';
 
-  function say(msg) { if (els.status) els.status.textContent = msg; }
+  var statusTimer;
+  function say(msg) {
+    clearTimeout(statusTimer);
+    els.status.textContent = msg;
+    statusTimer = setTimeout(function () { els.status.textContent = ''; }, 2800);
+  }
 
   /* ---------- rendering ---------- */
 
@@ -174,8 +179,8 @@
           '<span class="apg-chip-hex">' + c.hex.toUpperCase() + '</span>' +
         '</span>' +
         '<span class="apg-meta">' +
-          '<span>on white <strong>' + c.onWhite.toFixed(2) + '</strong></span>' +
-          '<span>on black <strong>' + c.onBlack.toFixed(2) + '</strong></span>' +
+          '<span class="apg-white" title="Contrast on white"><strong>' + c.onWhite.toFixed(2) + '</strong></span>' +
+          '<span class="apg-black" title="Contrast on black"><strong>' + c.onBlack.toFixed(2) + '</strong></span>' +
         '</span>';
       host.appendChild(btn);
     });
@@ -300,6 +305,9 @@
   }
 
   function render() {
+    root.querySelectorAll('[data-apg-preset]').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(state.seed.toLowerCase() === button.dataset.apgPreset));
+    });
     ramp = buildRamp(state.seed, false);
     neutral = buildRamp(state.seed, true);
     renderRamp(ramp, els.ramp);
@@ -317,6 +325,8 @@
 
   function setSeed(hex, from) {
     var rgb = hexToRgb(hex);
+    els.seedHex.setAttribute('aria-invalid', String(!rgb));
+    root.querySelector('#apg-hex-error').hidden = !!rgb;
     if (!rgb) return false;
     state.seed = rgbToHex(rgb);
     if (from !== 'picker' && els.seed) els.seed.value = state.seed;
@@ -370,6 +380,12 @@
   }
 
   root.addEventListener('click', function (e) {
+    var preset = e.target.closest('[data-apg-preset]');
+    if (preset) {
+      setSeed(preset.dataset.apgPreset);
+      say('Using ' + preset.getAttribute('aria-label') + '.');
+      return;
+    }
     var sw = e.target.closest ? e.target.closest('.apg-swatch') : null;
     if (sw) {
       var hex = sw.getAttribute('data-hex');
@@ -412,6 +428,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(
         function () { say('Palette code copied.'); },
         function () { say('Could not copy, select the code manually.'); });
+      else say('Select the code to copy it manually.');
     });
   }
 

@@ -77,8 +77,8 @@
     {% include schema-org.liquid %}
 
     {% bundledCss %}
-    {% pageCss "accessible-palette-generator" %}
     {% include tool-styles.liquid %}
+    {% pageCss "accessible-palette-generator" %}
 </head>
 
 <body data-tool="accessible-palette-generator" class="bg-cream">
@@ -107,24 +107,34 @@
 
                 <!-- Controls -->
                 <div class="tool-sidebar lg:sticky lg:top-6">
-                    <div class="tool-heading">{% include tool-art.liquid %}<h2>Your colour</h2><button type="button" data-apg-random
-                        class="btn btn-sm rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso hover:bg-[#efe0cb]">{% include tool-icon.liquid, glyph: 'dice' %} Try another hue</button></div>
+                    <div class="tool-heading"><img src="/assets/images/marks/accessible-palette-generator.svg" width="54" height="54" alt="" /><h2>Base colour</h2><button type="button" data-apg-random
+                        class="btn btn-sm rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso hover:bg-[#efe0cb]">{% include tool-icon.liquid, glyph: 'dice' %} Shuffle</button></div>
                     <div class="seed-inputs">
                         <label class="sr-only" for="apg-seed">Pick a colour</label>
                         <input id="apg-seed" data-apg-seed type="color" value="#4f46e5"
                             class="h-12 w-14 cursor-pointer rounded-lg border border-[#ddc9ae] bg-white p-1" />
                         <label class="sr-only" for="apg-seed-hex">Colour hex value</label>
-                        <input id="apg-seed-hex" data-apg-seed-hex type="text" spellcheck="false"
+                        <input id="apg-seed-hex" aria-describedby="apg-hex-error" maxlength="7" data-apg-seed-hex type="text" spellcheck="false"
                             class="input w-full rounded-xl border-[#ddc9ae] bg-white font-mono text-sm uppercase text-cocoa" />
                     </div>
 
 
-                    <h2 class="mt-8 text-lg font-bold text-cocoa">Contrast level</h2>
+                    <p class="apg-error" id="apg-hex-error" hidden>Enter a hex colour like #4F46E5 or #48F.</p>
+                    <div class="apg-seeds" role="group" aria-label="Try a starting colour">
+                        <button type="button" data-apg-preset="#4f46e5" style="--ink:#4f46e5" aria-label="Iris"></button>
+                        <button type="button" data-apg-preset="#148667" style="--ink:#148667" aria-label="Evergreen"></button>
+                        <button type="button" data-apg-preset="#ffbc29" style="--ink:#ffbc29" aria-label="Marigold"></button>
+                        <button type="button" data-apg-preset="#f06b51" style="--ink:#f06b51" aria-label="Coral"></button>
+                        <button type="button" data-apg-preset="#d93378" style="--ink:#d93378" aria-label="Raspberry"></button>
+                        <button type="button" data-apg-preset="#3578b8" style="--ink:#3578b8" aria-label="Denim"></button>
+                    </div>
+
+                    <h2 class="mt-8 text-lg font-bold text-cocoa">Body text contrast</h2>
                     <div class="mt-2 flex gap-2">
                         <button type="button" data-apg-level="AA" aria-pressed="true"
-                            class="btn btn-sm flex-1 rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">AA</button>
+                            class="btn btn-sm flex-1 rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">AA · 4.5:1</button>
                         <button type="button" data-apg-level="AAA" aria-pressed="false"
-                            class="btn btn-sm flex-1 rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">AAA</button>
+                            class="btn btn-sm flex-1 rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">AAA · 7:1</button>
                     </div>
 
                     <details class="tool-options">
@@ -164,53 +174,52 @@
                                 class="btn btn-sm mt-2 rounded-full bg-espresso text-cream hover:bg-cocoa">Copy link</button>
                             <span class="ml-2 text-sm font-medium text-[#1f6b45]" data-apg-share-msg role="status"></span>
                         </div>
-                        </details>
-                        <p class="sr-only" data-apg-status role="status"></p>
+                    </details>
+                </div>
+
+                <!-- Output -->
+                <div class="min-w-0 space-y-6">
+                    <div class="tool-output">
+                        <div class="apg-strip-head"><h2 class="text-lg font-bold text-cocoa">Colour scale</h2><a href="#apg-export">Export code ↓</a></div>
+                        <p class="mt-1 text-sm text-[#5c4a3a]">Choose a swatch to copy its hex. The numbers show contrast on white and black.</p>
+                        <div class="mt-4 apg-grid" data-apg-ramp></div>
+
+                        <div data-apg-neutral-wrap>
+                            <h3 class="mt-8 text-base font-bold text-cocoa">Tinted neutral</h3>
+                            <p class="mt-1 text-sm text-[#5c4a3a]">A quieter version of your hue for backgrounds, borders and text.</p>
+                            <div class="mt-4 apg-grid" data-apg-neutral></div>
+                        </div>
                     </div>
 
-                    <!-- Output -->
-                    <div class="min-w-0 space-y-6">
-                        <div class="tool-output">
-                            <h2 class="text-lg font-bold text-cocoa">Your scale</h2>
-                            <p class="mt-1 text-sm text-[#5c4a3a]">Every step is solved to hit a target contrast against white. Select any swatch to copy its hex.</p>
-                            <div class="mt-4 apg-grid" data-apg-ramp></div>
+                    <div class="tool-output">
+                        <h2 class="text-lg font-bold text-cocoa">Passing steps for body text</h2>
+                        <div class="mt-3 text-sm leading-relaxed" data-apg-summary></div>
+                    </div>
 
-                            <div data-apg-neutral-wrap>
-                                <h3 class="mt-8 text-base font-bold text-cocoa">Tinted neutral</h3>
-                                <p class="mt-1 text-sm text-[#5c4a3a]">The same scale at low saturation, for text, borders and backgrounds that still belong to your hue.</p>
-                                <div class="mt-4 apg-grid" data-apg-neutral></div>
-                            </div>
+                    <div class="tool-output">
+                        <h2 class="text-lg font-bold text-cocoa">Every pair</h2>
+                        <p class="mt-1 text-sm text-[#5c4a3a]">Rows are the text colour, columns the background. Select a cell to open that pair in the contrast checker with this palette loaded.</p>
+                        <p class="mt-2 text-sm text-stone-700" id="pair-help">Use the arrow keys to move between colors. Press Enter to check a pair.</p>
+                        <div class="apg-matrix-wrap mt-4" data-apg-matrix></div>
+                        <div class="mt-4 flex flex-wrap gap-4 text-xs text-[#5c4a3a]">
+                            <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#dcfce7"></span> passes</span>
+                            <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#fef3c7"></span> large text only</span>
+                            <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#fee2e2"></span> fails</span>
                         </div>
+                    </div>
 
-                        <div class="tool-output">
-                            <h2 class="text-lg font-bold text-cocoa">What is safe for body text</h2>
-                            <div class="mt-3 text-sm leading-relaxed" data-apg-summary></div>
-                        </div>
-
-                        <div class="tool-output">
-                            <h2 class="text-lg font-bold text-cocoa">Every pair</h2>
-                            <p class="mt-1 text-sm text-[#5c4a3a]">Rows are the text colour, columns the background. Select a cell to open that pair in the contrast checker with this palette loaded.</p>
-                            <p class="mt-2 text-sm text-stone-700" id="pair-help">Use the arrow keys to move between colors. Press Enter to check a pair.</p>
-                            <div class="apg-matrix-wrap mt-4" data-apg-matrix></div>
-                            <div class="mt-4 flex flex-wrap gap-4 text-xs text-[#5c4a3a]">
-                                <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#dcfce7"></span> passes</span>
-                                <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#fef3c7"></span> large text only</span>
-                                <span class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded" style="background:#fee2e2"></span> fails</span>
-                            </div>
-                        </div>
-
-                        <div class="tool-output">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <h2 class="text-lg font-bold text-cocoa">Copy the code</h2>
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="button" data-apg-format="css" aria-pressed="true"
-                                        class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">CSS</button>
-                                    <button type="button" data-apg-format="tailwind" aria-pressed="false"
-                                        class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">Tailwind</button>
-                                    <button type="button" data-apg-format="scss" aria-pressed="false"
-                                        class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">SCSS</button>
-                                    <button type="button" data-apg-format="json" aria-pressed="false"
-                                        class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">JSON</button>
+                    <div class="tool-output">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h2 id="apg-export" tabindex="-1" class="text-lg font-bold text-cocoa">Export your palette</h2>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-apg-format="css" aria-pressed="true"
+                                    class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">CSS</button>
+                                <button type="button" data-apg-format="tailwind" aria-pressed="false"
+                                    class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">Tailwind</button>
+                                <button type="button" data-apg-format="scss" aria-pressed="false"
+                                    class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">SCSS</button>
+                                <button type="button" data-apg-format="json" aria-pressed="false"
+                                    class="btn btn-xs rounded-full border-[#e3d2ba] bg-[#f6ecdd] text-espresso aria-pressed:bg-espresso aria-pressed:text-cream">JSON</button>
                         </div>
                         </div>
                         <pre class="apg-code mt-4" tabindex="0" role="region" aria-label="Palette code"><code data-apg-code></code></pre>
@@ -219,6 +228,7 @@
                     </div>
                 </div>
             </div>
+            <p class="apg-status" data-apg-status role="status"></p>
         </section>
 
         <!-- Reference -->
