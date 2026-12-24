@@ -430,9 +430,9 @@
 
 /* The filters apply to the samples only, never the size labels, so the page's
    own chrome stays readable while the user's colors are being simulated. */
-.cc-cvd-prot .cc-sample { filter: url('#cc-flt-prot'); }
-.cc-cvd-deuter .cc-sample { filter: url('#cc-flt-deuter'); }
-.cc-cvd-trit .cc-sample { filter: url('#cc-flt-trit'); }
+.cc-cvd-prot .cc-sample, .cc-chart.cc-cvd-prot { filter: url('#cc-flt-prot'); }
+.cc-cvd-deuter .cc-sample, .cc-chart.cc-cvd-deuter { filter: url('#cc-flt-deuter'); }
+.cc-cvd-trit .cc-sample, .cc-chart.cc-cvd-trit { filter: url('#cc-flt-trit'); }
 
 /* ---- Preview panel ---- */
 /* Labels live on the panel background, samples on the chosen background, so a
@@ -710,4 +710,111 @@ body[data-tool] main .cc-cell:focus-visible { outline-offset: -4px; }
 @media(max-width: 1023px) {
   .cc-app { gap: .65rem; }
   .cc-panel .cc-field { margin-bottom: .8rem; }
+}
+
+/* Optical chart and score sheet. Only the chart uses the tested colours. */
+body[data-tool="contrast-checker"] {
+  --tool-ink: #142926;
+  --tool-muted: #465956;
+  --tool-action: #103f36;
+  --tool-tint: #b5ead5;
+  --tool-highlight: #78c8ab;
+  --cf-line: #a1b5ab;
+  --cc-panel: #fffef6;
+  --cc-surface: #fffef6;
+  --cc-line-strong: #59756a;
+  --cc-muted: var(--tool-muted);
+  --cc-ink: var(--tool-ink);
+  --cc-line: var(--cf-line);
+  --cc-desk: #dbefe3;
+  background: var(--cc-desk);
+}
+:root[data-scheme=dark] body[data-tool="contrast-checker"] {
+  --tool-ink: #f6faf3;
+  --tool-muted: #c5d8d2;
+  --tool-action: #b5ead5;
+  --tool-action-text: #0d2823;
+  --tool-tint: #274b43;
+  --tool-field: #192e2a;
+  --cc-panel: #162f29;
+  --cc-surface: #162f29;
+  --cc-line-strong: #8da99f;
+  --cc-desk: #091e18;
+  --cf-line: #638780;
+}
+body[data-tool="contrast-checker"] .tool-bar #tool-title { font: 800 clamp(1.15rem, 2.6vw, 1.95rem)/1.2 system-ui,sans-serif; letter-spacing: -.045em; }
+body[data-tool="contrast-checker"] #tool-title span { background: none; }
+.cc-wrap .cc-app { gap: clamp(1rem,2vw,1.7rem); }
+.cc-wrap .cc-panel {
+  padding: clamp(1.2rem,2vw,1.8rem);
+  background: var(--cc-panel);
+  color: var(--cc-ink);
+  border: 1px solid var(--cc-line-strong);
+  border-radius: 1.2rem;
+  box-shadow: 0 4px var(--cc-line);
+}
+body[data-tool] .cc-app .tool-heading h2 { font: 750 1.35rem/1.1 system-ui,sans-serif; }
+.cc-wrap .cc-panel .cc-hero {
+  display: grid;
+  grid-template-columns: minmax(10rem,1fr) minmax(0,1.35fr);
+  align-items: stretch;
+  background: var(--tool-tint);
+  border-radius: .7rem;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--cc-line-strong);
+}
+.cc-chart {
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  display: grid;
+  place-content: center;
+  gap: .35rem;
+  padding: 1.35rem .4rem;
+  font: 750 1.25rem/1.2 system-ui, sans-serif;
+  letter-spacing: .24em;
+}
+.cc-chart strong { display: block; font: bold 4.2rem/.98 Georgia,serif; letter-spacing: -.06em; }
+.cc-chart .cc-pv-link { font-size: .8rem; letter-spacing: .14em; }
+.cc-chart.cc-no-underline .cc-pv-link { text-decoration: none; }
+.cc-reading { display: grid; align-content: center; gap: .3rem; padding: 1.25rem .4rem; }
+.cc-reading h3 { font: bold .8rem/1.3 var(--cc-mono); letter-spacing: .09em; text-transform: uppercase; }
+.cc-reading .cc-hero-num { color: var(--tool-ink); font-size: clamp(2rem, 5vw, 3.6rem); }
+.cc-reading .cc-hero-sub { font: 550 .95rem/1.3 system-ui,sans-serif; margin-top: 0; }
+.cc-app .cc-card-level { font-family: var(--cc-mono); }
+.cc-app .cc-card { padding-block: .62rem; }
+.cc-app .cc-linkstat dd { flex-wrap: wrap; }
+.cc-app .cc-links, .cc-app .cc-fixes { margin-top: .9rem; padding-top: .2rem; border: 0; }
+.cc-app .cc-fixes { margin-bottom: .5rem; }
+.cc-app .cc-fix { min-height: 44px; flex-wrap: wrap; }
+.cc-app #cc-undo:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  color: var(--tool-action);
+  background: var(--tool-tint);
+  font-weight: 650;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.cc-panel-full .cc-panel-title { margin-bottom: .6rem; font-size: 1.4rem; }
+.cc-app .cc-field label { font-size: .95rem; }
+.cc-app .cc-field-row .cc-hex { font-size: 1rem; }
+:root[data-scheme=dark] .cc-app .cc-hint-error { color: #ffb9ae; }
+@media (min-width: 910px) {
+  .cc-wrap .cc-app { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 500px) {
+  .cc-wrap .cc-panel { padding: 1rem; }
+  .cc-wrap .cc-panel .cc-hero { grid-template-columns: 42% 58%; }
+  .cc-reading { padding-block: .7rem; }
+  .cc-reading h3 { font-size: .72rem; }
+  .cc-reading .cc-hero-num { font-size: clamp(1.56rem,8vw,2.35rem); }
+  .cc-reading .cc-hero-sub { font-size: .78rem; }
+  .cc-chart { font-size: .9rem; letter-spacing: .15em; padding-block: 1rem; }
+  .cc-chart strong { font-size: 2.65rem; }
+  .cc-chart .cc-pv-link { font-size: .68rem; letter-spacing: .05em; }
+  .cc-app .tool-heading img { width: 44px; }
 }

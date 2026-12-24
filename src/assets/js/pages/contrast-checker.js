@@ -102,6 +102,9 @@
     link: { hex: $('cc-link-hex'), pick: $('cc-link-pick'), eye: $('cc-link-eye') }
   };
   var preview = $('cc-preview');
+  var chart = $('cc-chart');
+  var lastFix = null;
+  var undo = $('cc-undo');
   var live = $('cc-live');
 
   var CARDS = [
@@ -198,7 +201,9 @@
       btn.appendChild(text);
       btn.appendChild(hex);
       btn.addEventListener('click', function () {
+        lastFix = { key: c.apply, before: state[c.apply], after: c.hex };
         setColor(c.apply, c.hex);
+        undo.focus();
       });
       host.appendChild(btn);
     });
@@ -206,9 +211,13 @@
 
   /* ---- Render ---- */
   function render() {
-    preview.style.setProperty('--pv-text', state.text);
-    preview.style.setProperty('--pv-bg', state.bg);
-    preview.style.setProperty('--pv-link', state.link);
+    [chart, preview].forEach(function (sample) {
+      sample.style.setProperty('--pv-text', state.text);
+      sample.style.setProperty('--pv-bg', state.bg);
+      sample.style.setProperty('--pv-link', state.link);
+    });
+    if (lastFix && state[lastFix.key] !== lastFix.after) lastFix = null;
+    undo.hidden = !lastFix;
 
     var rTB = ratio(state.text, state.bg);
     $('cc-ratio-big').textContent = fmt(rTB);
@@ -229,6 +238,7 @@
 
     var underlined = $('cc-underline').checked;
     preview.classList.toggle('cc-no-underline', !underlined);
+    chart.classList.toggle('cc-no-underline', !underlined);
     $('cc-linktext-note').textContent = underlined
       ? 'Your links are underlined, so the 3:1 check against surrounding text is informational. It only becomes a requirement when color is the one thing marking a link as a link.'
       : 'Your links are not underlined, so they need at least 3:1 against the surrounding text as well as passing against the background. If that is hard to reach, the honest fix is to keep the underline.';
@@ -288,7 +298,15 @@
     });
   });
 
+  undo.addEventListener('click', function () {
+    if (!lastFix) return;
+    var fix = lastFix;
+    lastFix = null;
+    setColor(fix.key, fix.before);
+    fields[fix.key].hex.focus();
+  });
   $('cc-swap').addEventListener('click', function () {
+    lastFix = null;
     var t = state.text;
     updateField('text', state.bg);
     updateField('bg', t);
@@ -303,8 +321,10 @@
      under the control says so. */
   document.querySelectorAll('input[name="cc-cvd"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
-      preview.classList.remove('cc-cvd-prot', 'cc-cvd-deuter', 'cc-cvd-trit');
-      if (radio.value !== 'none') preview.classList.add('cc-cvd-' + radio.value);
+      [chart, preview].forEach(function (sample) {
+        sample.classList.remove('cc-cvd-prot', 'cc-cvd-deuter', 'cc-cvd-trit');
+        if (radio.value !== 'none') sample.classList.add('cc-cvd-' + radio.value);
+      });
       live.textContent = radio.value === 'none'
         ? 'Preview showing typical color vision.'
         : 'Preview simulating ' + radio.dataset.name + '. Pass and fail still judge the real colors.';

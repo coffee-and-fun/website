@@ -122,8 +122,8 @@
     {% include schema-org.liquid %}
 
     {% bundledCss %}
-    {% pageCss "contrast-checker" %}
     {% include tool-styles.liquid %}
+    {% pageCss "contrast-checker" %}
 </head>
 
 <body data-tool="contrast-checker">
@@ -137,7 +137,7 @@
 
             <section class="cc-panel" aria-labelledby="h-colors">
                 <div class="tool-heading">
-                    {% include tool-art.liquid %}
+                    <img src="/assets/images/marks/contrast-checker.svg" width="54" height="54" alt="" />
                     <h2 class="cc-panel-title" id="h-colors">Colors</h2>
                     <button type="button" class="cc-swap" id="cc-swap" aria-label="Swap text and background colors" title="Swap text and background colors">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 7 4l4 4M7 4v15M21 16l-4 4-4-4M17 20V5"/></svg>
@@ -215,8 +215,16 @@
                 <h2 class="sr-only" id="h-results">Results</h2>
 
                 <div class="cc-hero">
-                    <p class="cc-hero-num" id="cc-ratio-big">12.46:1</p>
-                    <p class="cc-hero-sub">Contrast ratio, text on background</p>
+                    <div class="cc-chart" id="cc-chart" aria-hidden="true">
+                        <strong>Aa</strong>
+                        <span>COFFEE</span>
+                        <span class="cc-pv-link">SAMPLE LINK</span>
+                    </div>
+                    <div class="cc-reading">
+                        <h3>Contrast ratio</h3>
+                        <p class="cc-hero-num" id="cc-ratio-big">12.46:1</p>
+                        <p class="cc-hero-sub">Text on background</p>
+                    </div>
                 </div>
 
                 <ul class="cc-cards">
@@ -225,6 +233,14 @@
                     <li class="cc-card" id="cc-aaa-n"><span class="cc-card-level">AAA</span><span class="cc-card-kind">Normal text</span><span class="cc-card-verdict">Pass</span><span class="cc-card-req">needs 7:1</span></li>
                     <li class="cc-card" id="cc-aaa-l"><span class="cc-card-level">AAA</span><span class="cc-card-kind">Large text</span><span class="cc-card-verdict">Pass</span><span class="cc-card-req">needs 4.5:1</span></li>
                 </ul>
+
+                <div class="cc-fixes" id="cc-fixes" hidden>
+                    <h3 class="cc-h3">Quick fixes</h3>
+                    <p class="cc-note">Choose a new shade to meet the target. You can undo the change.</p>
+                    <p class="cc-note cc-hint-error" id="cc-fix-impossible" hidden></p>
+                    <div class="cc-fix-chips" id="cc-fix-chips"></div>
+                </div>
+                <button type="button" id="cc-undo" hidden>{% include tool-icon.liquid, glyph: 'undo' %} Undo last fix</button>
 
                 <div class="cc-links" id="link-guidance">
                     <h3 class="cc-h3">Link colors</h3>
@@ -243,20 +259,13 @@
                     </dl>
                     <p class="cc-note" id="cc-linktext-note">Your links are underlined, so the 3:1 check against surrounding text is informational. It only becomes a requirement when color is the one thing marking a link as a link.</p>
                 </div>
-
-                <div class="cc-fixes" id="cc-fixes" hidden>
-                    <h3 class="cc-h3">Quick fixes</h3>
-                    <p class="cc-note">One click nudges the color just far enough to pass. It keeps the hue and changes only the lightness.</p>
-                    <p class="cc-note cc-hint-error" id="cc-fix-impossible" hidden></p>
-                    <div class="cc-fix-chips" id="cc-fix-chips"></div>
-                </div>
             </section>
         </div>
 
         <!-- ===== Preview ===== -->
         <section class="cc-panel cc-panel-full" aria-labelledby="h-preview">
-            <h2 class="cc-panel-title" id="h-preview">Preview at every size</h2>
-            <p class="cc-note">These samples show your exact colors, even when they fail contrast checks. <a class="underline" href="#how-it-works">How we calculate contrast</a></p>
+            <h2 class="cc-panel-title" id="h-preview">Read the fine print</h2>
+            <p class="cc-note">Preview the same colors at six text sizes, even when they fail a contrast check. <a class="underline" href="#how-it-works">How we calculate contrast</a></p>
 
             <fieldset class="cc-cvd">
                 <legend class="cc-cvd-legend">Simulate color vision</legend>
