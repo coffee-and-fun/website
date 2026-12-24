@@ -6,7 +6,7 @@ const EMOJI_DATA = JSON.parse(document.getElementById('emoji-data').textContent)
 // skipped by Vue's reactivity, which keeps a 5,000-item list snappy.
 for (let i = 0; i < EMOJI_DATA.length; i++) {
     const e = EMOJI_DATA[i];
-    e.q = (e.name + ' ' + e.group + ' ' + (e.subgroup || '')).toLowerCase();
+    e.q = (e.name + ' ' + e.char + ' ' + e.group + ' ' + (e.subgroup || '')).toLowerCase();
     Object.freeze(e);
 }
 Object.freeze(EMOJI_DATA);
@@ -79,9 +79,13 @@ createApp({
             const q = this.appliedQuery.toLowerCase();
             if (q) {
                 const words = q.split(/\s+/).filter(Boolean);
-                const list = this.allEmojis.filter(e => words.every(w => e.q.includes(w)));
+                const list = this.allEmojis.filter(e => words.every(w => {
+                    const code = /^(?:u\+)?([0-9a-f]{4,6})$/.exec(w);
+                    return e.q.includes(w) || (code && e.codes.split(' ').includes(code[1].toUpperCase()));
+                }));
                 // Best name matches first: exact, then starts-with, then contains.
                 list.sort((a, b) => {
+                    if ((a.char === q) !== (b.char === q)) return a.char === q ? -1 : 1;
                     const an = a.name.toLowerCase();
                     const bn = b.name.toLowerCase();
                     if ((an === q) !== (bn === q)) return an === q ? -1 : 1;
@@ -168,7 +172,7 @@ createApp({
                     ? 'No emoji match ' + q + '.'
                     : n.toLocaleString() + ' emoji found for ' + q + '.');
             } else {
-                this.announce('Search cleared. Showing all emoji.');
+                this.announce('Search cleared. Showing ' + this.browseHeading + '.');
             }
         },
         syncUrl() {
@@ -230,6 +234,7 @@ createApp({
                 this.addToRecent(emoji);
                 this.announce('Copied ' + emoji.name + ' to clipboard.');
             } else {
+                this.showToast(emoji, 'Copy failed');
                 this.announce('Sorry, copying didn’t work in this browser.');
             }
         },
@@ -239,16 +244,18 @@ createApp({
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
+            const previous = document.activeElement;
             ta.focus();
             ta.select();
             let ok = false;
             try { ok = document.execCommand('copy'); } catch { ok = false; }
             document.body.removeChild(ta);
+            previous?.focus({ preventScroll: true });
             return ok;
         },
-        showToast(emoji) {
+        showToast(emoji, error) {
             this.toastChar = emoji.char;
-            this.toastPhrase = COPY_PHRASES[this.phraseIndex % COPY_PHRASES.length];
+            this.toastPhrase = error || COPY_PHRASES[this.phraseIndex % COPY_PHRASES.length];
             this.phraseIndex++;
             this.toastVisible = true;
             if (this.toastTimer) clearTimeout(this.toastTimer);

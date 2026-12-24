@@ -52,7 +52,7 @@
           "@id": "https://www.coffeeandfun.com/#founder"
         },
         "featureList": [
-          "Search emoji by name or keyword",
+          "Search emoji by name, keyword, symbol or Unicode code point",
           "Browse by category",
           "One-click copy to clipboard",
           "Recently used emoji list",
@@ -69,8 +69,8 @@
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
     {% bundledCss %}
-    {% pageCss "emoji" %}
     {% include tool-styles.liquid %}
+    {% pageCss "emoji" %}
     {% include schema-org.liquid %}
 </head>
 
@@ -84,10 +84,10 @@
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
         <!-- ===== Search ===== -->
-        {% endraw %}<div class="tool-cue">{% include tool-art.liquid %}<p>Pick an emoji to copy it.</p></div>{% raw %}
-        <section class="cf-step" aria-labelledby="h-search">
-            <h2 class="step-label sr-only" id="h-search">Search</h2>
-            <label class="sr-only" for="emoji-search">Search emoji by name</label>
+        <section class="cf-step sticker-header" aria-labelledby="h-search">
+            <img src="/assets/images/marks/emoji.svg" width="108" height="108" alt="" />
+            <h2 id="h-search">Pick an emoji to copy.</h2>
+            <label class="sr-only" for="emoji-search">Search emoji by name, symbol or Unicode code point</label>
             <div class="search-row">
                 <div class="search">
                     <svg class="mag" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -102,95 +102,97 @@
                     </button>
                     <span v-else class="kbd-hint" aria-hidden="true"><kbd>{{ kbdHint }}</kbd></span>
                 </div>
-                <button type="button" class="btn cf-surprise tool-action tool-action-outline" @click="surpriseMe">
+                <button type="button" class="btn cf-surprise tool-action" title="Copy a random emoji" @click="surpriseMe">
                     {% endraw %}{% include tool-icon.liquid, glyph: 'dice' %}{% raw %}
                     <span>Surprise me</span>
                 </button>
             </div>
-            <p class="sr-only" id="search-tip">Press Control+K, or Command+K on Mac, to jump to search. Escape clears it.</p>
+            <p class="sr-only" id="search-tip">Try a name, an emoji or a Unicode code such as U+1F355. Press Control+K, or Command+K on Mac, to jump to search. Escape clears it.</p>
         </section>
 
-        <!-- ===== Categories ===== -->
-        <section v-if="!appliedQuery" class="cf-step" aria-labelledby="h-cats">
-            <h2 class="step-label sr-only" id="h-cats">Browse by category</h2>
-            <div class="cats" role="group" aria-label="Emoji categories">
-                <button v-for="g in availableGroups" :key="g" type="button"
-                        class="btn btn-outline cf-cat"
-                        :class="{ 'btn-active': selectedGroup === g }"
-                        :aria-pressed="selectedGroup === g ? 'true' : 'false'"
-                        @click="setGroup(g)">
-                    <span class="ico" aria-hidden="true">{{ catIcon(g) }}</span>{{ catLabel(g) }}
-                </button>
+        <div class="sticker-sheet" :class="{ searching: appliedQuery }">
+            <!-- ===== Categories ===== -->
+            <section v-if="!appliedQuery" class="cf-step group-menu" aria-labelledby="h-cats">
+                <h2 class="step-label sr-only" id="h-cats">Browse by category</h2>
+                <div class="cats" role="group" aria-label="Emoji categories">
+                    <button v-for="g in availableGroups" :key="g" type="button"
+                            class="cf-cat"
+                            :class="{ 'btn-active': selectedGroup === g }"
+                            :aria-pressed="selectedGroup === g ? 'true' : 'false'"
+                            @click="setGroup(g)">
+                        <span class="ico" aria-hidden="true">{{ catIcon(g) }}</span>{{ catLabel(g) }}
+                    </button>
+                </div>
+            </section>
+
+            <!-- Recently used and Popular share a row once there is width for it -->
+            <div v-if="!appliedQuery" class="quick-rows">
+                <!-- ===== Recently used ===== -->
+                <section v-if="recentEmojis.length" class="cf-step" aria-labelledby="h-recent">
+                    <div class="row-head">
+                        <h2 class="step-label" id="h-recent">Recently used</h2>
+                        <button type="button" class="linkish" @click="clearRecent">Clear this list</button>
+                    </div>
+                    <div class="mini-row">
+                        <button v-for="emoji in recentEmojis" :key="'recent-' + emoji.codes" type="button"
+                                class="ebtn mini" :title="'Copy ' + emoji.name"
+                                :aria-label="'Copy ' + emoji.name" @click="copyEmoji(emoji)">
+                            <span class="glyph" aria-hidden="true">{{ emoji.char }}</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ===== Popular ===== -->
+                <section class="cf-step" aria-labelledby="h-popular">
+                    <h2 class="step-label" id="h-popular">Popular</h2>
+                    <div class="mini-row">
+                        <button v-for="emoji in trendingEmojis" :key="'trending-' + emoji.codes" type="button"
+                                class="ebtn mini" :title="'Copy ' + emoji.name"
+                                :aria-label="'Copy ' + emoji.name" @click="copyEmoji(emoji)">
+                            <span class="glyph" aria-hidden="true">{{ emoji.char }}</span>
+                        </button>
+                    </div>
+                </section>
             </div>
-        </section>
 
-        <!-- Recently used and Popular share a row once there is width for it -->
-        <div v-if="!appliedQuery" class="quick-rows">
-            <!-- ===== Recently used ===== -->
-            <section v-if="recentEmojis.length" class="cf-step" aria-labelledby="h-recent">
+            <!-- ===== The grid ===== -->
+            <section class="cf-step" aria-labelledby="h-browse">
                 <div class="row-head">
-                    <h2 class="step-label" id="h-recent">Recently used</h2>
-                    <button type="button" class="linkish" @click="clearRecent">Clear this list</button>
+                    <h2 class="step-label" id="h-browse" tabindex="-1">{{ browseHeading }}</h2>
+                    <span class="counter">{{ countLine }}</span>
                 </div>
-                <div class="mini-row">
-                    <button v-for="emoji in recentEmojis" :key="'recent-' + emoji.codes" type="button"
-                            class="ebtn mini" :title="'Copy ' + emoji.name"
+
+                <div v-if="filteredEmojis.length === 0" class="code-empty">
+                    <span class="big" aria-hidden="true">&#128533;</span>
+                    No emoji match &ldquo;{{ appliedQuery }}&rdquo;.<br />
+                    Try a different word, or
+                    <button type="button" class="linkish" style="font-size: inherit;" @click="clearSearch">clear the search</button>
+                    and browse by category.
+                </div>
+
+                <template v-else>
+                  <p class="grid-tip" id="emoji-keys">Use the arrow keys to browse and Enter to copy.</p>
+                  <div class="egrid" ref="grid" role="toolbar" aria-labelledby="h-browse"
+                       aria-describedby="emoji-keys" @keydown="navigateGrid">
+                    <button v-for="(emoji, i) in displayedEmojis" :key="emoji.codes" type="button"
+                            :tabindex="i === gridIndex ? 0 : -1" @focus="gridIndex = i"
+                            class="ebtn" :title="'Copy ' + emoji.name"
                             :aria-label="'Copy ' + emoji.name" @click="copyEmoji(emoji)">
                         <span class="glyph" aria-hidden="true">{{ emoji.char }}</span>
+                        <span class="ename" aria-hidden="true">{{ emoji.name }}</span>
+                    </button>
+                  </div>
+                </template>
+
+                <div v-if="remainingCount > 0" class="load-wrap">
+                    <button type="button" class="btn tool-action" @click="loadMore">
+                        {{ remainingCount > 120 ? 'Show 120 more' : 'Show the last ' + remainingCount }}
+                        <span v-if="remainingCount > 120">&middot; {{ remainingCount.toLocaleString() }} left</span>
                     </button>
                 </div>
             </section>
 
-            <!-- ===== Popular ===== -->
-            <section class="cf-step" aria-labelledby="h-popular">
-                <h2 class="step-label" id="h-popular">The most copied emoji</h2>
-                <div class="mini-row">
-                    <button v-for="emoji in trendingEmojis" :key="'trending-' + emoji.codes" type="button"
-                            class="ebtn mini" :title="'Copy ' + emoji.name"
-                            :aria-label="'Copy ' + emoji.name" @click="copyEmoji(emoji)">
-                        <span class="glyph" aria-hidden="true">{{ emoji.char }}</span>
-                    </button>
-                </div>
-            </section>
         </div>
-
-        <!-- ===== The grid ===== -->
-        <section class="cf-step" aria-labelledby="h-browse">
-            <div class="row-head">
-                <h2 class="step-label" id="h-browse" tabindex="-1">{{ browseHeading }}</h2>
-                <span class="counter">{{ countLine }}</span>
-            </div>
-
-            <div v-if="filteredEmojis.length === 0" class="code-empty">
-                <span class="big" aria-hidden="true">&#128533;</span>
-                No emoji match &ldquo;{{ appliedQuery }}&rdquo;.<br />
-                Try a different word, or
-                <button type="button" class="linkish" style="font-size: inherit;" @click="clearSearch">clear the search</button>
-                and browse by category.
-            </div>
-
-            <template v-else>
-              <p class="grid-tip" id="emoji-keys">Use the arrow keys to browse and Enter to copy.</p>
-              <div class="egrid" ref="grid" role="toolbar" aria-labelledby="h-browse"
-                   aria-describedby="emoji-keys" @keydown="navigateGrid">
-                <button v-for="(emoji, i) in displayedEmojis" :key="emoji.codes" type="button"
-                        :tabindex="i === gridIndex ? 0 : -1" @focus="gridIndex = i"
-                        class="ebtn" :title="'Copy ' + emoji.name"
-                        :aria-label="'Copy ' + emoji.name" @click="copyEmoji(emoji)">
-                    <span class="glyph" aria-hidden="true">{{ emoji.char }}</span>
-                    <span class="ename" aria-hidden="true">{{ emoji.name }}</span>
-                </button>
-              </div>
-            </template>
-
-            <div v-if="remainingCount > 0" class="load-wrap">
-                <button type="button" class="btn btn-outline"
-                        style="--btn-color: var(--tool-action); --btn-fg: #fff" @click="loadMore">
-                    {{ remainingCount > 120 ? 'Show 120 more' : 'Show the last ' + remainingCount }}
-                    <span v-if="remainingCount > 120">&middot; {{ remainingCount.toLocaleString() }} left</span>
-                </button>
-            </div>
-        </section>
 
         <!-- Copied toast (announced separately for screen readers) -->
         <transition name="toast">

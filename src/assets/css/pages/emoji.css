@@ -1,260 +1,144 @@
-:root {
-    /* Brand tokens, not the old cool greys. --bg was #f4f4f2, which read
-       grey against the rest of the site. The surface stays near-white so
-       the search field keeps its contrast against the cream page. */
-    --bg: var(--color-cream);
-    --surface: #fffcf7;
-    --ink: var(--color-cocoa);
-    --muted: #6b6259;
-
-    /* Every visible control boundary: the search field, the empty state, the
-       kbd cap. It used to be #dbcab8, which measures 1.48:1 against the cream
-       page and 1.56:1 against the surface, far under the 3:1 that WCAG 1.4.11
-       asks of anything that identifies a control. Mocha is the lightest brand
-       token that clears it, 4.18:1 on cream and 4.41:1 on the surface. */
-    --line-strong: var(--color-mocha);
-
-    /* Focus colour is espresso site-wide, per style.md. 6.58:1 on cream. */
-    --focus: var(--color-espresso);
-
-    /* A toffee tint, used for the hover wash behind an emoji and the clear
-       button. Named rather than repeated as a magic hex in two places. */
-    --hover-tint: #f6ece2;
-
-    --radius: 14px;
-    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+body[data-tool="emoji"] {
+    --tool-ink: #382155;
+    --tool-action: #562aa6;
+    --tool-tint: #e7ddff;
+    --tool-field: #fffefb;
+    --tool-muted: #574c6b;
+    --grid-dot: #e0d8ed;
+    --paper: #f9f6ff;
+    --ink: var(--tool-ink);
+    --focus: var(--tool-ink);
+    --muted: var(--tool-muted);
+    --hover-tint: var(--tool-tint);
     --emoji-font: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+    background: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.2px) 0 0/16px 16px var(--paper);
 }
-
-* { box-sizing: border-box; }
-
-html, body { background: var(--bg); }
-body {
-    margin: 0;
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-    accent-color: var(--ink);
+:root[data-scheme=dark] body[data-tool="emoji"] {
+    --tool-ink: #f9eefe;
+    --tool-action: #ffde83;
+    --tool-action-text: #301943;
+    --tool-tint: #563d78;
+    --tool-field: #2d213d;
+    --tool-muted: #e3d5fa;
+    --grid-dot: #39294c;
+    --paper: #1b1427;
 }
 [v-cloak] { display: none; }
-
-.sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-}
-
-a.skip {
-    position: absolute; left: -9999px; top: 0;
-    background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 20;
-    border-radius: 0 0 8px 0;
-}
-a.skip:focus { left: 0; }
-
-.wrap {
-    width: 100%;
-    /* 1280px, style.md's width for a full-width grid. The old 880px reading
-       column fitted 8 columns of emoji on a desktop and left the rest of the
-       screen empty; this fits 13. */
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 1.25rem 1.25rem 2.5rem;
-    flex: 1;
-    min-height: calc(100svh - 108px);
-}
-@media (min-width: 640px) {
-    .wrap { min-height: calc(100svh - 124px); }
-}
-
-.grid-tip { color: var(--muted); margin: 0 0 .75rem; font-size: .9375rem; }
-@media (hover: none) and (pointer: coarse) { .grid-tip { display: none; } }
-
-h2.step-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin: 0 0 0.65rem;
-}
-/* Named cf-step, not step: daisyUI ships a .step component (a grid cell with a
-   numbered ::after circle). It is currently scoped under .steps, so nothing is
-   broken today, but the name is one daisyUI release away from being ours to
-   lose, and style.md lists it as a known landmine. */
-.cf-step { margin-bottom: 1.15rem; }
-.row-head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    gap: 1rem; flex-wrap: wrap; margin-bottom: 0.65rem;
-}
-.row-head h2.step-label { margin: 0; }
-.row-head h2.step-label:focus { outline: none; }
-.counter { font-size: 0.8rem; color: var(--muted); }
-
-/* Recently used and Popular sit side by side once there is room, so two short
-   rows cost one row of height instead of two. */
-.quick-rows {
-    display: flex; flex-wrap: wrap; gap: 1.15rem 2.5rem;
-    margin-bottom: 1.15rem;
-}
-.quick-rows > .cf-step { flex: 1 1 20rem; margin-bottom: 0; min-width: 0; }
-
-/* Search box, one big friendly field, front and center */
-.search-row { display: flex; gap: 10px; flex-wrap: wrap; max-width: 640px; }
-.search { position: relative; flex: 1 1 300px; min-width: 0; }
-.search .mag {
-    position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%);
-    color: var(--muted); pointer-events: none;
-}
-.field {
-    width: 100%;
-    min-height: 56px;
-    border: 1px solid var(--line-strong);
-    border-radius: 16px;
-    padding: 0.9rem 4.2rem 0.9rem 2.9rem;
-    font-size: 1.1rem;
-    font-family: inherit;
-    line-height: 1.5;
-    color: var(--ink);
-    background: var(--surface);
-    outline: none;
-}
-/* Was a 3px ring of rgba(22,22,26,0.08), which lands at roughly 1.05:1 over
-   cream, i.e. invisible. A real espresso outline matches every other control
-   on the page and measures 6.58:1. */
-.field:focus {
-    border-color: var(--focus);
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-.field::placeholder { color: var(--muted); }
-.field::-webkit-search-cancel-button { display: none; }
-.clear-btn {
-    position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
-    appearance: none; border: none; background: none;
-    width: 36px; height: 36px; border-radius: 10px;
-    color: var(--muted); font-size: 1rem; line-height: 1;
-    cursor: pointer; font-family: inherit;
-    display: inline-flex; align-items: center; justify-content: center;
-}
-.clear-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.kbd-hint {
-    position: absolute; right: 0.95rem; top: 50%; transform: translateY(-50%);
-    pointer-events: none;
-}
-@media (max-width: 560px) {
-    .kbd-hint { display: none; }
-}
-
-/* Surprise me, a daisyUI outline button sized to match the search field. */
-.cf-surprise {
-    --size: 56px;
-    --btn-p: 1.25rem;
-    --radius-field: 16px;
-    --fontsize: 0.98rem;
-}
-.cf-surprise .die { font-family: var(--emoji-font); font-size: 1.25rem; line-height: 1; }
-
-kbd {
-    font-family: var(--mono); font-size: 0.72rem;
-    border: 1px solid var(--line-strong); border-bottom-width: 2px;
-    border-radius: 5px; padding: 0.05rem 0.35rem;
-    background: var(--surface); color: var(--muted);
-}
-
-button.linkish {
-    appearance: none; border: none; background: none; padding: 0;
-    font-size: 0.82rem; color: var(--muted); text-decoration: underline;
-    cursor: pointer; font-family: inherit; white-space: nowrap;
-}
-button.linkish:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-
-/* Category chips are daisyUI buttons now. --btn-color paints the resting label
-   and border; --btn-fg paints the label once daisyUI swaps the background in on
-   hover and on .btn-active. Setting only the colour is how an outline button
-   ends up with dark text on a dark fill. Espresso is the brand's "you are here"
-   colour: 6.58:1 as a label on cream, and white on espresso is 7.09:1. */
-.cats {
-    display: flex; flex-wrap: nowrap; gap: 8px;
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; -ms-overflow-style: none;
-    padding: 5px; margin: -5px; /* room for focus outlines inside the scroller */
-}
-.cats::-webkit-scrollbar { display: none; }
-/* The scrollbar is hidden, so fade the trailing edge instead. Without a cue,
-   nobody discovers the categories that sit off the right of a phone screen. */
-@media (max-width: 1023px) {
-    .cats {
-        mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-    }
-}
-@media (min-width: 1024px) {
-    .cats { flex-wrap: wrap; overflow-x: visible; mask-image: none; }
-}
-.cf-cat {
-    --btn-color: var(--color-espresso);
-    --btn-fg: #fff;
-    --radius-field: 999px;
-    --fontsize: 0.85rem;
-    --btn-p: 0.85rem;
-    flex: 0 0 auto;
-}
-.cf-cat .ico { font-family: var(--emoji-font); }
-
-/* Emoji buttons, the emoji are the color, the chrome recedes */
-.ebtn {
-    appearance: none; font-family: inherit;
-    background: transparent;
-    border: none;
-    border-radius: 12px;
-    padding: 0.55rem 0.3rem 0.5rem;
-    min-width: 48px; min-height: 48px;
-    cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-    transition: background 0.15s;
-}
-.ebtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.ebtn .glyph {
-    font-size: 2.5rem; line-height: 1.15; font-family: var(--emoji-font);
-    transition: transform 0.12s ease;
-}
-.ebtn:focus-visible .glyph { transform: scale(1.12); }
-.ebtn:active .glyph { transform: scale(0.92); }
-.ebtn .ename {
-    font-size: 0.7rem; color: var(--muted); line-height: 1.25; text-align: center;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    overflow: hidden; overflow-wrap: anywhere;
-}
-.ebtn.mini {
-    width: 52px; height: 52px; padding: 0;
-    justify-content: center; gap: 0;
-}
-.ebtn.mini .glyph { font-size: 1.8rem; }
-
-/* Hover states live behind @media (hover: hover), the way daisyUI wraps its
-   own. Without it a tap on a touch screen leaves the emoji stuck with a beige
-   wash and a scaled-up glyph until you tap something else. */
-@media (hover: hover) {
-    .clear-btn:hover { color: var(--ink); background: var(--hover-tint); }
-    button.linkish:hover { color: var(--ink); }
-    .ebtn:hover { background: var(--hover-tint); }
-    /* The wash comes with its matching foreground: cocoa on the tint is
-       11.52:1, where the resting muted grey would have been 5.12:1. */
-    .ebtn:hover .ename { color: var(--ink); }
-    .ebtn:hover .glyph { transform: scale(1.12); }
-}
-
-.egrid {
+body[data-tool] .tool-bar #tool-title span { background: none; }
+body[data-tool] #main-content { padding-top: 1.5rem; }
+#main-content .sticker-header {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-    gap: 6px 4px;
+    grid-template-columns: auto minmax(0,1fr);
+    column-gap: clamp(1rem, 3vw, 2rem);
+    align-items: center;
+    background: #ffde83;
+    color: #382155;
+    padding: 1.4rem clamp(1rem, 4vw, 3rem);
+    border: 3px solid #382155;
+    border-radius: 1.7rem;
+    box-shadow: 0 5px #382155;
 }
-.mini-row { display: flex; flex-wrap: wrap; gap: 6px; }
-
+.sticker-header img { grid-row: 1/3; width: clamp(6.75rem,11vw,8rem); }
+#h-search { font: 900 clamp(1.5rem,3.25vw,2.6rem)/1.1 system-ui,sans-serif; letter-spacing: -.045em; margin-bottom: .8rem; }
+.search-row { display: flex; gap: .8rem; align-items: center; }
+.search { position: relative; flex: 1; min-width: 0; }
+.search .mag { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+#emoji-search.field, #main-content .cf-surprise {
+    height: 3.5rem;
+    border: 2px solid #382155;
+    border-radius: 1rem;
+    background: #fffefa;
+    color: #382155;
+    box-shadow: 0 3px #382155;
+}
+#emoji-search.field { width: 100%; padding: 0 4rem 0 2.75rem; font-size: 1.1rem; caret-color: #382155; }
+#emoji-search.field::placeholder { color: #695b78; }
+#emoji-search.field::-webkit-search-cancel-button { display: none; }
+.clear-btn, .kbd-hint { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); }
+.clear-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+.clear-btn:hover, kbd { background: #ece3ff; }
+kbd { border-radius: 6px; padding: .3rem; font-size: .85rem; }
+#main-content .cf-surprise { background: #563296; color: #fff; }
+#main-content .cf-surprise:hover { background: #41236e; }
+#main-content .sticker-header :is(input,button):focus-visible { outline: 3px solid #382155; outline-offset: 3px; }
+.sticker-sheet { display: grid; grid-template-columns: 13.5rem minmax(0,1fr); gap: 1.4rem; }
+.sticker-sheet.searching { grid-template-columns: 100%; }
+#main-content .sticker-sheet .cf-step { margin: 0; }
+.group-menu { grid-row: span 2; }
+.cats { display: flex; flex-direction: column; gap: .35rem; }
+.cf-cat {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    padding: .4rem .7rem;
+    font-weight: 700;
+    font-size: .95rem;
+    text-align: left;
+    flex: none;
+    border-radius: .9rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    background: var(--paper);
+}
+.cf-cat .ico { font: 1.25rem/1 var(--emoji-font); }
+.cf-cat:hover { background: var(--tool-tint); }
+.cf-cat[aria-pressed=true] { background: #ffde83; color: #382155; border-color: currentColor; box-shadow: 0 2px currentColor; }
+.quick-rows { display: flex; gap: .75rem; flex-wrap: wrap; }
+.quick-rows > section {
+    flex: 1 1 20rem;
+    padding: .65rem 1rem;
+    min-width: 0;
+    border-radius: 1.2rem;
+    background: var(--tool-tint);
+}
+#main-content .step-label:not(.sr-only) { font-weight: 850; margin: 0; }
+#main-content #h-browse { font-size: 1.5rem; }
+.counter, .code-empty { overflow-wrap: anywhere; }
+.row-head { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.grid-tip, .counter, .linkish { color: var(--tool-muted); font-size: .9rem; }
+.linkish { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; min-height: 32px; }
+.grid-tip { margin-bottom: .8rem; }
+@media (hover: none) and (pointer: coarse) { .grid-tip { display: none; } }
+.egrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(6rem,1fr)); gap: .6rem; margin-top: .5rem; }
+.mini-row { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+.ebtn {
+    background: var(--tool-field);
+    cursor: pointer;
+    min-width: 0;
+    border-radius: 1.2rem;
+    border: 1px solid color-mix(in srgb,var(--tool-ink) 15%,transparent);
+    box-shadow: 0 2px color-mix(in srgb,var(--tool-ink) 12%,transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding: .75rem .3rem .55rem;
+    scroll-margin-block: 2rem;
+}
+.ebtn .glyph { font: 2.5rem/1.15 var(--emoji-font); transition: transform .12s ease; }
+.ebtn .ename {
+    font-size: .76rem;
+    color: var(--tool-muted);
+    font-weight: 550;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.ebtn.mini { width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 50%; }
+.ebtn.mini .glyph { font-size: 1.75rem; }
+.ebtn:focus-visible, .cf-cat:focus-visible { outline: 3px solid var(--tool-ink); outline-offset: 2px; }
+@media (hover: hover) {
+    .ebtn:hover { border-color: var(--tool-ink); box-shadow: 0 3px var(--tool-ink); }
+    .ebtn:hover .glyph { transform: scale(1.13) rotate(-6deg); }
+}
 /* Empty state */
 .code-empty {
-    border: 1.5px dashed var(--line-strong);
-    border-radius: var(--radius);
+    border: 1.5px dashed var(--tool-muted);
+    border-radius: 1rem;
     padding: 2.4rem 1.25rem;
     text-align: center;
     color: var(--muted);
@@ -274,7 +158,7 @@ button.linkish:focus-visible { outline: 2px solid var(--focus); outline-offset: 
    is still called "toast", so .toast-enter-active and friends stay. */
 .toast-brand {
     position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%);
-    background: var(--ink); color: #fff;
+    background: var(--tool-action); color: var(--tool-action-text);
     border-radius: 999px; padding: 0.5rem 1.3rem 0.5rem 0.8rem;
     display: flex; align-items: center; gap: 0.7rem;
     font-size: 0.95rem; font-weight: 700;
@@ -292,11 +176,6 @@ button.linkish:focus-visible { outline: 2px solid var(--focus); outline-offset: 
 .toast-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
 .toast-leave-to { opacity: 0; transform: translate(-50%, 8px); }
 
-.foot {
-    text-align: center; padding: 1.25rem 1rem 0;
-    font-size: 0.8rem; color: var(--muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .ebtn, .ebtn .glyph { transition: none; }
     .ebtn:focus-visible .glyph, .ebtn:active .glyph { transform: none; }
@@ -306,32 +185,23 @@ button.linkish:focus-visible { outline: 2px solid var(--focus); outline-offset: 
     .ebtn:hover .glyph { transform: none; }
 }
 
-@media (max-width: 480px) {
-    .wrap { padding-top: 1rem; }
-    .egrid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+@media(max-width: 52rem) {
+    .sticker-sheet { grid-template-columns: 100%; gap: 1rem; }
+    .group-menu { grid-row: auto; }
+    .cats { flex-direction: row; overflow-x: auto; padding: .4rem; margin: -.4rem; scrollbar-width: thin; }
+    .cf-cat { background: var(--tool-field); border-color: color-mix(in srgb,var(--tool-ink) 25%,transparent); }
+    .egrid { grid-template-columns: repeat(auto-fill,minmax(4.75rem,1fr)); gap: .65rem .45rem; }
+    .ebtn .glyph { font-size: 2rem; }
+    .sticker-header img { width: 4rem; grid-row: auto; }
+    #main-content .sticker-header { column-gap: .5rem; row-gap: .65rem; padding: .8rem 1rem 1.25rem; }
+    #h-search { margin: 0; }
+    .search-row { grid-column: 1 / -1; }
 }
-
-body[data-tool] .search-row { flex-wrap: nowrap; align-items: center; }
-body[data-tool] main .cf-surprise { flex: none; }
-body[data-tool] .cf-cat { min-height: 44px; }
-@media (max-width: 540px) {
-    body[data-tool] main .cf-surprise { width: 50px; height: 50px; padding: 0; border: 0; background: var(--tool-tint); }
+@media(max-width: 34rem) {
+    .kbd-hint { display: none; }
+    #emoji-search.field { padding: 0 2.75rem 0 2.45rem; font-size: 1rem; }
+    #main-content .cf-surprise { width: 3.2rem; padding: 0; }
     .cf-surprise span { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
-    .search-row .search { flex: 1 1 0; }
-    .search-row #emoji-search { height: 50px; }
-    .search-row .clear-btn { width: 44px; height: 44px; }
-}
-
-.wrap .tool-cue { margin-bottom: 1rem; }
-body[data-tool] main .cf-cat { color: var(--tool-ink); background: var(--tool-field); border: 1px solid var(--cf-line); font-size: .94rem; box-shadow: none; }
-body[data-tool] main .cf-cat[aria-pressed="true"] { background: var(--tool-action); color: var(--tool-action-text); border-color: transparent; }
-body[data-tool] main .cf-surprise { background: var(--tool-tint); border-color: transparent; }
-.wrap .search-row #emoji-search { min-height: 52px; border-radius: 2rem; }
-.wrap .ebtn { border-radius: .95rem; }
-.wrap .ebtn:is(:focus-visible,:hover) { background: var(--tool-tint); }
-.wrap .ebtn .ename { font-weight: 550; color: var(--tool-muted); }
-@media(max-width: 640px) {
-  .wrap .egrid { grid-template-columns: repeat(auto-fill,minmax(4.5rem,1fr)); gap: .55rem .28rem; }
-  .wrap .tool-cue .tool-art { width: 4rem; }
-  .wrap .cats { padding-bottom: .55rem; }
+    .mini-row { justify-content: space-evenly; }
+    .ebtn.mini { width: 44px; height: 44px; }
 }
