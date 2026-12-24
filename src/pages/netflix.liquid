@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com{{ page.url }}" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/netflix.svg">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -52,14 +52,14 @@
 
 {% include schema-org.liquid %}
 
-    {% include tool-styles.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "netflix" %}
 </head>
 
-<body data-tool="netflix">
-{% assign toolPage = true %}
+<body data-standalone>
 {% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
+{% include play-nav.liquid %}
 
     <main tabindex="-1" id="main-content" class="wrap">
 
@@ -67,14 +67,11 @@
         <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
 
         <div class="searchbar" id="tool" tabindex="-1">
-            <div class="billing">
-                <img src="/assets/images/marks/netflix.svg" width="96" height="96" alt="" />
-                <div>
-                    <h2>What’s on tonight?</h2>
-                    <p>Choose a genre to open it in a new Netflix tab.</p>
-                </div>
-            </div>
-            <label class="sr-only" for="code-search">Search the categories</label>
+            <header class="billing">
+                <p aria-hidden="true">Now showing</p>
+                <h1>Netflix Categories</h1>
+            </header>
+            <label class="sr-only" for="code-search">Search by genre or code</label>
             <div class="genre-search">{% include tool-icon.liquid, glyph: 'search' %}
             <input type="search" id="code-search" class="search"
                    placeholder="Search by genre or code"
@@ -83,26 +80,30 @@
             <button type="button" id="surprise" hidden>{% include tool-icon.liquid, glyph: 'dice' %} Pick for me</button>
         </div>
 
-        <div class="meta-row">
-            <p class="count" id="result-count" role="status" aria-live="polite">Showing all {{ netflixCatalog.totalText }} categories</p>
-            <button type="button" class="linkish" id="clear-search" hidden>Clear search</button>
-            <noscript><p class="count">Searching needs JavaScript, but the full list below works without it.</p></noscript>
-        </div>
 
-        <details hidden id="chipbar">
-            <summary>{% include tool-icon.liquid, glyph: 'star' %} Popular genres</summary>
-            <div class="chipbar">
-                {%- for tag in netflixCatalog.popularTags %}
-                <button type="button" class="chip" data-tag="{{ tag }}">{{ tag }}</button>
-                {%- endfor %}
-            </div>
-        </details>
 
-        <nav class="letters" id="letters" aria-label="Jump to a letter">
+        <div class="filters">
+            <label hidden id="chipbar">
+                <span class="sr-only">Filter by popular genre, decade or place</span>
+                <select id="quick-pick">
+                    <option value="">Popular filters</option>
+                    {%- for tag in netflixCatalog.popularTags %}
+                    <option value="{{ tag }}">{{ tag | capitalize }}</option>
+                    {%- endfor %}
+                </select>
+            </label>
+            <nav class="letters" id="letters" aria-label="Jump to a letter">
             {%- for group in netflixCatalog.groups %}
             <a href="#sec-{{ group.slug }}">{{ group.label }}</a>
             {%- endfor %}
-        </nav>
+            </nav>
+        </div>
+
+        <div class="meta-row">
+            <p class="count" id="result-count" role="status" aria-live="polite">{{ netflixCatalog.totalText }} categories</p>
+            <button type="button" class="linkish" id="clear-search" hidden>Clear search</button>
+            <noscript><p>Searching needs JavaScript. The list below works without it.</p></noscript>
+        </div>
 
         <div class="empty" id="no-results" hidden>
             <p>No categories match <strong id="no-results-q"></strong>.</p>
@@ -111,6 +112,7 @@
 
         <div id="catalog" class="gsec" hidden>
             <h2 tabindex="-1" id="list-title">All categories</h2>
+            <p class="open-tip">Choose a ticket to open Netflix in a new tab.</p>
             <ul id="results"></ul>
             <button type="button" id="more" class="chip" hidden>Show more</button>
         </div>
@@ -128,7 +130,7 @@
         </noscript>
         <script id="genres" type="application/json">{{ netflixCatalog.groups | json | replace: '<', '\u003c' }}</script>
 
-        <p class="backtop"><a href="#tool">Back to the search {% include journal-arrow.liquid, arrowStyle: 'up', arrowClass: 'cf-inline-arrow' %}</a></p>
+        <p class="backtop"><a href="#tool">Back to search {% include journal-arrow.liquid, arrowStyle: 'up', arrowClass: 'cf-inline-arrow' %}</a></p>
 
         <details class="about tool-reference">
             <summary>How category codes work</summary>
@@ -147,8 +149,6 @@
             <p class="foot">Coffee &amp; Fun is not affiliated with Netflix, Inc.</p>
         </details>
     </main>
-
-    {% include footer.liquid %}
 
     {% pageJs "netflix" %}
 </body>

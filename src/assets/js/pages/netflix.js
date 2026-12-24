@@ -17,7 +17,12 @@
     const entries = groups.flatMap(group => group.items.map(item => ({
         ...item, letter: group.slug, search: (item.name + ' ' + item.id).toLowerCase()
     })));
+    // Start with a mix of genres. Letter browsing and search still use the full alphabetical catalog.
+    const featured = ['1365', '869', '3903', '1492', '2477', '2653', '3890', '4366', '83', '3488'];
+    const picks = featured.map(id => entries.find(item => item.id === id)).filter(Boolean);
+    const opening = picks.concat(entries.filter(item => !featured.includes(item.id)));
     const list = document.getElementById('results');
+    const quickPick = document.getElementById('quick-pick');
     const title = document.getElementById('list-title');
     const more = document.getElementById('more');
     const surprise = document.getElementById('surprise');
@@ -36,6 +41,7 @@
             link.target = '_blank';
             link.rel = 'noopener';
             link.textContent = item.name;
+            link.setAttribute('aria-label', item.name + ' (opens Netflix in a new tab)');
             const code = document.createElement('code');
             code.textContent = item.id;
             const copy = document.createElement('button');
@@ -58,7 +64,7 @@
     function applyFilter(rawQuery, letter = '') {
         const query = rawQuery.trim().toLowerCase();
         const words = query.split(/\s+/);
-        matches = entries.filter(item => (!letter || item.letter === letter) &&
+        matches = !query && !letter ? opening : entries.filter(item => (!letter || item.letter === letter) &&
             words.every(word => item.search.includes(word)));
         if (/^\d+$/.test(query)) {
             matches.sort((a, b) => Number(String(b.id) === query) - Number(String(a.id) === query));
@@ -66,8 +72,13 @@
         selectionPool = matches;
         surprise.hidden = matches.length < 2;
         const filtering = Boolean(query || letter);
-        chipbar.hidden = filtering;
-        lettersNav.hidden = filtering;
+        catalog.classList.remove('picked');
+        chipbar.hidden = false;
+        quickPick.value = [...quickPick.options].some(option => option.value === query) ? query : '';
+        lettersNav.querySelectorAll('a').forEach(a => {
+            if (a.hash === '#sec-' + letter) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+        });
         clearBtn.hidden = !filtering;
         clearBtn.textContent = letter ? 'Show all' : 'Clear search';
         noResults.hidden = matches.length !== 0;
@@ -103,6 +114,7 @@
         if (selectionPool.length < 2) return;
         const pick = selectionPool[Math.floor(Math.random() * selectionPool.length)];
         matches = [pick];
+        catalog.classList.add('picked');
         clearBtn.hidden = false;
         clearBtn.textContent = 'Show all results';
         title.textContent = 'Tonight’s pick';
@@ -125,6 +137,14 @@
 
     /* Escape clears the search from inside the field. */
     input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+                debounceTimer = null;
+                applyFilter(input.value);
+            }
+            list.querySelector('a')?.focus();
+        }
         if (e.key === 'Escape' && input.value) {
             input.value = '';
             applyFilter('');
@@ -147,15 +167,12 @@
     });
     clearBtn2.addEventListener('click', clearSearch);
 
-    /* Popular filter chips fill the search box. */
-    chipbar.addEventListener('click', function (e) {
-        var chip = e.target.closest ? e.target.closest('.chip') : null;
-        if (!chip) return;
+    quickPick.addEventListener('change', () => {
+        resetLetter();
         clearTimeout(debounceTimer);
         debounceTimer = null;
-        input.value = chip.getAttribute('data-tag');
+        input.value = quickPick.value;
         applyFilter(input.value);
-        input.focus();
     });
 
     /* Ctrl+K / Cmd+K focuses the search from anywhere. */
