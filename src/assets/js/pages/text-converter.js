@@ -110,6 +110,11 @@ createApp({
         }
     },
     computed: {
+        specimens() {
+            // Keep the specimen column quick even with a long document.
+            const part = this.inputText.slice(0, 56).trim().replace(/\s+/g, ' ');
+            return Object.fromEntries(this.cases.map(c => [c.key, TRANSFORMS[c.key](part) || c.eg]));
+        },
         result() {
             if (!this.inputText) return '';
             // NFC-normalize so decomposed accents (macOS paste) behave
@@ -146,6 +151,12 @@ createApp({
         }
     },
     methods: {
+        cycle(step) {
+            const current = this.cases.findIndex(c => c.key === this.caseChoice);
+            const next = this.cases[(current + step + this.cases.length) % this.cases.length];
+            this.caseChoice = next.key;
+            this.announce(next.name + ' selected.');
+        },
         announce(msg) {
             this.announcement = '';
             this.$nextTick(() => { this.announcement = msg; });

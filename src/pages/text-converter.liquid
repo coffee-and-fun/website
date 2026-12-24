@@ -87,21 +87,22 @@
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
         <div class="masthead" aria-hidden="true">
-            <span>Vol. 01</span>
+            <span class="edition">Coffee &amp; Fun</span>
             <div>The <em>Copy</em> Desk
                 <svg viewBox="0 0 112 57" width="112" height="57" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
                     <path d="M3 54Q21 43 49 50T102 47M24 46l9-11L88 3q4-1 6 4t-1 7L38 45zM33 35l5 10m44-39 6 11m-51 22L84 12M28 42l2 3"/>
                 </svg>
             </div>
-            <span>8 styles</span>
+            <span class="stamp">8 styles</span>
         </div>
         <!-- ===== Step 1: input ===== -->
         <section class="draft" aria-labelledby="h-text">
-            <div class="tool-heading"><h2 class="step-label" id="h-text"><span>01</span> Your text</h2><a class="tool-jump" href="#h-result">Result {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
+            <h2 class="step-label" id="h-text"><span>01</span> Your text</h2>
             <label class="sr-only" for="tc-input">Your text</label>
             <textarea id="tc-input" ref="input" class="msg" v-model="inputText"
                       placeholder="Type or paste anything…"
-                      aria-describedby="tc-stats" spellcheck="true"></textarea>
+                      aria-describedby="tc-stats" spellcheck="true"
+                      @keydown.ctrl.enter.prevent="copyResult" @keydown.meta.enter.prevent="copyResult"></textarea>
             <div class="io-row">
                 <span class="counter" id="tc-stats">{{ statsLine }}</span>
                 <span>
@@ -113,7 +114,17 @@
         </section>
 
         <!-- ===== Step 2: style ===== -->
-        <section class="styles" aria-labelledby="h-style">
+        <section class="styles" aria-label="Conversion style">
+            <div class="compact-style">
+                <label for="case-list" class="step-label"><span>02</span> Pick a style</label>
+                <div class="picker">
+                    <button type="button" aria-label="Previous style" @click="cycle(-1)">{% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</button>
+                    <select id="case-list" v-model="caseChoice">
+                        <option v-for="c in cases" :key="c.key" :value="c.key">{{ c.name }}</option>
+                    </select>
+                    <button type="button" aria-label="Next style" @click="cycle(1)">{% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</button>
+                </div>
+            </div>
             <fieldset class="cases">
                 <legend><h2 class="step-label" id="h-style"><span>02</span> Pick a style</h2></legend>
                 <div class="chips">
@@ -121,7 +132,7 @@
                         <input class="sr-only" type="radio" name="case" :value="c.key" v-model="caseChoice"
                                :aria-describedby="c.desc ? 'desc-' + c.key : null" @change="announce(c.name + ' selected.')" />
                         <span class="chip-name">{{ c.name }}</span>
-                        <span class="specimen" aria-hidden="true">{{ c.eg }}</span>
+                        <span class="specimen" aria-hidden="true">{{ specimens[c.key] }}</span>
                         <!-- aria-hidden, but still the aria-describedby target. A node
                              referenced directly by aria-describedby stays in the
                              description; aria-hidden only removes it from the label's
@@ -154,7 +165,7 @@
             <h2 class="step-label" id="h-result" tabindex="-1"><span>03</span> Your result</h2>
 
             <label class="sr-only" for="tc-output">Your converted text</label>
-            <textarea id="tc-output" ref="output" class="msg msg-result" readonly :value="result" placeholder="Your converted text will appear here."></textarea>
+            <textarea id="tc-output" ref="output" class="msg msg-result" readonly :value="result" placeholder="Your result appears as you type."></textarea>
 
             <div class="result-actions">
                 <button type="button" class="tool-action" @click="copyResult" :disabled="!result">
@@ -163,14 +174,14 @@
                 </button>
                 <button type="button" class="tool-action tool-action-outline" @click="downloadResult" :disabled="!result">
                     {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
-                    Download .txt
+                    Save .txt
                 </button>
             </div>
             <p v-if="inputText && !result" class="copy-note">This style needs at least one letter or number.</p>
             <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the text is selected, press Ctrl+C or Cmd+C.</p>
         </section>
 
-        <p class="foot">Your text stays in this tab.</p>
+        <p class="foot"><span>Your text stays in this tab.</span><span class="shortcut"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to copy while typing</span></p>
 {% endraw %}
     </main>
 
