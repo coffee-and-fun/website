@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-scheme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="Coffee & Fun" />
     <meta property="og:title" content="Private Line: End-to-End Encrypted Chat - Coffee & Fun LLC" />
     <meta property="og:url" content="https://www.coffeeandfun.com/private-line/" />
-    {% assign socialImageAlt = "Private Line. Two tin cans share a secret on a string telephone. Encrypted chat for two, no account needed · Coffee & Fun" %}
+    {% assign socialImageAlt = "Private Line. Two friends talk through a tin-can telephone. Encrypted chat for two, no account needed · Coffee & Fun" %}
     {% include tool-preview.liquid %}
     <meta property="og:locale" content="en_US" />
 
@@ -32,7 +32,7 @@
     <meta name="twitter:url" content="https://www.coffeeandfun.com/private-line/" />
     <meta name="twitter:domain" content="coffeeandfun.com" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#fff5df" />
+    <meta name="theme-color" content="#101010" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -66,7 +66,15 @@
     </script>
 
     {% include schema-org.liquid %}
-    {% include theme-script.liquid %}
+    <!-- Start in the dark unless the visitor has explicitly chosen light mode. -->
+    <script>
+        try {
+            if (localStorage.getItem('cf-scheme') === 'light') {
+                document.documentElement.dataset.scheme = 'light';
+                document.querySelector('meta[name="theme-color"]').content = '#fff5df';
+            }
+        } catch {}
+    </script>
     {% pageCss "private-line" %}
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
@@ -100,7 +108,9 @@
             <main id="app" tabindex="-1" :class="screen === 'chat' ? 'line-chat' : screen">
                 <div class="sr-only" role="status" v-text="announcement"></div>
                 <div class="identity">
-                    <img class="duo" src="/assets/images/apps/private-line-cans.webp" alt="" width="1500" height="500" fetchpriority="high">
+                    <span class="duo" aria-hidden="true">
+                        <img src="/assets/images/apps/private-line-cans.webp" alt="" width="1500" height="500" fetchpriority="high">
+                    </span>
                     <h1>Private <span>Line<svg viewBox="0 0 180 16" aria-hidden="true" preserveAspectRatio="none"><path d="M3 12C39 2 128 -4 176 6Q181 9 175 10C123 5 65 10 6 16Q0 16 3 12Z"/></svg></span></h1>
                 </div>
 
@@ -169,7 +179,7 @@
 
                 <section class="conversation" v-else-if="screen === 'chat'" aria-labelledby="chat-title">
                     <header class="chat-bar">
-                        <span class="avatar" :class="{ red: !isHost }" aria-hidden="true"></span>
+                        <span class="avatar" :class="{ caller: !isHost }" aria-hidden="true"></span>
                         <div class="who">
                             <h2 ref="screenTitle" tabindex="-1" id="chat-title"><bdi v-text="theirName || 'Your guest'"></bdi></h2>
                             <p :class="{ live: secured && connected }" v-text="!connected ? 'Line closed' : secured ? 'Connected · Encrypted' : 'Setting up encryption…'"></p>

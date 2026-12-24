@@ -116,7 +116,6 @@ const privateLine = {
         }
     },
     mounted() {
-        if (this.dark) document.querySelector('meta[name="theme-color"]').content = '#172723';
         const code = new URLSearchParams(location.search).get('chat');
         if (code) {
             this.joinId = code;
@@ -134,7 +133,7 @@ const privateLine = {
             this.dark = !this.dark;
             const scheme = this.dark ? 'dark' : 'light';
             document.documentElement.dataset.scheme = scheme;
-            document.querySelector('meta[name="theme-color"]').content = this.dark ? '#172723' : '#fff5df';
+            document.querySelector('meta[name="theme-color"]').content = this.dark ? '#101010' : '#fff5df';
             try { localStorage.setItem('cf-scheme', scheme); } catch {}
         },
         openDialog(name) {
