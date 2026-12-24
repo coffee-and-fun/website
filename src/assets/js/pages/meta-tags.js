@@ -35,6 +35,7 @@ createApp({
                 pageType: 'website'
             },
             previewTab: 'google',
+            showPreview: false,
             copied: false,
             copyFailed: false,
             copyTimer: null,
@@ -132,16 +133,18 @@ createApp({
         usingSample() {
             return !this.cleanTitle || !this.cleanDesc || !this.urlOk || (this.previewTab !== 'google' && (!this.imageOk || this.imgFailed));
         },
-        // Nothing typed yet. fillExample overwrites four fields with no undo, so
-        // the button that calls it is only offered while there is nothing to lose.
         formEmpty() {
             return !this.cleanTitle && !this.cleanDesc && !this.cleanUrl
                 && !this.cleanImage && !this.cleanSite;
         },
+        exampleFilled() {
+            return this.meta.title === SAMPLE.title && this.meta.description === SAMPLE.desc
+                && this.meta.siteName === SAMPLE.site && this.meta.url === SAMPLE.url;
+        },
         sampleNote() {
             return this.formEmpty
-                ? 'Example preview'
-                : 'Blank fields use sample content in the preview.';
+                ? 'Sample preview · Your changes appear here'
+                : 'Sample content fills blank fields in this preview only.';
         },
 
         /* ---- Generated code: real input only ---- */
@@ -203,6 +206,7 @@ createApp({
 
             return out.join('\n');
         },
+        tagCount() { return this.generatedCode.split('\n').filter(line => /^<(?:meta|title|link)\b/.test(line.trim())).length; },
         hasCode() { return this.generatedCode.length > 0; }
     },
     methods: {
@@ -265,6 +269,20 @@ createApp({
         onImgError(e) {
             if (e.target.src.startsWith('data:')) return;
             this.imgFailed = true;
+        },
+        openPreview() {
+            this.showPreview = true;
+            this.$nextTick(() => {
+                const tab = document.getElementById('tab-' + this.previewTab);
+                tab.focus({ preventScroll: true });
+                document.querySelector('.workspace').scrollIntoView({ block: 'start' });
+            });
+        },
+        removeExample() {
+            if (!this.exampleFilled) return;
+            this.meta.title = this.meta.description = this.meta.url = this.meta.siteName = '';
+            this.$nextTick(() => document.getElementById('mt-title').focus());
+            this.announce('Example removed.');
         },
         fillExample() {
             this.meta.title = SAMPLE.title;

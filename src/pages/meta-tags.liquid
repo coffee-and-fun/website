@@ -76,11 +76,27 @@
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
-        <div class="cols">
-
-            <!-- ===== Step 1: the form ===== -->
-            <section aria-labelledby="h-form">
-                <div class="tool-heading"><img alt="" width="52" height="52" src="/assets/images/marks/meta-tags.svg"><h2 class="step-label" id="h-form">Page details</h2><a class="tool-jump" href="#h-preview">Preview {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
+        <div class="workspace" :class="{ 'show-preview': showPreview }">
+            <div class="desk-bar">
+                <div class="project">
+                    <img alt="" width="42" height="42" src="/assets/images/marks/meta-tags.svg">
+                    <span>index.html</span>
+                </div>
+                <div class="display-switch" role="group" aria-label="Workspace">
+                    <button type="button" aria-controls="editor" :aria-pressed="!showPreview" @click="showPreview = false">Edit</button>
+                    <button type="button" aria-controls="preview" :aria-pressed="showPreview" @click="showPreview = true">Preview &amp; code</button>
+                </div>
+                <span class="tag-count" v-if="hasCode">{{ tagCount }} {{ tagCount === 1 ? 'tag' : 'tags' }} generated</span>
+                <span class="tag-count" v-else>Live preview</span>
+            </div>
+            <section id="editor" aria-labelledby="h-form">
+                <div class="tool-heading">
+                    <h2 id="h-form">Page details</h2>
+                    <div class="sample-row">
+                        <button v-if="formEmpty" type="button" class="text-button" @click="fillExample">Try an example</button>
+                        <button v-else-if="exampleFilled" type="button" class="text-button" @click="removeExample">Remove example</button>
+                    </div>
+                </div>
 
                 <div class="field-group">
                     <label class="f-label" for="mt-title">Page title</label>
@@ -88,9 +104,8 @@
                            placeholder="How to brew better coffee at home"
                            aria-describedby="mt-title-count" spellcheck="true" />
                     <div class="counter" id="mt-title-count">
-                        <span>{{ meta.title.length }} characters</span>
-                        <span v-if="meta.title.length > 60" class="over">{{ meta.title.length - 60 }} over Google&rsquo;s ~60, it may get cut off</span>
-                        <span v-else>Google shows about 60</span>
+                        <span :class="{ over: meta.title.length > 60 }">{{ meta.title.length }} / 60 <span class="sr-only">characters recommended</span></span>
+                        <span v-if="meta.title.length > 60" class="over">Google may shorten this title.</span>
                     </div>
                 </div>
 
@@ -100,9 +115,8 @@
                               placeholder="One or two sentences about the page."
                               aria-describedby="mt-desc-count" spellcheck="true"></textarea>
                     <div class="counter" id="mt-desc-count">
-                        <span>{{ meta.description.length }} characters</span>
-                        <span v-if="meta.description.length > 160" class="over">{{ meta.description.length - 160 }} over Google&rsquo;s ~160, it may get cut off</span>
-                        <span v-else>Google shows about 160</span>
+                        <span :class="{ over: meta.description.length > 160 }">{{ meta.description.length }} / 160 <span class="sr-only">characters recommended</span></span>
+                        <span v-if="meta.description.length > 160" class="over">Google may shorten this description.</span>
                     </div>
                 </div>
 
@@ -112,7 +126,7 @@
                            placeholder="https://yoursite.com/your-page"
                            aria-describedby="mt-url-hint" spellcheck="false" autocapitalize="off" autocomplete="url" inputmode="url" />
                     <p class="hint" :class="{ bad: urlWarning }" id="mt-url-hint">
-                        {{ urlWarning || 'Use the full URL starting with https://' }}
+                        {{ urlWarning || '' }}
                     </p>
                 </div>
 
@@ -126,7 +140,7 @@
                         <template v-else-if="imgFailed">We couldn&rsquo;t load that picture, double-check the link.</template>
                         <template v-else-if="imgDims && imgDims.w < 600">That picture is only {{ imgDims.w }} pixels wide, it may look blurry. 1200 &times; 630 works best.</template>
                         <template v-else-if="imgDims">Picture loaded, {{ imgDims.w }} &times; {{ imgDims.h }} pixels.</template>
-                        <template v-else>Use a public image URL. Aim for 1200 × 630 pixels.</template>
+                        <template v-else>Public URL · 1200 × 630 px works best.</template>
                     </p>
                 </div>
 
@@ -167,12 +181,13 @@
                         </fieldset>
                     </div>
                 </details>
+                <button class="jump" type="button" @click="openPreview">Preview &amp; code {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</button>
             </section>
 
             <!-- ===== Step 2: previews ===== -->
-            <div class="output">
+            <div class="output" id="preview">
                 <section aria-labelledby="h-preview" class="browser-frame">
-                    <h2 class="step-label" id="h-preview" tabindex="-1"><svg width="46" height="12" viewBox="0 0 46 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="5"/><circle cx="23" cy="6" r="5"/><circle cx="40" cy="6" r="5"/></svg> Link preview</h2>
+                    <h2 class="sr-only" id="h-preview">Link preview</h2>
 
                     <div class="cf-preview-tabs" role="tablist" aria-label="Choose a preview" @keydown="onTabKey">
                         <button class="preview-tab" role="tab" id="tab-google" aria-controls="panel-google" :aria-selected="previewTab === 'google' ? 'true' : 'false'"
@@ -183,11 +198,11 @@
                                 :tabindex="previewTab === 'x' ? 0 : -1" @click="previewTab = 'x'">X</button>
                     </div>
 
-                    <div class="sample-row">
-                        <template v-if="usingSample">
-                            <span class="sample-chip">{{ sampleNote }}</span>
-                            <button v-if="formEmpty" type="button" class="text-button" @click="fillExample">Use example</button>
-                        </template>
+                    <div class="address">
+                        <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+                        </svg>
+                        <span>{{ urlOk ? cleanUrl : 'example.com/better-coffee' }}</span>
                     </div>
 
                     <div v-show="previewTab === 'google'" class="panel" role="tabpanel" id="panel-google" tabindex="0"
@@ -227,12 +242,13 @@
                             <div class="x-from">From {{ pDomain }}</div>
                         </div>
                     </div>
+                    <p v-if="usingSample" class="sample-chip">{{ sampleNote }}</p>
                 </section>
 
                 <!-- ===== Step 3: the code ===== -->
                 <section class="code-section" aria-labelledby="h-code">
                     <div class="code-header">
-                        <h2 class="step-label" id="h-code"><span aria-hidden="true">&lt;/&gt;</span> Meta tags</h2>
+                        <h2 id="h-code"><span aria-hidden="true">&lt;/&gt;</span> Meta tags</h2>
                         <button type="button" class="tool-action" @click="copyCode" :disabled="!hasCode">
                             {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
                             {{ copied ? 'Copied ✓' : 'Copy code' }}
@@ -244,18 +260,18 @@
                     </div>
                     <div v-else class="code-empty">
                         <code>&lt;head&gt;</code>
-                        <span>Enter page details to generate HTML.</span>
+                        <span>Add a title to start.</span>
                         <code>&lt;/head&gt;</code>
                     </div>
 
-                    <p class="paste-hint">Paste these tags inside your page&rsquo;s <code>&lt;head&gt;</code>.</p>
+                    <p class="paste-hint">Paste inside your page&rsquo;s <code>&lt;head&gt;</code>.</p>
                     <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the code above is selected, press Ctrl+C or Cmd+C.</p>
                 </section>
 
             </div>
         </div>
 
-        <p class="foot">Tags are generated here. Previewing an image contacts the site that hosts it.
+        <p class="foot">Image previews contact the site that hosts your picture.
             <a href="/blog/what-every-meta-tag-does-in-2026/">What does each tag do?</a></p>
     </main>
 {% endraw %}
