@@ -49,8 +49,8 @@
   </script>
   {% include schema-org.liquid %}
   {% bundledCss %}
+  {% include tool-styles.liquid %}
   {% pageCss "citizenship-test" %}
-{% include tool-styles.liquid %}
 </head>
 <body data-tool="citizenship-test" class="ct-body">
 {% assign toolPage = true %}
@@ -66,13 +66,32 @@
     <p class="ct-notice" data-save-error role="status" hidden>Progress couldn’t be saved in this browser. You can keep studying, but closing the page may lose this session.</p>
     <noscript><p class="ct-notice">Enable JavaScript for interactive cards. You can download the official <a href="https://www.uscis.gov/sites/default/files/document/questions-and-answers/OoC_100_Questions_2008_Civics_Test_V1.pdf">2008 questions</a> or <a href="https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf">2025 questions</a>.</p></noscript>
     <div data-workspace hidden>
+      <nav class="ct-nav" aria-label="Study sections">
+        <button type="button" data-view="study" aria-pressed="true">{% include tool-icon.liquid, glyph: 'book' %}Study</button>
+        <button type="button" data-view="review" aria-pressed="false">{% include tool-icon.liquid, glyph: 'chart' %}Progress<span class="ct-nav-count" data-review-count>0</span></button>
+        <button type="button" data-view="sheet" aria-pressed="false">{% include tool-icon.liquid, glyph: 'card' %}Cheat sheet</button>
+      </nav>
       <section data-panel="study" aria-label="Study cards">
         <div class="ct-deck">
-          <div class="study-status">{% include tool-art.liquid %}<div><div class="ct-session-head"><span data-session-name>Study cards</span><span data-count></span></div>
+          <div class="study-status"><div><div class="ct-session-head"><span data-session-name>Study cards</span><span data-count></span></div>
           <progress class="ct-progress" data-session-progress max="10" value="0" aria-label="Questions completed in this set"></progress></div></div>
           <div data-card-area>
             <article class="ct-card" data-card aria-labelledby="ct-question" aria-describedby="ct-card-instruction">
-              <div class="ct-card-top"><span class="ct-topic" data-card-topic></span><button type="button" class="ct-save" data-bookmark aria-pressed="false" aria-label="Save this card">☆</button></div>
+              <div class="ct-card-top">
+                <svg class="ct-postage" aria-hidden="true" viewBox="0 0 145 86">
+                  <g transform="rotate(-7 105 41)">
+                    <rect x="74" y="6" width="62" height="72" fill="#fff9e6" stroke="#fff9e6" stroke-width="5" stroke-dasharray="5 3"/>
+                    <rect x="77" y="9" width="56" height="66" fill="#bcdaff" stroke="#172e55" stroke-width="2"/>
+                    <image href="/assets/images/marks/citizenship-test.svg" x="79" y="14" width="52" height="52"/>
+                    <path d="M82 69h46" stroke="#b62d41" stroke-width="2.5"/>
+                  </g>
+                  <g fill="none" stroke="currentColor" opacity=".7" stroke-width="2">
+                    <circle cx="47" cy="44" r="29"/><circle cx="47" cy="44" r="24"/>
+                    <path d="M3 37q15-7 29 0t29 0 29 0 29 0M3 44q15-7 29 0t29 0 29 0 29 0M3 51q15-7 29 0t29 0 29 0 29 0"/>
+                  </g>
+                </svg>
+                <div class="ct-topic-row"><span class="ct-topic" data-card-topic></span><button type="button" class="ct-save" data-bookmark aria-pressed="false" aria-label="Save this card">☆</button></div>
+              </div>
               <p class="ct-question-number" data-question-number></p>
               <h2 id="ct-question" tabindex="-1" data-question></h2>
               <p id="ct-card-instruction" class="ct-card-instruction">Say it out loud. Then check your answer.</p>
@@ -94,6 +113,7 @@
         <div class="ct-section-head"><h2 id="ct-review-title" tabindex="-1">Your progress</h2><p data-review-summary></p></div>
         <div class="ct-totals" data-totals></div>
         <button type="button" class="ct-btn ct-btn-outline ct-full ct-ordered-start" data-ordered>Study questions in order</button>
+        <button type="button" class="ct-btn ct-btn-outline ct-full" data-study-saved hidden>Study saved cards</button>
         <button type="button" class="ct-btn ct-full" data-review-start>Review missed cards</button>
         <p class="ct-small ct-review-help">Two correct answers without a hint moves a card out of review.</p>
         <h3>Your answered questions</h3>
@@ -138,11 +158,6 @@
         </div>
         <p class="ct-disclaimer">Free study app by <a href="/">Coffee &amp; Fun</a>. Not affiliated with USCIS. <a href="https://www.uscis.gov/citizenship/testupdates">Verify current answers</a> before your interview.</p>
       </section>
-      <nav class="ct-nav" aria-label="Study sections">
-        <button type="button" data-view="study" aria-pressed="true">{% include tool-icon.liquid, glyph: 'book' %}Study</button>
-        <button type="button" data-view="review" aria-pressed="false">{% include tool-icon.liquid, glyph: 'chart' %}Progress<span class="ct-nav-count" data-review-count>0</span></button>
-        <button type="button" data-view="sheet" aria-pressed="false">{% include tool-icon.liquid, glyph: 'card' %}Cheat sheet</button>
-      </nav>
     </div>
     <p class="ct-loading" data-loading role="status">Getting your cards ready…</p>
     <p class="ct-sr-only" data-status role="status" aria-live="polite" aria-atomic="true"></p>

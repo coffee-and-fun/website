@@ -219,3 +219,91 @@
 .ct-app .ct-reveal, .ct-app .ct-reveal:hover:not(:disabled) { background: var(--tool-action); border-color: transparent; color: var(--tool-action-text) !important; border-radius: 2rem; display: flex; align-items: center; gap: .6rem; justify-content: center; }
 .ct-app .ct-card { padding-top: .75rem; }
 .ct-app .ct-reveal[hidden] { display: none; }
+
+/* Airmail stationery stays on screen. The cheat sheet keeps its print rules. */
+@media screen {
+  body[data-tool="citizenship-test"] {
+    --tool-ink: #142e55;
+    --tool-muted: #475d7a;
+    --tool-action: #1b4279;
+    --tool-tint: #dfebfc;
+    --cf-line: #98a9bf;
+    --ct-postcard: #fffdf4;
+    --ct-sky: #e2ebf6;
+    background: var(--ct-sky);
+  }
+  :root[data-scheme=dark] body[data-tool="citizenship-test"] {
+    --tool-ink: #fffaef;
+    --tool-muted: #c1cee1;
+    --tool-action: #bcdaff;
+    --tool-action-text: #102448;
+    --tool-tint: #293f5e;
+    --tool-field: #1b2f4a;
+    --cf-line: #738eaf;
+    --ct-postcard: #182c48;
+    --ct-sky: #0f1b2d;
+  }
+  body[data-tool="citizenship-test"] .tool-bar #tool-title { font: bold clamp(1.15rem, 3vw, 1.85rem)/1.3 Georgia, serif; }
+  body[data-tool="citizenship-test"] #tool-title span { background: none; border-bottom: 3px double #d45555; }
+  body[data-tool="citizenship-test"] .ct-app { max-width: 47rem; padding-top: .5rem; color: var(--ct-ink); }
+  .ct-app .ct-test-label { font-size: .9rem; margin: 0; color: var(--tool-action); }
+  .ct-app .ct-test-label:hover { text-decoration: underline; }
+  .ct-app .ct-settings-button { background: var(--ct-postcard); border-radius: .3rem; }
+  .ct-app .ct-nav { border: 0; gap: 0; padding: 0; border-bottom: 2px solid var(--tool-action); margin-block: .7rem 1.2rem; }
+  .ct-app .ct-nav button { flex-direction: row; gap: .5rem; border-radius: .35rem .35rem 0 0; font-size: .96rem; color: var(--tool-muted); min-height: 48px; }
+  .ct-app .ct-nav button[aria-pressed=true] { color: var(--tool-action-text); background: var(--tool-action); }
+  .ct-app .ct-nav .tool-icon { margin: 0; }
+  .ct-app .ct-nav-count { position: static; }
+  .ct-app [data-panel=review], .ct-app [data-panel=sheet], .ct-app .ct-card, .ct-app .ct-result {
+    background: var(--ct-postcard);
+    border: 1px solid var(--ct-line);
+    border-radius: .3rem;
+    padding: clamp(1.15rem, 3vw, 2rem);
+    box-shadow: 0 4px var(--ct-postcard),0 5px var(--ct-line),0 8px var(--ct-postcard),0 9px var(--ct-line),0 12px 22px #142e551a;
+  }
+  .ct-app [data-study-saved] { margin-bottom: .75rem; }
+  .ct-app .ct-card { padding-top: 1.45rem; }
+  .ct-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: .55rem;
+    background: repeating-linear-gradient(-56deg,#c03e41 0 19px,#fffdf4 19px 35px,#224b87 35px 54px,#fffdf4 54px 70px);
+  }
+  .ct-app .ct-card-top { flex-direction: row-reverse; }
+  .ct-postage { width: clamp(5rem,19vw,8.5rem); flex-shrink: 0; color: var(--ct-muted); }
+  .ct-topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+  .ct-app .ct-topic { font-size: .84rem; font-weight: 650; border-radius: .15rem; }
+  .ct-app .ct-save { font-size: .93rem !important; font-weight: 650; color: var(--tool-action) !important; padding-inline: .5rem; border-radius: .25rem; }
+  .ct-app .ct-save:hover { text-decoration: underline; }
+  .ct-app .ct-question-number { margin: 1rem 0 .5rem; font: .85rem/1.5 ui-monospace,monospace; color: var(--ct-muted); }
+  .ct-card #ct-question { font: bold clamp(1.45rem,4vw,2.15rem)/1.2 Georgia,serif; letter-spacing: -.015em; text-wrap: pretty; }
+  .ct-app .ct-card-instruction { margin-top: 1.25rem; font-size: 1rem; }
+  .ct-app .ct-card-tools { margin-top: .2rem; flex-wrap: wrap; gap: 0 1.2rem; }
+  .ct-app .ct-card-tools button { color: var(--tool-action); font-size: .95rem; }
+  .ct-app .ct-reveal, .ct-app .ct-reveal:hover:not(:disabled), .ct-app .ct-btn { border-radius: .35rem; }
+  .ct-app .ct-reveal:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+  .ct-app .ct-under-card { margin-top: 1rem; }
+  .ct-app .ct-under-card > p { font-size: .85rem; }
+  .ct-app .study-status { margin-bottom: .9rem; }
+  .ct-app .ct-session-head > :first-child { font: 700 1.1rem/1.3 system-ui,sans-serif; color: var(--ct-ink); }
+  .ct-app [data-count] { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .ct-app .ct-progress { height: .38rem; background: var(--cf-line); }
+  .ct-app .ct-progress::-webkit-progress-bar { background: var(--cf-line); }
+  .ct-app .ct-progress::-webkit-progress-value { background: #cb3d45; }
+  .ct-app .ct-progress::-moz-progress-bar { background: #cb3d45; }
+  .ct-app .ct-nav button:hover:not([aria-pressed=true]) { background: var(--tool-tint); }
+  .ct-app .ct-grade-buttons { gap: .6rem; }
+  .ct-app .ct-grade-buttons .ct-btn { padding: .5rem; }
+  :root[data-scheme=dark] .ct-app .ct-btn-outline { color: var(--tool-action) !important; border-color: var(--cf-line); }
+  :root[data-scheme=dark] .ct-app .ct-text-btn:disabled { background: var(--tool-tint); color: var(--tool-muted) !important; }
+}
+@media screen and (max-width: 500px) {
+  .ct-app .ct-nav button { flex-direction: column; gap: .2rem; font-size: .8rem; min-height: 60px; }
+  .ct-app .ct-nav-count { position: absolute; }
+  .ct-app .ct-test-label { font-size: .8rem; }
+  .ct-app .ct-question-number { margin-top: .5rem; }
+  .ct-app .ct-card-tools + .ct-hint[hidden] + .ct-answer[hidden] + .ct-reveal { margin-top: .6rem; }
+  .ct-app .ct-under-card > p { font-size: .78rem; }
+  .ct-app .ct-facts { grid-template-columns: minmax(0,1fr); }
+}

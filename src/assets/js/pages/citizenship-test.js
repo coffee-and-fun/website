@@ -120,7 +120,7 @@
     const saved = prefs.bookmarks.includes(bookmarkKey(current()));
     $('[data-bookmark]').setAttribute('aria-pressed', String(saved));
     $('[data-bookmark]').setAttribute('aria-label', saved ? 'Remove this card from saved cards' : 'Save this card');
-    $('[data-bookmark]').textContent = saved ? '★' : '☆';
+    $('[data-bookmark]').textContent = saved ? '★ Saved' : '☆ Save';
   }
   function showHint() {
     if (isDone() || prefs.session.mode === 'exam') return;
@@ -186,6 +186,9 @@
     if (focus) $('[data-result-title]').focus({ preventScroll: true });
   }
   function renderReview() {
+    const saved = C.pool(bank(), prefs).filter(q => prefs.bookmarks.includes(bookmarkKey(q))).length;
+    $('[data-study-saved]').hidden = !saved;
+    $('[data-study-saved]').textContent = 'Study saved cards (' + saved + ')';
     const t = totals();
     $('[data-review-summary]').textContent = `${prefs.version} test${prefs.senior ? ' · 65/20' : ''}${prefs.place ? ' · ' + prefs.place : ''}. Saved as you study, on this device.`;
     const pool = C.pool(bank(), prefs);
@@ -344,6 +347,9 @@
   });
   $('[data-repeat]').addEventListener('click', () => begin('repeat', prefs.session.answers.filter(a => !a.correct && !a.skipped).map(a => a.n)));
   $$('[data-history-filter]').forEach(button => button.addEventListener('click', () => { historyFilter = button.dataset.historyFilter; renderReview(); }));
+  $('[data-study-saved]').addEventListener('click', () => {
+    $('#ct-mode').value = 'saved'; $('#ct-topic').value = ''; begin('saved'); switchView('study');
+  });
   $('[data-ordered]').addEventListener('click', () => {
     $('#ct-mode').value = 'ordered'; $('#ct-topic').value = ''; begin('ordered'); switchView('study');
   });
