@@ -1,5 +1,6 @@
 const btn = document.getElementById('transcribe');
 const input = document.getElementById('audioInput');
+const choose = document.getElementById('choose-track');
 const message = document.getElementById('messageAI');
 const transcript = document.getElementById('transcript');
 const output = document.getElementById('transcriptArea');
@@ -13,7 +14,7 @@ async function init() {
       message.textContent = unsupported;
       return;
     }
-    input.disabled = false;
+    choose.disabled = input.disabled = false;
     message.textContent = status === 'available'
       ? 'Ready. Your audio stays in this browser.'
       : 'Chrome needs to download the model when you first transcribe. Your audio stays on this device.';
@@ -22,7 +23,6 @@ async function init() {
   }
 }
 
-const drop = document.getElementById('audio-label');
 const copy = document.getElementById('copy-text');
 const save = document.getElementById('save-text');
 const note = document.getElementById('export-status');
@@ -39,21 +39,25 @@ function selectFile(selected, multiple = false) {
   message.textContent = error || 'Ready to transcribe ' + file.name;
   btn.disabled = Boolean(error);
   input.setAttribute('aria-invalid', String(Boolean(error)));
+  document.getElementById('track-action').textContent = error ? 'Choose MP3' : 'Change MP3';
   document.getElementById('track-name').textContent = error ? 'Voice notes' : file.name;
 }
+choose.addEventListener('click', () => input.click());
 input.addEventListener('change', () => selectFile(input.files[0]));
-drop.addEventListener('dragover', event => {
-  event.preventDefault();
-  if (!input.disabled) drop.classList.add('over');
-});
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', event => {
-  event.preventDefault();
-  drop.classList.remove('over');
-  if (input.disabled) return;
-  input.files = event.dataTransfer.files;
-  selectFile(input.files[0], input.files.length > 1);
-});
+for (const drop of document.querySelectorAll('.drop, .tape')) {
+  drop.addEventListener('dragover', event => {
+    event.preventDefault();
+    if (!input.disabled) drop.classList.add('over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', event => {
+    event.preventDefault();
+    drop.classList.remove('over');
+    if (input.disabled) return;
+    input.files = event.dataTransfer.files;
+    selectFile(input.files[0], input.files.length > 1);
+  });
+}
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(output.value);
@@ -75,7 +79,7 @@ save.addEventListener('click', () => {
 btn.addEventListener('click', async () => {
   if (!file || btn.disabled) return;
   selectFile(file);
-  input.disabled = btn.disabled = true;
+  choose.disabled = input.disabled = btn.disabled = true;
   document.body.classList.add('recording');
   message.textContent = 'Preparing the audio model…';
   let session;
@@ -98,7 +102,7 @@ btn.addEventListener('click', async () => {
   } finally {
     document.body.classList.remove('recording');
     transcript.hidden = copy.disabled = save.disabled = !output.value.trim();
-    input.disabled = btn.disabled = false;
+    choose.disabled = input.disabled = btn.disabled = false;
     session?.destroy?.();
   }
 });

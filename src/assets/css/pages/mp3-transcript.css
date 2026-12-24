@@ -104,6 +104,7 @@ main > * { min-width: 0; }
 }
 .tape-type { font: bold 3cqw monospace; }
 .tape-end {
+  display: block;
   height: 22%;
   width: 79%;
   position: absolute;
@@ -131,11 +132,24 @@ h1 {
   margin-bottom: 1rem;
 }
 .deck > p { max-width: 38ch; font-size: 1.125rem; }
-.drop { display: block; padding: 1rem; border: 2px dashed var(--edge); border-radius: 0.4rem; }
-.drop.over { border-color: var(--ink); background: #ff942c29; }
-input { display: block; width: 100%; margin-top: 0.6rem; }
-main button,
-::file-selector-button {
+.tape { display: block; }
+main:has(input:enabled) .tape { cursor: pointer; }
+main:has(input:disabled) .tape { cursor: not-allowed; }
+.drop {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.drop.over, .tape.over {
+  outline: 3px solid var(--ink);
+  outline-offset: 7px;
+}
+#choose-track { display: inline-flex; align-items: center; gap: 0.65rem; }
+#choose-track > span:first-child { font-size: 0.8em; border-bottom: 3px solid; line-height: 1.15; padding-bottom: 2px; }
+#drop-help { font-size: 0.93rem; }
+main button {
   min-height: 44px;
   border-radius: 0.3rem;
   background: var(--ink);
@@ -143,10 +157,9 @@ main button,
   font: 700 1rem 'DM Sans';
   border: 2px solid var(--ink);
   padding: 0.65rem 1rem;
-  margin-right: 0.4rem;
   cursor: pointer;
 }
-main button { margin-top: 1rem; }
+main button:not(#choose-track) { margin-top: 1rem; }
 #transcribe {
   background: var(--orange);
   color: #1c1210;
@@ -160,10 +173,9 @@ main button { margin-top: 1rem; }
   font-size: 1.15rem;
 }
 #transcribe span { width: 0.9em; height: 0.9em; border-radius: 50%; background: currentColor; }
-main button:disabled,
-input:disabled::file-selector-button { filter: grayscale(0.9); opacity: 0.7; cursor: not-allowed; }
+main button:disabled { filter: grayscale(0.9); opacity: 0.7; cursor: not-allowed; }
 main button:enabled:hover,
-input:enabled:hover::file-selector-button { text-decoration: underline; text-underline-offset: 3px; }
+main:has(.tape:hover, .tape.over) #choose-track:enabled { text-decoration: underline; text-underline-offset: 3px; }
 #messageAI { font-size: 1rem; overflow-wrap: anywhere; max-width: none; }
 #transcript { grid-column: 1/-1; }
 textarea {
@@ -176,6 +188,6 @@ textarea {
 }
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; max-width: 29rem; margin-top: 1rem; }
-  .tape { width: min(78%, 19rem); justify-self: center; }
+  .tape { width: min(78%, 17rem); justify-self: center; }
   .deck::before { display: none; }
 }

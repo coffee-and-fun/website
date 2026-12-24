@@ -97,21 +97,22 @@
     {% include play-nav.liquid %}
 
     <main tabindex="-1" id="main-content">
-      <div class="tape" aria-hidden="true">
-        <div class="label">
-          <div class="tape-title"><b>A</b><span id="track-name">Voice notes</span></div>
-          <div class="window"><i></i><span></span><i></i></div>
+      <label for="audioInput" class="tape" aria-hidden="true">
+        <span class="label">
+          <span class="tape-title"><b>A</b><span id="track-name">Voice notes</span></span>
+          <span class="window"><i></i><span></span><i></i></span>
           <span class="tape-type">NORMAL &nbsp; • &nbsp; TYPE I</span>
-        </div>
-        <div class="tape-end"></div>
-      </div>
+        </span>
+        <span class="tape-end"></span>
+      </label>
       <section class="deck" aria-labelledby="recorder">
         <h1 id="recorder">MP3 to text</h1>
         <p>Turn a short recording into a transcript on your device.</p>
-        <label class="drop" id="audio-label">
-          <strong>Choose or drop an MP3</strong> (up to 2 MB)
-          <input type="file" id="audioInput" accept=".mp3,audio/mpeg" aria-describedby="messageAI" disabled>
-        </label>
+        <div class="drop" id="audio-label">
+          <button id="choose-track" type="button" aria-describedby="drop-help messageAI" disabled><span aria-hidden="true">▲</span> <span id="track-action">Choose MP3</span></button>
+          <span id="drop-help">or drop it here · 2 MB max</span>
+          <input type="file" id="audioInput" accept=".mp3,audio/mpeg" aria-labelledby="choose-track" hidden disabled>
+        </div>
         <button id="transcribe" disabled><span aria-hidden="true"></span> Transcribe</button>
         <p id="messageAI" role="status">Checking audio support in this browser…</p>
         <noscript>Turn on JavaScript to transcribe an MP3.</noscript>
