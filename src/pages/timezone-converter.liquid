@@ -68,8 +68,8 @@
     <script defer src="/assets/vendor/luxon-3.4.4.min.js"></script>
 
     {% bundledCss %}
-    {% pageCss "timezone-converter" %}
     {% include tool-styles.liquid %}
+    {% pageCss "timezone-converter" %}
 {% include schema-org.liquid %}
 
     </head>
@@ -89,24 +89,35 @@
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
         <div class="time-pair">
-            <div>
-                <button type="button" class="city-switch" @click="showFromPicker = !showFromPicker"
-                        :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
-                    {{ cityName(fromZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %}
-                    <span class="sr-only">Change your time zone</span>
+            <template v-for="(dt, side) in [myDT, theirDT]" :key="side">
+                <button v-if="side" type="button" class="swap" @click="swapZones" aria-label="Swap time zones" title="Swap time zones">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7h17l-5-5m6 15H4l5 5"/>
+                    </svg>
                 </button>
-                <time :datetime="myDT.toISO()">{{ fmtTime(myDT) }}</time>
-                <span>{{ fmtWeekday(myDT) }}</span>
-            </div>
-            {% endraw %}{% include tool-art.liquid %}{% raw %}
-            <div>
-                <a class="city-switch" href="#tz-to">{{ cityName(toZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}<span class="sr-only">Choose their time zone</span></a>
-                <time :datetime="theirDT.toISO()">{{ fmtTime(theirDT) }}</time>
-                <span>{{ fmtWeekday(theirDT) }}</span>
-            </div>
+                <div class="dial" :class="{ night: dt.hour < 6 || dt.hour >= 19 }">
+                    <svg class="clock-face" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="60" cy="60" r="57" stroke-width="3"/>
+                        <path v-for="tick in 12" :key="tick" d="M60 10v6" stroke-width="3" :transform="'rotate(' + tick * 30 + ' 60 60)'"/>
+                        <path d="M60 60V33" stroke-width="7" :transform="'rotate(' + (dt.hour * 30 + dt.minute / 2) + ' 60 60)'"/>
+                        <path d="M60 66V22" stroke-width="4" :transform="'rotate(' + dt.minute * 6 + ' 60 60)'"/>
+                        <circle cx="60" cy="60" r="5" fill="var(--pin)" stroke-width="2"/>
+                    </svg>
+                    <div>
+                        <button v-if="!side" type="button" class="city-switch" @click="showFromPicker = !showFromPicker"
+                                :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
+                            {{ cityName(fromZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %}
+                            <span class="sr-only">Change your time zone</span>
+                        </button>
+                        <a v-else class="city-switch" href="#tz-to">{{ cityName(toZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}<span class="sr-only">Choose their time zone</span></a>
+                        <time :datetime="dt.toISO()">{{ fmtTime(dt) }}</time>
+                        <span>{{ fmtDate(dt) }}</span>
+                    </div>
+                </div>
+            </template>
         </div>
 
-        <div v-if="showFromPicker" class="from-picker" id="from-picker">
+        <div v-show="showFromPicker" class="from-picker" id="from-picker">
             <label class="f-label" for="tz-from">Your time zone</label>
             <select id="tz-from" class="field" v-model="fromZone">
                 <optgroup v-for="g in zoneGroups" :key="g.label" :label="g.label">
@@ -130,7 +141,7 @@
                     <label class="chip" v-for="c in cities" :key="c.zone" :class="{ on: toZone === c.zone }">
                         <input type="radio" class="sr-only" name="place" :value="c.zone" v-model="toZone" @change="announcePick" />
                         <span class="chip-name">{{ c.name }}</span>
-                        <span class="chip-eg"><time :datetime="zoneNowISO(c.zone)">{{ fmtTime(now.setZone(c.zone)) }}</time></span>
+                        <span class="chip-eg"><time :datetime="baseInstant.setZone(c.zone).toISO()">{{ fmtTime(baseInstant.setZone(c.zone)) }}</time></span>
                     </label>
                 </div>
             </fieldset>
@@ -151,7 +162,7 @@
             <h2 class="step-label" id="h-there">Time in {{ cityName(toZone) }}</h2>
 
             <div class="result">
-                <span v-if="!pinned" class="live-tag"><span class="live-dot" aria-hidden="true"></span> live</span>
+                <span class="live-tag">{{ pinned ? 'Planned time' : 'Live' }}</span>
                 <p class="big-time sr-only">
                     <time :datetime="theirDT.toISO()">{{ fmtTime(theirDT) }}</time>
                     <span class="day">{{ fmtWeekday(theirDT) }}</span>
@@ -199,7 +210,7 @@
             </details>
         </section>
 
-        <p class="foot">Daylight saving is handled for you, automatically. Everything happens in your browser.</p>
+        <p class="foot">Times include daylight saving changes. Your plans stay in this browser.</p>
 {% endraw %}
     </main>
 

@@ -1,302 +1,165 @@
-:root {
-    /* Brand tokens, not the old cool greys. --bg was #f4f4f2, which read
-       grey against the rest of the site. The surface stays near-white so
-       the result card keeps its contrast against the cream page. */
-    --bg: var(--color-cream);
-    --surface: #fffcf7;
-    --ink: var(--color-cocoa);
-    --muted: #6b6259;
-    /* --line stays a decorative token. It measures 1.20:1 on cream, so it now
-       draws only the two non-interactive rules inside the result card: the
-       card border and the dashed divider above .status-brand. */
-    --line: #ece0d4;
-    /* --line-strong was #dbcab8, 1.48:1 on cream, which failed WCAG 1.4.11 on
-       every control boundary it drew: the twelve city chips, both selects,
-       both date and time inputs and the planning disclosure. Mocha is 4.18:1
-       on cream and 4.41:1 on the surface, and stays in palette. */
-    --line-strong: var(--color-mocha);
-    --good: #0f7b4f;
-    --warn: var(--color-coral-deep);
-    --radius: 14px;
-    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+body[data-tool="timezone-converter"] {
+    --tool-ink: #162b50;
+    --tool-muted: #475873;
+    --tool-action: #1a4487;
+    --tool-tint: #d8e8ff;
+    --paper: #f2f6fc;
+    --line: #8798b0;
+    background: var(--paper);
+    accent-color: var(--tool-action);
 }
-
-* { box-sizing: border-box; }
-
-html, body { background: var(--bg); }
-body {
-    margin: 0;
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-    accent-color: var(--ink);
+:root[data-scheme=dark] body[data-tool="timezone-converter"] {
+    --tool-ink: #f4f6ff;
+    --tool-muted: #c8d7ef;
+    --tool-action: #bcdaff;
+    --tool-action-text: #142849;
+    --tool-tint: #273f65;
+    --tool-field: #182841;
+    --paper: #0d182e;
+    --line: #728bb3;
 }
 [v-cloak] { display: none; }
-
-.sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+body[data-tool] .tool-bar #tool-title span { background: none; }
+body[data-tool] #main-content {
+    display: grid;
+    grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+    gap: 1.7rem clamp(1.5rem,3vw,3rem);
+    max-width: 74rem;
+    padding-top: 1.2rem;
 }
-
-a.skip {
-    position: absolute; left: -9999px; top: 0;
-    background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 20;
-    border-radius: 0 0 8px 0;
+body[data-tool] #main-content[v-cloak] { display: none; }
+#main-content > * { min-width: 0; }
+#main-content .cf-step { margin: 0; }
+.time-pair, .from-picker, .foot { grid-column: 1 / -1; }
+.time-pair {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .5rem;
 }
-a.skip:focus { left: 0; }
-
-.wrap {
-    width: 100%;
-    max-width: 620px;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
-    flex: 1;
+.dial {
+    --pin: #d64e1b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.25rem, 2vw, 2.5rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem) 2.5rem;
+    border-radius: 2rem .5rem .5rem 2rem;
+    background: #ffdbab;
+    color: #18274d;
+    overflow-wrap: anywhere;
+    color-scheme: light;
 }
-
-/* The doodles are absolutely positioned against this block. */
-header#tool { position: relative; }
-
-/* Size and weight come from .brand-heading plus text-3xl sm:text-4xl. The old
-   -0.02em tracking went with them: Pacifico is a connected script and negative
-   tracking collides its joins. */
-h1 {
+.dial:last-of-type { border-radius: .5rem 2rem 2rem .5rem; }
+.dial.night {
+    --pin: #ffd279;
+    background: #1d2f59;
+    color: #f8fbff;
+}
+.dial .clock-face { width: clamp(5rem,11vw,8.25rem); flex: none; }
+.city-switch {
+    display: inline-flex;
+    gap: .5rem;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.1rem;
     line-height: 1.25;
-    margin: 0 0 0.6rem;
+    font-weight: 750;
+    text-underline-offset: .28em;
+    text-decoration: underline;
+    cursor: pointer;
 }
-.lede {
-    color: var(--muted);
-    font-size: 1rem;
-    line-height: 1.55;
-    margin: 0 0 1.5rem;
-    max-width: 50ch;
-}
-
-/* Your-time line */
-.your-line {
-    font-size: 0.92rem;
-    color: var(--muted);
-    line-height: 1.5;
-    margin: 0 0 2.25rem;
-}
-.your-line strong { color: var(--ink); font-weight: 650; }
-.your-line time { font-variant-numeric: tabular-nums; }
-
-/* No .linkish block any more. The four text buttons are real daisyUI
-   components, so padding, target size, focus-visible and hover all ship in
-   the bundle instead of being hand-rolled here. Element selectors, never a
-   bare .btn rule: btn-sm ships 0.75rem, smaller than the copy it sits in. */
-.your-line button, .hint button, .io-row button, .plan-actions button { --fontsize: 0.85rem; }
-
-.from-picker { margin: -1.25rem 0 2.25rem; }
-
-h2.step-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin: 0 0 0.8rem;
-}
-/* cf- prefix, not the bare .step: daisyUI owns that name via `.steps &`. */
-section.cf-step { margin-bottom: 2.25rem; }
-
-.f-label {
+#main-content .dial .city-switch:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; box-shadow: none; }
+.dial a svg { transform: rotate(90deg); }
+.dial time {
     display: block;
-    font-weight: 600;
-    font-size: 0.92rem;
-    margin-bottom: 0.4rem;
+    font-size: clamp(2rem,4.25vw,3.75rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    font-weight: 720;
+    letter-spacing: -.055em;
+    margin-bottom: .4rem;
 }
-
-select.field, input.field {
-    width: 100%;
-    border: 1px solid var(--line-strong);
-    border-radius: 11px;
-    padding: 0.65rem 0.85rem;
-    font-size: 0.95rem;
-    font-family: inherit;
-    color: var(--ink);
-    background: var(--surface);
+.dial div > span { font-size: .98rem; font-weight: 550; }
+.swap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    cursor: pointer;
+    background: var(--tool-action);
+    color: var(--tool-action-text);
+    border: .35rem solid var(--paper);
 }
-/* The old focus treatment was a 3px rgba(22,22,26,0.08) shadow, which
-   composites to #eceae5: 1.17:1 on the field, invisible. These four fields
-   now use the same 2px ink outline as the chips, the summary, the text
-   buttons and the anchor radios. */
-select.field:focus, input.field:focus { border-color: var(--ink); }
-select.field:focus-visible, input.field:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* City chips */
-fieldset.cities { border: 0; padding: 0; margin: 0 0 1rem; }
-fieldset.cities legend { padding: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.swap:hover { background: var(--tool-ink); }
+.swap:focus-visible { outline: 3px solid var(--tool-action); outline-offset: -3px; }
+.from-picker { max-width: 32rem; }
+.f-label { display: block; margin-bottom: .4rem; font-weight: 650; font-size: .95rem; }
+.field { width: 100%; border: 1px solid var(--line); padding: .7rem .8rem; color: var(--tool-ink); background: var(--tool-field); }
+.hint, .foot, .copy-note, .zone-meta { font-size: .9rem; color: var(--tool-muted); margin-top: .5rem; }
+.foot { text-align: center; }
+.cities { min-width: 0; margin-bottom: 1rem; }
+.chips { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; }
 .chip {
-    display: flex; flex-direction: column; gap: 1px;
-    border: 1px solid var(--line-strong);
-    border-radius: 11px;
-    background: transparent;
-    padding: 0.5rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    padding: .65rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: var(--tool-field);
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-/* Hover and selected live on different channels. They both used to flip
-   border-color to --ink, so while the pointer was anywhere in the grid two
-   chips looked chosen, and on a touch device the stuck hover left the last
-   city tapped looking selected for good. Gated on hover:hover, the way
-   daisyUI guards its own hover rules. */
-@media (hover: hover) {
-    .chip:hover { border-color: var(--color-caramel); }
+.chip:hover { border-color: var(--tool-action); background: var(--tool-tint); }
+.chip.on { color: var(--tool-action-text); background: var(--tool-action); border-color: var(--tool-action); }
+.chip-name { font-size: .94rem; font-weight: 650; }
+.chip-eg { font-variant-numeric: tabular-nums; font-size: .91rem; }
+.chip:has(input:focus-visible), .field:focus-visible, .more summary:focus-visible { outline: 3px solid var(--tool-action); outline-offset: 2px; }
+.cf-step[aria-labelledby=h-there] {
+    background: var(--tool-field);
+    align-self: start;
+    padding: clamp(1rem,2vw,1.75rem);
+    border-radius: 1.4rem;
+    border: 1px solid color-mix(in srgb,var(--line) 50%,transparent);
 }
-/* .on is a Vue class mirror of :checked, the working path in browsers
-   without :has() support, harmless duplication everywhere else. */
-.chip.on {
-    background: var(--surface);
-    border-color: var(--ink);
-    /* Inset ring, so selected reads as a 2px edge with no layout shift. */
-    box-shadow: inset 0 0 0 1px var(--ink), 0 1px 3px rgba(0,0,0,0.08);
+.live-tag { color: var(--tool-action); font-size: .85rem; font-weight: 800; }
+.live-tag::before { content: ""; display: inline-block; margin-right: .4em; width: .55rem; height: .55rem; background: currentColor; border-radius: 50%; }
+.sentence { font-size: 1.35rem; line-height: 1.35; margin: .4rem 0 1rem; letter-spacing: -.015em; }
+.status-brand { display: flex; gap: .6rem; margin: .75rem 0; align-items: center; }
+.status-brand svg { flex: none; color: var(--tool-action); }
+.io-row { margin: 1.3rem 0; }
+.copy-note { display: block; }
+.more { padding-top: .8rem; border-top: 1px solid var(--line); }
+.more summary { font-weight: 700; cursor: pointer; line-height: 1.6; padding: .65rem 0; }
+.more summary svg { vertical-align: middle; display: inline; margin-right: .2rem; }
+.plan-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+.plan-grid > div { flex: 1 1 9rem; min-width: 0; }
+.whose { font-size: .95rem; }
+.whose legend { font-weight: 650; }
+.whose label { display: flex; align-items: center; cursor: pointer; gap: .6rem; min-height: 44px; }
+.whose input { width: 1.2rem; height: 1.2rem; }
+.gap-note { background: var(--tool-tint); padding: .8rem; margin: .5rem 0; border-radius: .7rem; }
+@media (max-width: 58rem) {
+    body[data-tool] #main-content { grid-template-columns: 100%; max-width: 45rem; gap: 1.2rem; }
+    .dial { flex-direction: column; text-align: center; gap: .3rem; padding: 1rem 1.5rem; }
+    .dial time { font-size: clamp(1.4rem,5.8vw,2.25rem); }
+    .dial .city-switch { font-size: 1rem; }
+    .dial div > span { font-size: .85rem; }
+    .swap { width: 3rem; height: 3rem; border-width: .2rem; }
 }
-.chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-@supports not selector(.x:has(a)) {
-    .chip:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 26rem) {
+    .dial { padding-inline: 1rem; }
+    .dial:first-child { padding-left: .25rem; }
+    .dial:last-child { padding-right: .25rem; }
+    .dial .city-switch { gap: .2rem; }
+    .chip { padding: .45rem; }
+    .chip-name, .chip-eg { font-size: .85rem; }
 }
-.chip-name { font-weight: 600; font-size: 0.88rem; }
-.chip-eg { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-.elsewhere { margin-top: 1rem; }
-.hint { font-size: 0.8rem; color: var(--muted); line-height: 1.45; margin-top: 0.4rem; }
-
-.result { padding-block: .75rem; }
-/* In flow, above the number it describes. Pinned at top/right it sat on top
-   of the weekday: at 320px the card is about 222px wide inside its padding
-   and the time plus the day name needs about 207px of it. */
-.live-tag {
-    display: flex; align-items: center; gap: 0.35rem;
-    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--muted);
-    margin-bottom: 0.35rem;
+@media (max-width: 23rem) {
+    .chips { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .dial .clock-face { width: 4rem; }
 }
-.live-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--good);
-    animation: livepulse 2s ease-in-out infinite;
-}
-@keyframes livepulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-}
-.big-time {
-    display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap;
-    margin: 0 0 0.75rem;
-}
-.big-time time {
-    font-size: 2.5rem; font-weight: 650; letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums; line-height: 1.1;
-}
-.big-time .day { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
-.sentence { font-size: 1rem; line-height: 1.6; margin: 0 0 0.9rem; }
-.sentence strong { font-weight: 650; }
-/* .status-brand, not .status: daisyUI owns a bare, unscoped .status that
-   paints an 8px round dot (aspect-ratio, fixed width/height, background).
-   The page CSS wins on the properties it sets, but not on the ones it
-   doesn't, so the un-renamed version collapsed this line to a blob. */
-.status-brand {
-    display: flex; align-items: flex-start; gap: 0.55rem;
-    font-size: 0.92rem; line-height: 1.5; color: var(--muted);
-    border-top: 1px dashed var(--line);
-    padding-top: 0.9rem; margin: 0;
-}
-.status-brand svg { flex-shrink: 0; margin-top: 2px; color: var(--ink); }
-.zone-meta { font-size: 0.78rem; color: var(--muted); margin: 0.9rem 0 0; }
-
-.io-row {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 1rem; margin-top: 0.55rem; flex-wrap: wrap;
-}
-.copy-note { font-size: 0.82rem; color: var(--muted); }
-.copy-note.bad { color: var(--warn); font-weight: 600; }
-
-/* Planning disclosure. --line-strong, not --line: the summary is a control,
-   so this box is a control boundary and owes WCAG 1.4.11 its 3:1. */
-details.more {
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 0.25rem 1rem;
-    margin-top: 1.5rem;
-}
-details.more summary {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9rem;
-    padding: 0.65rem 0.1rem;
-    color: var(--ink);
-    border-radius: 8px;
-}
-details.more summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-details.more[open] { padding-bottom: 0.9rem; }
-.plan-grid { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
-.plan-grid > div { flex: 1; min-width: 140px; }
-fieldset.whose { border: 0; padding: 0; margin: 0.9rem 0 0; }
-fieldset.whose legend { font-weight: 600; font-size: 0.92rem; padding: 0; margin-bottom: 0.5rem; }
-.whose label {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    font-size: 0.9rem; margin-right: 1.4rem; cursor: pointer;
-}
-.whose input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.gap-note {
-    font-size: 0.85rem; line-height: 1.5; color: var(--ink);
-    background: #f6f1e4; border: 1px solid #e8dfc6; border-radius: 10px;
-    padding: 0.65rem 0.85rem; margin-top: 0.9rem;
-}
-.plan-actions { margin-top: 0.9rem; }
-
-.foot {
-    text-align: center; padding: 1.5rem 1rem 2rem;
-    font-size: 0.8rem; color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .chip, select.field, input.field { transition: none; }
-    .live-dot { animation: none; }
-}
-
-@media (max-width: 480px) {
-    .wrap { padding-top: 1.5rem; }
-    .big-time time { font-size: 2.1rem; }
-    /* Thumb-sized targets. Everything on this page is inline text and 15px
-       native radios otherwise, and the two anchor radios carry the hardest
-       decision here: is the time I am typing mine or theirs? */
-    .io-row button, .plan-actions button { min-height: 44px; }
-    .whose label { min-height: 44px; }
-    .whose input { width: 20px; height: 20px; }
-}
-
-.wrap .your-line { margin-bottom: 1rem; }
-.wrap .your-line .tool-icon { color: var(--tool-action); }
-.wrap .field { min-height: 48px; }
-.wrap .chip { padding: .6rem; min-height: 54px; border-radius: .8rem; }
-.wrap .chip.on { background: var(--tool-tint); color: var(--tool-ink); border-color: var(--tool-action); box-shadow: inset 0 0 0 1px var(--tool-action); }
-.wrap .chip.on .chip-eg { color: var(--tool-ink); }
-.wrap .chip-eg { font-size: .85rem; }
-.wrap .result { padding-top: .25rem; }
-.wrap .chip-name { font-size: .92rem; }
-@media (max-width: 640px) {
-  .wrap .chips { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .42rem; }
-  .wrap .chip { min-width: 0; overflow-wrap: anywhere; }
-  .wrap .chip-name { font-size: .84rem; }
-}
-@media (max-width: 355px) { .wrap .chips { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-
-.time-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: .65rem; text-align: center; margin-bottom: 1.75rem; }
-.time-pair .tool-art { width: clamp(3rem, 18vw, 7.25rem); }
-.time-pair > div { min-width: 0; overflow-wrap: anywhere; }
-.time-pair .city-switch { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem 0; line-height: 1.3; min-height: 44px; max-width: 100%; color: var(--tool-action); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: .24em; }
-.time-pair .city-switch svg { width: 1rem; height: 1rem; }
-.time-pair a svg { transform: rotate(90deg); }
-.time-pair time { font-weight: 740; font-size: clamp(1.15rem, 5.6vw, 2.15rem); font-variant-numeric: tabular-nums; letter-spacing: -.045em; line-height: 1.3; display: block; }
-.time-pair div > span { color: var(--tool-muted); font-size: .94rem; }
-.wrap .chip { background: var(--tool-field); border: 1px solid var(--cf-line); }
-.wrap .chip.on { background: var(--tool-action); color: var(--tool-action-text); }
-.wrap .chip.on .chip-eg { color: inherit; }
-.wrap .chip:hover { border-color: var(--tool-action); }
-@media(max-width: 640px) { #tz-to-hint { display: none; } .time-pair { gap: .25rem; } }

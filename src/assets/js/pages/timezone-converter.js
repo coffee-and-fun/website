@@ -213,7 +213,13 @@ createApp({
     methods: {
         fmtTime(dt) { return dt.toLocaleString(DateTime.TIME_SIMPLE); },
         fmtWeekday(dt) { return dt.toLocaleString({ weekday: 'long' }); },
-        zoneNowISO(zone) { return this.now.setZone(zone).toISO(); },
+        fmtDate(dt) { return dt.toLocaleString({ weekday: 'short', month: 'short', day: 'numeric' }); },
+        swapZones() {
+            [this.fromZone, this.toZone] = [this.toZone, this.fromZone];
+            // Keep a planned instant tied to its original city.
+            if (this.planDate || this.planTime) this.anchor = this.anchor === 'mine' ? 'theirs' : 'mine';
+            this.announcePick();
+        },
         cityName(zone) {
             const c = CITIES.find(x => x.zone === zone);
             if (c) return c.name;
