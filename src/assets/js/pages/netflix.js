@@ -20,6 +20,9 @@
     const list = document.getElementById('results');
     const title = document.getElementById('list-title');
     const more = document.getElementById('more');
+    const surprise = document.getElementById('surprise');
+    let selectionPool;
+    let debounceTimer = null;
     const batchSize = 20;
     let matches = entries;
 
@@ -48,7 +51,7 @@
         more.hidden = left === 0;
         more.textContent = 'Show ' + Math.min(left, batchSize) + ' more';
         countEl.textContent = matches.length ? 'Showing ' + list.childElementCount + ' of ' +
-            matches.length.toLocaleString('en-US') + ' categories' : 'No matching categories';
+            matches.length.toLocaleString('en-US') + (matches.length === 1 ? ' category' : ' categories') : 'No matching categories';
         if (moveFocus) list.children[start]?.querySelector('a').focus();
     }
 
@@ -57,10 +60,16 @@
         const words = query.split(/\s+/);
         matches = entries.filter(item => (!letter || item.letter === letter) &&
             words.every(word => item.search.includes(word)));
+        if (/^\d+$/.test(query)) {
+            matches.sort((a, b) => Number(String(b.id) === query) - Number(String(a.id) === query));
+        }
+        selectionPool = matches;
+        surprise.hidden = matches.length < 2;
         const filtering = Boolean(query || letter);
         chipbar.hidden = filtering;
         lettersNav.hidden = filtering;
         clearBtn.hidden = !filtering;
+        clearBtn.textContent = letter ? 'Show all' : 'Clear search';
         noResults.hidden = matches.length !== 0;
         noResultsQ.textContent = rawQuery.trim();
         title.textContent = letter ? 'Starting with ' + letter : query ? 'Search results' : 'All categories';
@@ -73,6 +82,7 @@
         const slug = location.hash.slice(5);
         const group = groups.find(entry => '#sec-' + entry.slug === location.hash);
         clearTimeout(debounceTimer);
+        debounceTimer = null;
         input.value = '';
         applyFilter('', group ? slug : '');
         if (group) title.focus();
@@ -83,14 +93,34 @@
     }
 
     more.addEventListener('click', () => showBatch(true));
-    window.addEventListener('hashchange', readLetter);
+    // Keep the original results available for another pick, even after replacing the list.
+    surprise.addEventListener('click', () => {
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            applyFilter(input.value);
+            debounceTimer = null;
+        }
+        if (selectionPool.length < 2) return;
+        const pick = selectionPool[Math.floor(Math.random() * selectionPool.length)];
+        matches = [pick];
+        clearBtn.hidden = false;
+        clearBtn.textContent = 'Show all results';
+        title.textContent = 'Tonight’s pick';
+        list.replaceChildren();
+        showBatch(false);
+        countEl.textContent = 'One pick from ' + selectionPool.length.toLocaleString('en-US') + ' categories';
+        announce('Try ' + pick.name + '.');
+        list.querySelector('a').focus();
+    });
+    window.addEventListener('hashchange', (event) => {
+        if (location.hash.startsWith('#sec-') || new URL(event.oldURL).hash.startsWith('#sec-')) readLetter();
+    });
     readLetter();
 
-    var debounceTimer = null;
     input.addEventListener('input', function () {
         resetLetter();
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(function () { applyFilter(input.value); }, 120);
+        debounceTimer = setTimeout(function () { debounceTimer = null; applyFilter(input.value); }, 120);
     });
 
     /* Escape clears the search from inside the field. */
@@ -104,11 +134,17 @@
     function clearSearch() {
         resetLetter();
         clearTimeout(debounceTimer);
+        debounceTimer = null;
         input.value = '';
         applyFilter('');
         input.focus();
     }
-    clearBtn.addEventListener('click', clearSearch);
+    clearBtn.addEventListener('click', () => {
+        if (matches === selectionPool) return clearSearch();
+        if (location.hash.startsWith('#sec-')) return readLetter();
+        applyFilter(input.value);
+        input.focus();
+    });
     clearBtn2.addEventListener('click', clearSearch);
 
     /* Popular filter chips fill the search box. */
@@ -116,6 +152,7 @@
         var chip = e.target.closest ? e.target.closest('.chip') : null;
         if (!chip) return;
         clearTimeout(debounceTimer);
+        debounceTimer = null;
         input.value = chip.getAttribute('data-tag');
         applyFilter(input.value);
         input.focus();
@@ -143,10 +180,12 @@
         ta.style.position = 'fixed';
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
+        const previous = document.activeElement;
         ta.select();
         var ok = false;
         try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
         document.body.removeChild(ta);
+        previous?.focus({ preventScroll: true });
         return ok;
     }
 

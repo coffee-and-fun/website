@@ -50,10 +50,10 @@
       }
     </script>
 
-    {% pageCss "netflix" %}
 {% include schema-org.liquid %}
 
     {% include tool-styles.liquid %}
+    {% pageCss "netflix" %}
 </head>
 
 <body data-tool="netflix">
@@ -66,18 +66,26 @@
         <!-- Live status for screen readers (copy feedback) -->
         <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
 
-        <div class="tool-cue">{% include tool-art.liquid %}<p>Choose a genre to open it in Netflix.</p></div>
         <div class="searchbar" id="tool" tabindex="-1">
+            <div class="billing">
+                <img src="/assets/images/marks/netflix.svg" width="96" height="96" alt="" />
+                <div>
+                    <h2>What’s on tonight?</h2>
+                    <p>Choose a genre to open it in a new Netflix tab.</p>
+                </div>
+            </div>
             <label class="sr-only" for="code-search">Search the categories</label>
             <div class="genre-search">{% include tool-icon.liquid, glyph: 'search' %}
             <input type="search" id="code-search" class="search"
                    placeholder="Search by genre or code"
                    autocomplete="off" spellcheck="false" aria-describedby="result-count" />
             </div>
-            <div class="meta-row">
-                <p class="count" id="result-count" role="status" aria-live="polite">Showing all {{ netflixCatalog.totalText }} categories</p>
-                <button type="button" class="linkish" id="clear-search" hidden>Clear search</button>
-            </div>
+            <button type="button" id="surprise" hidden>{% include tool-icon.liquid, glyph: 'dice' %} Pick for me</button>
+        </div>
+
+        <div class="meta-row">
+            <p class="count" id="result-count" role="status" aria-live="polite">Showing all {{ netflixCatalog.totalText }} categories</p>
+            <button type="button" class="linkish" id="clear-search" hidden>Clear search</button>
             <noscript><p class="count">Searching needs JavaScript, but the full list below works without it.</p></noscript>
         </div>
 
@@ -101,7 +109,7 @@
             <button type="button" class="linkish" id="clear-search-2">Clear the search</button>
         </div>
 
-        <div id="catalog" class="gsec">
+        <div id="catalog" class="gsec" hidden>
             <h2 tabindex="-1" id="list-title">All categories</h2>
             <ul id="results"></ul>
             <button type="button" id="more" class="chip" hidden>Show more</button>
