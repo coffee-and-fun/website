@@ -233,6 +233,63 @@ async function editorCover(ctx, { brand, coverLines, displayName }) {
   ctx.restore();
 }
 
+// Use the generator's winged letter, gridded background and airmail trim.
+async function signatureCover(ctx, { displayName, mark, coverLines }) {
+  const envelope = await illustration({ file: path.join(root, 'src', mark) });
+  const logo = await loadImage(path.join(images, 'brand/favicon.png'));
+  const navy = '#182341';
+  ctx.fillStyle = '#3269a823';
+  for (let x = 18; x < 1200; x += 48) ctx.fillRect(x, 0, 1.5, 630);
+  for (let y = 22; y < 630; y += 48) ctx.fillRect(0, y, 1200, 1.5);
+  ctx.drawImage(logo, 57, 27, 96, 96);
+  ctx.fillStyle = navy;
+  ctx.font = '42px Pacifico';
+  ctx.fillText('Coffee & Fun', 156, 94);
+
+  ctx.save();
+  ctx.translate(58, 246);
+  ctx.rotate(-.05);
+  ctx.transform(1, 0, -.16, 1, 0, 0);
+  ctx.font = '86px "Arial Black", sans-serif';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = navy;
+  ctx.lineWidth = 14;
+  const words = displayName.toUpperCase().split(' ');
+  const last = words.pop();
+  [words.join(' '), last].forEach((line, i) => {
+    const y = i * 96;
+    ctx.strokeText(line, 0, y + 6, 688);
+    ctx.strokeText(line, 0, y, 688);
+    ctx.fillStyle = i ? '#ffd43d' : '#fffaf0';
+    ctx.fillText(line, 0, y, 688);
+  });
+  ctx.restore();
+  ctx.drawImage(envelope, 780, 11, 404, 404);
+
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = navy;
+  ctx.lineWidth = 5;
+  ctx.fillRect(-5, 404, 1210, 175);
+  ctx.strokeRect(-5, 404, 1210, 175);
+  for (const y of [407, 552]) {
+    for (let x = -40; x < 1220; x += 60) {
+      ctx.fillStyle = x % 120 === 20 ? '#4483df' : '#f65e58';
+      ctx.beginPath();
+      ctx.moveTo(x, y + 24);
+      ctx.lineTo(x + 18, y);
+      ctx.lineTo(x + 51, y);
+      ctx.lineTo(x + 33, y + 24);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = navy;
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 42px Arial';
+  ctx.fillText(coverLines[0], 600, 481);
+  ctx.font = '36px Arial';
+  ctx.fillText(coverLines[1], 600, 530);
+}
+
 // The logo and sketches stay in the margins. The title gets the same offset
 // coral lettering and tapered brush underline as the studio's front page.
 export async function renderCard({ output, paragraphs, icon, theme = 'blog', art, product }) {
@@ -241,6 +298,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.panelDrawing === 'airmail') {
+    await signatureCover(ctx, product);
+    return saveCard(canvas, output, 86);
+  }
   if (product?.panelDrawing === 'tiles') {
     await tilesCover(ctx, product);
     return saveCard(canvas, output, 96);

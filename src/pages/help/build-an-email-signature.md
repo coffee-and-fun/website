@@ -3,7 +3,7 @@ new: true
 submit: false
 layout: templates/help-doc.liquid
 title: "Build your email signature"
-description: "Pick a template, fill in your details, add social links and a photo, then copy it into your mail client. Free, runs in your browser, nothing is uploaded."
+description: "Pick a template, fill in your details, add social links and a photo, then copy it into your mail client. Your draft stays in your browser."
 keywords: email signature generator, free email signature, email signature maker, create email signature, html email signature generator, email signature template, Coffee and Fun
 url: help/build-an-email-signature/
 isHelp: true
@@ -12,7 +12,7 @@ app: Email Signature Generator
 category: Getting started
 img: /assets/images/social/help/build-an-email-signature.png
 date: 2026-08-10T12:00:00.000Z
-updated: 2026-08-10T12:00:00.000Z
+updated: 2026-12-23T12:00:00.000Z
 time: 3 min read
 related:
   - title: "Add an email signature in Gmail"
@@ -26,52 +26,33 @@ tags:
 
 ## Step 1: Fill in your details
 
-Open the [Email Signature Generator](/email-signature-generator/) and start typing. The preview updates as you go.
+Open the [Email Signature Generator](/email-signature-generator/). Under **Details**, enter your full name and email address. The example disappears when you start typing. Your draft saves in this browser.
 
-The fields available:
-
-- **Name, job title, company**
-- **Email**, and a **secondary email** if you use one
-- **Phone** and **website**
-- **Calendar link**, for booking pages
-- **Photo URL**, which must be a publicly reachable image
-
-Everything runs in your browser. Nothing is uploaded and there's no account.
+Add your job title, company, phone number or website if you want them in your signature. Open **More details** for pronouns, department, address, a booking link, office hours, time zone or a second email address.
 
 ## Step 2: Pick a template
 
-Six layouts, all built to render in real mail clients rather than only in a browser:
+Open **Style**. **Classic** and **Modern** are free. A one-time $5 payment unlocks **Corporate**, **Creative**, **Elegant**, **Tech** and custom colors. Tech has a fixed color palette.
 
-**Classic**, **Modern**, **Corporate**, **Creative**, **Elegant**, **Tech**.
-
-They're table-based on purpose. That's the only layout approach Outlook renders predictably, and a signature that breaks in Outlook breaks for a large share of business email.
+On a computer, use the phone icon next to **Live preview** to check how your signature fits on a narrow screen. On a phone, tap **Preview & copy** to jump to your signature.
 
 ## Step 3: Add social links
 
-Add whichever you actually use. Available: LinkedIn, Twitter, GitHub, Instagram, Facebook, YouTube, TikTok, Telegram, WhatsApp, Medium, Dribbble.
+Open **Links** and paste your profile URLs. Choose a network below the fields to add it. Use the trash button beside a link to remove it. Blank fields stay out of your signature.
 
-Any field left blank is left out of the signature entirely, so an unused network costs you nothing.
+## Step 4: Add a photo
 
-> **Fewer is better.** Every link is a decision you're asking the reader to make. Two or three that matter beat nine that don't.
+Open **Photo**. For Gmail and Outlook, paste a public image link into **Photo URL**. Use a square image that people can open without signing in. It loads from the site where you host it.
 
-## Step 4: Add a photo, or don't
+You can also choose a PNG or JPG up to 5 MB. The generator crops it to a square in your browser. Some email apps strip embedded photos. If the photo disappears, use a public image link or add it in your email app.
 
-If you use one, the URL has to be public. An image on your own computer, or behind a login, will show as broken to everyone receiving it.
+## Step 5: Copy your signature
 
-Two things to remember about images in email:
+Choose **Copy signature** for the formatted version. Paste it into your mail app’s signature editor.
 
-- Many clients block remote images until the recipient allows them, so **never put contact details only inside an image**.
-- The image loads from wherever you host it, every time someone opens the email.
+Use **Copy HTML** if a system asks for the source code. For Thunderbird, choose **Download .html** and attach the file in your account settings.
 
-## Step 5: Copy it
-
-Two copy options:
-
-**Copy the signature** gives you the formatted version. This is the one you want in almost every case. Paste it straight into your mail client's signature editor.
-
-**Copy HTML code** gives you the raw markup, for cases where a system asks for HTML source: some CRMs, help desks, and company-wide signature tools.
-
-Then follow the guide for your client: [Gmail](/help/add-email-signature-in-gmail/), [Outlook](/help/add-email-signature-in-outlook/), or [Apple Mail](/help/add-email-signature-in-apple-mail/).
+Open **Setup guide** in the generator for quick instructions, or follow the full guide for [Gmail](/help/add-email-signature-in-gmail/), [Outlook](/help/add-email-signature-in-outlook/) or [Apple Mail](/help/add-email-signature-in-apple-mail/).
 
 ## What makes a signature work
 
