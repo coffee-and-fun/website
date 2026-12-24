@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Primary Meta Tags -->
     <title>Delete Retweets, Likes and Tweets - Coffee &amp; Fun LLC</title>
     <meta name="title" content="Delete Retweets, Likes and Tweets - Coffee &amp; Fun LLC" />
     <meta name="keywords" content="delete retweets, unlike tweets, twitter like deleter, tweet delete tool, delete all retweets free, mass delete retweets, delete liked tweets, x cleanup" />
@@ -12,15 +11,11 @@
     <meta name="robots" content="index, follow" />
     <meta name="rating" content="general" />
 
-    <!-- Canonical URL -->
     <link rel="canonical" href="https://www.coffeeandfun.com/tweet-cleanup/" />
 
-    <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" href="/assets/images/apps/tweet-cleanup-sticker.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
-    <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee &amp; Fun" />
     <meta property="og:title" content="Delete Retweets, Likes and Tweets - Coffee &amp; Fun LLC" />
@@ -28,7 +23,6 @@
     {% include tool-preview.liquid %}
     <meta property="og:locale" content="en_US" />
 
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:creator" content="@bycoffeeandfun" />
@@ -36,15 +30,13 @@
     <meta name="twitter:domain" content="coffeeandfun.com" />
     <meta name="twitter:url" content="https://www.coffeeandfun.com/tweet-cleanup/" />
 
-    <!-- Web App Manifest -->
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
-    <meta name="theme-color" content="#fef5ec" />
+    <meta name="theme-color" content="#b5ead5" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Tweet Cleanup" />
 
-    <!-- Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -53,6 +45,10 @@
         "name": "Tweet Cleanup Script Builder",
         "url": "https://www.coffeeandfun.com/tweet-cleanup/",
         "description": {{ toolInfo[page.url].meta | json }},
+        "image": "https://www.coffeeandfun.com{{ page.url | socialImage }}",
+        "isAccessibleForFree": true,
+        "featureList": ["Undo reposts", "Remove likes", "Delete your tweets", "Review and copy a custom script", "Adjust passes and pauses"],
+        "inLanguage": "en",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript",
@@ -61,126 +57,154 @@
       }
     </script>
 
-    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
-
-    {% bundledCss %}
+    {% include schema-org.liquid %}
+    {% include theme-script.liquid %}
     {% pageCss "tweet-cleanup" %}
-    {% include tool-styles.liquid %}
-{% include schema-org.liquid %}
-
-    </head>
-
-<body data-tool="tweet-cleanup">
-
-    {% include header.liquid %}
-{% raw %}
-    <main tabindex="-1" v-cloak id="main-content" class="wrap">
-
-            <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
-
-            <div class="cleanup-intro">{% endraw %}{% include tool-art.liquid %}{% raw %}<p>Build a script to run yourself on X. <strong>Deletions are permanent.</strong></p></div>
-            <section class="cf-step" aria-labelledby="what-heading">
-                <h2 class="step-label" id="what-heading">1. What should it remove?</h2>
-                <div class="target-grid">
-                    <label class="target" :data-on="targets.retweets">
-                        <input type="checkbox" v-model="targets.retweets" />
-                        <span>
-                            <span class="t-name">{% endraw %}{% include tool-icon.liquid, glyph: 'reset' %}{% raw %} Retweets</span>
-                            <span class="t-desc">Undoes reposts on your profile. The original post is untouched.</span>
-                        </span>
-                    </label>
-                    <label class="target" :data-on="targets.likes">
-                        <input type="checkbox" v-model="targets.likes" />
-                        <span>
-                            <span class="t-name">{% endraw %}{% include tool-icon.liquid, glyph: 'heart' %}{% raw %} Likes</span>
-                            <span class="t-desc">Unlikes posts. Run this one on your Likes tab.</span>
-                        </span>
-                    </label>
-                    <label class="target" :data-on="targets.tweets">
-                        <input type="checkbox" v-model="targets.tweets" />
-                        <span>
-                            <span class="t-name">{% endraw %}{% include tool-icon.liquid, glyph: 'trash' %}{% raw %} Your own tweets</span>
-                            <span class="t-desc">Deletes posts you wrote. This cannot be undone.</span>
-                        </span>
-                    </label>
-                </div>
-                <p v-if="nothingSelected" class="copy-note bad">Pick at least one thing to remove.</p>
-            </section>
-
-            <details class="tool-reference cf-step">
-                <summary>{% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %} Advanced settings</summary>
-                <div class="tuning">
-                    <div>
-                        <label for="cycles">Passes</label>
-                        <input id="cycles" type="number" v-model.number="maxCycles" min="1" max="200" />
-                        <p class="hint">How many times it scrolls and sweeps.</p>
-                    </div>
-                    <div>
-                        <label for="cap">Pause after</label>
-                        <input id="cap" type="number" v-model.number="requestCap" min="5" max="200" />
-                        <p class="hint">Actions before it waits. 50 is a safe default.</p>
-                    </div>
-                    <div>
-                        <label for="pause">Pause length</label>
-                        <input id="pause" type="number" v-model.number="pauseMinutes" min="1" max="60" />
-                        <p class="hint">Minutes to wait. X uses a 15 minute window.</p>
-                    </div>
-                </div>
-                <p class="estimate">
-                    Rough guide: up to about <strong>{{ estimate.actions }}</strong> items,
-                    with <strong>{{ estimate.pauses }}</strong> pause<span v-if="estimate.pauses !== 1">s</span>,
-                    taking somewhere near <strong>{{ estimate.minutes }}</strong> minutes.
-                    X decides the real limits, so treat this as a ballpark.
-                </p>
-             </details>
-
-            <section class="cf-step" aria-labelledby="warn-heading">
-                <h2 class="step-label" id="warn-heading">2. Read this before you run it</h2>
-                <div class="warn">
-                    <strong>Deleting is permanent.</strong>
-                    There is no undo and no bin to recover from. Download your X archive first if there is
-                    anything you would miss. Unliking and unretweeting are reversible only by doing them again
-                    by hand, which in practice means they are not.
-                </div>
-            </section>
-
-            <section class="cf-step" aria-labelledby="steps-heading">
-                <h2 class="step-label" id="steps-heading">3. Run it</h2>
-                <ol class="cf-steps">
-                    <li>Open <strong>x.com</strong> on a computer and go to your own profile. For likes, open your <strong>Likes</strong> tab.</li>
-                    <li>Open the console: <kbd>F12</kbd>, or <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>J</kbd> on a Mac, then pick the <strong>Console</strong> tab.</li>
-                    <li>If the console asks, type <code>allow pasting</code> and press Enter. Chrome asks this the first time.</li>
-                    <li>Paste the script below and press Enter.</li>
-                    <li>Leave the tab open and in the foreground. Refresh the page to stop it at any point.</li>
-                </ol>
-            </section>
-
-            <section class="cf-step" aria-labelledby="script-heading">
-                <h2 class="step-label" id="script-heading">4. Your script</h2>
-                <template v-if="!nothingSelected">
-                    <div class="btn-row">
-                        <button type="button" class="btn tool-action" @click="copyScript">{% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %} Copy the script</button>
-                        <button type="button" class="btn tool-action tool-action-outline" @click="reset">{% endraw %}{% include tool-icon.liquid, glyph: 'reset' %}{% raw %} Reset options</button>
-                    </div>
-                    <p v-if="copied" class="copy-note good">Copied. Paste it into the console and press Enter.</p>
-                    <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the script below is selected, press Ctrl+C or Cmd+C.</p>
-                    <div class="code-scroll" tabindex="0" role="region" aria-label="Your cleanup script">
-                        <pre ref="scriptPre">{{ script }}</pre>
-                    </div>
-                </template>
-                <div v-else class="code-empty">Choose what to remove above and your script will appear here.</div>
-            </section>
-        <p class="note">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>This page only assembles text. It never touches your account, asks for a password, or sends anything anywhere. You run the script yourself, in your own browser, on your own profile.</span>
-        </p>
-
-{% endraw %}
-    </main>
-
-
-    {% include footer.liquid %}
-
+    <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     {% pageJs "tweet-cleanup" %}
+</head>
+
+<body data-standalone data-tool="tweet-cleanup">
+    <a href="#main-content" class="cf-skip">Skip to the script builder</a>
+    <noscript>Turn on JavaScript to build a cleanup script. <a href="/">Back to Coffee &amp; Fun</a></noscript>
+
+    <div id="cleanup" v-cloak>
+        <header class="masthead">
+            <a class="button home" href="/">{% include tool-icon.liquid, glyph: 'arrow' %} Coffee &amp; Fun</a>
+            <div class="title-block">
+                <div class="wordmark">
+                    <img src="/assets/images/apps/tweet-cleanup-sticker.webp" width="448" height="448" alt="" fetchpriority="high">
+                    <h1>Tweet <span>Cleanup</span></h1>
+                    <svg viewBox="0 0 66 72" aria-hidden="true" class="burst">
+                        <path d="m6 28 12-22 6 4zM21 36 52 18l4 8zM23 48l30 7-4 7z" />
+                    </svg>
+                </div>
+                <p>Build a script to clean up your X profile.</p>
+            </div>
+            <button type="button" class="button mode" data-theme-toggle aria-label="Dark mode" :aria-pressed="dark" @click="toggleDark">
+                <template v-if="dark">{% include tool-icon.liquid, glyph: 'sun' %}</template>
+                <template v-else>{% include tool-icon.liquid, glyph: 'moon' %}</template>
+            </button>
+        </header>
+
+        <main id="main-content" tabindex="-1">
+            <section class="choices" aria-labelledby="what-heading">
+                <h2 id="what-heading"><span class="step-number">1</span> Choose what to remove</h2>
+                <div class="sheet">
+                    <label class="target">
+                        <svg class="doodle" viewBox="0 0 56 56" aria-hidden="true">
+                            <path fill="#55d8a9" d="M7 33 5 14Q5 9 11 9h23V3l13 10-13 11v-7H14l1 16ZM49 23l2 18q0 6-6 6H22v6L9 43l13-11v7h19l-1-16Z"/>
+                        </svg>
+                        <span><strong>Reposts</strong><small>Undo your retweets. The originals stay.</small></span>
+                        <input type="checkbox" v-model="targets.retweets">
+                    </label>
+                    <label class="target">
+                        <svg class="doodle" viewBox="0 0 56 56" aria-hidden="true">
+                            <path fill="#ff7975" d="M28 50Q3 30 4 18C5 4 22 4 28 15 36 2 52 6 52 19Q52 31 28 50Z"/>
+                            <path d="M11 20q0-6 6-6" fill="none" stroke="white"/>
+                        </svg>
+                        <span><strong>Likes</strong><small>Unlike posts from your Likes tab.</small></span>
+                        <input type="checkbox" v-model="targets.likes">
+                    </label>
+                    <label class="target">
+                        <svg class="doodle" viewBox="0 0 56 56" aria-hidden="true">
+                            <path fill="#8ccaff" d="M5 15Q5 7 15 7H41Q51 7 51 16V33Q51 41 41 41H26L12 52 14 41Q5 41 5 33Z"/>
+                            <path d="M16 20h24M16 29h15" fill="none"/>
+                        </svg>
+                        <span><strong>Your tweets</strong><small>Permanently delete posts you wrote.</small></span>
+                        <input type="checkbox" v-model="targets.tweets">
+                    </label>
+                    <details>
+                        <summary>
+                            {% include tool-icon.liquid, glyph: 'tune' %} Advanced settings
+                            <svg class="tool-icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+                        </summary>
+                        <div class="tuning">
+                            <label for="cycles">Passes <small>Times to scroll and repeat (1–200)</small></label>
+                            <input id="cycles" type="number" v-model.number="maxCycles" min="1" max="200" required>
+                            <label for="cap">Pause after <small>Actions per batch (5–200)</small></label>
+                            <input id="cap" type="number" v-model.number="requestCap" min="5" max="200" required>
+                            <label for="pause">Pause length <small>Minutes between batches (1–60)</small></label>
+                            <input id="pause" type="number" v-model.number="pauseMinutes" min="1" max="60" required>
+                        </div>
+                        <p v-if="!invalidSettings" class="estimate">
+                            {% raw %}At 8 actions per pass, allow about <strong>{{ estimate.minutes }} minute{{ estimate.minutes === 1 ? '' : 's' }}</strong> for {{ estimate.actions }} actions<span v-if="estimate.pauses">, including {{ estimate.pauses }} planned pause{{ estimate.pauses === 1 ? '' : 's' }}</span>.{% endraw %}
+                            Actual results depend on what X loads.
+                        </p>
+                    </details>
+                    <p v-if="invalidSettings" role="alert" class="warning">Enter a whole number in the range shown for each setting.</p>
+                </div>
+                <div class="under-sheet">
+                    <span>{% include tool-icon.liquid, glyph: 'lock' %} Built in your browser</span>
+                    <button class="reset" @click="reset">{% include tool-icon.liquid, glyph: 'reset' %} Reset options</button>
+                </div>
+            </section>
+
+            <section class="output" aria-labelledby="script-heading">
+                <h2 id="script-heading"><span class="step-number">2</span> Review your script</h2>
+                <div class="terminal">
+                    <div class="terminal-bar">
+                        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span>tweet-cleanup.js</span>
+                        <button aria-label="Expand script" title="Expand script" aria-haspopup="dialog" :disabled="!script" @click="$refs.reader.showModal()">
+                            {% include tool-icon.liquid, glyph: 'expand' %}
+                        </button>
+                    </div>
+                    <pre v-if="script" ref="scriptPre" tabindex="0" aria-label="Cleanup script preview" role="region"><code><span v-for="(part, i) in preview" :key="i" :class="part.type" v-text="part.text"></span></code></pre>
+                    <div v-else class="empty">
+                        {% include tool-icon.liquid, glyph: 'tune' %}
+                        <p v-if="invalidSettings">Check your advanced settings to see the script.</p>
+                        <p v-else>Choose at least one thing to remove to see your script.</p>
+                    </div>
+                </div>
+                <p v-if="targets.tweets" class="warning" role="alert">
+                    <strong>Deleted tweets are gone for good.</strong> Save a copy of anything you want to keep before running this script.
+                </p>
+                <div class="actions">
+                    <button class="button primary" :disabled="!script" @click="copyScript">
+                        <template v-if="copied">{% include tool-icon.liquid, glyph: 'check' %} Copied!</template>
+                        <template v-else>{% include tool-icon.liquid, glyph: 'copy' %} Copy script</template>
+                    </button>
+                    <button class="button" aria-haspopup="dialog" @click="$refs.guide.showModal()">
+                        {% include tool-icon.liquid, glyph: 'book' %} How to run
+                    </button>
+                </div>
+                <p class="hint" role="status">
+                    <span v-if="announcement" v-text="announcement"></span>
+                    <span v-else-if="script">Run it yourself on <strong v-text="destination"></strong>.</span>
+                    <span v-else>Nothing runs on this page.</span>
+                </p>
+            </section>
+        </main>
+        <footer>
+            <a href="/apps/#tools">All tools</a>
+            <a href="/privacy/">Privacy</a>
+        </footer>
+
+        <dialog ref="guide" aria-labelledby="steps-heading">
+            <div class="dialog-bar">
+                <h2 id="steps-heading">How to run your script</h2>
+                <form method="dialog"><button class="button" aria-label="Close guide" autofocus>×</button></form>
+            </div>
+            <p id="warn-heading">This page only builds text. Running the script on X changes your account. <strong>Deleted tweets can’t be recovered.</strong> Download your X archive first if you want a backup.</p>
+            <ol>
+                <li>Choose what to remove, review the code and select <strong>Copy script</strong>. Only run code you understand and trust.</li>
+                <li>On a computer, open <a href="https://x.com/" target="_blank" rel="noopener noreferrer">X</a> and go to <strong v-text="targets.likes && !mixed ? 'your Likes tab' : 'your profile'"></strong>.
+                    <span v-if="mixed">Run the same script on your profile for posts or reposts, then again in Likes to remove likes.</span>
+                    <span v-if="targets.tweets">Tweet deletion looks for the English “Delete” label.</span>
+                </li>
+                <li>Open the browser’s developer tools and choose <strong>Console</strong>. In Chrome, press <kbd>Ctrl + Shift + J</kbd> or <kbd>⌘ + Option + J</kbd> on Mac.</li>
+                <li>Paste the script and press <strong>Enter</strong>. Check the account and actions before confirming. If the browser blocks pasting, follow its safety guidance.</li>
+                <li>Keep the tab open. <strong>Refresh to stop.</strong> This won’t undo changes already made. X may limit actions or change how the page works.</li>
+            </ol>
+        </dialog>
+        <dialog class="reader" ref="reader" aria-labelledby="reader-title">
+            <div class="dialog-bar">
+                <h2 id="reader-title">Your cleanup script</h2>
+                <form method="dialog"><button class="button" aria-label="Close script" autofocus>×</button></form>
+            </div>
+            <pre tabindex="0" role="region" aria-label="Full cleanup script" v-text="script"></pre>
+        </dialog>
+    </div>
 </body>
 </html>

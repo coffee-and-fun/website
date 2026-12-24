@@ -2,6 +2,7 @@
 // npm run build && npm run social && npm run build
 // node tools/social-card.mjs cover.png "A single headline" [--icon image.png] [--theme page]
 import { createCanvas, loadImage, registerFont } from 'canvas';
+import { execFileSync } from 'node:child_process';
 import { Liquid } from 'liquidjs';
 import { load } from 'cheerio';
 import fs from 'node:fs';
@@ -233,6 +234,46 @@ async function editorCover(ctx, { brand, coverLines, displayName }) {
   ctx.restore();
 }
 
+// The cleanup page and Apps catalog use this same cut-out bird.
+async function cleanupCover(ctx, { displayName, coverLines }) {
+  const bird = path.join(images, 'apps/tweet-cleanup-sticker.webp');
+  const sticker = await loadImage(execFileSync('dwebp', [bird, '-quiet', '-o', '-']));
+  const logo = await loadImage(path.join(images, 'brand/coffee-and-fun-logo-dark.png'));
+  const navy = '#182039';
+  ctx.fillStyle = '#13776422';
+  for (let x = 20; x < 1200; x += 40) ctx.fillRect(x, 0, 1.5, 630);
+  for (let y = 15; y < 630; y += 40) ctx.fillRect(0, y, 1200, 1.5);
+  ctx.drawImage(logo, 48, 2, 165, 165);
+
+  ctx.save();
+  ctx.translate(65, 281);
+  ctx.rotate(-.052);
+  ctx.transform(1, 0, -.16, 1, 0, 0);
+  ctx.font = '123px "Arial Black", sans-serif';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = navy;
+  ctx.lineWidth = 17;
+  displayName.toUpperCase().split(' ').forEach((line, i) => {
+    const y = i * 129;
+    ctx.strokeText(line, 0, y + 8, 615);
+    ctx.strokeText(line, 0, y, 615);
+    ctx.fillStyle = i ? '#ffdc57' : '#fff9e9';
+    ctx.fillText(line, 0, y, 615);
+  });
+  ctx.restore();
+  ctx.save();
+  ctx.shadowColor = navy;
+  ctx.shadowOffsetY = 7;
+  ctx.drawImage(sticker, 702, 57, 460, 460);
+  ctx.restore();
+
+  ctx.fillStyle = navy;
+  ctx.font = 'bold 46px Arial';
+  ctx.fillText(coverLines[0], 62, 506);
+  ctx.font = '38px Arial';
+  ctx.fillText(coverLines[1], 62, 562);
+}
+
 // Use the generator's winged letter, gridded background and airmail trim.
 async function signatureCover(ctx, { displayName, mark, coverLines }) {
   const envelope = await illustration({ file: path.join(root, 'src', mark) });
@@ -295,6 +336,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.panelDrawing === 'sweep') {
+    await cleanupCover(ctx, product);
+    return saveCard(canvas, output, 123);
+  }
   if (product?.panelDrawing === 'airmail') {
     await signatureCover(ctx, product);
     return saveCard(canvas, output, 86);

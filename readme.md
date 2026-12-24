@@ -138,6 +138,9 @@ The local static preview does not apply Cloudflare redirect rules.
 - The [Gordon Ramsay Pomodoro Timer](tools/notes/shouty-chef-timer.md) is a standalone page with its
   own header, footer and CSS. Its guide lists audio sources and includes the build prompt.
   `data-standalone` on the body tells the structure audit not to expect the shared header.
+- [Tweet Cleanup](src/pages/tweet-cleanup.liquid) builds a script for review and copying.
+  Test changes with `node --test tools/tests/tweet-cleanup.test.cjs` against the simulated
+  profile and Likes tab. Its header, Apps listing and preview share the bluebird sticker.
 - For the PWA, edit the [manifest](src/assets/images/social/site.webmanifest),
   [worker source](src/assets/js/service-worker.js) or [offline page](src/_includes/offline.html).
   The [build helper](tools/build-pwa.mjs) versions the homepage assets. Preserve
@@ -159,7 +162,7 @@ npm run social
 npm run build
 ```
 
-Regenerating the timer and Tactical Tiles artwork needs `dwebp` from libwebp on your path.
+Regenerating the timer, Tactical Tiles and Tweet Cleanup artwork needs `dwebp` from libwebp on your path.
 The site build uses the checked-in images.
 
 The first build supplies titles and paths. The renderer creates 1200 × 630
