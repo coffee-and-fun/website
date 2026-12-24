@@ -138,6 +138,8 @@
             els.startBtn.focus({ preventScroll: true });
         }
         els.presetsBlock.hidden = hidePresets;
+        els.sessionMsg.hidden = s.mode === 'focus';
+        els.sessionSub.hidden = !hidePresets;
 
         document.title = (s.running || s.started)
             ? fmt(s.remaining) + ' · ' + m.label + ', Focus Timer'
@@ -354,6 +356,24 @@
             render();
         });
     });
+
+    var expand = $('expand-btn');
+    if (document.fullscreenEnabled && els.appRoot.requestFullscreen) {
+        expand.hidden = false;
+        expand.addEventListener('click', async function () {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await els.appRoot.requestFullscreen();
+            } catch (error) {
+                announce('Full screen is unavailable.');
+            }
+        });
+        document.addEventListener('fullscreenchange', function () {
+            var full = document.fullscreenElement === els.appRoot;
+            expand.querySelector('span').textContent = full ? 'Exit full screen' : 'Full screen';
+            (full ? els.startBtn : expand).focus({ preventScroll: true });
+        });
+    }
 
     window.addEventListener('keydown', function (e) {
         if (els.dialog.open) return;

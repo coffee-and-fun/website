@@ -179,6 +179,10 @@
 
         <div class="topbar" role="region" aria-label="Timer settings">
             <h1>Focus timer</h1>
+            <button type="button" id="expand-btn" class="topbar-btn" hidden>
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg>
+                <span>Full screen</span>
+            </button>
             <button type="button" class="topbar-btn" id="settings-btn" aria-haspopup="dialog">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Settings
@@ -197,6 +201,17 @@
                     <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
                 </div>
 
+                <div id="presets-block">
+                    <p class="sr-only" id="presets-title">Sprint length</p>
+                    <div class="presets" role="group" aria-labelledby="presets-title">
+                        <button type="button" class="preset-btn" data-mins="10" aria-pressed="false"><span class="mins">10 min</span></button>
+                        <button type="button" class="preset-btn" data-mins="15" aria-pressed="false"><span class="mins">15 min</span></button>
+                        <button type="button" class="preset-btn" data-mins="25" aria-pressed="true"><span class="mins">25 min</span></button>
+                        <button type="button" class="preset-btn" data-mins="45" aria-pressed="false"><span class="mins">45 min</span></button>
+                    </div>
+                </div>
+
+                <p class="sub" id="session-sub" hidden></p>
                 <button type="button" class="start-btn" id="start-btn"><span class="run-play">{% include tool-icon.liquid, glyph: 'play' %}</span><span class="run-pause">{% include tool-icon.liquid, glyph: 'pause' %}</span><span id="run-label">Start</span></button>
 
                 <div class="mini-controls" role="group" aria-label="More controls">
@@ -218,23 +233,11 @@
             <div class="plan">
                 <div class="session">
                     <p class="msg" id="session-msg">Time to focus!</p>
-                    <p class="sub" id="session-sub">Press start when you&rsquo;re ready</p>
                     <p class="cadence" id="beans-caption">Long break after 4 sprints</p>
                 </div>
 
-                <div id="presets-block">
-                    <p class="presets-title" id="presets-title">Sprint length</p>
-                    <div class="presets" role="group" aria-labelledby="presets-title">
-                        <button type="button" class="preset-btn" data-mins="10" aria-pressed="false"><span class="mins">10 min</span><span class="word" aria-hidden="true">tiny</span></button>
-                        <button type="button" class="preset-btn" data-mins="15" aria-pressed="false"><span class="mins">15 min</span><span class="word" aria-hidden="true">short</span></button>
-                        <button type="button" class="preset-btn" data-mins="25" aria-pressed="true"><span class="mins">25 min</span><span class="word" aria-hidden="true">classic</span></button>
-                        <button type="button" class="preset-btn" data-mins="45" aria-pressed="false"><span class="mins">45 min</span><span class="word" aria-hidden="true">deep</span></button>
-                    </div>
-                    <p class="presets-hint">If starting feels hard, start tiny.</p>
-                </div>
-
                 <div class="task-block" id="one-thing">
-                    <div class="task-head">
+                    <div class="sr-only">
                         <h2 id="task-heading">Task</h2>
                     </div>
                     <div class="task-box">
@@ -268,7 +271,7 @@
                 <h2 id="h-how">How it works</h2>
                 <div class="step-grid">
                     <div class="how-step"><div class="n" aria-hidden="true">1</div><h3>Name one task</h3><p>Type a single task under the timer. Not a list, one thing. That&rsquo;s the whole plan.</p></div>
-                    <div class="how-step"><div class="n" aria-hidden="true">2</div><h3>Pick a length</h3><p>10, 15, 25, or 45 minutes. If starting feels impossible, choose tiny. Ten focused minutes beats zero perfect ones.</p></div>
+                    <div class="how-step"><div class="n" aria-hidden="true">2</div><h3>Pick a length</h3><p>10, 15, 25, or 45 minutes. For another length, open Settings.</p></div>
                     <div class="how-step"><div class="n" aria-hidden="true">3</div><h3>Focus, then rest</h3><p>Work until the chime, then take a real break, stand up, stretch, look out a window. Then go again.</p></div>
                 </div>
             </section>
