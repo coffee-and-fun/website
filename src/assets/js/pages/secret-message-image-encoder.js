@@ -9,6 +9,7 @@ createApp({
         return {
             mode: 'encode',
             // encode
+            fileError: '',
             originalImage: null,
             encodedImage: null,
             secretMessage: '',
@@ -28,7 +29,15 @@ createApp({
         };
     },
 
+    watch: {
+        secretMessage() { this.encodedImage = null; },
+        encodedImage(value) { if (value) this.$nextTick(() => this.$refs.save?.focus()); },
+        decodedMessage(value) { if (value) this.$nextTick(() => this.$refs.revealed?.focus()); },
+        decodeImage(value) { if (value) this.$nextTick(() => this.$refs.revealButton?.focus()); }
+    },
+
     computed: {
+        messageBytes() { return new TextEncoder().encode(this.secretMessage).length; },
         // Each pixel hides 3 bits (R,G,B LSB). Reserve the 32-bit
         // terminator plus the "length:timestamp|" framing overhead.
         capacity() {
@@ -39,7 +48,7 @@ createApp({
             return Math.max(0, chars - 31);
         },
         overCapacity() {
-            return !!this.originalImage && this.secretMessage.length > this.capacity;
+            return !!this.originalImage && this.messageBytes > this.capacity;
         },
         canEncode() {
             return !!this.originalImage && this.secretMessage.trim().length > 0 &&
@@ -64,14 +73,19 @@ createApp({
 
         handleImageUpload(event) {
             const file = event.target.files[0];
-            if (file && file.type.match('image.*')) this.acceptEncodeFile(file);
+            if (file) this.acceptEncodeFile(file);
         },
         dropEncode(event) {
             this.dragEnc = false;
             const file = event.dataTransfer.files[0];
-            if (file && file.type.match('image.*')) this.acceptEncodeFile(file);
+            if (file) this.acceptEncodeFile(file);
         },
         acceptEncodeFile(file) {
+            this.fileError = '';
+            if (!file.type.startsWith('image/')) {
+                this.fileError = 'Choose a JPG, PNG or WebP picture.';
+                return;
+            }
             this.encName = file.name;
             this.readImage(file, (src) => {
                 const img = new Image();
@@ -79,8 +93,13 @@ createApp({
                     this.encW = img.width;
                     this.encH = img.height;
                     this.originalImage = src;
+                    this.$nextTick(() => this.$refs.message?.focus());
                     this.encodedImage = null;
                     this.announce('Picture added, ' + img.width + ' by ' + img.height + ' pixels.');
+                };
+                img.onerror = () => {
+                    this.fileError = 'This image could not be opened. Choose another picture.';
+                    if (this.$refs.imageInput) this.$refs.imageInput.value = '';
                 };
                 img.src = src;
             });
@@ -130,10 +149,18 @@ createApp({
             }
             this.decName = file.name;
             this.readImage(file, (src) => {
-                this.decodeImage = src;
-                this.decodedMessage = '';
-                this.decodedTimestamp = '';
-                this.decodeError = '';
+                const preview = new Image();
+                preview.onerror = () => {
+                    this.decodeError = 'This PNG could not be opened. Choose another picture.';
+                    if (this.$refs.decodeInput) this.$refs.decodeInput.value = '';
+                };
+                preview.onload = () => {
+                    this.decodeImage = src;
+                    this.decodedMessage = '';
+                    this.decodedTimestamp = '';
+                    this.decodeError = '';
+                };
+                preview.src = src;
             });
         },
 
@@ -312,12 +339,17 @@ createApp({
             }
         },
 
-        resetEncoder() {
+        changePicture() {
             this.originalImage = null;
             this.encodedImage = null;
-            this.secretMessage = '';
+            this.fileError = '';
             this.encW = 0; this.encH = 0; this.encName = '';
-            if (this.$refs.imageInput) this.$refs.imageInput.value = '';
+            this.$nextTick(() => this.$refs.imageInput?.focus());
+        },
+
+        resetEncoder() {
+            this.changePicture();
+            this.secretMessage = '';
         },
 
         resetDecoder() {
@@ -326,7 +358,7 @@ createApp({
             this.decodedTimestamp = '';
             this.decodeError = '';
             this.decName = '';
-            if (this.$refs.decodeInput) this.$refs.decodeInput.value = '';
+            this.$nextTick(() => this.$refs.decodeInput?.focus());
         }
     }
 }).mount('#main-content');
