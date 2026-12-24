@@ -1,12 +1,19 @@
 {% assign retiredTag = 'div' %}{% if app.link %}{% assign retiredTag = 'a' %}{% endif %}
-<{{ retiredTag }} class="app-card home-tile page-paper"{% if app.link %} href="{{ app.link | escape }}"{% endif %}
+<{{ retiredTag }} class="app-card ca-stone"{% if app.link %} href="{{ app.link | escape }}"{% endif %}
     data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase | escape }}">
-  <div class="page-art" style="--retired-art: {{ app.catalogBackground }};" aria-hidden="true">
-    <img src="{{ app.image }}" alt="" {% if app.name == 'Mystery Rank' %}width="1363" height="701"{% else %}width="800" height="420"{% endif %} loading="lazy" decoding="async">
+  <div class="ca-slab">
+    {% include graveyard-engraving.liquid %}
+    <h3>{{ app.name | escape }}</h3>
+    {% if app.epitaph %}<p class="ca-epitaph">{{ app.epitaph | escape }}</p>{% endif %}
+    <p class="ca-platform">{{ app.platform | join: ' · ' | escape }}</p>
+    {% if app.link %}
+      <span class="ca-visit">View project {{ arrow }}</span>
+    {% else %}
+      <span class="ca-gone">No longer available</span>
+    {% endif %}
   </div>
-  <div class="home-tile-copy">
-    <span class="page-label">{% if app.link %}Retired project{% else %}No longer available{% endif %}</span>
-    <h3>{{ app.name | escape }}{% if app.link %}<span class="home-tile-go">{{ arrow }}</span>{% endif %}</h3>
-    <p>{{ app.platform | join: ' · ' | escape }}</p>
-  </div>
+  <svg class="ca-grass" viewBox="0 0 320 70" aria-hidden="true" focusable="false">
+    <use href="#ca-lawn"/>
+    <use href="#ca-{% cycle 'mushroom', 'flowers', 'candle' %}"/>
+  </svg>
 </{{ retiredTag }}>

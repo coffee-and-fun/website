@@ -1,4 +1,4 @@
-const archive = document.querySelector('.ca-archive-notebook');
+const archive = document.querySelector('#archive details');
 if (location.hash === '#archive') archive.open = true;
 let archiveWasOpen = archive.open;
 let wasFiltering = false;
