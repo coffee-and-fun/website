@@ -145,6 +145,9 @@ The local static preview does not apply Cloudflare redirect rules.
   with the [preview renderer](tools/minecraft-art.mjs). Run `node --test tools/tests/minecraft-pixel-art.test.cjs`
   for transparency, material counts, dithering and guide numbers. Regenerate social previews after
   changing the sample or palette to refresh both the fox example and the card.
+- [Private Line](src/pages/private-line.liquid) shares the tin cans with its [social preview](tools/private-line-art.mjs).
+  Run `node --test tools/tests/private-line.test.cjs` for the invite and chat flow with simulated peers.
+  To check a live connection, open the invite in a second browser, compare all ten words and send a message each way.
 - [Word Clock](src/pages/word-clock.liquid) uses the same letter grid for the working clock,
   its settings preview and its sharing card. Run `node --test tools/tests/word-clock.test.cjs`
   to verify the wording and corner lights for every minute of the day.
@@ -169,7 +172,7 @@ npm run social
 npm run build
 ```
 
-Regenerating the timer, Tactical Tiles, Tweet Cleanup, Minecraft Pixel Art and Word Clock artwork needs `dwebp` from libwebp on your path.
+Regenerating the timer, Tactical Tiles, Tweet Cleanup, Minecraft Pixel Art, Private Line and Word Clock artwork needs `dwebp` from libwebp on your path.
 The site build uses the checked-in images.
 
 The first build supplies titles and paths. The renderer creates 1200 × 630

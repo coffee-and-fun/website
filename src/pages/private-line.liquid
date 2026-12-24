@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
 
     <!-- Primary Meta Tags -->
     <title>Private Line: End-to-End Encrypted Chat - Coffee & Fun LLC</title>
@@ -13,13 +13,14 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/private-line/" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" href="/assets/images/marks/private-line.svg" type="image/svg+xml" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee & Fun" />
     <meta property="og:title" content="Private Line: End-to-End Encrypted Chat - Coffee & Fun LLC" />
     <meta property="og:url" content="https://www.coffeeandfun.com/private-line/" />
+    {% assign socialImageAlt = "Private Line. Two tin cans share a secret on a string telephone. Encrypted chat for two, no account needed · Coffee & Fun" %}
     {% include tool-preview.liquid %}
     <meta property="og:locale" content="en_US" />
 
@@ -28,14 +29,21 @@
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:title" content="Private Line: End-to-End Encrypted Chat - Coffee & Fun LLC" />
 
-    <meta name="theme-color" content="#0e1512" />
+    <meta name="twitter:url" content="https://www.coffeeandfun.com/private-line/" />
+    <meta name="twitter:domain" content="coffeeandfun.com" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fff5df" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
+        "@id": "https://www.coffeeandfun.com/private-line/",
         "name": "Private Line",
+        "image": "https://www.coffeeandfun.com{{ page.url | socialImage }}",
+        "featureList": ["One-time room links", "End-to-end encrypted text chat", "Safety phrase comparison", "Optional typing indicators"],
+        "browserRequirements": "JavaScript, WebRTC and Web Crypto over HTTPS",
         "description": {{ toolInfo[page.url].meta | json }},
         "url": "https://www.coffeeandfun.com/private-line/",
         "applicationCategory": "CommunicationApplication",
@@ -57,195 +65,200 @@
       }
     </script>
 
+    {% include schema-org.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "private-line" %}
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
-
-    {% pageCss "private-line" %}
-{% include schema-org.liquid %}
-
-    {% include tool-styles.liquid %}
+    <script defer src="/assets/vendor/qrcode-2.0.4.js"></script>
+    {% pageJs "private-line" %}
 </head>
 
-<body data-tool="private-line">
-{% assign toolPage = true %}
-{% assign skipTarget = 'app' %}
-{% include header.liquid %}
-
-{% raw %}
-
-    <div id="load-fallback" class="wrap" hidden>
-        <p class="lede">Private Line needs a secure connection and a couple of files that didn&rsquo;t load. Make sure you&rsquo;re on <strong>https</strong>, check your connection, and refresh.</p>
+<body data-standalone data-tool="private-line">
+    <a class="cf-skip" href="#app">Skip to Private Line</a>
+    <noscript>Private Line needs JavaScript to open a room. <a href="/apps/">All tools</a></noscript>
+    <div id="load-fallback" hidden role="alert">
+        <p>Private Line needs a secure connection and a browser with encryption support. Check your connection and reload this page over HTTPS.</p>
+        <a href="/apps/">All tools</a>
     </div>
-    <noscript>
-        <div class="wrap"><p class="lede">Private Line needs JavaScript turned on to encrypt your messages.</p></div>
-    </noscript>
 
-    <main tabindex="-1" v-cloak id="app" class="wrap">
-
-        <div class="topbar">
-            <span class="play-note">Chat for two</span>
-            <span class="lock-badge" aria-hidden="true">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                End-to-end encrypted
-            </span>
-        </div>
-
-        <!-- Live status for screen readers -->
-        <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
-
-        <!-- ===================== START ===================== -->
-        <section v-if="screen === 'start'" id="tool">
-            {% endraw %}{% include tool-art.liquid %}{% raw %}
-            <p class="lede">Messages disappear when you both close the room.</p>
-
-            <div class="menu-choices">
-                <button type="button" class="menu-card" ref="host" @click="startHost" :disabled="!ready">
-                    <span class="mc-ico" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-                    </span>
-                    <span>
-                        <span class="mc-title">Start a private room</span>
-                        <span class="mc-sub">Get a link to invite one person.</span>
-                    </span>
-                </button>
-                <button type="button" class="menu-card" ref="join" @click="screen = 'join'" :disabled="!ready">
-                    <span class="mc-ico" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
-                    </span>
-                    <span>
-                        <span class="mc-title">Join with a link</span>
-                        <span class="mc-sub">Paste an invitation or a room code.</span>
-                    </span>
-                </button>
-            </div>
-            <p v-if="!ready" class="lede" style="margin-top:1rem;font-size:0.85rem;">{{ readyError || 'Setting up encryption…' }}</p>
-
-            <details class="rules">
-                <summary>How privacy works</summary>
-                <p><strong>Your messages are encrypted on your device and decrypted on theirs</strong>, with keys that are created fresh for this one conversation and never leave either browser. The matchmaking server only helps the two of you find each other; it never sees a single message. Every message is also padded to the same size before it&rsquo;s sent, so its length gives nothing away.</p>
-                <ul>
-                    <li><strong>Check the safety phrase.</strong> When you connect, both screens show the same short phrase. Read it out loud to each other, on a call or in person. If it matches, you can trust no one has slipped in between. If it doesn&rsquo;t, stop.</li>
-                    <li><strong>Nothing is stored.</strong> No accounts, no logs, no history. Close the tab and the whole conversation and its keys are gone.</li>
-                    <li><strong>It hides what you say, not that you talked.</strong> You connect directly, phone to phone, so the two of you can see each other&rsquo;s IP address, and the server that introduces you knows you connected, never <em>what</em> you said. It&rsquo;s for a private word between people who already know each other, not for staying anonymous.</li>
-                    <li><strong>It&rsquo;s a fun, honest privacy tool</strong>, great for a quick private word. It hasn&rsquo;t been independently audited, so don&rsquo;t bet your life on it.</li>
-                </ul>
-            </details>
-        </section>
-
-        <!-- ===================== JOIN ===================== -->
-        <section v-else-if="screen === 'join'">
-            <h2 ref="screenTitle" tabindex="-1" class="room-title">Join a room</h2>
-            <p class="lede">Paste the code from the invite link. If you opened their link, it&rsquo;s already here.</p>
-            <div class="name-row">
-                <div>
-                    <label class="f-label" for="pl-name">Your name (shown to them)</label>
-                    <input id="pl-name" class="field" type="text" v-model="myName" maxlength="24" placeholder="Anonymous" />
+    <div id="line" v-cloak>
+        <div class="studio" :class="{ chatting: screen === 'chat' }">
+            <header class="top">
+                <a class="back" href="/apps/" @click="checkExit">{% include tool-icon.liquid, glyph: 'arrow' %} All tools</a>
+                <div class="utilities">
+                    <button type="button" @click="openDialog('help')" aria-haspopup="dialog">
+                        {% include tool-icon.liquid, glyph: 'info' %} How it works
+                    </button>
+                    <button type="button" class="mode" @click="toggleTheme" data-theme-toggle aria-label="Dark mode" :aria-pressed="dark">
+                        <template v-if="dark">{% include tool-icon.liquid, glyph: 'sun' %}</template>
+                        <template v-else>{% include tool-icon.liquid, glyph: 'moon' %}</template>
+                    </button>
                 </div>
-            </div>
-            <div class="name-row">
-                <div>
-                    <label class="f-label" for="pl-code">Invite code</label>
-                    <input id="pl-code" class="field" type="text" v-model="joinId" spellcheck="false" autocapitalize="off" placeholder="paste the code here" />
-                </div>
-                <button type="button" class="btn btn-primary" @click="connectToHost" :disabled="!joinId.trim() || connecting">
-                    {{ connecting ? 'Connecting…' : 'Connect' }}
-                </button>
-            </div>
-            <div v-if="netError" class="banner warn" role="alert"><span>{{ netError }}</span></div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Back</button></p>
-        </section>
+            </header>
 
-        <!-- ===================== LOBBY (host waiting) ===================== -->
-        <section v-else-if="screen === 'lobby'">
-            <h2 ref="screenTitle" tabindex="-1" class="room-title">Your room is open</h2>
-            <div class="lobby-card">
-                <h2 v-if="!peerId" class="pulse-dots">Setting up the line</h2>
-                <template v-else>
-                    <h2 class="pulse-dots">Waiting for them to join</h2>
-                    <p>Send this invite link to the one person you want to talk to. The chat opens the moment they arrive, and for your privacy the link works only once, if you get cut off, just open a fresh room.</p>
-                    <div class="invite-row">
-                        <input class="field" type="text" readonly :value="inviteLink" aria-label="Invite link" @focus="$event.target.select()" />
-                        <button type="button" class="btn btn-ghost" @click="copyInvite">{{ copied ? 'Copied ✓' : 'Copy link' }}</button>
+            <main id="app" tabindex="-1" :class="screen === 'chat' ? 'line-chat' : screen">
+                <div class="sr-only" role="status" v-text="announcement"></div>
+                <div class="identity">
+                    <img class="duo" src="/assets/images/apps/private-line-cans.webp" alt="" width="1500" height="500" fetchpriority="high">
+                    <h1>Private <span>Line<svg viewBox="0 0 180 16" aria-hidden="true" preserveAspectRatio="none"><path d="M3 12C39 2 128 -4 176 6Q181 9 175 10C123 5 65 10 6 16Q0 16 3 12Z"/></svg></span></h1>
+                </div>
+
+                <section id="tool" v-if="screen === 'start'" aria-label="Start or join a chat">
+                    <p class="intro">An end-to-end encrypted text chat for two.</p>
+                    <div class="options">
+                        <button id="start-room" class="button primary" ref="host" type="button" @click="startHost">
+                            {% include tool-icon.liquid, glyph: 'plus' %} Start a room
+                        </button>
+                        <button class="button" ref="join" type="button" @click="screen = 'join'">
+                            {% include tool-icon.liquid, glyph: 'link' %} Join with a link
+                        </button>
+                    </div>
+                    <p class="smallprint">{% include tool-icon.liquid, glyph: 'lock' %} No account. No saved chat history.</p>
+                </section>
+
+                <section v-else-if="screen === 'join'" class="ticket" aria-labelledby="join-title">
+                    <h2 ref="screenTitle" tabindex="-1" id="join-title">Join a room</h2>
+                    <form @submit.prevent="connectToHost" autocomplete="off">
+                        <label for="pl-code">Invite link or room code</label>
+                        <input id="pl-code" ref="code" v-model="joinId" type="text" :readonly="connecting" spellcheck="false" autocapitalize="off"
+                               :aria-invalid="invalidInvite" :aria-describedby="netError ? 'join-error' : null" @input="clearError" placeholder="Paste your invite here">
+                        <label for="pl-name">Your display name <span>(optional)</span></label>
+                        <input id="pl-name" type="text" v-model="myName" maxlength="24" :readonly="connecting" placeholder="Anonymous">
+                        <p class="error" id="join-error" role="alert" v-if="netError" v-text="netError"></p>
+                        <div class="actions">
+                            <button type="button" class="quiet" @click="backToStart" v-text="connecting ? 'Cancel' : 'Back'"></button>
+                            <button type="submit" class="button primary" :disabled="connecting" v-text="connecting ? 'Connecting…' : 'Join room'"></button>
+                        </div>
+                    </form>
+                </section>
+
+                <section v-else-if="screen === 'lobby'" class="ticket" aria-labelledby="host-title">
+                    <h2 ref="screenTitle" id="host-title" tabindex="-1" v-text="netError ? 'Room unavailable' : peerId ? 'Invite one person' : 'Opening your room…'"></h2>
+                    <template v-if="netError">
+                        <p class="error" role="alert" v-text="netError"></p>
+                        <div class="actions">
+                            <button type="button" class="quiet" @click="backToStart">Back</button>
+                            <button type="button" class="button primary" @click="startHost">Try again</button>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <p class="explain">Keep this tab open while you wait. The link works once.</p>
+                        <label for="pl-hostname">Your display name <span>(optional)</span></label>
+                        <input id="pl-hostname" type="text" v-model="myName" maxlength="24" placeholder="Anonymous" autocomplete="off">
+                        <template v-if="peerId">
+                            <label for="pl-invite">One-time link</label>
+                            <div class="invite-row">
+                                <input id="pl-invite" ref="invite" type="text" readonly :value="inviteLink" @focus="$event.target.select()" @click="$event.target.select()">
+                                <button type="button" class="button primary" @click="copyInvite">
+                                    <template v-if="copied">{% include tool-icon.liquid, glyph: 'check' %} Copied</template>
+                                    <template v-else>{% include tool-icon.liquid, glyph: 'copy' %} Copy link</template>
+                                </button>
+                            </div>
+                            <p v-if="copyError" class="error" role="alert">Select the link and copy it using your device’s menu.</p>
+                        </template>
+                        <div class="actions">
+                            <button type="button" class="quiet" @click="backToStart">Cancel room</button>
+                            <button type="button" v-if="peerId && canShowQR" class="quiet" aria-haspopup="dialog" @click="openDialog('qr')">
+                                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h2v3h4v3m-6-1v2m6-8v2"/></svg>
+                                Show QR code
+                            </button>
+                        </div>
+                    </template>
+                </section>
+
+                <section class="conversation" v-else-if="screen === 'chat'" aria-labelledby="chat-title">
+                    <header class="chat-bar">
+                        <span class="avatar" :class="{ red: !isHost }" aria-hidden="true"></span>
+                        <div class="who">
+                            <h2 ref="screenTitle" tabindex="-1" id="chat-title"><bdi v-text="theirName || 'Your guest'"></bdi></h2>
+                            <p :class="{ live: secured && connected }" v-text="!connected ? 'Line closed' : secured ? 'Connected · Encrypted' : 'Setting up encryption…'"></p>
+                        </div>
+                        <button type="button" class="leave" @click="requestLeave()" v-text="connected ? 'Leave' : 'Close chat'"></button>
+                    </header>
+                    <button v-if="connected && secured" class="safety" :class="{ checked: verified }" type="button" @click="openDialog('phrase')" aria-haspopup="dialog">
+                        {% include tool-icon.liquid, glyph: 'shield' %}
+                        <span v-text="verified ? 'You checked the safety words' : 'Compare your 10 safety words'"></span>
+                        {% include tool-icon.liquid, glyph: 'arrow' %}
+                    </button>
+                    <div class="log-wrap">
+                        <div class="msg-log" ref="log" tabindex="0" role="log" aria-live="polite" aria-label="Conversation" aria-relevant="additions" @scroll="trackScroll">
+                            <p class="empty" v-if="!messages.length && secured && connected">The line is open. Say hello!</p>
+                            <div class="bubble" v-for="m in messages" :key="m.id" :class="m.kind">
+                                <span class="sr-only" v-if="m.kind !== 'system'" v-text="m.kind === 'mine' ? 'You said ' : theirName + ' said '"></span>
+                                <span dir="auto" v-text="m.text"></span>
+                                <time v-if="m.time" :datetime="m.sentAt" v-text="m.time"></time>
+                            </div>
+                        </div>
+                        <button class="latest" type="button" v-if="unread" @click="jumpToLatest(true)">New messages ↓</button>
+                    </div>
+                    <template v-if="connected">
+                        <p class="typing" v-text="theirTyping ? theirName + ' is typing…' : ''"></p>
+                        <form class="composer" @submit.prevent="sendMessage">
+                            <label class="sr-only" for="pl-msg">Message</label>
+                            <textarea id="pl-msg" ref="composer" v-model="draft" rows="1" autocomplete="off"
+                                      :aria-invalid="tooLong" :aria-describedby="tooLong ? 'composer-error' : 'composer-hint'"
+                                      :placeholder="secured ? 'Write a message…' : 'Connecting…'" :disabled="!secured"
+                                      @input="onType" @keydown="onComposerKey"></textarea>
+                            <button type="submit" class="button primary" :disabled="!secured || !draft.trim() || sending || tooLong">
+                                Send {% include tool-icon.liquid, glyph: 'arrow' %}
+                            </button>
+                        </form>
+                        <p id="composer-error" class="error" role="alert" v-if="tooLong">Please shorten your message to 4,000 characters or fewer.</p>
+                        <div class="chat-options">
+                            <label><input type="checkbox" v-model="sendTyping"> Show when I’m typing</label>
+                            <span id="composer-hint">Shift + Enter for a new line</span>
+                        </div>
+                    </template>
+                    <p v-else class="closed-note">Close this chat to clear it from this tab.</p>
+                </section>
+            </main>
+
+            <footer v-if="screen === 'start'">
+                <a href="/" aria-label="Coffee and Fun home">
+                    <img class="logo" src="/assets/images/brand/coffee-and-fun-logo-dark.webp" alt="Coffee &amp; Fun" width="76" height="76">
+                    <img class="logo-night" src="/assets/images/brand/coffee-and-fun-logo.webp" alt="Coffee &amp; Fun" width="76" height="76">
+                </a>
+            </footer>
+
+            <dialog ref="dialog" aria-labelledby="dialog-title" @close="modal = ''; exiting = false">
+                <div class="dialog-bar">
+                    <h2 id="dialog-title" v-text="dialogTitle"></h2>
+                    <button type="button" class="close" aria-label="Close dialog" @click="$refs.dialog.close()" autofocus>
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+                    </button>
+                </div>
+                <template v-if="modal === 'help'">
+                    <p><strong>One room, two people.</strong> Start a room and send the one-time link privately. Whoever opens it and joins first gets the other spot. If the connection breaks, start a new room.</p>
+                    <p><strong>Check who joined.</strong> Compare all 10 safety words in order on a trusted call or in person. If any differ, leave the chat.</p>
+                    <p><strong>What stays private?</strong> The browsers encrypt the messages end to end. Private Line keeps the chat in this tab until you leave. Your guest can keep a copy.</p>
+                    <p><strong>What’s visible?</strong> Your guest sees your display name and can see when you type unless you switch that off. A direct connection may reveal your IP address. Connection services can see when you connect.</p>
+                    <p>This tool hasn’t had an independent security audit. Avoid using it for high-risk conversations.</p>
+                </template>
+                <template v-else-if="modal === 'qr'">
+                    <p>Have your guest scan this code. Anyone who can see it can try to join.</p>
+                    <img class="qr" alt="QR code for the one-time invite link" :src="qrImage" width="256" height="256">
+                </template>
+                <template v-else-if="modal === 'phrase'">
+                    <p id="phrase-label">Read these words in order on a trusted call or in person. If any differ, leave the chat.</p>
+                    <ol class="words" role="list" aria-labelledby="phrase-label">
+                        <li v-for="(word,i) in safetyWords" :key="i"><span aria-hidden="true" v-text="i+1"></span><b v-text="word"></b></li>
+                    </ol>
+                    <div class="actions" v-if="connected">
+                        <button type="button" class="quiet" @click="modal = 'leave'">Leave chat</button>
+                        <button type="button" class="button primary" @click="markVerified" v-text="verified ? 'Done' : 'All 10 match'"></button>
                     </div>
                 </template>
-                <div class="name-row" style="margin-top:0.4rem;">
-                    <div>
-                        <label class="f-label" for="pl-hostname">Your name (shown to them)</label>
-                        <input id="pl-hostname" class="field" type="text" v-model="myName" maxlength="24" placeholder="Anonymous" />
+                <template v-else-if="modal === 'leave'">
+                    <p v-if="screen === 'lobby'">This will close the room and stop the invite link from working.</p>
+                    <p v-else>Leaving clears the messages in this tab. You’ll need a fresh invite to chat again.</p>
+                    <div class="actions">
+                        <button type="button" class="quiet" @click="$refs.dialog.close()">Stay</button>
+                        <button type="button" class="button caution" @click="leaveChat" v-text="screen === 'lobby' ? 'Cancel room' : 'Leave chat'"></button>
                     </div>
-                </div>
-            </div>
-            <div v-if="netError" class="banner warn" role="alert"><span>{{ netError }}</span></div>
-            <p style="margin-top:1.2rem;"><button type="button" class="linkish" @click="backToStart">{% endraw %}{% include journal-arrow.liquid, arrowStyle: 'left', arrowClass: 'cf-inline-arrow' %}{% raw %} Cancel</button></p>
-        </section>
-
-        <!-- ===================== CHAT ===================== -->
-        <section v-else-if="screen === 'chat'" class="chat-shell">
-            <div class="chat-head">
-                <div class="peer-id">
-                    <span class="peer-dot" :class="{ off: !connected }" aria-hidden="true"></span>
-                    <span>
-                        <span class="peer-name">{{ theirName || 'Your guest' }}</span>
-                        <span class="peer-state" style="display:block">{{ connected ? (secured ? 'Encrypted · connected' : 'Securing…') : 'Disconnected' }}</span>
-                    </span>
-                </div>
-                <button type="button" class="btn btn-ghost" style="padding:0.5rem 0.9rem;font-size:0.85rem;" @click="leaveChat">Leave</button>
-            </div>
-
-            <div v-if="secured" class="safety" :class="{ verified }">
-                <p class="s-head">
-                    <span aria-hidden="true">{{ verified ? '🛡️' : '🔑' }}</span>
-                    {{ verified ? 'Safety phrase verified' : 'Check your safety phrase' }}
-                </p>
-                <p class="s-sub" v-if="!verified">Both of you should see the <strong>same</strong> words. Say them out loud on a call or in person. If they match, you can trust no one has slipped in between. If they don&rsquo;t, someone might have, leave and try again.</p>
-                <p class="s-sub" v-else>You confirmed these words match on both screens. This line is genuinely just the two of you.</p>
-                <p class="sr-only" id="phrase-label">Your safety phrase, {{ safetyWords.length }} words to read aloud:</p>
-                <p class="phrase">{{ safetyWords.join('  ') }}</p>
-                <div class="safety-actions" v-if="!verified">
-                    <button type="button" class="btn btn-primary" style="padding:0.55rem 1.1rem;font-size:0.9rem;" @click="markVerified">They match, I&rsquo;m sure</button>
-                </div>
-                <div class="safety-actions" v-else>
-                    <span class="verified-tag" aria-hidden="true">🛡️ Verified</span>
-                </div>
-            </div>
-
-            <div class="msg-log" ref="log" role="log" aria-live="polite" aria-label="Conversation">
-                <p v-if="messages.length === 0" class="msg-empty">This line is open and encrypted. Say hello, messages appear here and are never saved anywhere.</p>
-                <div v-for="m in messages" :key="m.id" class="bubble" :class="m.kind">
-                    <span v-if="m.kind === 'theirs'" class="sr-only">{{ theirName || 'They' }} said: </span>
-                    <span v-else-if="m.kind === 'mine'" class="sr-only">You said: </span>
-                    {{ m.text }}
-                    <span v-if="m.kind !== 'system'" class="stamp" aria-hidden="true">{{ m.time }}</span>
-                </div>
-            </div>
-
-            <p class="typing" aria-hidden="true">{{ theirTyping ? (theirName || 'They') + ' is typing…' : '' }}</p>
-
-            <form class="composer" @submit.prevent="sendMessage">
-                <label class="sr-only" for="pl-msg">Type a message</label>
-                <textarea id="pl-msg" ref="composer" class="field" v-model="draft" rows="1"
-                          :placeholder="connected ? (secured ? 'Type a message…' : 'Securing the line…') : 'They left, this line is closed'"
-                          :disabled="!connected || !secured"
-                          @input="onType" @keydown="onComposerKey"></textarea>
-                <button type="submit" class="send-btn" :disabled="!connected || !secured || !draft.trim()" aria-label="Send message">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
-                </button>
-            </form>
-            <div class="chat-foot-row">
-                <label class="typing-toggle">
-                    <input type="checkbox" v-model="sendTyping" @change="onTypingToggle" />
-                    Let them see when I&rsquo;m typing
-                </label>
-                <button type="button" class="linkish" @click="leaveChat">End this chat</button>
-            </div>
-            <p class="lock-note" aria-hidden="true" style="text-align:center;margin:0.5rem 0 0;">🔒 Encrypted on your device · nothing stored</p>
-        </section>
-
-
-    </main>
-{% endraw %}
-
-    {% pageJs "private-line" %}
-{% include footer.liquid %}
+                </template>
+            </dialog>
+        </div>
+    </div>
 </body>
 </html>

@@ -1,9 +1,3 @@
-var CRYPTO_OK = !!(window.crypto && window.crypto.subtle);
-if (typeof Vue === 'undefined' || typeof Peer === 'undefined' || !CRYPTO_OK) {
-    document.getElementById('load-fallback').hidden = false;
-    throw new Error('Missing Vue, PeerJS, or Web Crypto (needs a secure https context)');
-}
-const { createApp } = Vue;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -36,10 +30,7 @@ function cmpBytes(a, b) {
     return a.length - b.length;
 }
 
-/* Length hiding: pad every message to a fixed bucket BEFORE encrypting, so
-   an eavesdropper watching the encrypted channel can't tell a one-word reply
-   from a paragraph, they all look the same size. A 4-byte length header lets
-   the recipient trim the random padding back off after decrypting. */
+// Keep the original size buckets and four-byte length header for existing rooms.
 const PAD_BUCKETS = [1024, 4096, 16384];
 function padFrame(bytes) {
     const need = 4 + bytes.length;
@@ -58,88 +49,134 @@ function unpadFrame(bytes) {
     return bytes.slice(4, 4 + len);
 }
 
-createApp({
+function roomCode(value) {
+    const input = value.trim();
+    const valid = /^[a-zA-Z0-9]+(?:[_-][a-zA-Z0-9]+)*$/;
+    if (valid.test(input)) return input;
+    try {
+        const url = new URL(input, location.origin);
+        if (url.origin !== location.origin && url.origin !== 'https://www.coffeeandfun.com' && url.origin !== 'https://coffeeandfun.com') return '';
+        if (!/^\/private-line\/?$/.test(url.pathname)) return '';
+        const id = url.searchParams.get('chat') || '';
+        return valid.test(id) ? id : '';
+    } catch {
+        return '';
+    }
+}
+
+function setRoomURL(code) {
+    const url = new URL(location.href);
+    if (code) url.searchParams.set('chat', code);
+    else url.searchParams.delete('chat');
+    try { history.replaceState({}, document.title, url); } catch {}
+}
+
+const privateLine = {
     data() {
         return {
-            ready: false,           // crypto keys generated
-            readyError: '',
-            screen: 'start',
-            isHost: true,
-            myName: '',
-            theirName: '',
-            // net
-            peer: null, conn: null, peerId: '', joinId: '',
+            screen: 'start', dark: document.documentElement.dataset.scheme === 'dark',
+            modal: '', exiting: false, announcement: '',
+            isHost: true, myName: '', theirName: '',
+            peer: null, conn: null, peerId: '', joinId: '', invalidInvite: false,
             connecting: false, connected: false, netError: '', guestArrived: false,
-            copied: false, copyTimer: null,
-            // crypto
-            keyPair: null, myPubB64: '', theirPubBuf: null,
+            attempt: 0, deadline: null, copied: false, copyError: false, copyTimer: null,
+            keyPair: null, myPubB64: '', theirPubBuf: null, dataChain: null,
             aesKey: null, secured: false, safetyWords: [], verified: false,
-            // chat
-            messages: [], draft: '', msgId: 1,
-            theirTyping: false, theirTypingTimer: null,
-            lastTypingSent: 0,
-            sendTyping: true,   // broadcast my "…is typing", off = quieter footprint
-            dataChain: null,
-            announcement: ''
+            messages: [], draft: '', msgId: 1, sending: false, unread: false,
+            theirTyping: false, theirTypingTimer: null, lastTypingSent: 0, sendTyping: true
         };
     },
     computed: {
-        inviteLink() { return window.location.origin + window.location.pathname + '?chat=' + this.peerId; }
+        inviteLink() {
+            const url = new URL(location.pathname, location.origin);
+            url.searchParams.set('chat', this.peerId);
+            return url.href;
+        },
+        canShowQR() { return typeof qrcode === 'function'; },
+        qrImage() {
+            const code = qrcode(0, 'M');
+            code.addData(this.inviteLink);
+            code.make();
+            return code.createDataURL(6);
+        },
+        tooLong() { return this.draft.length > 4000; },
+        dialogTitle() {
+            return { help: 'How it works', phrase: 'Check your safety words', qr: 'Scan to join', leave: this.screen === 'lobby' ? 'Cancel this room?' : 'Leave this chat?' }[this.modal];
+        }
     },
     watch: {
+        sendTyping(enabled) {
+            this.announce(enabled ? 'Your guest can see when you’re typing.' : 'Your guest can no longer see when you’re typing.');
+        },
         screen(next, previous) {
             this.$nextTick(() => {
-                if (next === 'start') {
-                    this.$refs[previous === 'join' ? 'join' : 'host']?.focus();
-                } else if (next === 'join' || next === 'lobby') {
-                    this.$refs.screenTitle?.focus();
-                }
+                if (next === 'start') this.$refs[previous === 'join' ? 'join' : 'host']?.focus();
+                else this.$refs.screenTitle?.focus();
             });
         }
     },
-    async mounted() {
-        try {
-            await this.regenKeys();
-            this.ready = true;
-        } catch (e) {
-            this.readyError = 'Your browser blocked the encryption tools this needs. Try a current Chrome, Firefox, Safari, or Edge over https.';
+    mounted() {
+        if (this.dark) document.querySelector('meta[name="theme-color"]').content = '#172723';
+        const code = new URLSearchParams(location.search).get('chat');
+        if (code) {
+            this.joinId = code;
+            this.screen = 'join';
         }
-        const params = new URLSearchParams(window.location.search);
-        const cid = params.get('chat');
-        if (cid) { this.joinId = cid; this.screen = 'join'; }
-        window.addEventListener('beforeunload', this.cleanup);
+        window.addEventListener('pagehide', this.onPageHide);
     },
     beforeUnmount() {
+        window.removeEventListener('pagehide', this.onPageHide);
         this.cleanup();
-        window.removeEventListener('beforeunload', this.cleanup);
     },
     methods: {
         announce(m) { this.announcement = ''; this.$nextTick(() => { this.announcement = m; }); },
+        toggleTheme() {
+            this.dark = !this.dark;
+            const scheme = this.dark ? 'dark' : 'light';
+            document.documentElement.dataset.scheme = scheme;
+            document.querySelector('meta[name="theme-color"]').content = this.dark ? '#172723' : '#fff5df';
+            try { localStorage.setItem('cf-scheme', scheme); } catch {}
+        },
+        openDialog(name) {
+            this.modal = name;
+            this.$nextTick(() => this.$refs.dialog.showModal());
+        },
+        markVerified() {
+            this.verified = true;
+            this.$refs.dialog.close();
+            this.announce('You confirmed the safety words match.');
+        },
+        checkExit(event) {
+            if (this.screen !== 'chat' && this.screen !== 'lobby') return;
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            this.requestLeave(true);
+        },
+        requestLeave(toTools = false) {
+            this.exiting = toTools === true;
+            if (!this.connected && this.screen === 'chat') this.leaveChat();
+            else this.openDialog('leave');
+        },
 
         /* ---------- crypto ---------- */
-        async regenKeys() {
-            // Fresh ephemeral keypair for EACH conversation, so keys really are
-            // per-conversation (forward secrecy), never reused across sessions.
-            this.keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
-            const raw = await crypto.subtle.exportKey('raw', this.keyPair.publicKey);
-            this.myPubB64 = bufToB64(raw);
-        },
-        async deriveSharedKey() {
+        async deriveSharedKey(connection) {
             const peerPub = await crypto.subtle.importKey('raw', this.theirPubBuf, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
             const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: peerPub }, this.keyPair.privateKey, 256);
             const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
-            this.aesKey = await crypto.subtle.deriveKey(
+            const key = await crypto.subtle.deriveKey(
                 { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('coffeeandfun/private-line/v1') },
                 hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-            await this.computeSafety(new Uint8Array(bits));
+            if (connection !== this.conn) return;
+            const words = await this.computeSafety(new Uint8Array(bits));
+            if (connection !== this.conn) return;
+            clearTimeout(this.deadline);
+            this.aesKey = key;
+            this.safetyWords = words;
             this.secured = true;
-            this.announce('The line is now encrypted. Check the safety phrase with the other person.');
+            this.announce('The line is encrypted. Compare all ten safety words with the other person.');
         },
         async computeSafety(sharedBits) {
-            // Bind the phrase to BOTH public keys AND the agreed shared secret,
-            // so forging a matching phrase costs an ECDH per attempt (not just a
-            // hash), and show 10 words (~60 bits) so a live man-in-the-middle
-            // can't feasibly grind a collision during a handshake.
+            // Keep the shared phrase compatible with already-open rooms.
             const mine = new Uint8Array(b64ToBuf(this.myPubB64));
             const theirs = new Uint8Array(this.theirPubBuf);
             const [x, y] = cmpBytes(mine, theirs) <= 0 ? [mine, theirs] : [theirs, mine];
@@ -148,11 +185,11 @@ createApp({
             const h = new Uint8Array(await crypto.subtle.digest('SHA-256', cat));
             const w = [];
             for (let i = 0; i < 10; i++) w.push(WORDS[h[i] % WORDS.length]);
-            this.safetyWords = w;
+            return w;
         },
         async encryptText(text) {
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const framed = padFrame(enc.encode(text)); // pad to a fixed size first
+            const framed = padFrame(enc.encode(text));
             const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.aesKey, framed);
             return { iv: bufToB64(iv.buffer), ct: bufToB64(ct) };
         },
@@ -169,214 +206,299 @@ createApp({
                 { urls: 'stun:global.stun.twilio.com:3478' }
             ] } };
         },
-        async startHost() {
-            if (!this.ready) return;
-            this.cleanup();
-            await this.regenKeys();
-            this.isHost = true; this.netError = ''; this.peerId = ''; this.guestArrived = false;
-            this.screen = 'lobby';
-            this.peer = new Peer(this.peerConfig());
-            this.peer.on('open', (id) => {
-                this.peerId = id;
-                try {
-                    const url = new URL(window.location);
-                    url.searchParams.set('chat', id);
-                    window.history.replaceState({}, document.title, url.toString());
-                } catch (e) {}
-            });
-            this.peer.on('connection', (incoming) => {
-                // Single-use link: one guest, ever. Once someone has arrived this
-                // room is spent, no one can rejoin or take their place. The guard
-                // is re-checked at 'open' too, so two peers racing before either
-                // opens can't both slip through and clobber the session.
-                if (this.guestArrived || this.conn) { incoming.close(); return; }
-                incoming.on('open', () => {
-                    if (this.guestArrived || this.conn) { incoming.close(); return; }
-                    this.conn = incoming;
-                    this.onConnected();
-                });
-            });
-            this.peer.on('error', (err) => this.netFail(err));
-            this.peer.on('disconnected', () => { if (this.peer && !this.peer.destroyed) this.peer.reconnect(); });
+        clearError() {
+            this.invalidInvite = false;
+            this.netError = '';
         },
-        async connectToHost() {
-            if (!this.ready || !this.joinId.trim()) return;
+        startHost() {
+            if (this.connecting) return;
+            this.screen = 'lobby';
+            return this.openRoom();
+        },
+        connectToHost() {
+            if (this.connecting) return;
+            const id = roomCode(this.joinId);
+            if (!id) {
+                this.invalidInvite = true;
+                this.netError = 'Enter the room code or paste the full Private Line invite link.';
+                this.$refs.code.focus();
+                return;
+            }
+            return this.openRoom(id);
+        },
+        async openRoom(id) {
             this.cleanup();
-            await this.regenKeys();
-            this.isHost = false; this.netError = ''; this.connecting = true;
-            this.peer = new Peer(this.peerConfig());
-            const timeout = setTimeout(() => { if (this.connecting) this.netFail({ type: 'timeout' }); }, 25000);
-            this.peer.on('open', () => {
-                this.conn = this.peer.connect(this.joinId.trim(), { reliable: true });
-                if (!this.conn) { clearTimeout(timeout); this.netFail({ type: 'network' }); return; }
-                this.conn.on('open', () => { clearTimeout(timeout); this.connecting = false; this.onConnected(); });
-                this.conn.on('error', (err) => { clearTimeout(timeout); this.netFail(err); });
-            });
-            this.peer.on('error', (err) => { clearTimeout(timeout); this.netFail(err); });
+            this.clearError();
+            this.isHost = !id;
+            this.connecting = true;
+            const attempt = this.attempt;
+            this.announce(id ? 'Connecting to the room.' : 'Opening your room.');
+            // Cancel and retry can happen before either the keys or the peer are ready.
+            this.deadline = setTimeout(() => this.netFail({ type: 'timeout' }), 25000);
+            try {
+                const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+                const raw = await crypto.subtle.exportKey('raw', pair.publicKey);
+                if (this.attempt !== attempt) return;
+                this.keyPair = pair;
+                this.myPubB64 = bufToB64(raw);
+            } catch {
+                if (this.attempt === attempt) this.netFail({ type: 'crypto' });
+                return;
+            }
+            try {
+                // Keep native PeerJS objects outside Vue's proxy system.
+                const peer = Vue.markRaw(new Peer(this.peerConfig()));
+                this.peer = peer;
+                peer.on('error', error => {
+                    if (peer === this.peer && !this.connected) this.netFail(error);
+                });
+                peer.on('disconnected', () => {
+                    if (peer === this.peer && !this.connected) this.netFail({ type: 'network' });
+                });
+                peer.on('open', peerId => {
+                    if (peer !== this.peer) return;
+                    if (!id) {
+                        clearTimeout(this.deadline);
+                        this.connecting = false;
+                        this.peerId = peerId;
+                        setRoomURL(peerId);
+                        this.announce('Your room is open. Copy the link to invite one person.');
+                        return;
+                    }
+                    let outgoing;
+                    try {
+                        outgoing = peer.connect(id, { reliable: true });
+                    } catch {
+                        return this.netFail({ type: 'network' });
+                    }
+                    if (!outgoing) return this.netFail({ type: 'network' });
+                    this.conn = Vue.markRaw(outgoing);
+                    outgoing.on('open', () => {
+                        if (this.conn === outgoing) this.onConnected();
+                    });
+                    outgoing.on('close', () => {
+                        if (this.conn === outgoing && !this.connected) this.netFail({ type: 'peer-unavailable' });
+                    });
+                    outgoing.on('error', err => {
+                        if (this.conn === outgoing && !this.connected) this.netFail(err);
+                    });
+                });
+                peer.on('connection', incoming => {
+                    const unavailable = () => id || peer !== this.peer || this.guestArrived || this.conn;
+                    if (unavailable()) return incoming.close();
+                    incoming.on('open', () => {
+                        // Two invitations may be opened before either channel is ready.
+                        if (unavailable()) return incoming.close();
+                        this.guestArrived = true;
+                        this.conn = Vue.markRaw(incoming);
+                        this.onConnected();
+                    });
+                });
+            } catch {
+                if (this.attempt === attempt) this.netFail({ type: 'network' });
+            }
         },
         onConnected() {
+            this.connecting = false;
             this.connected = true;
-            if (this.isHost) this.guestArrived = true; // burn the single-use link
-            // Drop ?chat=<id> from the address bar now that the link is spent 
-            // keeps the ephemeral room id out of browser history.
-            try {
-                const url = new URL(window.location);
-                if (url.searchParams.has('chat')) {
-                    url.searchParams.delete('chat');
-                    window.history.replaceState({}, document.title, url.toString());
-                }
-            } catch (e) {}
+            setRoomURL('');
+            this.$refs.dialog.close();
             this.screen = 'chat';
-            this.messages = [];
-            this.secured = false; this.verified = false; this.aesKey = null; this.theirPubBuf = null;
-            this.conn.on('data', (d) => this.handleData(d));
-            this.conn.on('close', () => this.onPeerLeft());
-            this.conn.on('error', () => this.onPeerLeft());
-            // send our public key + name to start the handshake
-            this.conn.send({ t: 'hello', pub: this.myPubB64, name: (this.myName || 'Anonymous').slice(0, 24) });
+            const connection = this.conn;
+            const ended = () => {
+                if (this.conn === connection) this.onPeerLeft();
+            };
+            clearTimeout(this.deadline);
+            this.deadline = setTimeout(() => {
+                if (connection === this.conn && !this.secured) this.onPeerLeft('Encryption could not be set up. Start a new room.');
+            }, 25000);
+            connection.on('close', ended);
+            connection.on('error', ended);
+            connection.on('data', frame => {
+                if (this.conn !== connection) return;
+                // Finish the handshake before handling messages that arrived behind it.
+                this.dataChain = (this.dataChain || Promise.resolve()).then(() => {
+                    if (this.conn === connection) return this.handleFrame(frame, connection);
+                }).catch(ended);
+            });
+            try {
+                connection.send({ t: 'hello', pub: this.myPubB64, name: this.myName.trim().slice(0, 24) || 'Anonymous' });
+            } catch { ended(); }
         },
-        handleData(d) {
-            // Process frames strictly in order: a 'msg' that arrives while the
-            // 'hello' handshake is still deriving the key waits its turn instead
-            // of racing ahead and being dropped before aesKey exists.
-            this.dataChain = (this.dataChain || Promise.resolve())
-                .then(() => this.handleFrame(d)).catch(() => {});
-        },
-        async handleFrame(d) {
+        async handleFrame(d, connection) {
             if (!d || typeof d.t !== 'string') return;
             if (d.t === 'hello') {
-                if (this.secured || this.theirPubBuf) return; // one handshake only
+                if (this.secured || this.theirPubBuf) return;
                 this.theirName = String(d.name || 'Anonymous').slice(0, 24);
                 try {
                     this.theirPubBuf = b64ToBuf(String(d.pub));
-                    await this.deriveSharedKey();
-                    this.$nextTick(() => { if (this.$refs.composer) this.$refs.composer.focus(); });
-                } catch (e) {
-                    this.theirPubBuf = null; // let a fresh hello retry instead of wedging
-                    this.pushSystem('Couldn’t set up encryption with the other side. Try leaving and reconnecting.');
+                    await this.deriveSharedKey(connection);
+                } catch {
+                    if (connection === this.conn) this.onPeerLeft('Could not set up encryption. Start a new room.');
                 }
-            } else if (d.t === 'msg') {
-                if (!this.aesKey) return;
+            } else if (d.t === 'msg' && this.secured) {
                 try {
                     const text = await this.decryptText(String(d.iv), String(d.ct));
+                    if (connection !== this.conn) return;
                     this.pushMessage('theirs', text);
                     this.theirTyping = false;
-                } catch (e) {
-                    this.pushSystem('A message couldn’t be decrypted, it may have been tampered with.');
+                } catch {
+                    if (connection === this.conn) this.pushMessage('system', 'A message could not be decrypted.');
                 }
-            } else if (d.t === 'typing') {
+            } else if (d.t === 'typing' && this.secured) {
                 this.theirTyping = true;
-                if (this.theirTypingTimer) clearTimeout(this.theirTypingTimer);
+                clearTimeout(this.theirTypingTimer);
                 this.theirTypingTimer = setTimeout(() => { this.theirTyping = false; }, 2600);
             }
         },
-        onPeerLeft() {
+        onPeerLeft(reason) {
             if (!this.connected) return;
-            this.connected = false;
-            this.theirTyping = false;
-            if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
-            // The system bubble lands in the role=log live region, so it's
-            // already announced, no separate announce() (avoids double-speak).
-            this.pushSystem((this.theirName || 'They') + ' left. This line is closed.');
+            if (this.modal === 'phrase') this.$refs.dialog.close();
+            this.cleanup();
+            this.pushMessage('system', reason || (this.theirName || 'Your guest') + ' left. This line is closed.');
         },
 
         /* ---------- messages ---------- */
         pushMessage(kind, text) {
             const now = new Date();
-            const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-            this.messages.push({ id: this.msgId++, kind, text, time });
-            this.scrollLog();
+            const time = kind === 'system' ? '' : now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            const log = this.$refs.log;
+            const reading = log && log.scrollHeight - log.scrollTop - log.clientHeight > 36;
+            this.messages.push({ id: this.msgId++, kind, text, time, sentAt: now.toISOString() });
+            if (reading && kind !== 'mine') this.unread = true;
+            else this.$nextTick(() => this.jumpToLatest());
         },
-        pushSystem(text) {
-            this.messages.push({ id: this.msgId++, kind: 'system', text, time: '' });
-            this.scrollLog();
+        trackScroll() {
+            const log = this.$refs.log;
+            if (log && log.scrollHeight - log.scrollTop - log.clientHeight < 8) this.unread = false;
         },
-        scrollLog() {
-            this.$nextTick(() => { const el = this.$refs.log; if (el) el.scrollTop = el.scrollHeight; });
+        jumpToLatest(focusLog = false) {
+            const log = this.$refs.log;
+            if (!log) return;
+            log.scrollTop = log.scrollHeight;
+            if (focusLog) log.focus();
+            this.unread = false;
         },
         async sendMessage() {
             const text = this.draft.trim();
-            if (!text || !this.connected || !this.secured) return;
-            if (text.length > 4000) { this.pushSystem('That message is too long to send in one go.'); return; }
-            this.draft = '';
-            this.$nextTick(() => { const el = this.$refs.composer; if (el) el.style.height = 'auto'; });
+            if (!text || !this.connected || !this.secured || this.tooLong || this.sending) return;
+            const connection = this.conn;
+            const draft = this.draft;
+            this.sending = true;
             try {
                 const packet = await this.encryptText(text);
-                this.conn.send({ t: 'msg', iv: packet.iv, ct: packet.ct });
+                if (connection !== this.conn) return;
+                connection.send({ t: 'msg', iv: packet.iv, ct: packet.ct });
+                if (connection !== this.conn) return;
+                if (draft === this.draft) this.draft = '';
                 this.pushMessage('mine', text);
-            } catch (e) {
-                this.pushSystem('That message couldn’t be sent. The line may have dropped.');
+                this.autoGrow();
+                this.$refs.composer?.focus();
+            } catch {
+                if (connection === this.conn) this.pushMessage('system', 'Couldn’t send that message. Try again.');
+            } finally {
+                if (connection === this.conn) this.sending = false;
             }
         },
         onComposerKey(e) {
-            // e.isComposing / keyCode 229 guards against committing an IME
-            // candidate (CJK, etc.) being read as "send".
             if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
-                e.preventDefault(); this.sendMessage();
+                e.preventDefault();
+                this.sendMessage();
             }
         },
         onType() {
             this.autoGrow();
-            if (!this.sendTyping) return; // typing indicator gated off
-            if (!this.connected || !this.secured || !this.conn || !this.conn.open) return;
+            if (!this.sendTyping || !this.secured || !this.conn?.open) return;
             const now = Date.now();
             if (now - this.lastTypingSent > 1500) {
                 this.lastTypingSent = now;
-                try { this.conn.send({ t: 'typing' }); } catch (e) {}
+                try { this.conn.send({ t: 'typing' }); } catch {}
             }
-        },
-        onTypingToggle() {
-            this.announce(this.sendTyping
-                ? 'They can now see when you’re typing.'
-                : 'Turned off. They can no longer see when you’re typing.');
         },
         autoGrow() {
             this.$nextTick(() => {
                 const el = this.$refs.composer;
                 if (!el) return;
                 el.style.height = 'auto';
-                el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+                el.style.height = Math.min(el.scrollHeight + 4, 140) + 'px';
             });
         },
-        markVerified() { this.verified = true; this.announce('Safety phrase marked as verified.'); },
 
         /* ---------- lifecycle ---------- */
-        copyInvite() {
-            navigator.clipboard.writeText(this.inviteLink).then(() => {
-                this.copied = true; this.announce('Invite link copied.');
-                if (this.copyTimer) clearTimeout(this.copyTimer);
-                this.copyTimer = setTimeout(() => { this.copied = false; }, 2000);
-            }).catch(() => { this.announce('Copy didn’t work, select the link and copy it yourself.'); });
+        async copyInvite() {
+            const id = this.peerId;
+            try {
+                await navigator.clipboard.writeText(this.inviteLink);
+                if (id !== this.peerId || this.screen !== 'lobby') return;
+                this.copyError = false;
+                this.copied = true;
+                this.announce('Invite link copied.');
+                clearTimeout(this.copyTimer);
+                this.copyTimer = setTimeout(() => { this.copied = false; }, 2200);
+            } catch {
+                if (id !== this.peerId || this.screen !== 'lobby') return;
+                this.copied = false;
+                this.copyError = true;
+                this.$refs.invite.focus();
+                this.$refs.invite.select();
+            }
         },
         netFail(err) {
-            this.connecting = false;
-            const t = err && err.type;
-            if (t === 'peer-unavailable') this.netError = 'No room found with that code, double-check the invite link.';
-            else if (t === 'timeout') this.netError = 'Couldn’t reach them, the room may have closed.';
-            else if (t === 'network') this.netError = 'Network hiccup, check your connection and try again.';
-            else this.netError = 'The connection failed. Try again in a moment.';
-            this.announce(this.netError);
+            if (this.modal === 'qr') this.$refs.dialog.close();
+            this.cleanup();
+            setRoomURL('');
+            this.netError = ({
+                'peer-unavailable': 'This room may have closed or already been used. Ask for a fresh link.',
+                timeout: this.isHost ? 'The connection timed out. Check your network and try again.'
+                    : 'The connection timed out. Check that the host still has this room open.',
+                network: 'Couldn’t connect. Check your network and try again.',
+                crypto: 'Your browser couldn’t start encryption. Try a current browser over HTTPS.'
+            })[err?.type] || 'Couldn’t open this room. Please try again.';
         },
         cleanup() {
-            if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
-            if (this.peer) { try { this.peer.destroy(); } catch (e) {} this.peer = null; }
+            this.attempt++;
+            clearTimeout(this.deadline);
+            clearTimeout(this.copyTimer);
+            clearTimeout(this.theirTypingTimer);
+            // Detach first. Closing a channel can synchronously fire its close event.
+            const { conn, peer } = this;
+            this.conn = null;
+            this.peer = null;
+            this.peerId = '';
+            this.connected = this.connecting = this.guestArrived = false;
+            this.theirTyping = this.sending = this.copied = this.copyError = false;
+            this.dataChain = this.keyPair = this.aesKey = this.theirPubBuf = null;
+            this.myPubB64 = '';
+            this.secured = this.verified = false;
+            this.safetyWords = [];
+            this.lastTypingSent = 0;
+            try { conn?.close(); } catch {}
+            try { peer?.destroy(); } catch {}
         },
         leaveChat() {
-            this.cleanup();
+            const toTools = this.exiting;
             this.backToStart();
-            this.announce('You left the chat. Everything from it is gone.');
+            if (toTools) location.assign('/apps/');
+            else this.announce('You left. The chat was cleared from this tab.');
+        },
+        onPageHide() {
+            if (this.screen !== 'start') this.backToStart();
         },
         backToStart() {
+            this.$refs.dialog.close();
             this.cleanup();
+            setRoomURL('');
             this.screen = 'start';
-            this.connected = false; this.connecting = false; this.secured = false; this.verified = false;
-            this.aesKey = null; this.theirPubBuf = null; this.theirName = ''; this.guestArrived = false;
-            this.messages = []; this.draft = ''; this.netError = ''; this.peerId = '';
-            try {
-                const url = new URL(window.location);
-                url.searchParams.delete('chat');
-                window.history.replaceState({}, document.title, url.toString());
-            } catch (e) {}
+            this.theirName = this.myName = this.joinId = this.draft = '';
+            this.messages = [];
+            this.unread = false;
+            this.clearError();
         }
     }
-}).mount('#app');
+};
+
+if (window.crypto?.subtle && typeof Vue !== 'undefined' && typeof Peer !== 'undefined') {
+    Vue.createApp(privateLine).mount('#line');
+} else {
+    document.getElementById('load-fallback').hidden = false;
+}
