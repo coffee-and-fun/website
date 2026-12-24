@@ -161,7 +161,8 @@ The local static preview does not apply Cloudflare redirect rules.
 Include [social-preview.liquid](src/_includes/social-preview.liquid) once in the
 page head, usually through its layout. Supply a concise `previewTitle`. The
 [project card data](src/_data/projectCards.js) supplies app branding and tool
-marks. New blog posts can use their original artwork until the preview exists.
+marks. [Free tool artwork](tools/free-tool-art.mjs) uses those marks to draw individual
+posters. New blog posts can use their original artwork until the preview exists.
 
 After adding a page or changing preview text, artwork or branding, run from the
 repository root with the development server stopped.
@@ -172,7 +173,7 @@ npm run social
 npm run build
 ```
 
-Regenerating the timer, Tactical Tiles, Tweet Cleanup, Minecraft Pixel Art, Private Line and Word Clock artwork needs `dwebp` from libwebp on your path.
+Regenerating the timer, Tactical Tiles, Tweet Cleanup, Minecraft Pixel Art, Private Line, Drop Dungeon and Word Clock artwork needs `dwebp` from libwebp on your path.
 The site build uses the checked-in images.
 
 The first build supplies titles and paths. The renderer creates 1200 × 630

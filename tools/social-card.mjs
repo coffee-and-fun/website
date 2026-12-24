@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { socialPath, previewLabel } from './social-path.mjs';
+import { freeToolCover } from './free-tool-art.mjs';
 import { chefCover } from './chef-art.mjs';
 import { tilesCover } from './tiles-art.mjs';
 import { wordClockCover } from './word-clock-art.mjs';
@@ -371,6 +372,7 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
     const { size, icon } = await chefCover(ctx, product);
     return { ...saveCard(canvas, output, size), icon };
   }
+  if (product && await freeToolCover(ctx, product)) return saveCard(canvas, output, 93);
   const { size, tall } = product ? await productHeadline(ctx, product) : studioHeadline(ctx, paragraphs, output);
   function place(image, x, y, width, angle = 0) {
     ctx.save();
