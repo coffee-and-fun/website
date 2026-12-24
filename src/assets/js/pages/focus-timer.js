@@ -3,9 +3,9 @@
 
     var DEFAULT_TITLE = document.title;
     var MODES = {
-        focus: { label: 'Focus', color: '#c2255c', msg: 'Time to focus!', readySub: 'Press start when you’re ready' },
-        short: { label: 'Short Break', color: '#10808a', msg: 'Time for a break!', readySub: 'Stand up, stretch, look out a window' },
-        long:  { label: 'Long Break', color: '#5133ad', msg: 'Time for a long break!', readySub: 'Properly step away, you did the work' }
+        focus: { label: 'Focus', color: '#ed5836', msg: 'Time to focus!', readySub: 'Press start when you’re ready' },
+        short: { label: 'Short Break', color: '#4bbaa4', msg: 'Time for a break!', readySub: 'Stand up, stretch, look out a window' },
+        long:  { label: 'Long Break', color: '#9a99ec', msg: 'Time for a long break!', readySub: 'Properly step away, you did the work' }
     };
     var STORE_KEY = 'cfFocusTimer';
     var INTENT_KEY = 'cfFocusIntention';
@@ -89,6 +89,7 @@
         els.appRoot.className = 'app theme-' + s.mode;
         if (els.themeMeta) els.themeMeta.setAttribute('content', m.color);
         var pct = (sessionProgress() * 100).toFixed(1) + '%';
+        els.appRoot.style.setProperty('--elapsed', pct);
         els.topProgress.style.width = pct;
         els.barFill.style.width = pct;
 

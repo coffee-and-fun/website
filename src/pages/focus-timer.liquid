@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/focus-timer/" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/focus-timer.svg">
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website" />
@@ -38,7 +38,7 @@
     <link rel="manifest" href="/assets/images/social/site.webmanifest" />
 
     <!-- Theme & Mobile Meta -->
-    <meta name="theme-color" content="#c2255c" id="theme-color-meta" />
+    <meta name="theme-color" content="#ed5836" id="theme-color-meta" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -116,7 +116,7 @@
             "name": "Is it colorblind friendly?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. The three mode colors differ in warmth and lightness, not just hue, so they stay distinguishable across the common types of color vision deficiency, and color is never the only signal anyway: every mode also has an icon and a word, states are spelled out in plain language, and progress is shown by a filling bar and a countdown."
+              "text": "Yes. The dial names each session and shows the time remaining in numbers. A progress bar also shows how much time has passed."
             }
           },
           {
@@ -165,22 +165,20 @@
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
-
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "focus-timer" %}
-{% include tool-styles.liquid %}
 </head>
 
-<body data-tool="focus-timer" class="dark-tool">
-{% assign toolPage = true %}
+<body data-standalone>
 {% assign skipTarget = 'timer' %}
-{% include header.liquid %}
+{% include play-nav.liquid %}
 
     <div class="app theme-focus" id="app-root">
         <div class="top-progress" id="top-progress" aria-hidden="true"></div>
 
         <div class="topbar" role="region" aria-label="Timer settings">
-            <div class="session-label">{% include journal-mark.liquid, drawing: 'timer', markClass: 'session-sketch' %}{% include journal-mark.liquid, drawing: 'morning', markClass: 'session-sketch' %}<p class="timer-mode" id="sprint-count">Focus · 1</p></div>
+            <h1>Focus timer</h1>
             <button type="button" class="topbar-btn" id="settings-btn" aria-haspopup="dialog">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Settings
@@ -193,8 +191,11 @@
 
             <section class="panel" aria-label="Timer">
 
-                <div class="digits" role="timer" aria-live="off" id="digits">25:00</div>
-                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
+                <div class="dial">
+                    <p class="timer-mode" id="sprint-count">Focus · 1</p>
+                    <div class="digits" role="timer" aria-live="off" id="digits">25:00</div>
+                    <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
+                </div>
 
                 <button type="button" class="start-btn" id="start-btn"><span class="run-play">{% include tool-icon.liquid, glyph: 'play' %}</span><span class="run-pause">{% include tool-icon.liquid, glyph: 'pause' %}</span><span id="run-label">Start</span></button>
 
@@ -214,36 +215,38 @@
                 </div>
             </section>
 
-            <div class="session">
-                <p class="msg" id="session-msg">Choose a duration and press Start.</p>
-                <p class="sub" id="session-sub">Press start when you&rsquo;re ready</p>
-                <p class="cadence" id="beans-caption">Long break after 4 sprints</p>
-            </div>
-
-            <div id="presets-block">
-                <p class="presets-title" id="presets-title">How long can you focus right now?</p>
-                <div class="presets" role="group" aria-labelledby="presets-title">
-                    <button type="button" class="preset-btn" data-mins="10" aria-pressed="false"><span class="mins">10 min</span><span class="word" aria-hidden="true">tiny</span></button>
-                    <button type="button" class="preset-btn" data-mins="15" aria-pressed="false"><span class="mins">15 min</span><span class="word" aria-hidden="true">short</span></button>
-                    <button type="button" class="preset-btn" data-mins="25" aria-pressed="true"><span class="mins">25 min</span><span class="word" aria-hidden="true">classic</span></button>
-                    <button type="button" class="preset-btn" data-mins="45" aria-pressed="false"><span class="mins">45 min</span><span class="word" aria-hidden="true">deep</span></button>
+            <div class="plan">
+                <div class="session">
+                    <p class="msg" id="session-msg">Time to focus!</p>
+                    <p class="sub" id="session-sub">Press start when you&rsquo;re ready</p>
+                    <p class="cadence" id="beans-caption">Long break after 4 sprints</p>
                 </div>
-                <p class="presets-hint">If starting feels hard, start tiny.</p>
-            </div>
 
-            <div class="task-block" id="one-thing">
-                <div class="task-head">
-                    <h2 id="task-heading">Task</h2>
+                <div id="presets-block">
+                    <p class="presets-title" id="presets-title">Sprint length</p>
+                    <div class="presets" role="group" aria-labelledby="presets-title">
+                        <button type="button" class="preset-btn" data-mins="10" aria-pressed="false"><span class="mins">10 min</span><span class="word" aria-hidden="true">tiny</span></button>
+                        <button type="button" class="preset-btn" data-mins="15" aria-pressed="false"><span class="mins">15 min</span><span class="word" aria-hidden="true">short</span></button>
+                        <button type="button" class="preset-btn" data-mins="25" aria-pressed="true"><span class="mins">25 min</span><span class="word" aria-hidden="true">classic</span></button>
+                        <button type="button" class="preset-btn" data-mins="45" aria-pressed="false"><span class="mins">45 min</span><span class="word" aria-hidden="true">deep</span></button>
+                    </div>
+                    <p class="presets-hint">If starting feels hard, start tiny.</p>
                 </div>
-                <div class="task-box">
-                    <label class="sr-only" for="intention">What are you working on?</label>
-                    <input id="intention" type="text" maxlength="120" autocomplete="off" spellcheck="false"
-                        placeholder="What are you working on?" />
-                    <button type="button" class="clear-intention" id="clear-intention" aria-label="Clear your task">&#10005;</button>
-                </div>
-            </div>
 
-            <p class="kbd-hint"><span aria-hidden="true"><kbd>Space</kbd> start / pause &middot; <kbd>R</kbd> reset &middot; <kbd>S</kbd> skip</span><span class="sr-only">Keyboard shortcuts: Space starts or pauses, R resets, S skips to the next session. You can turn them off in Settings.</span></p>
+                <div class="task-block" id="one-thing">
+                    <div class="task-head">
+                        <h2 id="task-heading">Task</h2>
+                    </div>
+                    <div class="task-box">
+                        <label class="sr-only" for="intention">What are you working on?</label>
+                        <input id="intention" type="text" maxlength="120" autocomplete="off" spellcheck="false"
+                            placeholder="What are you working on?" />
+                        <button type="button" class="clear-intention" id="clear-intention" aria-label="Clear your task">&#10005;</button>
+                    </div>
+                </div>
+
+                <p class="kbd-hint"><span aria-hidden="true"><kbd>Space</kbd> start / pause &middot; <kbd>R</kbd> reset &middot; <kbd>S</kbd> skip</span><span class="sr-only">Keyboard shortcuts: Space starts or pauses, R resets, S skips to the next session. You can turn them off in Settings.</span></p>
+            </div>
         </main>
     </div>
 
@@ -276,7 +279,7 @@
                 <ul class="plain">
                     <li><strong>Starting is the hard part</strong>, so the presets go down to 10 minutes and the start button is the biggest thing on the page.</li>
                     <li><strong>Decisions are distractions</strong>, so there&rsquo;s one task line and one button, not a project manager.</li>
-                    <li><strong>Nothing relies on color alone.</strong> Each mode has its own background color, picked to stay distinct in every common type of color vision, and it always comes with an icon and a word, with states written out in plain language.</li>
+                    <li><strong>Nothing relies on color alone.</strong> The dial tells you whether you’re in a focus session, a short break or a long break.</li>
                     <li><strong>Motion is optional.</strong> If your system asks for reduced motion, transitions stop and everything holds still.</li>
                     <li><strong>Keyboard first.</strong> Space starts and pauses, R resets, S skips, and you can turn the shortcuts off in Settings.</li>
                     <li><strong>Private by default.</strong> No account, no tracking, your settings and task live in your browser and nowhere else.</li>
@@ -302,7 +305,7 @@
                     </details>
                     <details>
                         <summary>Is it colorblind friendly?</summary>
-                        <p>Yes. The three mode colors differ in warmth and lightness, not just hue, so they stay distinguishable across the common types of color vision deficiency, and color is never the only signal anyway: every mode also has an icon and a word, states are spelled out in plain language, and progress is shown by a filling bar and a countdown.</p>
+                        <p>Yes. The dial names each session and shows the time remaining in numbers. A progress bar also shows how much time has passed.</p>
                     </details>
                     <details>
                         <summary>Is it free, and does it need an account?</summary>
@@ -342,6 +345,5 @@
     </dialog>
 
     {% pageJs "focus-timer" %}
-{% include footer.liquid %}
 </body>
 </html>
