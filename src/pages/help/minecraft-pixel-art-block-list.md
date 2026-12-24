@@ -12,7 +12,7 @@ app: Minecraft Pixel Art Generator
 category: Building
 img: /assets/images/social/help/minecraft-pixel-art-block-list.png
 date: 2026-08-10T12:00:00.000Z
-updated: 2026-08-10T12:00:00.000Z
+updated: 2026-12-23T18:00:00.000Z
 time: 3 min read
 related:
   - title: "Grid overlay & the numbered build guide"
@@ -26,13 +26,13 @@ tags:
 
 ## See the block count before you build
 
-Two numbers appear as soon as your image converts:
+The strip under **Build settings** shows the width and height, total blocks and number of different materials. A 32 × 32 wall takes 1,024 blocks if every square is filled. If you leave 24 transparent squares empty, the list calls for 1,000 blocks.
 
-**Total blocks**: grid width multiplied by grid height. This is every block in the build, and it's the number that decides whether this is an afternoon or a month.
+## Check off supplies
 
-**Unique block types**: how many different blocks the palette matched your image to. This is the number that decides how much running around you're doing.
+Open **Block list**. Tick a box once you have enough of that material. The green bar tracks how many types you have gathered. Select a block name to see its positions on the [numbered guide](/help/minecraft-pixel-art-grid-and-build-guide/).
 
-Both update live when you change the grid size or toggle dithering, so you can shop for a size before you commit to it.
+Checks last for the current build in this tab. Changing the image, size, palette, dithering or transparency changes the plan and clears your checks. Sorting the list and switching tabs keep them.
 
 ## Download the shopping list
 
@@ -45,7 +45,7 @@ MINECRAFT PIXEL ART - BLOCK SHOPPING LIST
 ==========================================
 Grid: 48 x 48 (2,304 blocks)
 Unique block types: 23
-Numbers match the build guide PNG.
+Numbers match the build guide PNG. Empty squares need no block.
 
 # 1  Black Concrete        412 blocks  (6 × 64 + 28)
 # 2  White Concrete        377 blocks  (5 × 64 + 57)
@@ -63,13 +63,15 @@ Round up when you gather. Miscounting a row and having to go back for eleven mor
 
 ## Cut the block count down
 
-If the totals are frightening, you have three levers.
+Try these changes before gathering supplies.
 
 **Drop the grid size.** This is the big one. Block count scales with the square, so going from 96 wide to 48 wide is not half the blocks, it's a quarter of them.
 
 **Turn dithering off.** Dithering scatters extra block types through areas that would otherwise be solid, which pushes up your unique block count and sends you gathering four blocks for a patch of sky instead of one.
 
-**Crop before you upload.** Empty background costs exactly as many blocks as the subject does. Crop tight in any image editor first and every block you gather goes into the part people are looking at.
+**Skip transparent areas.** For a logo with a transparent background, leave this on to save blocks. For an opaque background, crop the image before you start.
+
+**Choose a palette.** If you only want to gather wool, set **Palette** to **Wool**. The generator will recalculate the guide and counts for you.
 
 ## Substitute blocks if you need to
 

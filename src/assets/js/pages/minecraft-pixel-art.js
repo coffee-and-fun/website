@@ -1,5 +1,3 @@
-const { createApp } = Vue;
-
 // Minecraft block palette, name, [R, G, B]
 const MINECRAFT_BLOCKS = [
   { name: 'White Concrete', rgb: [207, 213, 214] },
@@ -101,8 +99,6 @@ const MINECRAFT_BLOCKS = [
 // Pre-compute hex + legible text color per block
 MINECRAFT_BLOCKS.forEach(b => {
   b.hex = '#' + b.rgb.map(c => c.toString(16).padStart(2, '0')).join('');
-  const [r, g, bl] = b.rgb;
-  b.luma = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   // Pick the higher contrast ink for the numbers, independent of block matching.
   const [red, green, blue] = b.rgb.map(c => {
     const v = c / 255;
@@ -151,10 +147,10 @@ function colorDistance(r1, g1, b1, r2, g2, b2) {
   );
 }
 
-function findClosestBlock(r, g, b) {
+function findClosestBlock(r, g, b, palette) {
   let bestDist = Infinity;
-  let best = MINECRAFT_BLOCKS[0];
-  for (const block of MINECRAFT_BLOCKS) {
+  let best = palette[0];
+  for (const block of palette) {
     const d = colorDistance(r, g, b, block.rgb[0], block.rgb[1], block.rgb[2]);
     if (d < bestDist) {
       bestDist = d;
@@ -164,655 +160,553 @@ function findClosestBlock(r, g, b) {
   return best;
 }
 
-const SPLASHES = [
-  'Now with numbers!',
-  'Punch that upload!',
-  '100% creeper-free!',
-  'Also try coffee!',
-  'Stack \'em up!',
-  'Chunk by chunk!',
-  'Blocktastic!',
-  'No crafting table needed!'
-];
-
-// 16x16 sample: a pixel-art coffee mug (on brand, no upload needed)
-const SAMPLE_MAP = [
-  '................',
-  '.....s..s.......',
-  '....s..s........',
-  '.....s..s.......',
-  '................',
-  '..bbbbbbbbbb....',
-  '.bmmmmmmmmmmb...',
-  '.bmccccccccmb.b.',
-  '.bmccccccccmbb.b',
-  '.bmccccccccmb..b',
-  '.bmccccccccmbb.b',
-  '.bmccccccccmb.b.',
-  '..bmccccccmb....',
-  '...bbbbbbbb.....',
-  '................',
-  '................'
-];
-const SAMPLE_COLORS = {
-  '.': '#f2ead9',
-  's': '#b9b9b9',
-  'b': '#3a2618',
-  'c': '#6f4423',
-  'm': '#e8d8bf'
+const PALETTES = {
+  All: MINECRAFT_BLOCKS,
+  Concrete: MINECRAFT_BLOCKS.filter(b => b.name.endsWith(' Concrete')),
+  Wool: MINECRAFT_BLOCKS.filter(b => b.name.endsWith(' Wool')),
+  Terracotta: MINECRAFT_BLOCKS.filter(b => b.name.endsWith('Terracotta'))
 };
 
-createApp({
-  data() {
-    return {
-      splash: SPLASHES[Math.floor(Math.random() * SPLASHES.length)],
-      uploadedImage: null,
-      fileName: '',
-      imageWidth: 0,
-      imageHeight: 0,
-      isDragging: false,
-      isGenerating: false,
-      gridWidth: 48,
-      gridSizes: [16, 32, 48, 64, 96, 128],
-      useDithering: false,
-      showGrid: true,
-      activeTab: 'art',
-      pixelArtDataUrl: null,
-      guideDataUrl: null,
-      showCoords: loadShowCoords(),
-      numberedBlocks: [],
-      highlightNum: null,
-      sortBy: 'count',
-      regenTimer: null,
-      hasScrolledToResults: false
-    };
-  },
+// Leave room for coordinates and a legend on mobile browsers with small canvas limits.
+function maxWidth(image) {
+  return Math.min(128, Math.floor(160 * image.width / image.height));
+}
 
-  created() {
-    // Non-reactive caches of the last generation, so spotlighting a block
-    // only re-draws the guide canvas instead of re-running color matching.
-    this.cellCache = null;
-    this.numByNameCache = null;
-    this.cacheW = 0;
-    this.cacheH = 0;
-  },
+function stacksLabel(count) {
+  const stacks = Math.floor(count / 64);
+  const rest = count % 64;
+  if (!stacks) return String(count);
+  return stacks + ' × 64' + (rest ? ' + ' + rest : '');
+}
 
-  computed: {
-    gridHeight() {
-      if (!this.imageWidth || !this.imageHeight) return this.gridWidth;
-      return Math.max(1, Math.round(this.gridWidth * (this.imageHeight / this.imageWidth)));
-    },
-    totalBlocks() {
-      return this.gridWidth * this.gridHeight;
-    },
-    uniqueBlockCount() {
-      return this.numberedBlocks.length;
-    },
-    sortedBlockList() {
-      const list = [...this.numberedBlocks];
-      if (this.sortBy === 'count') {
-        list.sort((a, b) => b.count - a.count);
-      } else {
-        list.sort((a, b) => a.name.localeCompare(b.name));
-      }
-      return list;
-    },
-    highlightName() {
-      const b = this.numberedBlocks.find(nb => nb.num === this.highlightNum);
-      return b ? b.name : '';
-    },
-    highlightCount() {
-      const b = this.numberedBlocks.find(nb => nb.num === this.highlightNum);
-      return b ? b.count : 0;
+// The image, the guide and the shopping list all use the same numbered cells.
+// Empty cells remain null and neither receive nor pass on dithering errors.
+function matchBlocks(pixels, width, palette, dither = false, skipEmpty = true) {
+  const cells = new Array(pixels.length / 4).fill(null);
+  const counts = new Map();
+  const colors = new Float32Array(pixels);
+  let total = 0;
+  for (let i = 0; i < colors.length; i += 4) {
+    const alpha = colors[i + 3] / 255;
+    if (skipEmpty && alpha < .5) continue;
+    if (!skipEmpty && alpha < 1) {
+      for (let c = 0; c < 3; c++) colors[i + c] = colors[i + c] * alpha + 255 * (1 - alpha);
     }
-  },
+    const r = clampByte(colors[i]);
+    const g = clampByte(colors[i + 1]);
+    const b = clampByte(colors[i + 2]);
+    const block = findClosestBlock(r, g, b, palette);
+    cells[i / 4] = block;
+    counts.set(block, (counts.get(block) || 0) + 1);
+    total++;
+    if (!dither) continue;
 
-  watch: {
-    gridWidth() { this.queueRegen(); },
-    useDithering() { this.queueRegen(); },
-    showGrid() { this.queueRegen(); }
-  },
-
-  mounted() {
-    // The coordinate labels are drawn in VT323, which loads async. A guide
-    // built before it arrives would quietly fall back to the monospace stack,
-    // so redraw once the font is in.
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (this.cellCache) this.guideDataUrl = this.renderGuide();
-      });
+    // Floyd–Steinberg error diffusion. Never wrap into the next row.
+    const x = (i / 4) % width;
+    const below = i + width * 4;
+    function spread(index, fraction) {
+      colors[index] += (r - block.rgb[0]) * fraction;
+      colors[index + 1] += (g - block.rgb[1]) * fraction;
+      colors[index + 2] += (b - block.rgb[2]) * fraction;
     }
-
-    // Paste-to-upload: Ctrl+V anywhere on the page
-    document.addEventListener('paste', (e) => {
-      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-      if (item) {
-        const file = item.getAsFile();
-        if (file) this.loadImage(file);
-      }
-    });
-  },
-
-  methods: {
-    // One tab stop per radio group or tab list. Keep activation on the native buttons.
-    groupKey(event) {
-      const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
-      const index = buttons.indexOf(event.target);
-      const target = {
-        ArrowLeft: index - 1, ArrowUp: index - 1,
-        ArrowRight: index + 1, ArrowDown: index + 1,
-        Home: 0, End: buttons.length - 1
-      }[event.key];
-      if (index < 0 || target == null || event.altKey || event.metaKey || event.ctrlKey) return;
-      event.preventDefault();
-      const button = buttons[(target + buttons.length) % buttons.length];
-      button.focus();
-      button.click();
-    },
-
-    stacksLabel(count) {
-      const stacks = Math.floor(count / 64);
-      const rest = count % 64;
-      if (stacks === 0) return String(rest);
-      if (rest === 0) return stacks + ' × 64';
-      return stacks + ' × 64 + ' + rest;
-    },
-
-    queueRegen() {
-      if (!this.uploadedImage) return;
-      clearTimeout(this.regenTimer);
-      this.regenTimer = setTimeout(() => this.generatePixelArt(), 120);
-    },
-
-    handleFileSelect(e) {
-      const file = e.target.files[0];
-      if (file) this.loadImage(file);
-    },
-
-    handleDrop(e) {
-      this.isDragging = false;
-      const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) {
-        this.loadImage(file);
-      }
-    },
-
-    loadImage(file) {
-      this.fileName = file.name;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          this.imageWidth = img.width;
-          this.imageHeight = img.height;
-          this.uploadedImage = e.target.result;
-          this.hasScrolledToResults = false;
-          this.generatePixelArt();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    },
-
-    loadSample() {
-      const cell = 8;
-      const size = 16;
-      const canvas = document.createElement('canvas');
-      canvas.width = size * cell;
-      canvas.height = size * cell;
-      const ctx = canvas.getContext('2d');
-      SAMPLE_MAP.forEach((row, y) => {
-        [...row].forEach((ch, x) => {
-          ctx.fillStyle = SAMPLE_COLORS[ch] || SAMPLE_COLORS['.'];
-          ctx.fillRect(x * cell, y * cell, cell, cell);
-        });
-      });
-      this.fileName = 'sample-coffee-mug.png';
-      this.imageWidth = canvas.width;
-      this.imageHeight = canvas.height;
-      this.uploadedImage = canvas.toDataURL('image/png');
-      this.gridWidth = 16;
-      this.hasScrolledToResults = false;
-      this.generatePixelArt();
-    },
-
-    resetUpload() {
-      this.uploadedImage = null;
-      this.fileName = '';
-      this.pixelArtDataUrl = null;
-      this.guideDataUrl = null;
-      this.numberedBlocks = [];
-      this.activeTab = 'art';
-      if (this.$refs.fileInput) this.$refs.fileInput.value = '';
-    },
-
-    generatePixelArt() {
-      if (!this.uploadedImage) return;
-      this.isGenerating = true;
-
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const w = this.gridWidth;
-          const h = this.gridHeight;
-
-          // 1) Downsample onto white (so transparent PNGs don't turn black)
-          const sampleCanvas = document.createElement('canvas');
-          sampleCanvas.width = w;
-          sampleCanvas.height = h;
-          const sampleCtx = sampleCanvas.getContext('2d');
-          sampleCtx.fillStyle = '#ffffff';
-          sampleCtx.fillRect(0, 0, w, h);
-          sampleCtx.imageSmoothingEnabled = img.width > w;
-          sampleCtx.imageSmoothingQuality = 'high';
-          sampleCtx.drawImage(img, 0, 0, w, h);
-
-          const imageData = sampleCtx.getImageData(0, 0, w, h);
-          const pixels = imageData.data;
-          const pixelFloats = new Float32Array(pixels.length);
-          for (let i = 0; i < pixels.length; i++) pixelFloats[i] = pixels[i];
-
-          // 2) Map every cell to its closest block
-          const cellBlocks = new Array(w * h);
-          const counts = new Map();
-
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const i = (y * w + x) * 4;
-              const r = Math.max(0, Math.min(255, Math.round(pixelFloats[i])));
-              const g = Math.max(0, Math.min(255, Math.round(pixelFloats[i + 1])));
-              const b = Math.max(0, Math.min(255, Math.round(pixelFloats[i + 2])));
-
-              const block = findClosestBlock(r, g, b);
-              cellBlocks[y * w + x] = block;
-
-              pixels[i] = block.rgb[0];
-              pixels[i + 1] = block.rgb[1];
-              pixels[i + 2] = block.rgb[2];
-              pixels[i + 3] = 255;
-
-              if (this.useDithering) {
-                const errR = r - block.rgb[0];
-                const errG = g - block.rgb[1];
-                const errB = b - block.rgb[2];
-                const spread = [
-                  [x + 1, y, 7 / 16],
-                  [x - 1, y + 1, 3 / 16],
-                  [x, y + 1, 5 / 16],
-                  [x + 1, y + 1, 1 / 16]
-                ];
-                for (const [nx, ny, factor] of spread) {
-                  if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
-                    const ni = (ny * w + nx) * 4;
-                    pixelFloats[ni] += errR * factor;
-                    pixelFloats[ni + 1] += errG * factor;
-                    pixelFloats[ni + 2] += errB * factor;
-                  }
-                }
-              }
-
-              counts.set(block.name, (counts.get(block.name) || 0) + 1);
-            }
-          }
-
-          sampleCtx.putImageData(imageData, 0, 0);
-
-          // 3) Number the blocks: most-used = 1
-          const numbered = [...counts.entries()]
-            .sort((a, b) => b[1] - a[1])
-            .map(([name, count], idx) => {
-              const block = MINECRAFT_BLOCKS.find(bl => bl.name === name);
-              return { num: idx + 1, name, count, hex: block.hex, rgb: block.rgb, textColor: block.textColor, luma: block.luma };
-            });
-          const numByName = new Map(numbered.map(nb => [nb.name, nb.num]));
-          this.numberedBlocks = numbered;
-
-          // Cache for cheap spotlight re-renders; numbers may shift between
-          // generations, so any active spotlight is cleared.
-          this.cellCache = cellBlocks;
-          this.numByNameCache = numByName;
-          this.cacheW = w;
-          this.cacheH = h;
-          this.highlightNum = null;
-
-          // 4) Render the pretty art PNG
-          this.pixelArtDataUrl = this.renderArt(sampleCanvas, w, h);
-
-          // 5) Render the numbered build guide PNG (with legend)
-          this.guideDataUrl = this.renderGuide();
-
-          this.isGenerating = false;
-
-          if (!this.hasScrolledToResults) {
-            this.hasScrolledToResults = true;
-            this.$nextTick(() => {
-              const el = this.$refs.results;
-              if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            });
-          }
-        } catch (err) {
-          console.error('Generation failed:', err);
-          this.isGenerating = false;
-        }
-      };
-      img.src = this.uploadedImage;
-    },
-
-    renderArt(sampleCanvas, w, h) {
-      const scale = Math.max(4, Math.min(12, Math.floor(1600 / Math.max(w, h))));
-      const margin = this.showGrid ? Math.max(24, Math.round(scale * 2.4)) : 0;
-      const artWidth = w * scale;
-      const artHeight = h * scale;
-
-      const out = document.createElement('canvas');
-      out.width = artWidth + margin + (this.showGrid ? 18 : 0);
-      out.height = artHeight + margin + (this.showGrid ? 6 : 0);
-      const ctx = out.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-
-      if (this.showGrid) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, out.width, out.height);
-      }
-      ctx.drawImage(sampleCanvas, margin, margin, artWidth, artHeight);
-
-      if (this.showGrid) {
-        this.drawGridAndCoords(ctx, w, h, scale, margin, artWidth, artHeight);
-      }
-      return out.toDataURL('image/png');
-    },
-
-    drawGridAndCoords(ctx, w, h, cell, margin, artWidth, artHeight) {
-      const CHUNK = 16;
-
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x++) {
-        const px = Math.floor(margin + x * cell) + 0.5;
-        ctx.moveTo(px, margin);
-        ctx.lineTo(px, margin + artHeight);
-      }
-      for (let y = 0; y <= h; y++) {
-        const py = Math.floor(margin + y * cell) + 0.5;
-        ctx.moveTo(margin, py);
-        ctx.lineTo(margin + artWidth, py);
-      }
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += CHUNK) {
-        const px = Math.floor(margin + x * cell) + 0.5;
-        ctx.moveTo(px, margin);
-        ctx.lineTo(px, margin + artHeight);
-      }
-      for (let y = 0; y <= h; y += CHUNK) {
-        const py = Math.floor(margin + y * cell) + 0.5;
-        ctx.moveTo(margin, py);
-        ctx.lineTo(margin + artWidth, py);
-      }
-      const rightX = Math.floor(margin + artWidth) + 0.5;
-      ctx.moveTo(rightX, margin);
-      ctx.lineTo(rightX, margin + artHeight);
-      const bottomY = Math.floor(margin + artHeight) + 0.5;
-      ctx.moveTo(margin, bottomY);
-      ctx.lineTo(margin + artWidth, bottomY);
-      ctx.stroke();
-
-      const labelSize = Math.max(10, Math.round(cell * 1.2));
-      ctx.fillStyle = '#1f2937';
-      ctx.font = 'bold ' + labelSize + 'px ui-sans-serif, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const colStops = new Set();
-      for (let x = 0; x <= w; x += CHUNK) colStops.add(x);
-      colStops.add(w);
-      const rowStops = new Set();
-      for (let y = 0; y <= h; y += CHUNK) rowStops.add(y);
-      rowStops.add(h);
-
-      for (const x of colStops) ctx.fillText(String(x), margin + x * cell, margin / 2);
-      ctx.textAlign = 'right';
-      for (const y of rowStops) ctx.fillText(String(y), margin - 4, margin + y * cell);
-    },
-
-    setHighlight(num) {
-      this.highlightNum = this.highlightNum === num ? null : num;
-      this.guideDataUrl = this.renderGuide();
-    },
-
-    spotlightFromList(num) {
-      this.setHighlight(num);
-      this.activeTab = 'guide';
-      this.$nextTick(() => {
-        const el = this.$refs.results;
-        if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    },
-
-    toggleCoords() {
-      this.showCoords = !this.showCoords;
-      try {
-        localStorage.setItem(COORD_KEY, this.showCoords ? '1' : '0');
-      } catch (e) {
-        /* Private mode, the choice just does not survive the session. */
-      }
-      if (this.cellCache) this.guideDataUrl = this.renderGuide();
-    },
-
-    renderGuide() {
-      const cellBlocks = this.cellCache;
-      const numByName = this.numByNameCache;
-      const w = this.cacheW;
-      const h = this.cacheH;
-      const hl = this.highlightNum;
-      const CELL = 26;
-      // The gutter only exists to hold the coordinate labels, so it
-      // collapses when they are switched off rather than leaving a band of
-      // white down two sides of the guide.
-      const COORDS = this.showCoords;
-      const MARGIN = COORDS ? 34 : 10;
-      const CHUNK = 16;
-      const FIVE = 5;
-      const gridW = w * CELL;
-      const gridH = h * CELL;
-
-      // Legend layout
-      const legendCols = Math.max(1, Math.floor((MARGIN + gridW) / 250));
-      const legendRows = Math.ceil(this.numberedBlocks.length / legendCols);
-      const legendHeight = legendRows * 26 + 40;
-
-      const out = document.createElement('canvas');
-      out.width = MARGIN + gridW + 22;
-      out.height = MARGIN + gridH + legendHeight;
-      const ctx = out.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, out.width, out.height);
-
-      // Cells + numbers. With a spotlight active, other blocks get washed
-      // out and lose their numbers so the chosen block is easy to place.
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const numFont = 'bold 11px ui-monospace, Menlo, monospace';
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const block = cellBlocks[y * w + x];
-          const num = numByName.get(block.name);
-          const active = hl === null || num === hl;
-          const px = MARGIN + x * CELL;
-          const py = MARGIN + y * CELL;
-          ctx.fillStyle = block.hex;
-          ctx.fillRect(px, py, CELL, CELL);
-          if (!active) {
-            ctx.fillStyle = 'rgba(255,255,255,0.85)';
-            ctx.fillRect(px, py, CELL, CELL);
-            continue;
-          }
-          if (hl !== null) {
-            ctx.strokeStyle = 'rgba(0,0,0,0.9)';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(px + 1, py + 1, CELL - 2, CELL - 2);
-          }
-          ctx.fillStyle = block.luma > 140 ? '#111111' : '#ffffff';
-          ctx.font = numFont;
-          ctx.fillText(String(num), px + CELL / 2, py + CELL / 2 + 0.5);
-        }
-      }
-
-      // Grid lines
-      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x++) {
-        const px = Math.floor(MARGIN + x * CELL) + 0.5;
-        ctx.moveTo(px, MARGIN);
-        ctx.lineTo(px, MARGIN + gridH);
-      }
-      for (let y = 0; y <= h; y++) {
-        const py = Math.floor(MARGIN + y * CELL) + 0.5;
-        ctx.moveTo(MARGIN, py);
-        ctx.lineTo(MARGIN + gridW, py);
-      }
-      ctx.stroke();
-
-      // Every fifth line, so counting in fives down a row agrees with the
-      // labels. Sits between the hairlines and the chunk lines in weight.
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let x = FIVE; x < w; x += FIVE) {
-        const px = Math.floor(MARGIN + x * CELL) + 0.5;
-        ctx.moveTo(px, MARGIN);
-        ctx.lineTo(px, MARGIN + gridH);
-      }
-      for (let y = FIVE; y < h; y += FIVE) {
-        const py = Math.floor(MARGIN + y * CELL) + 0.5;
-        ctx.moveTo(MARGIN, py);
-        ctx.lineTo(MARGIN + gridW, py);
-      }
-      ctx.stroke();
-
-      // Chunk lines
-      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += CHUNK) {
-        const px = Math.floor(MARGIN + x * CELL) + 0.5;
-        ctx.moveTo(px, MARGIN);
-        ctx.lineTo(px, MARGIN + gridH);
-      }
-      for (let y = 0; y <= h; y += CHUNK) {
-        const py = Math.floor(MARGIN + y * CELL) + 0.5;
-        ctx.moveTo(MARGIN, py);
-        ctx.lineTo(MARGIN + gridW, py);
-      }
-      const rX = Math.floor(MARGIN + gridW) + 0.5;
-      ctx.moveTo(rX, MARGIN);
-      ctx.lineTo(rX, MARGIN + gridH);
-      const bY = Math.floor(MARGIN + gridH) + 0.5;
-      ctx.moveTo(MARGIN, bY);
-      ctx.lineTo(MARGIN + gridW, bY);
-      ctx.stroke();
-
-      // Coordinates. One-indexed and centred on the cell rather than on the
-      // gridline, because the number names the block you are placing, not the
-      // seam between two of them. They live in the gutter, so nothing is drawn
-      // over the art and the blocks do not move.
-      if (COORDS) {
-        ctx.fillStyle = '#1f2937';
-        ctx.font = "20px 'VT323', ui-monospace, Menlo, monospace";
-        ctx.textBaseline = 'middle';
-
-        ctx.textAlign = 'center';
-        for (const x of coordStops(w)) {
-          ctx.fillText(String(x), MARGIN + (x - 1) * CELL + CELL / 2, MARGIN / 2);
-        }
-
-        ctx.textAlign = 'right';
-        for (const y of coordStops(h)) {
-          ctx.fillText(String(y), MARGIN - 6, MARGIN + (y - 1) * CELL + CELL / 2);
-        }
-      }
-
-      // Legend
-      let ly = MARGIN + gridH + 28;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 14px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText('LEGEND, number = block', MARGIN, ly - 8);
-      ly += 10;
-      const colWidth = Math.floor((gridW + MARGIN - 20) / legendCols);
-      this.numberedBlocks.forEach((nb, i) => {
-        const col = i % legendCols;
-        const row = Math.floor(i / legendCols);
-        const lx = MARGIN + col * colWidth;
-        const yy = ly + row * 26;
-        ctx.fillStyle = nb.hex;
-        ctx.fillRect(lx, yy - 9, 20, 18);
-        ctx.strokeStyle = '#1a1a1a';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(lx + 0.75, yy - 8.25, 18.5, 16.5);
-        ctx.fillStyle = nb.textColor;
-        ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(nb.num), lx + 10, yy + 0.5);
-        const isSpotlit = hl !== null && nb.num === hl;
-        ctx.fillStyle = isSpotlit ? '#111111' : (hl !== null ? '#999999' : '#333333');
-        ctx.font = (isSpotlit ? 'bold ' : '') + '12px ui-sans-serif, system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText((isSpotlit ? '▶ ' : '') + nb.name + '  (' + nb.count.toLocaleString() + ')', lx + 26, yy);
-      });
-
-      return out.toDataURL('image/png');
-    },
-
-    downloadPixelArt() {
-      const link = document.createElement('a');
-      link.download = 'minecraft-pixel-art.png';
-      link.href = this.pixelArtDataUrl;
-      link.click();
-    },
-
-    downloadGuide() {
-      const link = document.createElement('a');
-      // Downloads exactly what you see, with a spotlight active, this
-      // makes a printable per-block placement sheet.
-      link.download = this.highlightNum !== null
-        ? 'minecraft-build-guide-block-' + this.highlightNum + '.png'
-        : 'minecraft-build-guide.png';
-      link.href = this.guideDataUrl;
-      link.click();
-    },
-
-    downloadBlockList() {
-      let text = 'MINECRAFT PIXEL ART - BLOCK SHOPPING LIST\n';
-      text += '==========================================\n';
-      text += 'Grid: ' + this.gridWidth + ' x ' + this.gridHeight + ' (' + this.totalBlocks.toLocaleString() + ' blocks)\n';
-      text += 'Unique block types: ' + this.uniqueBlockCount + '\n';
-      text += 'Numbers match the build guide PNG.\n\n';
-      const nameW = Math.max(...this.numberedBlocks.map(b => b.name.length)) + 2;
-      this.numberedBlocks.forEach(b => {
-        text += '#' + String(b.num).padStart(2, ' ') + '  '
-          + b.name.padEnd(nameW, ' ')
-          + String(b.count).padStart(6, ' ') + ' blocks'
-          + '  (' + this.stacksLabel(b.count) + ')\n';
-      });
-      text += '\nGenerated free at coffeeandfun.com/minecraft-pixel-art/\n';
-      const blob = new Blob([text], { type: 'text/plain' });
-      const link = document.createElement('a');
-      link.download = 'minecraft-block-list.txt';
-      link.href = URL.createObjectURL(blob);
-      link.click();
-      URL.revokeObjectURL(link.href);
+    if (x + 1 < width) spread(i + 4, 7 / 16);
+    if (below < colors.length) {
+      if (x > 0) spread(below - 4, 3 / 16);
+      spread(below, 5 / 16);
+      if (x + 1 < width) spread(below + 4, 1 / 16);
     }
   }
-}).mount('#app');
+  const blocks = Array.from(counts, ([block, count]) => ({ ...block, count }))
+    .sort((a, b) => b.count - a.count)
+    .map((block, i) => ({ ...block, num: i + 1 }));
+  const numbers = new Map(blocks.map(block => [block.name, block.num]));
+  return { cells, blocks, numbers, total };
+}
+
+function clampByte(value) {
+  return Math.max(0, Math.min(255, Math.round(value)));
+}
+
+function shoppingList(plan, width, height) {
+  let text = 'MINECRAFT PIXEL ART - BLOCK SHOPPING LIST\n';
+  text += '==========================================\n';
+  text += 'Grid: ' + width + ' x ' + height + ' (' + plan.total.toLocaleString() + ' blocks)\n';
+  text += 'Unique block types: ' + plan.blocks.length + '\n';
+  text += 'Numbers match the build guide PNG. Empty squares need no block.\n\n';
+  const nameW = Math.max(...plan.blocks.map(b => b.name.length)) + 2;
+  for (const b of plan.blocks) {
+    text += '#' + String(b.num).padStart(2, ' ') + '  '
+      + b.name.padEnd(nameW, ' ') + String(b.count).padStart(6, ' ') + ' blocks'
+      + '  (' + stacksLabel(b.count) + ')\n';
+  }
+  return text + '\nGenerated free at coffeeandfun.com/minecraft-pixel-art/\n';
+}
+
+// Small, original patterns suggest surface texture without affecting the match.
+// Cache one tile per material for the current render, even on a 20,480-block wall.
+function blockPainter(ctx, scale, shaded) {
+  const tiles = new Map();
+  ctx.imageSmoothingEnabled = false;
+  return (block, x, y) => {
+    ctx.fillStyle = block.hex;
+    ctx.fillRect(x, y, scale, scale);
+    if (!shaded) return;
+    const material = block.name.split(' ').pop();
+    if (!tiles.has(material)) {
+      const tile = ctx.canvas.ownerDocument.createElement('canvas');
+      tile.width = tile.height = 8;
+      const ink = tile.getContext('2d');
+      const planks = material === 'Planks';
+      const smooth = material === 'Concrete' || material === 'Terracotta';
+      ink.globalAlpha = smooth ? .035 : .08;
+      for (let i = 0; i < 20; i++) {
+        ink.fillStyle = i % 2 ? '#fff' : '#000';
+        ink.fillRect((i * 13) % 8, (i * 7 + Math.floor(i / 3)) % 8, planks ? 4 : 1 + (i % 2), 1);
+      }
+      ink.globalAlpha = .06;
+      ink.fillStyle = '#fff';
+      ink.fillRect(0, 0, 8, 1);
+      ink.fillRect(0, 1, 1, 6);
+      ink.globalAlpha = .09;
+      ink.fillStyle = '#000';
+      ink.fillRect(0, 7, 8, 1);
+      ink.fillRect(7, 1, 1, 6);
+      if (planks || material === 'Bricks') {
+        ink.fillRect(0, 3, 8, 1);
+        ink.fillRect(2, 0, 1, 3);
+        ink.fillRect(6, 4, 1, 3);
+      }
+      tiles.set(material, tile);
+    }
+    ctx.drawImage(tiles.get(material), x, y, scale, scale);
+  };
+}
+
+function drawArt(canvas, cells, width, height, scale, shaded = false) {
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const paint = blockPainter(canvas.getContext('2d'), scale, shaded);
+  cells.forEach((block, index) => {
+    if (block) paint(block, index % width * scale, Math.floor(index / width) * scale);
+  });
+}
+
+function download(blob, name) {
+  if (!blob) return;
+  const link = document.createElement('a');
+  link.download = name;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+const GUIDE_CELL = 24;
+const SAMPLE = '/assets/images/apps/minecraft-fox.webp';
+
+if (typeof module === 'object' && module.exports) {
+  module.exports = { PALETTES, maxWidth, matchBlocks, stacksLabel, shoppingList, drawArt, coordStops };
+} else {
+  mountGenerator();
+}
+
+function mountGenerator() {
+  Vue.createApp({
+    data() {
+      return {
+        image: null, fileName: '', busy: false, dragging: false, error: '', request: 0,
+        width: 48, sizes: [16, 32, 48, 64, 96, 128], palette: 'All', palettes: PALETTES,
+        dither: false, skipEmpty: true, grid: false, shaded: true, coords: loadShowCoords(),
+        tabs: { art: 'Pixel art', guide: 'Build guide', list: 'Block list', original: 'Original' },
+        tab: 'art', highlight: null, sort: 'count', gathered: [], zoom: false, row: 1, column: 1,
+        night: document.documentElement.dataset.scheme === 'dark'
+      };
+    },
+
+    computed: {
+      limit() { return this.image ? maxWidth(this.image) : 128; },
+      height() { return Math.max(1, Math.round(this.width * this.image.height / this.image.width)); },
+      sample() {
+        const canvas = document.createElement('canvas');
+        canvas.width = this.width;
+        canvas.height = this.height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = this.image.width > this.width;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(this.image, 0, 0, this.width, this.height);
+        return ctx.getImageData(0, 0, this.width, this.height).data;
+      },
+      transparent() { return this.sample.some((v, i) => i % 4 === 3 && v < 255); },
+      plan() { return matchBlocks(this.sample, this.width, PALETTES[this.palette], this.dither, this.skipEmpty); },
+      sortedBlocks() {
+        const blocks = this.plan.blocks;
+        return this.sort === 'count' ? blocks : [...blocks].sort((a, b) => a.name.localeCompare(b.name));
+      },
+      currentBlock() { return this.plan.cells[(this.row - 1) * this.width + this.column - 1]; },
+      margin() { return this.coords ? 34 : 10; },
+      cursor() {
+        const x = this.width * GUIDE_CELL + 2 * this.margin;
+        const y = this.height * GUIDE_CELL + 2 * this.margin;
+        return {
+          left: (this.margin + (this.column - 1) * GUIDE_CELL) / x * 100 + '%',
+          top: (this.margin + (this.row - 1) * GUIDE_CELL) / y * 100 + '%',
+          width: GUIDE_CELL / x * 100 + '%', height: GUIDE_CELL / y * 100 + '%'
+        };
+      }
+    },
+
+    watch: {
+      highlight(num) {
+        if (num === null) return;
+        // When zoomed, pan to the first matching block on the lowest row.
+        const block = this.plan.blocks[num - 1];
+        for (let y = this.height - 1; y >= 0; y--) {
+          for (let x = 0; x < this.width; x++) {
+            if (this.plan.cells[y * this.width + x]?.name !== block.name) continue;
+            this.column = x + 1;
+            this.row = y + 1;
+            this.reveal();
+            return;
+          }
+        }
+      },
+      coords(value) {
+        try { localStorage.setItem(COORD_KEY, value ? '1' : '0'); } catch {}
+      },
+      night(value) {
+        const scheme = value ? 'dark' : 'light';
+        document.documentElement.dataset.scheme = scheme;
+        document.querySelector('meta[name="theme-color"]').content = value ? '#1e1611' : '#85acfc';
+        try { localStorage.setItem('cf-scheme', scheme); } catch {}
+      }
+    },
+
+    mounted() {
+      document.addEventListener('paste', event => {
+        if (this.$refs.help.open) return;
+        const file = Array.from(event.clipboardData?.files || []).find(f => f.type.startsWith('image/'));
+        if (file) {
+          event.preventDefault();
+          this.loadImage(file);
+        }
+      });
+      // A different grid or palette changes the guide numbers and counts.
+      Vue.watch(() => this.image && this.plan, plan => {
+        if (!plan) return;
+        this.gathered = [];
+        this.highlight = null;
+        this.row = this.height;
+        this.column = 1;
+        this.zoom = false;
+      });
+      Vue.watchPostEffect(() => {
+        if (!this.image) return;
+        if (this.tab === 'art') this.renderArt(this.$refs.art);
+        if (this.tab === 'guide') this.renderGrid(this.$refs.guide);
+      });
+    },
+
+    methods: {
+      stacksLabel,
+      choose(event) {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (file) this.loadImage(file);
+      },
+      drop(event) {
+        this.dragging = false;
+        const file = event.dataTransfer.files[0];
+        if (file) this.loadImage(file);
+      },
+      async loadImage(file) {
+        const id = ++this.request;
+        this.error = '';
+        this.busy = true;
+        let url;
+        try {
+          if (file && !/^image\/(png|jpe?g|webp)$/.test(file.type)) {
+            throw new Error('Choose a PNG, JPG or WebP image.');
+          }
+          url = file ? URL.createObjectURL(file) : SAMPLE;
+          const next = new Image();
+          next.src = url;
+          try {
+            await next.decode();
+          } catch {
+            throw new Error('This image could not be opened. Try another PNG, JPG or WebP.');
+          }
+          if (id !== this.request) return;
+          if (maxWidth(next) < 1) throw new Error('This image is too tall. Crop it to a shorter section first.');
+          this.releaseImage();
+          this.fileName = file ? file.name : 'Fox.webp';
+          this.width = Math.min(this.width, maxWidth(next));
+          this.image = next;
+          this.tab = 'art';
+          this.zoom = false;
+          await this.$nextTick();
+          this.$refs['tab-art'][0].focus({ preventScroll: true });
+          if (this.$refs.bench.clientHeight > innerHeight) this.$refs.bench.scrollIntoView();
+        } catch (error) {
+          if (id === this.request) this.error = error.message;
+        } finally {
+          if (url && url !== this.image?.src && url !== SAMPLE) URL.revokeObjectURL(url);
+          if (id === this.request) this.busy = false;
+        }
+      },
+      releaseImage() {
+        if (this.image?.src.startsWith('blob:')) URL.revokeObjectURL(this.image.src);
+      },
+      startOver() {
+        ++this.request;
+        this.releaseImage();
+        this.image = null;
+        this.error = '';
+        this.busy = false;
+        this.width = 48;
+        this.palette = 'All';
+        this.dither = false;
+        this.skipEmpty = true;
+        this.grid = false;
+        this.shaded = true;
+        this.sort = 'count';
+        this.$nextTick(() => this.$refs.choose.focus());
+      },
+      setNumber(key, input, max) {
+        const value = input.valueAsNumber;
+        if (Number.isFinite(value)) this[key] = Math.min(max, Math.max(1, Math.round(value)));
+        input.value = this[key];
+        if (key !== 'width') this.reveal();
+      },
+      switchTab(tab) {
+        this.tab = tab;
+        if (tab === 'guide') this.reveal();
+      },
+      tabKey(event) {
+        const tabs = Object.keys(this.tabs);
+        const index = tabs.indexOf(this.tab);
+        const i = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (i == null || event.altKey || event.metaKey || event.ctrlKey) return;
+        event.preventDefault();
+        const tab = tabs[(i + tabs.length) % tabs.length];
+        this.switchTab(tab);
+        this.$refs['tab-' + tab][0].focus();
+      },
+      spotlight(num) {
+        this.highlight = num;
+        this.switchTab('guide');
+        this.$refs['tab-guide'][0].focus();
+      },
+      pickCell(event) {
+        const box = this.$refs.guide.getBoundingClientRect();
+        const x = (event.clientX - box.left) * this.$refs.guide.width / box.width;
+        const y = (event.clientY - box.top) * this.$refs.guide.height / box.height;
+        this.column = Math.max(1, Math.min(this.width, Math.floor((x - this.margin) / GUIDE_CELL) + 1));
+        this.row = Math.max(1, Math.min(this.height, Math.floor((y - this.margin) / GUIDE_CELL) + 1));
+      },
+      moveCell(event) {
+        const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        this.column = Math.max(1, Math.min(this.width, this.column + delta[0]));
+        this.row = Math.max(1, Math.min(this.height, this.row + delta[1]));
+        this.reveal();
+      },
+      reveal() {
+        this.$nextTick(() => {
+          if (this.tab === 'guide' && this.zoom) {
+            const frame = this.$refs.frame;
+            const cell = this.$refs.cursor;
+            frame.scrollLeft = cell.offsetLeft - frame.clientWidth / 2;
+            frame.scrollTop = cell.offsetTop - frame.clientHeight / 2;
+          }
+        });
+      },
+      renderArt(canvas) {
+        if (this.grid) return this.renderGrid(canvas, { numbered: false });
+        const scale = Math.min(32, Math.floor(1600 / Math.max(this.width, this.height)));
+        drawArt(canvas, this.plan.cells, this.width, this.height, scale, this.shaded);
+      },
+      renderGrid(out, { legend = false, numbered = true } = {}) {
+        const cellBlocks = this.plan.cells;
+        const numByName = this.plan.numbers;
+        const w = this.width;
+        const h = this.height;
+        const hl = numbered ? this.highlight : null;
+        const CELL = GUIDE_CELL;
+        // The coordinate gutter shrinks when the labels are hidden.
+        const COORDS = !numbered || this.coords;
+        const MARGIN = COORDS ? 34 : 10;
+        const CHUNK = 16;
+        const FIVE = 5;
+        const gridW = w * CELL;
+        const gridH = h * CELL;
+
+        // Legend layout
+        const legendCols = Math.max(1, Math.floor((MARGIN + gridW) / 250));
+        const legendRows = Math.ceil(this.plan.blocks.length / legendCols);
+        const legendHeight = legendRows * 26 + 40;
+
+        out.width = Math.max(legend ? 290 : 0, 2 * MARGIN + gridW);
+        out.height = MARGIN + gridH + (legend ? legendHeight : MARGIN);
+        const ctx = out.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+
+        const paint = blockPainter(ctx, CELL, !numbered && this.shaded);
+        // Cells + numbers. With a spotlight active, other blocks get washed
+        // out and lose their numbers so the chosen block is easy to place.
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const numFont = 'bold 11px ui-monospace, Menlo, monospace';
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const block = cellBlocks[y * w + x];
+            if (!block) continue;
+            const num = numByName.get(block.name);
+            const active = hl === null || num === hl;
+            const px = MARGIN + x * CELL;
+            const py = MARGIN + y * CELL;
+            paint(block, px, py);
+            if (!numbered) continue;
+            if (!active) {
+              ctx.fillStyle = 'rgba(255,255,255,0.85)';
+              ctx.fillRect(px, py, CELL, CELL);
+              continue;
+            }
+            if (hl !== null) {
+              ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(px + 1, py + 1, CELL - 2, CELL - 2);
+            }
+            ctx.fillStyle = block.textColor;
+            ctx.font = numFont;
+            ctx.fillText(String(num), px + CELL / 2, py + CELL / 2 + 0.5);
+          }
+        }
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x++) {
+          const px = Math.floor(MARGIN + x * CELL) + 0.5;
+          ctx.moveTo(px, MARGIN);
+          ctx.lineTo(px, MARGIN + gridH);
+        }
+        for (let y = 0; y <= h; y++) {
+          const py = Math.floor(MARGIN + y * CELL) + 0.5;
+          ctx.moveTo(MARGIN, py);
+          ctx.lineTo(MARGIN + gridW, py);
+        }
+        ctx.stroke();
+
+        // Every fifth line, so counting in fives down a row agrees with the
+        // labels. Sits between the hairlines and the chunk lines in weight.
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = FIVE; x < w; x += FIVE) {
+          const px = Math.floor(MARGIN + x * CELL) + 0.5;
+          ctx.moveTo(px, MARGIN);
+          ctx.lineTo(px, MARGIN + gridH);
+        }
+        for (let y = FIVE; y < h; y += FIVE) {
+          const py = Math.floor(MARGIN + y * CELL) + 0.5;
+          ctx.moveTo(MARGIN, py);
+          ctx.lineTo(MARGIN + gridW, py);
+        }
+        ctx.stroke();
+
+        // Chunk lines
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += CHUNK) {
+          const px = Math.floor(MARGIN + x * CELL) + 0.5;
+          ctx.moveTo(px, MARGIN);
+          ctx.lineTo(px, MARGIN + gridH);
+        }
+        for (let y = 0; y <= h; y += CHUNK) {
+          const py = Math.floor(MARGIN + y * CELL) + 0.5;
+          ctx.moveTo(MARGIN, py);
+          ctx.lineTo(MARGIN + gridW, py);
+        }
+        const rX = Math.floor(MARGIN + gridW) + 0.5;
+        ctx.moveTo(rX, MARGIN);
+        ctx.lineTo(rX, MARGIN + gridH);
+        const bY = Math.floor(MARGIN + gridH) + 0.5;
+        ctx.moveTo(MARGIN, bY);
+        ctx.lineTo(MARGIN + gridW, bY);
+        ctx.stroke();
+
+        // Coordinates. One-indexed and centred on the cell rather than on the
+        // gridline, because the number names the block you are placing, not the
+        // seam between two of them. They live in the gutter, so nothing is drawn
+        // over the art and the blocks do not move.
+        if (COORDS) {
+          ctx.fillStyle = '#1f2937';
+          ctx.font = "20px 'VT323', ui-monospace, Menlo, monospace";
+          ctx.textBaseline = 'middle';
+
+          ctx.textAlign = 'center';
+          for (const x of coordStops(w)) {
+            ctx.fillText(String(x), MARGIN + (x - 1) * CELL + CELL / 2, MARGIN / 2);
+          }
+
+          ctx.textAlign = 'right';
+          for (const y of coordStops(h)) {
+            ctx.fillText(String(y), MARGIN - 6, MARGIN + (y - 1) * CELL + CELL / 2);
+          }
+        }
+
+        if (!legend) return;
+        // Legend
+        let ly = MARGIN + gridH + 28;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#111111';
+        ctx.font = 'bold 14px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('Block key', MARGIN, ly - 8);
+        ly += 10;
+        const colWidth = Math.floor((out.width - MARGIN) / legendCols);
+        this.plan.blocks.forEach((nb, i) => {
+          const col = i % legendCols;
+          const row = Math.floor(i / legendCols);
+          const lx = MARGIN + col * colWidth;
+          const yy = ly + row * 26;
+          ctx.fillStyle = nb.hex;
+          ctx.fillRect(lx, yy - 9, 20, 18);
+          ctx.strokeStyle = '#1a1a1a';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(lx + 0.75, yy - 8.25, 18.5, 16.5);
+          ctx.fillStyle = nb.textColor;
+          ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(nb.num), lx + 10, yy + 0.5);
+          const isSpotlit = hl !== null && nb.num === hl;
+          ctx.fillStyle = isSpotlit ? '#111111' : (hl !== null ? '#999999' : '#333333');
+          ctx.font = (isSpotlit ? 'bold ' : '') + '12px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText((isSpotlit ? '▶ ' : '') + nb.name + '  (' + nb.count.toLocaleString() + ')', lx + 26, yy, colWidth - 32);
+        });
+      },
+
+      save(kind) {
+        if (kind === 'list') {
+          const text = shoppingList(this.plan, this.width, this.height);
+          download(new Blob([text], { type: 'text/plain' }), 'minecraft-block-list.txt');
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        const guide = kind === 'guide';
+        const suffix = this.highlight === null ? '' : '-block-' + this.highlight;
+        if (guide) this.renderGrid(canvas, { legend: true });
+        else this.renderArt(canvas);
+        canvas.toBlob(blob => {
+          if (blob) download(blob, guide ? 'minecraft-build-guide' + suffix + '.png' : 'minecraft-pixel-art.png');
+          else this.error = 'Could not save this image. Try a smaller width.';
+        });
+      }
+    }
+  }).mount('#app');
+}

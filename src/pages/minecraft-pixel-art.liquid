@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="scroll-smooth antialiased" lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,8 +7,7 @@
   <!-- Primary Meta Tags -->
   <title>Minecraft Pixel Art Generator - Coffee & Fun LLC</title>
   <meta name="title" content="Minecraft Pixel Art Generator - Coffee & Fun LLC" />
-  <meta name="description" content="Convert any image into Minecraft pixel art in your browser. Get an instant block preview, a numbered build guide, and a full shopping list with stack counts." />
-  <meta name="keywords" content="minecraft pixel art, minecraft block art, pixel art generator, minecraft builder tool, image to minecraft, block art converter, minecraft map art, pixel art maker, minecraft build guide" />
+  <meta name="keywords" content="minecraft pixel art, minecraft block art, pixel art generator, minecraft builder tool, image to minecraft, block art converter, pixel art maker, minecraft build guide" />
   <meta name="author" content="Coffee & Fun LLC" />
   <meta name="robots" content="index, follow" />
   <meta name="rating" content="general" />
@@ -23,12 +22,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Coffee & Fun" />
   <meta property="og:title" content="Minecraft Pixel Art Generator - Coffee & Fun LLC" />
-  <meta property="og:description" content="Convert any image into Minecraft pixel art in your browser. Get an instant block preview, a numbered build guide, and a full shopping list with stack counts." />
   <meta property="og:url" content="https://www.coffeeandfun.com/minecraft-pixel-art/" />
-  <meta property="og:image" content="https://www.coffeeandfun.com/assets/images/social/pages/minecraft-pixel-art.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Minecraft Pixel Art Generator card, the Minecraft logo in stone lettering above the words Pixel Art Generator, on a dirt-brown field under a strip of grass" />
+  {% assign socialImageAlt = "Minecraft Pixel Art Generator. A fox photo becomes a block mosaic with a numbered guide and block list · Coffee & Fun" %}
+  {% include tool-preview.liquid %}
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter -->
@@ -36,15 +32,12 @@
   <meta name="twitter:site" content="@bycoffeeandfun" />
   <meta name="twitter:creator" content="@bycoffeeandfun" />
   <meta name="twitter:title" content="Minecraft Pixel Art Generator - Coffee & Fun LLC" />
-  <meta name="twitter:description" content="Convert any image into Minecraft pixel art in your browser. Get an instant block preview, a numbered build guide, and a full shopping list with stack counts." />
-  <meta name="twitter:image" content="https://www.coffeeandfun.com/assets/images/social/pages/minecraft-pixel-art.png" />
-  <meta name="twitter:image:alt" content="Minecraft Pixel Art Generator card, the Minecraft logo in stone lettering above the words Pixel Art Generator, on a dirt-brown field under a strip of grass" />
   <meta name="twitter:domain" content="coffeeandfun.com" />
   <meta name="twitter:url" content="https://www.coffeeandfun.com/minecraft-pixel-art/" />
 
   <!-- Web App Manifest -->
   <link rel="manifest" href="/assets/images/social/site.webmanifest" />
-  <meta name="theme-color" content="#241a12" />
+  <meta name="theme-color" content="#85acfc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -63,9 +56,12 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript. Requires HTML5 Canvas.",
-      "softwareVersion": "2.0",
+      "softwareVersion": "3.0",
       "featureList": [
         "Instant block preview",
+        "Concrete, wool and terracotta palettes",
+        "Transparent background support",
+        "Material checklist",
         "Numbered build guide",
         "Block shopping list with stacks",
         "Floyd-Steinberg dithering",
@@ -90,295 +86,186 @@
 
   {% include schema-org.liquid %}
 
-    {% bundledCss %}
-  {% include sketch-styles.liquid %}
-
-  <!-- Pixel fonts for the Minecraft look -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-
-  <script src="https://unpkg.com/vue@3"></script>
-
-    {% pageCss "minecraft-pixel-art" %}
+  {% include theme-script.liquid %}
+  <link rel="preload" href="/assets/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  {% pageCss "minecraft-pixel-art" %}
+  <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
+  {% pageJs "minecraft-pixel-art" %}
 </head>
-
-<body class="mc-world min-h-screen">
-{% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
-
-  <main tabindex="-1" id="main-content">
-    <div v-cloak id="app" class="mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-14">
-
-      <!-- Back link -->
-      <a href="/" class="mc-backlink font-px text-2xl text-white/80 hover:text-white inline-flex items-center gap-2 mb-8" aria-label="Coffee & Fun home">
-        <span aria-hidden="true" class="mc-backlink-arrow" style="text-shadow: 2px 2px 0 rgba(0,0,0,.6);">&larr;</span>
-        <img src="/assets/images/brand/coffee-and-fun-logo.png" alt="" width="512" height="512" class="mc-backlink-logo" decoding="async" />
-      </a>
-
-      <!-- Title -->
-      <header class="text-center mb-10 relative">
-        <h1 class="font-mc text-white text-xl sm:text-3xl leading-relaxed" style="text-shadow: 3px 3px 0 #3f3f3f;">
-          MINECRAFT&nbsp;PIXEL&nbsp;ART<br />GENERATOR
-        </h1>
-        <p class="mc-splash text-2xl sm:text-3xl mt-3" aria-hidden="true">{% raw %}{{ splash }}{% endraw %}</p>
-        <p class="font-px text-2xl text-stone-300 mt-4 max-w-xl mx-auto">
-          Drop in any image. Get blocks, a numbered build guide, and a shopping list. All in your browser.
-        </p>
-      </header>
-
-      <!-- Upload slot -->
-      <section id="upload-section" aria-label="Image upload" class="mb-8">
-        <div v-if="!uploadedImage"
-             @drop.prevent="handleDrop"
-             @dragover.prevent="isDragging = true"
-             @dragleave="isDragging = false"
-             :class="{ dragging: isDragging }"
-             class="mc-slot p-10 sm:p-14 text-center cursor-pointer select-none">
-
-          <div class="mx-auto mb-5 w-16 h-16 pixelated" aria-hidden="true">
-            <svg viewBox="0 0 16 16" class="w-full h-full">
-              <rect x="1" y="1" width="14" height="14" fill="#417a28" stroke="#1a1a1a" stroke-width="1"/>
-              <rect x="7" y="4" width="2" height="6" fill="#fff"/>
-              <rect x="5" y="8" width="2" height="2" fill="#fff"/>
-              <rect x="9" y="8" width="2" height="2" fill="#fff"/>
-              <rect x="7" y="10" width="2" height="2" fill="#fff"/>
+<body data-standalone data-tool="minecraft-pixel-art">
+  <a class="cf-skip" href="#main-content">Skip to generator</a>
+  <noscript>Turn on JavaScript to convert a picture into Minecraft blocks in your browser.</noscript>
+  {% raw %}
+  <div id="app" v-cloak>
+    <div class="world" :class="{ building: image }" @drop.prevent="drop" @dragover.prevent="dragging = true" @dragleave.self="dragging = false">
+      <header>
+        <a class="btn" href="/apps/"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1 7h2V5h2V3h2V1h2v3H7v2H5v1h10v3H5v1h2v2h2v3H7v-2H5v-2H3v-2H1z"/></svg>All tools</a>
+        <div class="actions">
+          <button class="btn icon" data-theme-toggle aria-label="Night mode" :aria-pressed="night" @click="night = !night" :title="night ? 'Switch to day' : 'Switch to night'">
+            <svg aria-hidden="true" viewBox="0 0 16 16">
+              <g v-if="night"><path fill="#ffb41f" d="M7 0h2v3H7zm6 7h3v2h-3zM7 13h2v3H7zM0 7h3v2H0zM2 2h2v2H2zm10 0h2v2h-2zM2 12h2v2H2zm10 0h2v2h-2zM4 4h8v8H4z"/><path fill="#fff59e" d="M5 5h6v6H5z"/></g>
+              <path v-else fill="#fffbd5" d="M5 1h4v2H7v6h2v2h6v2h-3v2H5v-2H3v-2H1V5h2V3h2zm7 1h1v2h2v1h-2v2h-1V5h-2V4h2z"/>
             </svg>
-          </div>
-
-          <h2 class="font-mc text-sm text-white mb-3">
-            <button type="button" class="mc-upload" @click="$refs.fileInput.click()" aria-describedby="upload-hint upload-types">DROP IMAGE HERE</button>
-          </h2>
-          <p id="upload-hint" class="font-px text-2xl text-stone-100">click to browse &bull; or paste with Ctrl+V</p>
-          <p id="upload-types" class="font-px text-xl text-stone-100 mt-1">PNG, JPG, or WEBP, any size</p>
-
-          <button type="button" @click.stop="loadSample" class="mc-btn mc-btn-gold mt-6">
-            NO IMAGE? TRY A SAMPLE
           </button>
-
-          <input
-            ref="fileInput"
-            type="file"
-            @change="handleFileSelect"
-            accept="image/png,image/jpeg,image/jpg,image/webp"
-            class="hidden"
-            aria-label="Choose an image file to convert to pixel art" />
+          <button class="btn" aria-haspopup="dialog" @click="$refs.help.showModal()">
+            <svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#321810" d="M0 2h7v1h2V2h7v12h-6v1H6v-1H0z"/><path fill="#b04429" d="M1 4h14v9H9v1H7v-1H1z"/><path fill="#ffedbd" d="M1 2h5v1h1v9H6v-1H1zm14 0h-5v1H9v9h1v-1h5z"/><path fill="#b3835c" d="M2 5h4v1H2zm0 3h4v1H2zm8-3h4v1h-4zm0 3h4v1h-4z"/></svg>
+            Help
+          </button>
         </div>
+      </header>
+      <main id="main-content" tabindex="-1">
+        <div class="heading">
+          <h1><img src="/assets/images/apps/minecraft-title.png" width="1260" height="344" alt="Minecraft Pixel Art Generator"></h1>
+          <span class="splash" aria-hidden="true" v-if="!image">Block by block!</span>
+        </div>
+        <input type="file" ref="file" hidden accept="image/png,image/jpeg,image/webp" aria-label="Choose image" @change="choose">
+        <p class="notice" role="alert" v-show="error">{{ error }}</p>
+        <p class="notice" role="status" v-show="busy">Reading image…</p>
 
-        <!-- Loaded file bar -->
-        <div v-else class="mc-panel p-4 sm:p-5 flex flex-wrap items-center gap-4">
-          <img :src="uploadedImage" alt="Uploaded image thumbnail" class="w-16 h-16 object-cover border-2 border-black pixelated" />
-          <div class="min-w-0 flex-1">
-            {% raw %}
-            <p class="font-px text-2xl text-stone-800 truncate">{{ fileName }}</p>
-            <p class="font-px text-xl text-stone-700">{{ imageWidth }} &times; {{ imageHeight }} px</p>
-            {% endraw %}
+        <section id="upload-section" class="panel craft" v-if="!image" aria-label="Convert an image">
+          <div class="recipe">
+            <figure>
+              <figcaption>Photo</figcaption>
+              <div class="slot"><img src="/assets/images/apps/minecraft-fox.webp" alt="A red fox" width="640" height="640"></div>
+            </figure>
+            <svg class="arrow" aria-hidden="true" viewBox="0 0 22 16"><path fill="currentColor" d="M0 5h12V0h2v2h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2h-2v2h-2v-5H0Z"/></svg>
+            <figure>
+              <figcaption>Block art</figcaption>
+              <div class="slot"><img class="pixel" src="/assets/images/apps/minecraft-fox-blocks.png" width="48" height="48" alt="The same fox built from Minecraft blocks"></div>
+            </figure>
           </div>
-          <button @click="resetUpload" class="mc-btn" style="background:#8e3c3c;">SWAP IMAGE</button>
-        </div>
-      </section>
+          <p>Turn a photo into a numbered build guide and block list.</p>
+          <div class="buttons">
+            <button ref="choose" class="btn green" aria-describedby="upload-hint upload-types" @click="$refs.file.click()">
+              <svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M7 0h2v2h2v2h2v2H9v5H7V6H3V4h2V2h2zM1 10h2v3h10v-3h2v5H1z"/></svg>
+              Choose image
+            </button>
+            <button class="btn" @click="loadImage()">Try sample</button>
+          </div>
+          <p class="hint"><span id="upload-hint">Drop or paste an image</span> <span id="upload-types">PNG, JPG, WebP</span></p>
+        </section>
 
-      <!-- Settings -->
-      <section v-if="uploadedImage" aria-label="Conversion settings" class="mc-panel p-5 sm:p-6 mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-start">
-          <div>
-            <p class="mc-label mb-3" id="size-label">ART WIDTH (BLOCKS)</p>
-            <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="size-label" @keydown="groupKey">
-              <button v-for="size in gridSizes" :key="size"
-                @click="gridWidth = size"
-                class="mc-btn"
-                :class="{ 'is-selected': gridWidth === size }"
-                role="radio"
-                :tabindex="gridWidth === size ? 0 : -1"
-                :aria-checked="gridWidth === size">
-                {% raw %}{{ size }}{% endraw %}
-              </button>
+        <div class="workbench" ref="bench" v-else>
+          <section class="panel settings" :id="'upload-section'" aria-labelledby="settings-title">
+            <h2 id="settings-title"><img src="/assets/images/marks/minecraft-pixel-art.svg" width="30" height="30" alt="">Build settings</h2>
+            <div class="file">
+              <img :src="image.src" alt="" width="44" height="44">
+              <span :title="fileName">{{ fileName }}</span>
+              <button class="btn" @click="$refs.file.click()">Swap image</button>
             </div>
-            <p class="font-px text-xl text-stone-700 mt-3" aria-live="polite">
-              {% raw %}= {{ gridWidth }} &times; {{ gridHeight }} blocks ({{ totalBlocks.toLocaleString() }} total){% endraw %}
-            </p>
-          </div>
-
-          <div class="flex flex-col gap-4">
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" v-model="useDithering" class="toggle toggle-success" />
-              <div>
-                <span class="mc-label block">DITHERING</span>
-                <span class="font-px text-lg text-stone-700">Smoother gradients, speckled texture</span>
-              </div>
+            <label class="pair" for="width"><span id="size-label">Width (blocks)</span>
+              <input id="width" type="number" min="1" :max="limit" :value="width" @change="setNumber('width', $event.target, limit)" @keydown.enter="$event.target.blur()">
             </label>
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" v-model="showGrid" class="toggle toggle-success" />
-              <div>
-                <span class="mc-label block">GRID ON ART</span>
-                <span class="font-px text-lg text-stone-700">Chunk lines + coordinates on the art PNG</span>
-              </div>
+            <div class="sizes" role="group" aria-labelledby="size-label">
+              <button class="btn" v-for="size in sizes" :key="size" :aria-pressed="width === size" :disabled="size > limit" @click="width = size">{{ size }}</button>
+            </div>
+            <p v-if="limit < 128" class="hint">Up to {{ limit }} wide for this photo (160 rows max).</p>
+            <label class="pair">Palette
+              <select v-model="palette">
+                <option v-for="(items, name) in palettes" :key="name" :value="name">{{ name }} ({{ items.length }})</option>
+              </select>
             </label>
-          </div>
+            <label class="check"><input type="checkbox" v-model="dither">Dithering <small>Blend colors</small></label>
+            <label class="check" v-if="transparent"><input type="checkbox" v-model="skipEmpty">Skip transparent areas</label>
+            <div class="build-stats" role="status">
+              <span>{{ width }} × {{ height }}</span>
+              <span>{{ plan.total.toLocaleString() }} blocks</span>
+              <span>{{ plan.blocks.length }} types</span>
+            </div>
+          </section>
+
+          <section class="panel results" aria-label="Build preview">
+            <div class="preview-tabs" role="tablist" aria-label="Preview" @keydown="tabKey">
+              <button v-for="(name, key) in tabs" :key="key" :ref="'tab-' + key" class="btn" role="tab" :id="'tab-' + key" :tabindex="tab === key ? 0 : -1" :aria-selected="tab === key" :aria-controls="'preview-' + key" @click="switchTab(key)">{{ name }}</button>
+            </div>
+            <p v-if="!plan.total" class="empty">All squares are empty. Turn off “Skip transparent areas” or pick another image.</p>
+            <div id="preview-art" role="tabpanel" aria-labelledby="tab-art" v-show="tab === 'art'" tabindex="0">
+              <div class="viewport"><canvas ref="art" role="img" :aria-label="'Pixel art of ' + fileName + ', ' + width + ' blocks wide by ' + height + ' high'"></canvas></div>
+              <div class="pair art-tools">
+                <label class="check"><input type="checkbox" v-model="grid">Show grid</label>
+                <label class="check"><input type="checkbox" v-model="shaded">Block shading</label>
+              </div>
+            </div>
+            <div id="preview-guide" role="tabpanel" aria-labelledby="tab-guide" v-show="tab === 'guide'">
+              <div class="guide-tools">
+                <select v-model="highlight" aria-label="Spotlight a block">
+                  <option :value="null">All blocks</option>
+                  <option v-for="b in plan.blocks" :key="b.num" :value="b.num">#{{ b.num }} {{ b.name }} ({{ b.count }})</option>
+                </select>
+                <label class="check"><input type="checkbox" v-model="coords">Coordinates</label>
+                <button class="btn" :aria-pressed="zoom" @click="zoom = !zoom; reveal()">{{ zoom ? 'Fit' : 'Zoom in' }}</button>
+              </div>
+              <div class="viewport" ref="frame" :class="{ zoom }">
+                <div class="map">
+                  <canvas ref="guide" tabindex="0" role="img" aria-label="Numbered guide. Select a block or use the arrow keys to move." @click="pickCell" @keydown="moveCell"></canvas>
+                  <span ref="cursor" class="cursor" :style="cursor"></span>
+                </div>
+              </div>
+              <div class="position">
+                <label>Row <input type="number" min="1" :max="height" :value="row" @change="setNumber('row', $event.target, height)"></label>
+                <label>Column <input type="number" min="1" :max="width" :value="column" @change="setNumber('column', $event.target, width)"></label>
+                <span role="status"><span class="sr">Row {{ row }}, column {{ column }}. </span><template v-if="currentBlock">#{{ plan.numbers.get(currentBlock.name) }} {{ currentBlock.name }}</template><template v-else>Empty</template></span>
+              </div>
+              <p class="hint">{{ highlight ? 'The guide PNG will spotlight block #' + highlight + '. Select All blocks to clear.' : 'Select a square or use the arrow keys to check a block.' }}</p>
+            </div>
+            <div id="preview-list" role="tabpanel" aria-labelledby="tab-list" v-show="tab === 'list'">
+              <div class="pair">
+                <span role="status">Gathered {{ gathered.length }} / {{ plan.blocks.length }} types</span>
+                <select v-model="sort" aria-label="Sort block list">
+                  <option value="count">By count</option>
+                  <option value="name">By name</option>
+                </select>
+              </div>
+              <progress :value="gathered.length" :max="plan.blocks.length || 1" aria-label="Gathered block types"></progress>
+              <p class="hint">Check off supplies or pick a block to find it on the guide.</p>
+              <a class="cf-skip" href="#downloads">Skip to downloads</a>
+              <ul class="viewport inventory" aria-label="Block shopping list">
+                <li v-for="b in sortedBlocks" :key="b.name">
+                  <input type="checkbox" v-model="gathered" :value="b.num" :aria-label="'Gathered ' + b.name">
+                  <button class="item" @click="spotlight(b.num)" :aria-label="'Show #' + b.num + ' ' + b.name + ' on guide, ' + b.count + ' blocks, ' + stacksLabel(b.count)">
+                    <span class="swatch" :style="{ background: b.hex, color: b.textColor }">{{ b.num }}</span>
+                    <span>{{ b.name }}</span>
+                    <span class="amount">{{ b.count }} <small v-if="b.count >= 64">{{ stacksLabel(b.count) }}</small></span>
+                  </button>
+                </li>
+              </ul>
+              <p class="hint">Changing the build resets your checks.</p>
+            </div>
+            <div id="preview-original" role="tabpanel" aria-labelledby="tab-original" v-show="tab === 'original'" tabindex="0">
+              <div class="viewport"><img :src="image.src" alt="Original image"></div>
+              <p class="hint">{{ image.width }} × {{ image.height }} pixels</p>
+            </div>
+          </section>
+          <section class="panel downloads" aria-label="Downloads">
+            <h2 id="downloads" tabindex="-1">Downloads</h2>
+            <button class="btn green" @click="save('art')">Pixel art <small>PNG</small></button>
+            <button class="btn" @click="save('guide')">{{ highlight ? 'Guide #' + highlight : 'Build guide' }} <small>PNG</small></button>
+            <button class="btn" @click="save('list')">Block list <small>TXT</small></button>
+            <button class="btn reset" @click="startOver">Start over</button>
+          </section>
         </div>
-        <p class="font-px text-xl text-emerald-900 mt-4 flex items-center gap-2" role="status" aria-live="polite">
-          <span v-if="isGenerating">Mining blocks&hellip;</span>
-          <span v-else>Changes apply instantly, no button mashing needed.</span>
-        </p>
-      </section>
+      </main>
 
-      <!-- Results -->
-      <section v-if="pixelArtDataUrl" ref="results" class="space-y-8" aria-label="Pixel art results">
-
-        <!-- Preview panel with tabs -->
-        <div class="mc-panel p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Preview mode" @keydown="groupKey">
-              <button role="tab" id="tab-art" aria-controls="preview-art" :tabindex="activeTab === 'art' ? 0 : -1" :aria-selected="activeTab === 'art'" @click="activeTab = 'art'"
-                class="mc-btn" :class="{ 'is-selected': activeTab === 'art' }">BLOCKS</button>
-              <button role="tab" id="tab-guide" aria-controls="preview-guide" :tabindex="activeTab === 'guide' ? 0 : -1" :aria-selected="activeTab === 'guide'" @click="activeTab = 'guide'"
-                class="mc-btn" :class="{ 'is-selected': activeTab === 'guide' }">BUILD GUIDE</button>
-              <button role="tab" id="tab-original" aria-controls="preview-original" :tabindex="activeTab === 'original' ? 0 : -1" :aria-selected="activeTab === 'original'" @click="activeTab = 'original'"
-                class="mc-btn" :class="{ 'is-selected': activeTab === 'original' }">ORIGINAL</button>
-            </div>
-            {% raw %}
-            <p class="font-px text-xl text-stone-700">{{ uniqueBlockCount }} block types &bull; {{ totalBlocks.toLocaleString() }} blocks</p>
-            {% endraw %}
-          </div>
-
-          <!-- Blocks tab -->
-          <div v-show="activeTab === 'art'" role="tabpanel" id="preview-art" aria-label="Block art preview">
-            <img :src="pixelArtDataUrl" alt="Generated Minecraft pixel art preview" class="w-full pixelated border-2 border-black bg-white" />
-          </div>
-
-          <!-- Build guide tab -->
-          <div v-show="activeTab === 'guide'" role="tabpanel" id="preview-guide" aria-label="Numbered build guide">
-            <p class="font-px text-xl text-stone-700 mb-3">
-              Every cell shows the block number. Click a chip to spotlight one block and see exactly where it goes, everything else fades out. Row and column numbers run down the edges, medium lines mark every 5 blocks, and bold lines mark 16-block chunks.
-            </p>
-
-            <!-- Block spotlight chips -->
-            <div class="flex flex-wrap items-center gap-2 mb-3" role="group" aria-label="Spotlight a block on the build guide">
-              <button v-for="b in numberedBlocks" :key="b.num"
-                @click="setHighlight(b.num)"
-                class="mc-chip cursor-pointer"
-                :class="{ 'is-spotlit': highlightNum === b.num }"
-                :style="{ backgroundColor: b.hex, color: b.textColor }"
-                :aria-pressed="highlightNum === b.num"
-                :aria-label="'Spotlight block ' + b.num + ': ' + b.name"
-                :title="b.name">
-                {% raw %}{{ b.num }}{% endraw %}
-              </button>
-              <button v-if="highlightNum !== null" @click="setHighlight(null)" class="mc-btn" style="padding: 0.5rem 0.8rem;">
-                SHOW ALL
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-              <button type="button" @click="toggleCoords" class="mc-btn"
-                style="padding: 0.5rem 0.8rem;"
-                :class="{ 'is-selected': showCoords }"
-                :aria-pressed="showCoords ? 'true' : 'false'">
-                {% raw %}{{ showCoords ? 'NUMBERS ON' : 'NUMBERS OFF' }}{% endraw %}
-              </button>
-            </div>
-
-            <p v-if="highlightNum !== null" class="font-px text-xl text-emerald-900 mb-3" role="status" aria-live="polite">
-              {% raw %}Spotlighting #{{ highlightNum }}, {{ highlightName }} ({{ highlightCount.toLocaleString() }} to place){% endraw %}
-            </p>
-
-            <div class="mc-viewport" role="region" tabindex="0" aria-label="Scrollable build guide. Each cell is numbered with the block to place.">
-              <img :src="guideDataUrl" alt="" class="pixelated block" style="max-width: none;" />
-            </div>
-          </div>
-
-          <!-- Original tab -->
-          <div v-show="activeTab === 'original'" role="tabpanel" id="preview-original" aria-label="Original image">
-            <img :src="uploadedImage" alt="Original uploaded image" class="w-full border-2 border-black bg-white" />
-          </div>
-
-          <!-- Downloads -->
-          <div class="flex flex-wrap gap-3 mt-5">
-            <button @click="downloadPixelArt" class="mc-btn mc-btn-green">DOWNLOAD ART PNG</button>
-            <button @click="downloadGuide" class="mc-btn mc-btn-gold">BUILD GUIDE PNG</button>
-            <button @click="downloadBlockList" class="mc-btn">BLOCK LIST TXT</button>
-          </div>
-        </div>
-
-        <!-- Shopping list -->
-        <div class="mc-panel p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 class="font-mc text-sm text-stone-800">BLOCK SHOPPING LIST</h2>
-            <div class="flex gap-2" role="group" aria-label="Sort block list">
-              <button @click="sortBy = 'count'" :aria-pressed="sortBy === 'count'" class="mc-btn" :class="{ 'is-selected': sortBy === 'count' }">BY COUNT</button>
-              <button @click="sortBy = 'name'" :aria-pressed="sortBy === 'name'" class="mc-btn" :class="{ 'is-selected': sortBy === 'name' }">BY NAME</button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto bg-[#d7d7d7] border-2 border-black">
-            <table class="table w-full">
-              <thead>
-                <tr class="border-b-2 border-stone-500">
-                  <th scope="col" class="mc-label py-3">#</th>
-                  <th scope="col" class="mc-label py-3">BLOCK</th>
-                  <th scope="col" class="mc-label py-3 text-right">COUNT</th>
-                  <th scope="col" class="mc-label py-3 text-right">STACKS</th>
-                </tr>
-              </thead>
-              <tbody class="font-px text-2xl text-stone-800">
-                <tr v-for="block in sortedBlockList" :key="block.name"
-                    class="border-b border-stone-400/40 cursor-pointer"
-                    :class="{ 'bg-[#ffe9a8]': highlightNum === block.num }"
-                    @click="spotlightFromList(block.num)">
-                  <td class="py-2">
-                    <button class="mc-chip cursor-pointer"
-                      :class="{ 'is-spotlit': highlightNum === block.num }"
-                      :style="{ backgroundColor: block.hex, color: block.textColor }"
-                      :aria-pressed="highlightNum === block.num"
-                      :aria-label="'Show where block ' + block.num + ' (' + block.name + ') goes on the build guide'"
-                      @click.stop="spotlightFromList(block.num)">
-                      {% raw %}{{ block.num }}{% endraw %}
-                    </button>
-                  </td>
-                  <td class="py-2">{% raw %}{{ block.name }}{% endraw %}</td>
-                  <td class="py-2 text-right font-bold">{% raw %}{{ block.count.toLocaleString() }}{% endraw %}</td>
-                  <td class="py-2 text-right text-stone-700">{% raw %}{{ stacksLabel(block.count) }}{% endraw %}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- How to build -->
-        <div class="mc-panel p-5 sm:p-6">
-          <h2 class="font-mc text-sm text-stone-800 mb-5">HOW TO BUILD IT</h2>
-          <ol class="space-y-4 font-px text-2xl text-stone-800">
-            <li class="flex gap-4 items-start">
-              <span class="mc-chip" style="background:#417a28; color:#fff;">1</span>
-              <span>Download the <strong>Build Guide PNG</strong>, every cell is numbered, and the legend at the bottom maps numbers to blocks.</span>
-            </li>
-            <li class="flex gap-4 items-start">
-              <span class="mc-chip" style="background:#417a28; color:#fff;">2</span>
-              <span>Gather the blocks from the shopping list. A stack is 64, the list does the math for you.</span>
-            </li>
-            <li class="flex gap-4 items-start">
-              <span class="mc-chip" style="background:#417a28; color:#fff;">3</span>
-              {% raw %}
-              <span>Build it as a wall, starting from the bottom-left corner. Your art is {{ gridWidth }} wide &times; {{ gridHeight }} tall. Bold chunk lines every 16 blocks help you keep your place.</span>
-              {% endraw %}
-            </li>
-            <li class="flex gap-4 items-start">
-              <span class="mc-chip" style="background:#417a28; color:#fff;">4</span>
-              <span>Work chunk by chunk and tick off the numbers as you go. Happy mining!</span>
-            </li>
-          </ol>
-        </div>
-      </section>
-
+      <footer>
+        <a href="/" aria-label="Coffee & Fun home"><img src="/assets/images/brand/coffee-and-fun-logo.webp" alt="" width="68" height="68"></a>
+        <span>Images stay on your device.</span>
+        <small>Unofficial fan tool. Not affiliated with Mojang or Microsoft.</small>
+      </footer>
+      <div class="drop" v-if="dragging" @dragleave="dragging = false">Drop your image here</div>
+      <dialog ref="help" class="panel" aria-labelledby="help-title">
+        <h2 id="help-title">How to build</h2>
+        <ol>
+          <li>Choose a photo, drop it here or paste it. Try the fox to see how it works.</li>
+          <li>Pick a width and palette. Start at 32 blocks for a small wall. Dithering blends colors by mixing neighboring blocks.</li>
+          <li>Open <b>Block list</b> to check off materials. A stack holds 64. Changing the image, width, palette or color settings resets your checks.</li>
+          <li>Both <b>Show grid</b> and <b>Block shading</b> carry over to the pixel art PNG. Shading is an approximation.</li>
+          <li>Pick a block name to spotlight it in <b>Build guide</b>. Row 1 is at the top. Start at the bottom for a wall and leave blank squares empty.</li>
+        </ol>
+        <a href="/help/minecraft-pixel-art-getting-started/">Read the full guide</a>
+        <form method="dialog"><button class="btn green" autofocus>Done</button></form>
+      </dialog>
     </div>
-  </main>
-
-  <div class="grass-strip" aria-hidden="true"></div>
-
-
-  {% include footer.liquid %}
-
-    {% pageJs "minecraft-pixel-art" %}
+  </div>
+  {% endraw %}
 </body>
 </html>
