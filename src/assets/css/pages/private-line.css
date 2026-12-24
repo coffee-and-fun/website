@@ -4,7 +4,14 @@
     font-weight: 100 1000;
     font-display: swap;
 }
+@font-face {
+    font-family: Caveat;
+    src: url('/assets/fonts/Caveat-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
 :root {
+    --pen: Caveat, cursive;
     --paper: #fff5df;
     --card: #fffbef;
     --field: #fffef9;
@@ -105,16 +112,27 @@ main:focus, h2:focus { outline: none; }
 .top, .actions, .chat-options, .dialog-bar { justify-content: space-between; }
 .top { padding-block: clamp(14px, 3vh, 32px); font-size: .97rem; }
 .top a { text-decoration: none; }
-.back svg { transform: rotate(180deg); }
+.back svg, .utilities button:first-child svg { color: var(--accent); }
+.back:hover svg { transform: translateX(-3px); }
+.top a, .utilities button:first-child { font-size: 1rem; font-weight: 680; }
 .utilities { gap: 26px; }
 .mode, .close { width: 44px; flex: none; border-radius: 50%; }
-.mode { border: 1.75px solid; background: var(--card); }
-.mode svg, .button svg { width: 22px; height: 22px; stroke-width: 2.25; }
+.mode { border: 2px solid; border-radius: 51% 46% 49% 52% / 47% 52% 47% 53%; }
+.mode svg, .button .tool-icon { width: 22px; height: 22px; stroke-width: 2.25; }
 .mode:hover, .close:hover { background: var(--highlight); color: #191e1b; }
 .back:hover, .utilities > :first-child:hover, .quiet:hover { text-decoration: underline 2px; }
-main { width: min(100%, 46rem); margin: auto; padding-block: 12px 32px; }
+main { width: min(100%, 46rem); margin: auto; padding-block: 24px 22px; }
 .identity, #tool { text-align: center; }
-.duo { position: relative; display: block; width: min(100%, 42rem, 81svh); margin-inline: auto; }
+.start { width: min(100%, 75rem, max(54rem, 136svh)); container: poster / inline-size; padding-block: clamp(18px, 4cqw, 60px) 20px; }
+.identity { display: flex; flex-direction: column-reverse; }
+.start .duo { width: min(100%, 35rem); }
+.note { display: block; position: absolute; top: -1.55em; font: 700 clamp(1.15rem, 4.8cqw, 1.75rem)/1 var(--pen); color: var(--accent); }
+.note svg { position: absolute; top: 54%; width: 1.25em; stroke: currentColor; stroke-width: 3.4; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.speaker { left: 22%; transform: rotate(-7deg); }
+.speaker svg { right: 104%; }
+.listener { right: 20%; transform: rotate(6deg); }
+.listener svg { left: 106%; }
+.duo { position: relative; display: block; margin-inline: auto; }
 .duo img { display: block; width: 100%; height: auto; }
 /* The cord and the sound marks occupy the middle half of the illustration. */
 [data-scheme=light] .duo::after {
@@ -133,20 +151,17 @@ h1, h2 {
     line-height: 1.1;
     text-wrap: balance;
 }
-h1 {
-    font-size: clamp(3.2rem, min(12.5cqw, 12.2svh), 7rem);
-    margin-block: clamp(16px, 2.5svh, 28px);
-    letter-spacing: -.044em;
-}
-h1 span { position: relative; font-style: italic; }
-h1 svg { position: absolute; width: 102%; height: .13em; left: 2%; bottom: .025em; fill: var(--yellow); transform: rotate(-1deg); }
-.intro { font-size: clamp(1.1rem, 2cqw, 1.35rem); letter-spacing: -.025em; text-wrap: balance; }
-.options { gap: 20px; justify-content: center; margin: clamp(24px, 4svh, 40px) auto 24px; }
+h1 { letter-spacing: -.05em; line-height: 1; }
+h1 span { display: inline-block; position: relative; font: 700 1.34em/.7 var(--pen); transform: rotate(-5deg); letter-spacing: -.06em; }
+h1 svg { position: absolute; width: 101%; height: .095em; left: 5%; bottom: -.1em; fill: var(--yellow); }
+.start h1 { font-size: clamp(2.8rem, 16cqw, 5.8rem); margin-bottom: clamp(64px, 9cqw, 78px); }
+.intro { margin: 20px auto 0; font-size: clamp(1.05rem, 2cqw, 1.4rem); letter-spacing: -.025em; text-wrap: balance; }
+.options { gap: 20px; flex-wrap: wrap; justify-content: center; margin: clamp(20px, 2.4cqw, 28px) auto 20px; }
 .button {
     color: var(--ink);
     background: var(--card);
     border: 2px solid var(--edge);
-    border-radius: 14px;
+    border-radius: 2rem;
     padding: 13px 22px;
     box-shadow: var(--shade);
     min-height: 50px;
@@ -155,49 +170,64 @@ h1 svg { position: absolute; width: 102%; height: .13em; left: 2%; bottom: .025e
 [data-scheme=dark] .button:not(.primary, .caution) { border-color: var(--rule); }
 .button.primary { color: #161410; background: var(--yellow); }
 .button.caution { color: #fff; background: #a83016; }
-.options .button { min-width: 14rem; min-height: 62px; font-size: 1.12rem; }
 @media (hover: hover) {
-    .button:hover:enabled { transform: translateY(-2px); box-shadow: 0 6px var(--edge); }
-    .button:not(.caution):hover:enabled { background: var(--highlight); color: #211b11; }
+    .button:hover:enabled { transform: translateY(-2px); --shade: 0 6px var(--edge); }
+    .button:not(.caution):hover:enabled { background-color: var(--highlight); color: #211b11; }
 }
-.button:active:enabled { transform: translateY(3px); box-shadow: 0 1px var(--edge); }
+.button:active:enabled { transform: translateY(3px); --shade: 0 1px var(--edge); }
+/* The speech silhouettes sit behind ordinary focusable, wrapping buttons. */
+.options .button {
+    position: relative;
+    isolation: isolate;
+    min-width: clamp(12.5rem, 23cqw, 15rem);
+    min-height: clamp(64px, 6.2cqw, 75px);
+    font-size: clamp(1.04rem, 1.68cqw, 1.22rem);
+    border: 0;
+    background-clip: content-box;
+    box-shadow: none;
+}
+.options .balloon { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; fill: var(--card); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.balloon path { vector-effect: non-scaling-stroke; }
+.primary .balloon { fill: var(--yellow); stroke: var(--edge); }
+@media (hover: hover) {
+    .options .button:enabled:hover .balloon { fill: var(--highlight); stroke: var(--edge); }
+}
 .smallprint { color: var(--muted); display: inline-flex; align-items: center; gap: 7px; font-size: .95rem; }
 .smallprint svg { width: 17px; height: 17px; }
 footer { text-align: center; padding-block: 4px 14px; }
-footer a, footer img { display: block; margin-inline: auto; }
-footer a { width: fit-content; }
+footer a { font: 700 1.32rem/1 var(--pen); text-decoration: none; gap: 1px; }
+footer a span { transform: rotate(-6deg); }
+footer img { width: 68px; height: 68px; }
+footer a:hover span { text-decoration: underline; }
 
 /* Invitations */
-.join, .lobby { max-width: 34rem; padding-bottom: clamp(32px, 9svh, 90px); }
-:is(.join, .lobby) .duo { width: min(270px, 72%); }
-:is(.lobby, .join) h1 { font-size: 2.7rem; margin-block: 8px 24px; }
+.join, .lobby { max-width: 35rem; padding-bottom: 5svh; }
+:is(.join, .lobby) .identity { container-type: inline-size; }
+:is(.join, .lobby) .duo { width: 94%; margin-bottom: -1.2%; }
+:is(.join, .lobby) h1 { width: 48%; margin: 0 auto -5.75cqw; font-size: 7.65cqw; }
 .ticket, dialog, .conversation {
-    border: 2px solid var(--edge);
-    border-radius: 24px;
-    box-shadow: 0 6px var(--edge);
+    border: 2px solid var(--ink);
+    border-radius: 22px 26px 22px 27px;
+    box-shadow: 3px 5px var(--edge);
     color: var(--ink);
     background: var(--card);
     min-width: 0;
 }
-[data-scheme=dark] :is(.ticket, dialog, .conversation) { border-color: var(--rule); }
-.ticket, dialog { padding: clamp(20px, 4cqw, 36px); }
+.ticket, dialog { padding: clamp(20px, 4cqw, 34px); }
 .ticket { position: relative; }
-.ticket::before, .ticket::after {
-    content: '';
-    position: absolute;
-    top: 18px;
-    right: 20px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--yellow);
-    border: 1.75px solid var(--edge);
-}
-.ticket::after { right: 40px; background: var(--ink); }
 h2 { font-size: clamp(1.65rem, 4cqw, 2rem); }
-.ticket h2 { padding-right: 32px; }
+.ticket h2::after {
+    content: '';
+    display: inline-block;
+    width: .78em;
+    height: .85em;
+    margin-left: .2em;
+    background: var(--yellow);
+    clip-path: polygon(4% 47%, 15% 4%, 26% 6%, 13% 50%, 4% 47%, 26% 63%, 64% 17%, 74% 25%, 34% 67%, 26% 63%, 43% 80%, 93% 68%, 95% 82%, 43% 90%, 43% 80%, 26% 63%);
+}
 .explain, .error { margin-top: 12px; }
-.explain, .ticket label span { color: var(--muted); font-weight: 500; }
+.explain { color: var(--muted); font-weight: 500; }
+.ticket label span { color: var(--muted); font: 700 1.28rem/1 var(--pen); }
 .error { color: var(--vermilion); font-weight: 700; }
 .ticket label { display: block; margin-block: 22px 7px; font-weight: 740; }
 input:not([type=checkbox]), textarea {
@@ -212,7 +242,19 @@ input:not([type=checkbox]), textarea {
 }
 [aria-invalid=true] { border-color: var(--vermilion); }
 ::placeholder { color: var(--muted); opacity: 1; }
-.actions { margin-top: 26px; border-top: 2px dashed var(--rule); padding-top: 18px; flex-wrap: wrap; }
+.actions { position: relative; margin-top: 19px; padding-top: 26px; flex-wrap: wrap; }
+/* Let a little loop in the string separate the fields from the actions. */
+.actions::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 16px;
+    background: var(--rule);
+    --cord: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='470' height='16' viewBox='0 0 470 16' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M0 10Q94 7 197 11C245 14 247 0 235 1S219 12 268 11Q327 8 470 10'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    -webkit-mask: var(--cord);
+    mask: var(--cord);
+}
 .invite-row .button { flex: none; }
 .quiet { color: var(--accent); }
 body:has(dialog[open]) { overflow: hidden; }
@@ -220,11 +262,11 @@ dialog { width: min(34rem, 100% - 32px); max-height: 90dvh; }
 dialog::backdrop { background: #000b; }
 .dialog-bar { gap: 10px; }
 dialog p { margin-block-start: 15px; }
-dialog strong { font-weight: 800; }
+dialog strong { font-weight: 800; color: var(--accent); }
 .qr { display: block; margin: 16px auto 0; width: min(100%, 260px); height: auto; image-rendering: pixelated; }
 .words { list-style: none; padding: 0; margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .words li { display: flex; align-items: center; gap: 10px; background: var(--field); border: 1px solid var(--rule); padding: 9px; border-radius: 10px; }
-.words span { font: 500 .9rem/1.4 monospace; text-align: center; color: var(--muted); min-width: 2ch; }
+.words span { font: 700 1.23rem/1 var(--pen); text-align: center; color: var(--accent); min-width: 1.1em; }
 .words b { font-weight: 780; }
 
 /* Keep the conversation scrollable on its own, including with a tall draft. */
@@ -238,7 +280,7 @@ dialog strong { font-weight: 800; }
     min-height: min-content;
     padding: 0;
 }
-.line-chat .identity { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 auto 16px; }
+.line-chat .identity { flex-direction: row; align-items: center; justify-content: center; gap: 16px; margin: 0 auto 16px; }
 .line-chat .duo { width: 118px; margin: 0; }
 .line-chat h1 { font-size: 2.15rem; margin: 0; }
 .conversation { flex: 1; padding: 0 clamp(14px, 3cqw, 28px) 10px; display: flex; flex-direction: column; min-height: min-content; }
@@ -258,7 +300,7 @@ dialog strong { font-weight: 800; }
     background: #fff5df url('/assets/images/apps/private-line-cans.webp') 98% 4% / 450% auto no-repeat;
 }
 .avatar.caller { background-color: var(--yellow); background-position-x: 4%; }
-.leave { border: 1.7px solid currentColor; border-radius: 12px; color: var(--vermilion); padding-inline: 16px; }
+.leave { border: 1.7px solid currentColor; border-radius: 2rem; color: var(--vermilion); padding-inline: 16px; }
 .leave:hover { background: #a83016; color: white; }
 .safety { gap: 8px; border-radius: 10px; color: #37260a; background: var(--yellow); padding: 10px; font-size: .94rem; }
 .safety.checked { color: var(--verified-ink); background: var(--verified); }
@@ -269,24 +311,32 @@ dialog strong { font-weight: 800; }
     inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 12px 6px;
+    padding: 12px 13px;
     border-radius: 10px;
 }
 .bubble {
     overflow-wrap: anywhere;
     width: fit-content;
     max-width: 82%;
-    margin: 0 0 12px;
-    padding: 10px 16px;
-    background: var(--field);
-    border: 1.5px solid var(--rule);
-    border-radius: 18px 18px 18px 4px;
+    position: relative;
+    margin: 0 0 16px;
+    padding: 11px 18px;
+    --fill: var(--field);
+    --outline: var(--rule);
+    background: var(--fill);
+    border: 1.5px solid var(--outline);
+    border-radius: 24px;
 }
 .bubble [dir] { display: block; white-space: pre-wrap; }
-.bubble.mine { background: var(--highlight); color: #282113; border-color: #cca749; border-radius: 18px 18px 4px; margin-left: auto; }
+.bubble.mine { --fill: var(--highlight); --outline: #cca749; color: #282113; margin-left: auto; }
+.bubble .tail { position: absolute; bottom: 3px; left: -11px; fill: var(--fill); stroke: var(--outline); }
+.bubble.mine .tail { left: auto; right: -11px; transform: scaleX(-1); }
 .bubble time { display: block; font-size: .78rem; margin-top: 4px; text-align: right; }
 .system, .empty, .closed-note, .typing { text-align: center; font-size: .94rem; color: var(--muted); }
 .system, .empty { margin: 16px auto; border: 0; background: transparent; }
+.empty { color: var(--ink); font-size: 1rem; }
+.empty span { display: inline-block; font: 700 1.65rem/1 var(--pen); color: var(--accent); transform: rotate(-4deg); }
+.empty svg { display: block; margin: 6px auto 0; color: var(--accent); }
 .closed-note { padding-block: 12px; }
 .typing { min-height: 1.7rem; text-align: left; overflow-wrap: anywhere; }
 .latest { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: .9rem; border: 1.5px solid var(--edge); border-radius: 30px; background: var(--yellow); color: #201d19; }
@@ -297,13 +347,23 @@ dialog strong { font-weight: 800; }
 .chat-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; }
 .chat-options input { margin: 0; width: 19px; height: 19px; }
 
+/* Keep the title in flow so extra text spacing can push the drawing down. */
+@container poster (min-width: 50rem) {
+    .start .duo { width: 100%; }
+    .start h1 { width: 49%; font-size: 8.1cqw; margin: 0 auto -6.2cqw; }
+    .note { top: -14%; font-size: 2.75cqw; }
+    .note svg { width: 1.7em; }
+    .speaker { left: 18%; }
+    .listener { left: 75%; right: auto; }
+    #tool { position: relative; width: 56%; margin: -11.4cqw auto 0; }
+    .intro { margin: 0; }
+}
 @container line (max-width: 37rem) {
     .utilities, .top { gap: 12px; }
-    .utilities button, .back { font-size: .9rem; gap: 6px; }
-    .options { flex-direction: column; align-items: stretch; gap: 14px; max-width: 23rem; }
-    .options .button { min-width: 0; min-height: 56px; }
-    .start h1 { font-size: clamp(2.75rem, 15.7cqw, 5rem); }
-    .intro { margin: 0 auto; max-width: 22rem; }
+    .utilities button:first-child, .top .back { font-size: .9rem; gap: 6px; }
+    .options { flex-direction: column; align-items: stretch; gap: 12px; max-width: 19rem; }
+    .options .button { min-width: 0; min-height: 59px; }
+    .intro { max-width: 22rem; }
     .invite-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .actions { gap: 10px; }
     .actions .button { padding-inline: 16px; }
@@ -336,12 +396,17 @@ dialog strong { font-weight: 800; }
     .words { grid-template-columns: 1fr; }
 }
 @media (max-height: 700px) {
+    @container poster (width < 50rem) {
+        .start .duo { max-width: max(18rem, 58svh); }
+        .start h1 { font-size: clamp(2.75rem, min(16cqw, 11svh), 4.5rem); margin-bottom: 20px; }
+        .note { display: none; }
+    }
     .line-chat .identity { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
     .ticket { padding-block: 18px; }
-    .join .duo, .lobby .duo { width: 148px; }
-    .join h1, .lobby h1 { font-size: 2rem; margin-bottom: 16px; }
+    :is(.join, .lobby) .identity { width: min(90%, 20rem); margin: auto; }
     .top { padding-block: 10px; }
-    .start .duo { max-width: 27rem; }
+    .start { padding-block: 14px; }
+    footer img { width: 54px; height: 54px; }
 }
 @media (max-height: 520px) {
     .chatting .top, .chat-bar { padding-block: 6px; }
@@ -352,5 +417,8 @@ dialog strong { font-weight: 800; }
     .button { transition: none; }
 }
 @media (forced-colors: active) {
+    .options .balloon { display: none; }
+    .options .button { border: 2px solid ButtonText; }
+    .bubble .tail { display: none; }
     button, .bubble { border: 1px solid ButtonText; }
 }

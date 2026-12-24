@@ -75,6 +75,7 @@
             }
         } catch {}
     </script>
+    <link rel="preload" as="font" href="/assets/fonts/Caveat-Bold.woff2" type="font/woff2" crossorigin>
     {% pageCss "private-line" %}
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/peerjs-1.5.5.min.js"></script>
@@ -93,10 +94,19 @@
     <div id="line" v-cloak>
         <div class="studio" :class="{ chatting: screen === 'chat' }">
             <header class="top">
-                <a class="back" href="/apps/" @click="checkExit">{% include tool-icon.liquid, glyph: 'arrow' %} All tools</a>
+                <a class="back" href="/apps/" @click="checkExit">
+                    <svg width="32" height="20" viewBox="0 0 32 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M30 9Q20 7 2 11m10-9L2 11l11 7"/>
+                    </svg>
+                    All tools
+                </a>
                 <div class="utilities">
                     <button type="button" @click="openDialog('help')" aria-haspopup="dialog">
-                        {% include tool-icon.liquid, glyph: 'info' %} How it works
+                        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10c0 6-5 9-12 9l-6 3 1-5C-2 12 3 2 12 2c6 0 10 3 10 8Z"/>
+                            <path d="M10 8c.8-3 5-2.3 5 0 0 2-3 2-3 4m0 3h.1"/>
+                        </svg>
+                        How it works
                     </button>
                     <button type="button" class="mode" @click="toggleTheme" data-theme-toggle aria-label="Dark mode" :aria-pressed="dark">
                         <template v-if="dark">{% include tool-icon.liquid, glyph: 'sun' %}</template>
@@ -110,17 +120,31 @@
                 <div class="identity">
                     <span class="duo" aria-hidden="true">
                         <img src="/assets/images/apps/private-line-cans.webp" alt="" width="1500" height="500" fetchpriority="high">
+                        <template v-if="screen === 'start'">
+                            <span class="note speaker">You
+                                <svg viewBox="0 0 64 50"><path d="M61 3C43 4 12 12 7 46m-5-16 5 16 14-10"/></svg>
+                            </span>
+                            <span class="note listener">A friend
+                                <svg viewBox="0 0 64 50"><path d="M3 3c29 0 53 16 52 42m-13-9 13 9 6-16"/></svg>
+                            </span>
+                        </template>
                     </span>
                     <h1>Private <span>Line<svg viewBox="0 0 180 16" aria-hidden="true" preserveAspectRatio="none"><path d="M3 12C39 2 128 -4 176 6Q181 9 175 10C123 5 65 10 6 16Q0 16 3 12Z"/></svg></span></h1>
                 </div>
 
                 <section id="tool" v-if="screen === 'start'" aria-label="Start or join a chat">
-                    <p class="intro">An end-to-end encrypted text chat for two.</p>
+                    <p class="intro">End-to-end encrypted chat for two.</p>
                     <div class="options">
                         <button id="start-room" class="button primary" ref="host" type="button" @click="startHost">
+                            <svg class="balloon" viewBox="0 0 224 74" aria-hidden="true" preserveAspectRatio="none">
+                                <path d="M16 6Q3 3 1 1Q2 12 9 19C-4 54 16 70 46 71Q100 74 182 70C233 69 237 2 182 3Q122 1 54 4Q31 4 23 8Z"/>
+                            </svg>
                             {% include tool-icon.liquid, glyph: 'plus' %} Start a room
                         </button>
                         <button class="button" ref="join" type="button" @click="screen = 'join'">
+                            <svg class="balloon" viewBox="0 0 224 74" aria-hidden="true" preserveAspectRatio="none">
+                                <path d="M206 7Q217 6 223 1Q222 12 215 20C229 50 211 70 183 71Q137 73 41 71C-8 70-14 5 42 4Q123 0 177 4Q193 4 202 8Z"/>
+                            </svg>
                             {% include tool-icon.liquid, glyph: 'link' %} Join with a link
                         </button>
                     </div>
@@ -193,10 +217,18 @@
                     </button>
                     <div class="log-wrap">
                         <div class="msg-log" ref="log" tabindex="0" role="log" aria-live="polite" aria-label="Conversation" aria-relevant="additions" @scroll="trackScroll">
-                            <p class="empty" v-if="!messages.length && secured && connected">The line is open. Say hello!</p>
+                            <p class="empty" v-if="!messages.length && secured && connected">
+                                The line is open. <span>Say hello!</span>
+                                <svg viewBox="0 0 45 65" width="40" height="58" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+                                    <path d="M4 3c46 7 43 40 27 34C16 30 34 4 40 30c3 15-10 25-25 31m4-13-5 13 15 1"/>
+                                </svg>
+                            </p>
                             <div class="bubble" v-for="m in messages" :key="m.id" :class="m.kind">
                                 <span class="sr-only" v-if="m.kind !== 'system'" v-text="m.kind === 'mine' ? 'You said ' : theirName + ' said '"></span>
                                 <span dir="auto" v-text="m.text"></span>
+                                <svg v-if="m.kind !== 'system'" class="tail" viewBox="0 0 24 20" width="24" height="20" aria-hidden="true">
+                                    <path d="M10.5 0Q10 11 1 19Q13 19 22 15"/>
+                                </svg>
                                 <time v-if="m.time" :datetime="m.sentAt" v-text="m.time"></time>
                             </div>
                         </div>
@@ -211,7 +243,10 @@
                                       :placeholder="secured ? 'Write a message…' : 'Connecting…'" :disabled="!secured"
                                       @input="onType" @keydown="onComposerKey"></textarea>
                             <button type="submit" class="button primary" :disabled="!secured || !draft.trim() || sending || tooLong">
-                                Send {% include tool-icon.liquid, glyph: 'arrow' %}
+                                Send
+                                <svg viewBox="0 0 25 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+                                    <path d="M2 9 23 2l-7 20-5-8-9-5Zm9 5L22 3"/>
+                                </svg>
                             </button>
                         </form>
                         <p id="composer-error" class="error" role="alert" v-if="tooLong">Please shorten your message to 4,000 characters or fewer.</p>
@@ -226,6 +261,7 @@
 
             <footer v-if="screen === 'start'">
                 <a href="/" aria-label="Coffee and Fun home">
+                    <span aria-hidden="true">Made by</span>
                     <img class="logo" src="/assets/images/brand/coffee-and-fun-logo-dark.webp" alt="Coffee &amp; Fun" width="76" height="76">
                     <img class="logo-night" src="/assets/images/brand/coffee-and-fun-logo.webp" alt="Coffee &amp; Fun" width="76" height="76">
                 </a>
