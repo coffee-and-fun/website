@@ -41,12 +41,12 @@
 				]
 			}
 		</script>
-		{% pageCss "receipt-generator" %}
 		<script src="/assets/vendor/vue-3.5.43.global.prod.js" defer></script>
 		{% pageJs "receipt-core" %}
 		<script src="/assets/vendor/qrcode-2.0.4.js" defer></script>
 		{% pageJs "receipt-pdf" %} {% pageJs "receipt-generator" %}
 	{% include tool-styles.liquid %}
+	{% pageCss "receipt-generator" %}
 </head>
 	<body data-tool="receipt-generator">
 {% assign toolPage = true %}
@@ -67,7 +67,13 @@
 			<!-- prettier-ignore -->
 			<div id="app" v-cloak>
 				<div class="editor-heading">
-					<div class="tool-heading">{% endraw %}{% include tool-art.liquid %}{% raw %}<h2 id="editor-title">{{ isInvoice ? 'Your invoice' : 'Your receipt' }}</h2></div>
+					<div class="tool-heading">
+						<img src="/assets/images/marks/receipt-generator.svg" width="66" height="66" alt="" />
+						<div>
+							<h2 id="editor-title">{{ isInvoice ? 'Your invoice' : 'Your receipt' }}</h2>
+							<span class="till-number">{{ receipt.receiptNumber || numberLabel }}</span>
+						</div>
+					</div>
 					<div class="workspace-toolbar">
 						<button type="button" class="button text-button" @click="loadExample">
 							{% endraw %}{% include tool-icon.liquid, glyph: 'spark' %}{% raw %} <span><span class="example-lead">Try an </span>example</span>
@@ -100,8 +106,9 @@
 										><i></i><i></i><strong></strong><span class="mini-barcode"></span></span
 								></span>
 								<span class="template-copy"
-									><strong>{{ template.name }}</strong
-									><span class="sr-only" :id="'template-hint-' + template.id"
+									><strong>{{ template.name }}</strong>
+									<span class="paper-size" aria-hidden="true">{{ template.size }}</span>
+									<span class="sr-only" :id="'template-hint-' + template.id"
 										>{{ template.description }}. {{ template.size }}.</span
 									></span
 								><span class="template-check" aria-hidden="true">{{
@@ -278,9 +285,10 @@
 								</button>
 							</div>
 							<div class="quick-total">
-								<span
-									>Total <small>{{ receipt.currency }}</small></span
-								><strong>{{ money(totals.total) }}</strong>
+								<span>Total <small>{{ receipt.currency }}</small>
+									<small class="unit-count">{{ itemCount }} {{ itemCount === 1 ? 'item' : 'items' }}</small>
+								</span>
+								<strong>{{ money(totals.total) }}</strong>
 							</div>
 						</section>
 						<h3 class="optional-heading">Optional details</h3>
