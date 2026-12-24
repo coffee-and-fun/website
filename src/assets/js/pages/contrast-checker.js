@@ -221,6 +221,10 @@
 
     var rTB = ratio(state.text, state.bg);
     $('cc-ratio-big').textContent = fmt(rTB);
+    var grade = $('cc-grade');
+    grade.textContent = rTB >= 7 ? 'Passes AAA' : rTB >= 4.5 ? 'Passes AA'
+      : rTB >= 3 ? 'Large text only' : 'Fails AA';
+    grade.dataset.state = rTB >= 4.5 ? 'pass' : 'fail';
     CARDS.forEach(function (c) {
       var pass = rTB >= c.min;
       c.el.querySelector('.cc-card-verdict').textContent = pass ? 'Pass' : 'Fail';
@@ -237,6 +241,8 @@
     setBadge($('cc-linktext-badge'), rLT >= 3, '3:1');
 
     var underlined = $('cc-underline').checked;
+    var linkPasses = rLB >= 4.5 && (underlined || rLT >= 3);
+    $('cc-link-result').textContent = fmt(rLB) + (linkPasses ? ' · AA pass' : ' · AA fail');
     preview.classList.toggle('cc-no-underline', !underlined);
     chart.classList.toggle('cc-no-underline', !underlined);
     $('cc-linktext-note').textContent = underlined
@@ -473,6 +479,7 @@
           btn.addEventListener('click', function () {
             setColor('text', fg);
             setColor('bg', bg);
+            fields.text.hex.focus({ preventScroll: true });
             document.getElementById('tool').scrollIntoView();
             live.textContent = 'Loaded ' + fg + ' on ' + bg + ' into the checker.';
           });
@@ -508,6 +515,16 @@
     }
   })();
 
+  function openTarget() {
+    var target = $(location.hash.slice(1));
+    var group = target && target.closest('details');
+    if (group) {
+      group.open = true;
+      target.scrollIntoView();
+    }
+  }
   render();
   renderMatrix();
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
 })();

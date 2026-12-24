@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="brand-color-background antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/contrast-checker/" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/images/marks/contrast-checker.svg" sizes="any" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -121,70 +121,68 @@
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
-    {% include tool-styles.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "contrast-checker" %}
 </head>
 
-<body data-tool="contrast-checker">
-    {% include header.liquid %}
-
+<body data-standalone>
+    {% include play-nav.liquid %}
 
     <main tabindex="-1" id="main-content" class="cc-wrap">
 
-        <!-- ===== The workbench: controls left, results right ===== -->
         <div id="tool" class="cc-app">
+            <h1>Color <em>contrast</em> checker</h1>
+            <div class="cc-board" aria-hidden="true">
+                <svg class="cc-hanger" width="206" height="50" viewBox="0 0 206 50" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M3 50 103 8l100 42"/>
+                    <circle cx="103" cy="8" r="6" fill="currentColor"/>
+                </svg>
+                <div class="cc-chart" id="cc-chart">
+                    <strong>E</strong>
+                    <span>YE</span>
+                    <span>SEE</span>
+                    <span>CLEAR</span>
+                    <span>CONTRAST</span>
+                    <span class="cc-pv-link">SAMPLE LINK</span>
+                </div>
+            </div>
 
             <section class="cc-panel" aria-labelledby="h-colors">
-                <div class="tool-heading">
-                    <img src="/assets/images/marks/contrast-checker.svg" width="54" height="54" alt="" />
-                    <h2 class="cc-panel-title" id="h-colors">Colors</h2>
+                <h2 class="sr-only" id="h-colors">Colors</h2>
+                <div class="cc-lenses">
+                    <div class="cc-field">
+                        <label for="cc-text-hex">Text color</label>
+                        <div class="cc-field-row">
+                            <input type="color" id="cc-text-pick" value="#3d2b1f" aria-label="Text color picker" />
+                            <input type="text" id="cc-text-hex" class="input cc-hex" value="#3d2b1f"
+                                   inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
+                                   aria-describedby="cc-text-hint" />
+                            <button type="button" class="cc-eye" id="cc-text-eye" aria-label="Pick text color from screen" hidden>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                            </button>
+                        </div>
+                        <p class="cc-hint" id="cc-text-hint">A 6 digit hex like #3d2b1f</p>
+                    </div>
+
                     <button type="button" class="cc-swap" id="cc-swap" aria-label="Swap text and background colors" title="Swap text and background colors">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 7 4l4 4M7 4v15M21 16l-4 4-4-4M17 20V5"/></svg>
                         <span>Swap</span>
                     </button>
-                </div>
-
-                <div class="cc-field">
-                    <label for="cc-text-hex">Text color</label>
-                    <div class="cc-field-row">
-                        <input type="color" id="cc-text-pick" value="#3d2b1f" aria-label="Text color picker" />
-                        <input type="text" id="cc-text-hex" class="input cc-hex" value="#3d2b1f"
-                               inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
-                               aria-describedby="cc-text-hint" />
-                        <button type="button" class="cc-eye" id="cc-text-eye" aria-label="Pick text color from screen" hidden>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
-                        </button>
+                    <div class="cc-field">
+                        <label for="cc-bg-hex">Background color</label>
+                        <div class="cc-field-row">
+                            <input type="color" id="cc-bg-pick" value="#fef5ec" aria-label="Background color picker" />
+                            <input type="text" id="cc-bg-hex" class="input cc-hex" value="#fef5ec"
+                                   inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
+                                   aria-describedby="cc-bg-hint" />
+                            <button type="button" class="cc-eye" id="cc-bg-eye" aria-label="Pick background color from screen" hidden>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                            </button>
+                        </div>
+                        <p class="cc-hint" id="cc-bg-hint">A 6 digit hex like #fef5ec</p>
                     </div>
-                    <p class="cc-hint" id="cc-text-hint">A 6 digit hex like #3d2b1f</p>
-                </div>
 
-                <div class="cc-field">
-                    <label for="cc-bg-hex">Background color</label>
-                    <div class="cc-field-row">
-                        <input type="color" id="cc-bg-pick" value="#fef5ec" aria-label="Background color picker" />
-                        <input type="text" id="cc-bg-hex" class="input cc-hex" value="#fef5ec"
-                               inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
-                               aria-describedby="cc-bg-hint" />
-                        <button type="button" class="cc-eye" id="cc-bg-eye" aria-label="Pick background color from screen" hidden>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
-                        </button>
-                    </div>
-                    <p class="cc-hint" id="cc-bg-hint">A 6 digit hex like #fef5ec</p>
-                </div>
-
-                <div class="cc-field">
-                    <label for="cc-link-hex">Link color</label>
-                    <div class="cc-field-row">
-                        <input type="color" id="cc-link-pick" value="#7a4e31" aria-label="Link color picker" />
-                        <input type="text" id="cc-link-hex" class="input cc-hex" value="#7a4e31"
-                               inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
-                               aria-describedby="cc-link-hint" />
-                        <button type="button" class="cc-eye" id="cc-link-eye" aria-label="Pick link color from screen" hidden>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
-                        </button>
-                    </div>
-                    <p class="cc-hint" id="cc-link-hint">A 6 digit hex like #7a4e31</p>
                 </div>
 
                 <details class="tool-options">
@@ -196,11 +194,6 @@
                         <button type="button" class="cc-preset" data-text="c4813a" data-bg="fef5ec" data-link="7a4e31">A failing pair</button>
                     </div>
 
-                    <label class="cc-underline">
-                        <input type="checkbox" class="checkbox checkbox-sm" id="cc-underline" checked />
-                        Underline links in the preview
-                    </label>
-
                     <div class="cc-share">
                         <label class="cc-share-label" for="cc-share-url">Share these colors</label>
                         <div class="cc-share-row">
@@ -209,22 +202,17 @@
                         </div>
                     </div>
                 </details>
-                </section>
+            </section>
 
             <section class="cc-panel" aria-labelledby="h-results">
                 <h2 class="sr-only" id="h-results">Results</h2>
 
-                <div class="cc-hero">
-                    <div class="cc-chart" id="cc-chart" aria-hidden="true">
-                        <strong>Aa</strong>
-                        <span>COFFEE</span>
-                        <span class="cc-pv-link">SAMPLE LINK</span>
-                    </div>
-                    <div class="cc-reading">
-                        <h3>Contrast ratio</h3>
+                <div class="cc-reading">
+                    <div>
+                        <h3>Text on background</h3>
                         <p class="cc-hero-num" id="cc-ratio-big">12.46:1</p>
-                        <p class="cc-hero-sub">Text on background</p>
                     </div>
+                    <span id="cc-grade">Passes AAA</span>
                 </div>
 
                 <ul class="cc-cards">
@@ -242,8 +230,25 @@
                 </div>
                 <button type="button" id="cc-undo" hidden>{% include tool-icon.liquid, glyph: 'undo' %} Undo last fix</button>
 
-                <div class="cc-links" id="link-guidance">
-                    <h3 class="cc-h3">Link colors</h3>
+                <details class="cc-links" id="link-guidance">
+                    <summary>Link color <span id="cc-link-result"></span></summary>
+                    <div class="cc-field">
+                        <label for="cc-link-hex">Link color</label>
+                        <div class="cc-field-row">
+                            <input type="color" id="cc-link-pick" value="#7a4e31" aria-label="Link color picker" />
+                            <input type="text" id="cc-link-hex" class="input cc-hex" value="#7a4e31"
+                                   inputmode="text" autocomplete="off" spellcheck="false" maxlength="7"
+                                   aria-describedby="cc-link-hint" />
+                            <button type="button" class="cc-eye" id="cc-link-eye" aria-label="Pick link color from screen" hidden>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                            </button>
+                        </div>
+                        <p class="cc-hint" id="cc-link-hint">A 6 digit hex like #7a4e31</p>
+                    </div>
+                    <label class="cc-underline">
+                        <input type="checkbox" class="checkbox checkbox-sm" id="cc-underline" checked />
+                        Underline links in the preview
+                    </label>
                     <dl class="cc-linkstats">
                         <div class="cc-linkstat">
                             <dt>Link on background</dt>
@@ -258,13 +263,12 @@
                         </div>
                     </dl>
                     <p class="cc-note" id="cc-linktext-note">Your links are underlined, so the 3:1 check against surrounding text is informational. It only becomes a requirement when color is the one thing marking a link as a link.</p>
-                </div>
+                </details>
             </section>
         </div>
 
         <!-- ===== Preview ===== -->
-        <section class="cc-panel cc-panel-full" aria-labelledby="h-preview">
-            <h2 class="cc-panel-title" id="h-preview">Read the fine print</h2>
+        <details class="cc-panel-full"><summary id="h-preview">Text sizes and color vision simulation</summary>
             <p class="cc-note">Preview the same colors at six text sizes, even when they fail a contrast check. <a class="underline" href="#how-it-works">How we calculate contrast</a></p>
 
             <fieldset class="cc-cvd">
@@ -295,11 +299,10 @@
                 <p class="cc-size-label">Small text<span>12px / 9pt regular, normal text</span></p>
                 <div class="cc-sample"><p class="cc-s-small">Oat milk is available on request.</p></div>
             </div>
-        </section>
+        </details>
 
         <!-- ===== Palette matrix ===== -->
-        <section class="cc-panel cc-panel-full" aria-labelledby="h-matrix" id="matrix">
-            <h2 class="cc-panel-title" id="h-matrix">Palette contrast matrix</h2>
+        <details class="cc-panel-full" id="matrix"><summary id="h-matrix">Check an entire palette</summary>
             <p class="cc-note">Paste your design system colors, one per line or comma separated, and get every foreground and background combination checked at once. Select any cell to load that pair into the checker above.</p>
 
             <div class="cc-matrix-input">
@@ -326,7 +329,7 @@
                 <li><span class="cc-dot cc-band-aal" aria-hidden="true"></span> AA large text only, 3:1 or better</li>
                 <li><span class="cc-dot cc-band-fail" aria-hidden="true"></span> Fails, under 3:1</li>
             </ul>
-        </section>
+        </details>
 
         <!-- ===== Reference, kept below the tool ===== -->
         <details class="tool-reference cc-learn">
@@ -334,7 +337,7 @@
 
             <section class="cc-step" aria-labelledby="h-thresholds" id="thresholds">
                 <h2 class="cc-step-label" id="h-thresholds">WCAG 2.1 thresholds</h2>
-                <div class="cc-table-scroll">
+                <div class="cc-table-scroll" tabindex="0" role="region" aria-labelledby="h-thresholds">
                     <table class="cc-table">
                         <thead>
                             <tr><th scope="col">Content</th><th scope="col">AA</th><th scope="col">AAA</th></tr>
@@ -393,9 +396,6 @@
             </defs>
         </svg>
     </main>
-
-
-    {% include footer.liquid %}
 
     {% pageJs "contrast-checker" %}
 </body>
