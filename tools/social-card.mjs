@@ -236,15 +236,12 @@ async function editorCover(ctx, { brand, coverLines, displayName }) {
 // Use the generator's winged letter, gridded background and airmail trim.
 async function signatureCover(ctx, { displayName, mark, coverLines }) {
   const envelope = await illustration({ file: path.join(root, 'src', mark) });
-  const logo = await loadImage(path.join(images, 'brand/favicon.png'));
+  const logo = await loadImage(path.join(images, 'brand/coffee-and-fun-logo-dark.png'));
   const navy = '#182341';
   ctx.fillStyle = '#3269a823';
   for (let x = 18; x < 1200; x += 48) ctx.fillRect(x, 0, 1.5, 630);
   for (let y = 22; y < 630; y += 48) ctx.fillRect(0, y, 1200, 1.5);
-  ctx.drawImage(logo, 57, 27, 96, 96);
-  ctx.fillStyle = navy;
-  ctx.font = '42px Pacifico';
-  ctx.fillText('Coffee & Fun', 156, 94);
+  ctx.drawImage(logo, 40, 3, 164, 164);
 
   ctx.save();
   ctx.translate(58, 246);
