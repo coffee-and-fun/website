@@ -1,185 +1,312 @@
 (function () {
   'use strict';
 
-  /* 11×11 letter grid. Same vocabulary and shape as always 
-     IT IS <minutes> MINUTES PAST/TO <hour> / <hour> O'CLOCK. */
-  var ROWS = [
-    'ITLISASTHPM',
-    'ACFIFTEENDC',
+  // Each entry points to a word's row and starting column. Minute and hour
+  // words with the same spelling live in different places on the dial.
+  const rows = [
+    'ITLISASAMPM',
+    'ACQUARTERDC',
     'TWENTYFIVEX',
-    'THIRTYFTENO',
-    'MINUTESETOU',
-    'PASTORUFOUR',
-    'SEVENTWELVE',
-    'NINEFIVETWO',
+    'HALFSTENFTO',
+    'PASTERUNINE',
+    'ONESIXTHREE',
+    'FOURFIVETWO',
     'EIGHTELEVEN',
-    'SIXTHREEONE',
-    "TENSO'CLOCK"
+    'SEVENTWELVE',
+    'TENSEOCLOCK'
+  ];
+  const hours = [
+    ['TWELVE', 8, 5], ['ONE', 5, 0], ['TWO', 6, 8], ['THREE', 5, 6],
+    ['FOUR', 6, 0], ['FIVE', 6, 4], ['SIX', 5, 3], ['SEVEN', 8, 0],
+    ['EIGHT', 7, 0], ['NINE', 4, 7], ['TEN', 9, 0], ['ELEVEN', 7, 5]
+  ];
+  const five = ['FIVE', 2, 6];
+  const twenty = ['TWENTY', 2, 0];
+  const minutes = [
+    [], [five], [['TEN', 3, 5]], [['A', 1, 0], ['QUARTER', 1, 2]],
+    [twenty], [twenty, five], [['HALF', 3, 0]]
   ];
 
-  /* Each word is [row, startCol, endColExclusive]. */
-  var WORDS = {
-    IT: [0, 0, 2], IS: [0, 3, 5],
-    M_FIVE: [2, 6, 10], M_TEN: [3, 7, 10], M_FIFTEEN: [1, 2, 9],
-    M_TWENTY: [2, 0, 6], M_THIRTY: [3, 0, 6],
-    MINUTES: [4, 0, 7], PAST: [5, 0, 4], TO: [4, 8, 10],
-    H1: [9, 8, 11], H2: [7, 8, 11], H3: [9, 3, 8], H4: [5, 7, 11],
-    H5: [7, 4, 8], H6: [9, 0, 3], H7: [6, 0, 5], H8: [8, 0, 5],
-    H9: [7, 0, 4], H10: [10, 0, 3], H11: [8, 5, 11], H12: [6, 5, 11],
-    OCLOCK: [10, 4, 11]
+  function wordsFor(hour, minute) {
+    const block = Math.floor(minute / 5);
+    const to = block > 6;
+    const words = [['IT', 0, 0], ['IS', 0, 3]];
+    if (block) {
+      words.push(...minutes[to ? 12 - block : block]);
+      words.push(to ? ['TO', 3, 9] : ['PAST', 4, 0]);
+    }
+    words.push(hours[(hour + (to ? 1 : 0)) % 12]);
+    if (!block) words.push(['OCLOCK', 9, 5]);
+
+    const lit = new Set();
+    for (const [word, row, column] of words) {
+      for (let i = 0; i < word.length; i++) lit.add(row * 11 + column + i);
+    }
+    const phrase = words.map(([word]) => word).join(' ').toLowerCase().replace('oclock', "o’clock");
+    return { lit, dots: minute % 5, phrase: 'I' + phrase.slice(1) };
+  }
+
+  const finishes = {
+    graphite: ['Graphite', '#1c1d20'], midnight: ['Midnight', '#11263c'],
+    olive: ['Olive', '#303927'], cocoa: ['Cocoa', '#462c25'], porcelain: ['Porcelain', '#f4f0e6']
   };
-
-  var HOUR_NAMES = [null, 'one', 'two', 'three', 'four', 'five', 'six',
-    'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-
-  var MINUTE_WORDS = {
-    5:  { keys: ['M_FIVE'],             label: 'five' },
-    10: { keys: ['M_TEN'],              label: 'ten' },
-    15: { keys: ['M_FIFTEEN'],          label: 'fifteen' },
-    20: { keys: ['M_TWENTY'],           label: 'twenty' },
-    25: { keys: ['M_TWENTY', 'M_FIVE'], label: 'twenty-five' },
-    30: { keys: ['M_THIRTY'],           label: 'thirty' }
+  // Use dark inks for the same light choices on porcelain.
+  const lights = {
+    neutral: ['Neutral', '#ffffff', '#171717'], amber: ['Amber', '#ffd28a', '#843c04'],
+    rose: ['Rose', '#ffb8c8', '#932345'], sky: ['Sky', '#a7d9ff', '#154a8e'],
+    mint: ['Mint', '#a1f5d8', '#005a45']
   };
+  const defaults = {
+    finish: 'graphite', light: 'neutral', font: 'sans', zone: '',
+    use24Hour: false, smoothTransitions: true, showTime: true, showDate: true, seconds: true, dots: true
+  };
+  const zones = ['UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])];
 
-  /* Which words are lit at h24:m, plus the same thing as a sentence. */
-  function wordsFor(h24, m) {
-    var block = Math.floor(m / 5) * 5;
-    var keys = ['IT', 'IS'];
-    var phrase = 'It is ';
-    var hourShift = 0;
+  function readSettings(saved) {
+    const next = { ...defaults };
+    if (!saved || typeof saved !== 'object') return next;
+    for (const key of Object.keys(defaults)) {
+      if (typeof defaults[key] === 'boolean' && typeof saved[key] === 'boolean') next[key] = saved[key];
+    }
+    if (Object.keys(finishes).includes(saved.finish)) next.finish = saved.finish;
+    if (Object.keys(lights).includes(saved.light)) next.light = saved.light;
+    if (['sans', 'serif', 'mono'].includes(saved.font)) next.font = saved.font;
+    if (zones.includes(saved.zone)) next.zone = saved.zone;
+    return next;
+  }
 
-    if (block !== 0) {
-      var mw = MINUTE_WORDS[block <= 30 ? block : 60 - block];
-      keys = keys.concat(mw.keys, 'MINUTES');
-      if (block <= 30) {
-        keys.push('PAST');
-        phrase += mw.label + ' minutes past ';
-      } else {
-        keys.push('TO');
-        phrase += mw.label + ' minutes to ';
-        hourShift = 1;
+  // One formatter drives both the letters and the digits, even across midnight
+  // or a daylight-saving transition in a different time zone.
+  function clockTime(options) {
+    const timeZone = options.zone || undefined;
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    const date = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    return now => {
+      const [hh, mm, ss] = time.format(now).split(':');
+      const hour = Number(hh);
+      const prefix = options.use24Hour ? hh : String(hour % 12 || 12);
+      const period = options.use24Hour ? '' : hour < 12 ? ' AM' : ' PM';
+      const exact = prefix + ':' + mm;
+      return {
+        hour, minute: Number(mm), date: date.format(now), exact: exact + period,
+        digital: exact + (options.seconds ? ':' + ss : '') + period
+      };
+    };
+  }
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { rows, wordsFor, readSettings, clockTime };
+    return;
+  }
+
+  const studio = document.getElementById('studio');
+  const main = document.getElementById('main-content');
+  const spoken = document.getElementById('spoken-time');
+  const feedback = document.getElementById('feedback');
+  const dialog = document.getElementById('settings');
+  const guide = document.getElementById('instructions');
+  const form = document.getElementById('clock-options');
+  const fields = form.elements;
+  const sample = form.querySelector('.sample');
+  const mode = document.getElementById('mode');
+  const fullButton = document.getElementById('btn-fullscreen');
+  const key = 'wordClockSettings';
+  let settings = { ...defaults };
+  try { settings = readSettings(JSON.parse(localStorage.getItem(key))); } catch { /* storage unavailable */ }
+
+  function makeDial(container) {
+    const grid = container.querySelector('.letters');
+    const dots = container.querySelectorAll('.dial > i');
+    const cells = Array.from(rows.join(''), letter => {
+      const cell = document.createElement('span');
+      cell.textContent = letter;
+      grid.appendChild(cell);
+      return cell;
+    });
+    return result => {
+      cells.forEach((cell, i) => cell.classList.toggle('on', result.lit.has(i)));
+      dots.forEach((dot, i) => dot.classList.toggle('on', i < result.dots));
+    };
+  }
+
+  function makeClock(container) {
+    const paint = makeDial(container);
+    const readout = container.querySelector('.readout');
+    const digits = readout.querySelector('.digits');
+    const date = readout.querySelector('.date');
+    const zone = readout.querySelector('.zone-label');
+    let getTime;
+    let lastMinute;
+    let options;
+    return function render(now, changes) {
+      if (changes) {
+        options = changes;
+        getTime = clockTime(options);
+        lastMinute = null;
+        container.dataset.finish = options.finish;
+        container.dataset.font = options.font;
+        container.classList.toggle('no-dots', !options.dots);
+        container.classList.toggle('smooth', options.smoothTransitions);
+        container.style.setProperty('--plate', finishes[options.finish][1]);
+        container.style.setProperty('--light', lights[options.light][options.finish === 'porcelain' ? 2 : 1]);
+        readout.hidden = !options.showTime && !options.showDate;
+        digits.hidden = !options.showTime;
+        date.hidden = !options.showDate;
+        if (zone) {
+          zone.hidden = !options.zone;
+          zone.textContent = options.zone.replaceAll('_', ' ').split('/').pop();
+        }
       }
-    }
-
-    var hour = (h24 + hourShift) % 12 || 12;
-    keys.push('H' + hour);
-    phrase += HOUR_NAMES[hour];
-    if (block === 0) {
-      keys.push('OCLOCK');
-      phrase += " o'clock";
-    }
-    return { keys: keys, phrase: phrase + '.' };
+      const current = getTime(now);
+      if (options.showTime && digits.textContent !== current.digital) digits.textContent = current.digital;
+      if (current.exact === lastMinute && date.textContent === current.date) return;
+      lastMinute = current.exact;
+      date.textContent = current.date;
+      const result = wordsFor(current.hour, current.minute);
+      paint(result);
+      if (container === main) {
+        const extra = result.dots ? ' plus ' + result.dots + (result.dots === 1 ? ' minute' : ' minutes') : '';
+        const label = result.phrase + extra + '. ' + current.exact + (zone.hidden ? '' : ' in ' + zone.textContent) + '.';
+        if (spoken.textContent !== label) spoken.textContent = label;
+      }
+    };
   }
 
-  var lettersEl = document.getElementById('letters');
-  var timeEl = document.getElementById('digital-time');
-  var dateEl = document.getElementById('digital-date');
-  var spokenEl = document.getElementById('spoken-time');
-  var toggle24 = document.getElementById('opt-24h');
-  var toggleSmooth = document.getElementById('opt-smooth');
-  var fsBtn = document.getElementById('btn-fullscreen');
-  var card = document.getElementById('clock-card');
+  const render = makeClock(main);
+  const preview = makeClock(sample);
+  makeDial(guide)(wordsFor(7, 32));
 
-  /* Build the grid once. */
-  var cells = [];
-  ROWS.forEach(function (row) {
-    for (var i = 0; i < row.length; i++) {
-      var s = document.createElement('span');
-      s.className = 'letter';
-      s.textContent = row.charAt(i);
-      lettersEl.appendChild(s);
-      cells.push(s);
+  function swatches(id, name, choices) {
+    const group = document.getElementById(id);
+    for (const [value, [label, color]] of Object.entries(choices)) {
+      const choice = document.createElement('input');
+      choice.type = 'radio';
+      choice.name = name;
+      choice.value = value;
+      choice.title = label;
+      choice.setAttribute('aria-label', label);
+      choice.style.setProperty('--swatch', color);
+      group.appendChild(choice);
     }
+  }
+  swatches('finishes', 'finish', finishes);
+  swatches('lights', 'light', lights);
+  for (const zone of zones) fields.zone.add(new Option(zone.replaceAll('_', ' '), zone));
+
+  function draft() {
+    const next = {};
+    for (const [name, value] of Object.entries(defaults)) {
+      next[name] = typeof value === 'boolean' ? fields[name].checked : fields[name].value;
+    }
+    return readSettings(next);
+  }
+
+  function updatePreview() {
+    const options = draft();
+    document.getElementById('finish-name').textContent = finishes[options.finish][0];
+    document.getElementById('light-name').textContent = lights[options.light][0];
+    fields.seconds.disabled = fields.use24Hour.disabled = !options.showTime;
+    preview(new Date(), options);
+  }
+
+  function fillForm(options) {
+    for (const [name, value] of Object.entries(options)) {
+      if (typeof value === 'boolean') fields[name].checked = value;
+      else fields[name].value = value;
+    }
+    updatePreview();
+  }
+
+  form.addEventListener('change', updatePreview);
+  document.getElementById('customize').addEventListener('click', () => {
+    fillForm(settings);
+    dialog.showModal();
   });
-
-  function cellsFor(key) {
-    var d = WORDS[key];
-    var out = [];
-    for (var c = d[1]; c < d[2]; c++) out.push(d[0] * 11 + c);
-    return out;
-  }
-
-  /* Settings, same localStorage key as before, so saved
-     preferences carry over. */
-  var settings = { use24Hour: false, smoothTransitions: true };
-  try {
-    var saved = JSON.parse(localStorage.getItem('wordClockSettings') || '{}');
-    settings.use24Hour = saved.use24Hour === true;
-    settings.smoothTransitions = saved.smoothTransitions !== false;
-  } catch (e) { /* first visit or blocked storage */ }
-
-  function saveSettings() {
+  document.getElementById('restore').addEventListener('click', () => fillForm(defaults));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    settings = draft();
+    render(new Date(), settings);
+    dialog.close();
     try {
-      localStorage.setItem('wordClockSettings', JSON.stringify(settings));
-    } catch (e) { /* storage blocked, settings just won't persist */ }
-  }
-
-  function applySmooth() {
-    lettersEl.classList.toggle('smooth', settings.smoothTransitions);
-  }
-
-  var litMinute = -1;
-  function tick(force) {
-    var now = new Date();
-    timeEl.textContent = now.toLocaleTimeString('en-US', {
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-      hour12: !settings.use24Hour
-    });
-    dateEl.textContent = now.toLocaleDateString('en-US', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
-
-    var minuteStamp = now.getHours() * 60 + now.getMinutes();
-    if (minuteStamp !== litMinute || force) {
-      litMinute = minuteStamp;
-      var result = wordsFor(now.getHours(), now.getMinutes());
-      var active = {};
-      result.keys.forEach(function (key) {
-        cellsFor(key).forEach(function (i) { active[i] = true; });
-      });
-      cells.forEach(function (cell, i) {
-        cell.classList.toggle('on', active[i] === true);
-      });
-      spokenEl.textContent = result.phrase;
+      localStorage.setItem(key, JSON.stringify(settings));
+      feedback.textContent = 'Clock settings saved.';
+    } catch {
+      feedback.textContent = 'Changes applied for this visit. Storage is unavailable.';
     }
+  });
+  document.getElementById('help').addEventListener('click', () => guide.showModal());
+  for (const panel of [dialog, guide]) {
+    panel.querySelector('.close-dialog').addEventListener('click', () => panel.close());
+    panel.addEventListener('close', reveal);
   }
 
-  toggle24.checked = settings.use24Hour;
-  toggleSmooth.checked = settings.smoothTransitions;
-  applySmooth();
-
-  toggle24.addEventListener('change', function () {
-    settings.use24Hour = toggle24.checked;
-    saveSettings();
-    tick(true);
-  });
-  toggleSmooth.addEventListener('change', function () {
-    settings.smoothTransitions = toggleSmooth.checked;
-    saveSettings();
-    applySmooth();
+  function applyMode(dark) {
+    document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+    mode.setAttribute('aria-pressed', String(dark));
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#242322' : '#e9e4dc';
+  }
+  applyMode(document.documentElement.dataset.scheme === 'dark');
+  mode.addEventListener('click', () => {
+    applyMode(document.documentElement.dataset.scheme !== 'dark');
+    try { localStorage.setItem('cf-scheme', document.documentElement.dataset.scheme); } catch { /* session only */ }
   });
 
-  /* Full screen: the card becomes the whole display. Hidden where the
-     Fullscreen API isn't available (e.g. iPhone Safari). */
-  if (typeof card.requestFullscreen !== 'function') {
-    fsBtn.hidden = true;
-  } else {
-    fsBtn.addEventListener('click', function () {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        card.requestFullscreen().catch(function () { /* denied, no-op */ });
+  // A full-window fallback keeps a visible exit on touch devices and in embeds
+  // that do not grant permission to use the browser's Fullscreen API.
+  let idle;
+  function reveal() {
+    clearTimeout(idle);
+    studio.classList.remove('idle');
+    if (!studio.classList.contains('immersive')) return;
+    idle = setTimeout(() => {
+      if (!dialog.open && !studio.querySelector('header :focus-visible')) studio.classList.add('idle');
+    }, 2600);
+  }
+  function setFull(active) {
+    studio.classList.toggle('immersive', active);
+    fullButton.querySelector('span').textContent = active ? 'Exit full screen' : 'Full screen';
+    if (active) main.focus({ preventScroll: true });
+    else fullButton.focus({ preventScroll: true });
+    reveal();
+  }
+  fullButton.addEventListener('click', async () => {
+    if (document.fullscreenElement === studio) {
+      await document.exitFullscreen();
+    } else if (studio.classList.contains('immersive')) {
+      setFull(false);
+    } else {
+      if (studio.requestFullscreen && document.fullscreenEnabled) {
+        try { await studio.requestFullscreen(); return; } catch { /* use the whole tab */ }
       }
-    });
-    document.addEventListener('fullscreenchange', function () {
-      fsBtn.querySelector('span').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+      setFull(true);
+    }
+  });
+  document.addEventListener('fullscreenchange', () => setFull(document.fullscreenElement === studio));
+  document.addEventListener('keydown', event => {
+    if (!studio.classList.contains('immersive')) return;
+    reveal();
+    if (event.key === 'Escape' && !dialog.open && !document.fullscreenElement) setFull(false);
+  });
+  for (const event of ['pointermove', 'pointerdown', 'focusin']) {
+    studio.addEventListener(event, () => {
+      if (studio.classList.contains('immersive')) reveal();
     });
   }
 
+  let timer;
+  function tick() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = new Date();
+    render(now);
+    if (dialog.open) preview(now);
+    timer = setTimeout(tick, 1000 - now.getMilliseconds());
+  }
+  render(new Date(), settings);
   tick();
-  setInterval(tick, 1000);
-  /* Re-sync immediately when the tab wakes up. */
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) tick();
-  });
+  document.addEventListener('visibilitychange', tick);
+  window.addEventListener('pageshow', tick);
 })();

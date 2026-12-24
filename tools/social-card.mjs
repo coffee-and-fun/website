@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { socialPath, previewLabel } from './social-path.mjs';
 import { chefCover } from './chef-art.mjs';
 import { tilesCover } from './tiles-art.mjs';
+import { wordClockCover } from './word-clock-art.mjs';
 import projectCards from '../src/_data/projectCards.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -336,6 +337,10 @@ export async function renderCard({ output, paragraphs, icon, theme = 'blog', art
   const brand = product?.brand;
   ctx.fillStyle = brand?.background || paper;
   ctx.fillRect(0, 0, 1200, 630);
+  if (product?.panelDrawing === 'word-clock') {
+    await wordClockCover(ctx, product);
+    return saveCard(canvas, output, 94);
+  }
   if (product?.panelDrawing === 'sweep') {
     await cleanupCover(ctx, product);
     return saveCard(canvas, output, 123);

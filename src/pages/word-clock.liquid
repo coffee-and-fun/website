@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,14 +31,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Word Clock" />
-  <meta name="theme-color" content="#fef5ec" />
+  <meta name="theme-color" content="#e9e4dc" />
 
   <!-- Search Engine -->
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <link rel="canonical" href="https://www.coffeeandfun.com/word-clock/" />
 
   <!-- Favicon -->
-  <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+  <link rel="icon" href="/assets/images/marks/word-clock.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png" />
 
   <!-- Structured Data -->
@@ -49,6 +49,8 @@
       "name": "Word Clock",
       "description": {{ toolInfo[page.url].meta | json }},
       "url": "https://www.coffeeandfun.com/word-clock/",
+      "image": "https://www.coffeeandfun.com{{ page.url | socialImage }}",
+      "featureList": ["Time in words", "Minute dots", "Custom clock faces and lettering", "Time zone selection", "12 or 24-hour digital time", "Full screen"],
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "offers": {
@@ -67,50 +69,114 @@
     }
   </script>
 
-    {% bundledCss %}
-    {% pageCss "word-clock" %}
-  {% include tool-styles.liquid %}
-{% include schema-org.liquid %}
+  {% include schema-org.liquid %}
+  {% include theme-script.liquid %}
+  {% pageCss "word-clock" %}
+  {% pageJs "word-clock" %}
+</head>
 
-    </head>
+<body data-standalone data-tool="word-clock">
+  <a class="cf-skip" href="#main-content">Skip to the clock</a>
+  <div id="studio">
+    <header class="clock-bar">
+      <h1><span class="monogram" aria-hidden="true">IT<br>IS</span> Word Clock</h1>
+      <div class="clock-actions">
+        <button type="button" id="mode" class="round" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+          {% include tool-icon.liquid, glyph: 'moon' %}{% include tool-icon.liquid, glyph: 'sun' %}
+        </button>
+        <button type="button" id="customize" aria-haspopup="dialog">
+          {% include tool-icon.liquid, glyph: 'tune' %} Customize
+        </button>
+        <button type="button" id="btn-fullscreen" class="solid">
+          {% include tool-icon.liquid, glyph: 'expand' %}
+          <svg class="tool-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+          <span>Full screen</span>
+        </button>
+      </div>
+    </header>
 
-<body data-tool="word-clock">
-  {% include header.liquid %}
+    <main id="main-content" tabindex="-1" aria-label="Current time">
+      <noscript>Turn on JavaScript to see the time in words.</noscript>
+      <p id="spoken-time" class="sr-only" role="status" aria-atomic="true"></p>
+      <div id="clock-card" class="dial" aria-hidden="true">
+        <div class="letters" id="letters"></div>
+        <i></i><i></i><i></i><i></i>
+        <span class="maker">Coffee &amp; Fun</span>
+      </div>
+      <div class="readout">
+        <span id="digital-time" class="digits" aria-hidden="true"></span>
+        <span id="digital-date" class="date"></span>
+        <span class="zone-label"></span>
+      </div>
+    </main>
 
+    <footer>
+      <a href="/">{% include tool-icon.liquid, glyph: 'arrow' %} Coffee &amp; Fun</a>
+      <button id="help" aria-haspopup="dialog">{% include tool-icon.liquid, glyph: 'info' %} How to read it</button>
+    </footer>
+    <div class="sr-only" id="feedback" role="status"></div>
 
-  <main tabindex="-1" id="main-content" class="wrap">
+    <dialog id="settings" aria-labelledby="settings-heading" closedby="any">
+      <form id="clock-options" method="dialog">
+        <div class="dialog-bar">
+          <h2 id="settings-heading">Customize your clock</h2>
+          <button type="button" class="round close-dialog" aria-label="Cancel changes" autofocus>×</button>
+        </div>
+        <div class="settings-body">
+          <div class="sample" aria-hidden="true">
+            <div class="dial"><div class="letters"></div><i></i><i></i><i></i><i></i><span class="maker">Coffee &amp; Fun</span></div>
+            <div class="readout"><span class="digits"></span><span class="date"></span></div>
+          </div>
+          <div class="preferences">
+            <fieldset>
+              <legend>Finish <span id="finish-name"></span></legend>
+              <div class="swatches" id="finishes"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Letter light <span id="light-name"></span></legend>
+              <div class="swatches" id="lights"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Typeface</legend>
+              <div class="font-options">
+                <label><input type="radio" name="font" value="sans">Sans</label>
+                <label><input type="radio" name="font" value="serif">Serif</label>
+                <label><input type="radio" name="font" value="mono">Mono</label>
+              </div>
+            </fieldset>
+            <label class="zone-picker">Time zone
+              <select id="zone" name="zone"><option value="">Local time</option></select>
+            </label>
+            <div class="switches">
+              <label>Digital time <input type="checkbox" role="switch" name="showTime"></label>
+              <label>Date <input type="checkbox" role="switch" name="showDate"></label>
+              <label>24-hour time <input type="checkbox" role="switch" name="use24Hour" id="opt-24h"></label>
+              <label>Seconds <input type="checkbox" role="switch" name="seconds"></label>
+              <label>Minute dots <input type="checkbox" role="switch" name="dots"></label>
+              <label>Smooth fade <input type="checkbox" role="switch" name="smoothTransitions" id="opt-smooth"></label>
+            </div>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="restore">Reset defaults</button>
+          <button type="submit" class="solid">Save changes</button>
+        </div>
+      </form>
+    </dialog>
 
-    <!-- Spoken time for screen readers, updated once a minute -->
-    <p class="sr-only" role="status" aria-live="polite" id="spoken-time"></p>
-
-    <section class="clock-card" id="clock-card" aria-label="Current time">
-      <noscript>
-        <p class="noscript-note">The clock needs JavaScript to light up, turn it on and reload to see the time in words.</p>
-      </noscript>
-      <div class="letters" id="letters" aria-hidden="true"></div>
-      <div class="clock-readout">{% include tool-art.liquid %}<div><p class="plain-time" id="digital-time"></p>
-      <p class="plain-date" id="digital-date"></p></div></div>
-      <p class="fs-hint">Press Esc to leave full screen</p>
-    </section>
-
-    <div class="controls">
-      <label class="ctl">
-        <input type="checkbox" role="switch" id="opt-24h" />
-        24-hour time
-      </label>
-      <label class="ctl">
-        <input type="checkbox" role="switch" id="opt-smooth" checked />
-        Smooth fade
-      </label>
-      <button type="button" class="btn-fs" id="btn-fullscreen">
-        {% include tool-icon.liquid, glyph: 'expand' %}<span>Full screen</span>
-      </button>
-    </div>
-  </main>
-
-
-  {% include footer.liquid %}
-
-    {% pageJs "word-clock" %}
+    <dialog id="instructions" aria-labelledby="help-heading" closedby="any">
+      <div class="dialog-bar">
+        <h2 id="help-heading">How to read it</h2>
+        <button class="round close-dialog" aria-label="Close guide" autofocus>×</button>
+      </div>
+      <p>Read the lit letters from left to right, starting at the top. The words change every five minutes.</p>
+      <p>Each lit corner adds one minute. The dots light up clockwise from the top left, then clear when the words change.</p>
+      <div class="example">
+        <div class="dial" aria-hidden="true"><div class="letters"></div><i></i><i></i><i></i><i></i></div>
+        <p><strong>7:32</strong> Half past seven, plus two dots.</p>
+      </div>
+      <p>In full screen, tap or move the pointer to reveal the controls. Choose <b>Exit full screen</b> or press <kbd>Esc</kbd> to return.</p>
+    </dialog>
+  </div>
 </body>
 </html>

@@ -7,6 +7,7 @@ const cards = Object.fromEntries(Object.values(products).map(app => ['/' + app.s
 
 // Match the solid paper behind each tool's SVG mark.
 const tones = {
+  plaster: ['#e9e4dc', '#24231f', '#756d62'],
   mint:   ['#b5ead5', '#125343', '#52bb95'],
   blue:   ['#bcdaff', '#173f7b', '#709ee9'],
   peach:  ['#ffbea5', '#732916', '#ec7656'],
