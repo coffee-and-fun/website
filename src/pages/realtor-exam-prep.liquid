@@ -65,8 +65,8 @@
     {% include schema-org.liquid %}
 
     {% bundledCss %}
-    {% pageCss "realtor-exam-prep" %}
     {% include tool-styles.liquid %}
+    {% pageCss "realtor-exam-prep" %}
 </head>
 
 <body data-tool="realtor-exam-prep" class="bg-cream">
@@ -77,33 +77,50 @@
 
         <!-- ============ start ============ -->
         <div data-screen="start">
-            <div class="rep-panel">
-                <div class="tool-heading">{% include tool-art.liquid %}<h2>Practice for the national exam</h2></div>
-                <p>Choose from <strong><span data-rep-count>0</span> questions</strong> on real estate sales.</p>
-
-                <p class="rep-warn" data-rep-loaderr hidden></p>
-
-                <div class="rep-controls">
-                    <div class="rep-field">
-                        <label for="rep-size">Questions in this set</label>
-                        <select id="rep-size" data-rep-size>
-                            <option value="10">10</option>
-                            <option value="15" selected>15</option>
-                            <option value="25">25</option>
-                            <option value="30">30</option>
-                        </select>
-                    </div>
-                    <div class="rep-field">
-                        <label for="rep-topic">Topic</label>
-                        <select id="rep-topic" data-rep-topicpick>
-                            <option value="all">Everything, mixed</option>
-                        </select>
-                    </div>
+            <div class="rep-panel rep-sheet">
+                <div class="rep-plan">
+                    <h2>Practice for the national exam</h2>
+                    <p><span data-rep-count>0</span> real estate questions with explanations</p>
+                    <svg viewBox="0 0 420 236" fill="none" aria-hidden="true">
+                        <g stroke="#b5ead5" stroke-width="1.6" stroke-linejoin="round">
+                            <path d="M24 196h372M47 196v-89h134v89m-143-89 37-56h160m-173 20h149M49 90h146M93 51V27h22v24M90 27h28v-7H90z"/>
+                            <path d="m161 110 96-93 96 93-8 7-88-84-88 84zM182 104v92h150v-92"/>
+                            <circle cx="257" cy="77" r="16"/><path d="M241 77h32m-16-16v32M202 196v-81h42v81m-42-68h42m-21 0v68m44-81h43v57h-43zM288 115v57m-21-28h43M63 124h38v48H63zm64 0h38v48h-38zM82 124v48m64-48v48m-83-24h38m26 0h38M58 173h48m16 0h48m92 0h53"/>
+                            <path d="M366 196v-59m0 39-12-13m12 0 12-16M351 175c-19-11 1-79 15-79s34 68 15 79q-15 7-30 0Z"/>
+                        </g>
+                        <g stroke="#ffab6e">
+                            <path d="M18 20v176m-8 0h27M10 20h69M47 204v28m134-28v28m151-28v28M35 218h310M11 27l14-14M11 203l14-14m15 36 14-14m120 14 14-14m137 14 14-14"/>
+                            <path stroke-dasharray="4 5" d="M118 20h128M257 4v227"/>
+                        </g>
+                    </svg>
                 </div>
+                <div class="rep-setup">
+                    <h3>Build a practice set</h3>
 
-                <button type="button" class="rep-btn tool-action" data-rep-start disabled>{% include tool-icon.liquid, glyph: 'play' %} Start practice</button>
+                    <p class="rep-warn" data-rep-loaderr hidden></p>
 
-                <p class="rep-note my-3">Missed questions come back sooner for extra practice.</p>
+                    <div class="rep-controls">
+                        <div class="rep-field">
+                            <label for="rep-size">Set size</label>
+                            <select id="rep-size" data-rep-size>
+                                <option value="10">10 questions</option>
+                                <option value="15" selected>15 questions</option>
+                                <option value="25">25 questions</option>
+                                <option value="30">30 questions</option>
+                            </select>
+                        </div>
+                        <div class="rep-field">
+                            <label for="rep-topic">Topic</label>
+                            <select id="rep-topic" data-rep-topicpick>
+                                <option value="all">Everything, mixed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="button" class="rep-btn tool-action" data-rep-start disabled>{% include tool-icon.liquid, glyph: 'play' %} Start practice <span data-rep-length aria-live="polite"></span></button>
+
+                    <p class="rep-note my-3">Missed questions come back sooner for extra practice.</p>
+                </div>
             </div>
 
             <div class="rep-panel">
@@ -138,13 +155,13 @@
                 </div>
                 <div class="rep-track"><span data-rep-bar style="width:0%"></span></div>
 
-                <p class="rep-question" data-rep-question></p>
+                <h2 class="rep-question" tabindex="-1" data-rep-question></h2>
                 <ul class="rep-choices" data-rep-choices></ul>
 
-                <div class="rep-feedback" data-rep-feedback hidden></div>
+                <div class="rep-feedback" id="rep-feedback" data-rep-feedback hidden></div>
 
                 <div class="rep-quizfoot">
-                    <button type="button" class="rep-btn" data-rep-next hidden>Next question</button>
+                    <button type="button" class="rep-btn" data-rep-next aria-describedby="rep-feedback" hidden>Next question</button>
                     <button type="button" class="rep-btn rep-btn-ghost rep-btn-small" data-rep-quit>Quit set</button>
                 </div>
             </div>
@@ -170,6 +187,7 @@
 
                 <div class="rep-quizfoot">
                     <button type="button" class="rep-btn tool-action" data-rep-restart>{% include tool-icon.liquid, glyph: 'reset' %} Another set</button>
+                    <button type="button" class="rep-btn rep-btn-ghost" data-rep-retry hidden>Retry missed questions</button>
                     <button type="button" class="rep-btn rep-btn-ghost rep-btn-small" data-rep-again>Back to start</button>
                 </div>
             </div>

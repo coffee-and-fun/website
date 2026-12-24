@@ -72,16 +72,20 @@
 
   function show(screen) {
     els('[data-screen]').forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== screen; });
+    if (screen === 'start') el('[data-rep-size]').focus();
   }
 
   function startSession() {
-    state.queue = buildQueue();
+    begin(buildQueue());
+  }
+
+  function begin(queue) {
+    state.queue = queue;
     state.index = 0;
     state.answers = [];
     if (!state.queue.length) { alert('No questions available for that topic.'); return; }
     show('quiz');
     renderQuestion();
-    el('[data-rep-quiz]').focus();
   }
 
   function renderQuestion() {
@@ -106,6 +110,7 @@
 
     el('[data-rep-feedback]').hidden = true;
     el('[data-rep-next]').hidden = true;
+    el('[data-rep-question]').focus();
   }
 
   function answer(picked) {
@@ -187,6 +192,7 @@
 
     /* what you got wrong, with the explanation again */
     var missed = state.answers.filter(function (a) { return !a.correct; });
+    el('[data-rep-retry]').hidden = !missed.length;
     var mw = el('[data-rep-missed-wrap]');
     var ml = el('[data-rep-missed]');
     ml.innerHTML = '';
@@ -280,6 +286,15 @@
 
   /* ------------------------------------------------------------------- wire */
 
+  function updateLength() {
+    var available = bank.filter(function (q) { return state.topic === 'all' || q.topic === state.topic; }).length;
+    var count = Math.min(available, state.size);
+    el('[data-rep-length]').textContent = '(' + count + ')';
+  }
+
+  el('[data-rep-retry]').addEventListener('click', function () {
+    begin(state.queue.filter(function (_, i) { return !state.answers[i].correct; }));
+  });
   el('[data-rep-start]').addEventListener('click', startSession);
   el('[data-rep-next]').addEventListener('click', nextQuestion);
   el('[data-rep-again]').addEventListener('click', function () { show('start'); renderLifetime(); });
@@ -291,8 +306,8 @@
     renderLifetime();
   });
 
-  el('[data-rep-size]').addEventListener('change', function () { state.size = parseInt(this.value, 10) || SESSION_SIZE; });
-  el('[data-rep-topicpick]').addEventListener('change', function () { state.topic = this.value; });
+  el('[data-rep-size]').addEventListener('change', function () { state.size = parseInt(this.value, 10) || SESSION_SIZE; updateLength(); });
+  el('[data-rep-topicpick]').addEventListener('change', function () { state.topic = this.value; updateLength(); });
 
   el('[data-rep-reset]').addEventListener('click', function () {
     if (!confirm('Delete all your progress and start fresh? This cannot be undone.')) return;
@@ -318,6 +333,7 @@
         pick.appendChild(o);
       });
 
+      updateLength();
       el('[data-rep-start]').disabled = false;
       renderLifetime();
     })
