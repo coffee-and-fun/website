@@ -28,7 +28,7 @@
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:title" content="Free Meta Tags Generator with Live Previews - Coffee & Fun LLC" />
 
-    <meta name="theme-color" content="#fef5ec" />
+    <meta name="theme-color" content="#eeecff" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -58,9 +58,11 @@
 
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
-    {% bundledCss %}
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/meta-tags.svg">
+    {% assign themeable = true %}
+    {% include theme-script.liquid %}
+    {% pageCss "tool-controls" %}
     {% pageCss "meta-tags" %}
-    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
@@ -78,7 +80,7 @@
 
             <!-- ===== Step 1: the form ===== -->
             <section aria-labelledby="h-form">
-                <div class="tool-heading">{% endraw %}{% include tool-art.liquid %}{% raw %}<h2 class="step-label" id="h-form">Page details</h2><a class="tool-jump" href="#h-preview">Preview {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
+                <div class="tool-heading"><img alt="" width="52" height="52" src="/assets/images/marks/meta-tags.svg"><h2 class="step-label" id="h-form">Page details</h2><a class="tool-jump" href="#h-preview">Preview {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
 
                 <div class="field-group">
                     <label class="f-label" for="mt-title">Page title</label>
@@ -110,7 +112,7 @@
                            placeholder="https://yoursite.com/your-page"
                            aria-describedby="mt-url-hint" spellcheck="false" autocapitalize="off" autocomplete="url" inputmode="url" />
                     <p class="hint" :class="{ bad: urlWarning }" id="mt-url-hint">
-                        {{ urlWarning || 'The full link to this exact page, starting with https://' }}
+                        {{ urlWarning || 'Use the full URL starting with https://' }}
                     </p>
                 </div>
 
@@ -124,7 +126,7 @@
                         <template v-else-if="imgFailed">We couldn&rsquo;t load that picture, double-check the link.</template>
                         <template v-else-if="imgDims && imgDims.w < 600">That picture is only {{ imgDims.w }} pixels wide, it may look blurry. 1200 &times; 630 works best.</template>
                         <template v-else-if="imgDims">Picture loaded, {{ imgDims.w }} &times; {{ imgDims.h }} pixels.</template>
-                        <template v-else>A link to a picture that&rsquo;s already on your site, 1200 &times; 630 pixels works best. Social sites fetch it from your address, so it can&rsquo;t be a file on your computer.</template>
+                        <template v-else>Use a public image URL. Aim for 1200 × 630 pixels.</template>
                     </p>
                 </div>
 
@@ -132,12 +134,12 @@
                     <summary>{% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %} More options</summary>
 
                     <div class="field-group">
-                        <label class="f-label" for="mt-sitename">Website name <span class="opt">, optional</span></label>
+                        <label class="f-label" for="mt-sitename">Website name <span class="opt">(optional)</span></label>
                         <input id="mt-sitename" class="field" type="text" v-model="meta.siteName" placeholder="Your Site" />
                     </div>
 
                     <div class="field-group">
-                        <label class="f-label" for="mt-handle">Your X (Twitter) handle <span class="opt">, optional</span></label>
+                        <label class="f-label" for="mt-handle">Your X (Twitter) handle <span class="opt">(optional)</span></label>
                         <div class="prefix-input">
                             <span class="pfx" aria-hidden="true">@</span>
                             <input id="mt-handle" class="field" type="text" v-model="meta.handle"
@@ -150,7 +152,7 @@
                     </div>
 
                     <div class="field-group">
-                        <label class="f-label" for="mt-alt">Describe the picture <span class="opt">, optional</span></label>
+                        <label class="f-label" for="mt-alt">Describe the picture <span class="opt">(optional)</span></label>
                         <input id="mt-alt" class="field" type="text" v-model="meta.imageAlt"
                                placeholder="A pour-over coffee mid-brew"
                                aria-describedby="mt-alt-hint" />
@@ -168,89 +170,93 @@
             </section>
 
             <!-- ===== Step 2: previews ===== -->
-            <section aria-labelledby="h-preview" class="sticky-col">
-                <h2 class="step-label" id="h-preview" tabindex="-1">Link preview</h2>
+            <div class="output">
+                <section aria-labelledby="h-preview" class="browser-frame">
+                    <h2 class="step-label" id="h-preview" tabindex="-1"><svg width="46" height="12" viewBox="0 0 46 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="5"/><circle cx="23" cy="6" r="5"/><circle cx="40" cy="6" r="5"/></svg> Link preview</h2>
 
-                <div class="tabs tabs-box cf-preview-tabs" role="tablist" aria-label="Choose a preview" @keydown="onTabKey">
-                    <button class="tab" role="tab" id="tab-google" aria-controls="panel-google" :aria-selected="previewTab === 'google' ? 'true' : 'false'"
-                            :tabindex="previewTab === 'google' ? 0 : -1" @click="previewTab = 'google'">Google</button>
-                    <button class="tab" role="tab" id="tab-facebook" aria-controls="panel-facebook" :aria-selected="previewTab === 'facebook' ? 'true' : 'false'"
-                            :tabindex="previewTab === 'facebook' ? 0 : -1" @click="previewTab = 'facebook'">Facebook</button>
-                    <button class="tab" role="tab" id="tab-x" aria-controls="panel-x" :aria-selected="previewTab === 'x' ? 'true' : 'false'"
-                            :tabindex="previewTab === 'x' ? 0 : -1" @click="previewTab = 'x'">X</button>
-                </div>
-
-                <div class="sample-row">
-                    <template v-if="usingSample">
-                        <span class="sample-chip">{{ sampleNote }}</span>
-                        <button v-if="formEmpty" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fillExample">Use example</button>
-                    </template>
-                </div>
-
-                <div v-if="previewTab === 'google'" class="panel" role="tabpanel" id="panel-google" tabindex="0"
-                     aria-label="Preview of your page as a Google search result">
-                    <div class="g-card">
-                        <div class="g-top">
-                            <span class="g-fav" aria-hidden="true">{{ pMonogram }}</span>
-                            <span class="g-id">
-                                <span class="g-site">{{ pSite }}</span>
-                                <span class="g-crumb">{{ pCrumb }}</span>
-                            </span>
-                        </div>
-                        <p class="g-title">{{ pTitle }}</p>
-                        <p class="g-desc">{{ pDesc }}</p>
+                    <div class="cf-preview-tabs" role="tablist" aria-label="Choose a preview" @keydown="onTabKey">
+                        <button class="preview-tab" role="tab" id="tab-google" aria-controls="panel-google" :aria-selected="previewTab === 'google' ? 'true' : 'false'"
+                                :tabindex="previewTab === 'google' ? 0 : -1" @click="previewTab = 'google'">Google</button>
+                        <button class="preview-tab" role="tab" id="tab-facebook" aria-controls="panel-facebook" :aria-selected="previewTab === 'facebook' ? 'true' : 'false'"
+                                :tabindex="previewTab === 'facebook' ? 0 : -1" @click="previewTab = 'facebook'">Facebook</button>
+                        <button class="preview-tab" role="tab" id="tab-x" aria-controls="panel-x" :aria-selected="previewTab === 'x' ? 'true' : 'false'"
+                                :tabindex="previewTab === 'x' ? 0 : -1" @click="previewTab = 'x'">X</button>
                     </div>
-                </div>
 
-                <div v-if="previewTab === 'facebook'" class="panel" role="tabpanel" id="panel-facebook" tabindex="0"
-                     aria-label="Preview of your link shared on Facebook">
-                    <div class="fb-card">
-                        <img :src="pImage" alt="" @error="onImgError" />
-                        <div class="fb-bar">
-                            <div class="fb-domain">{{ pDomain }}</div>
-                            <p class="fb-title">{{ pTitle }}</p>
-                            <p class="fb-desc">{{ pDesc }}</p>
+                    <div class="sample-row">
+                        <template v-if="usingSample">
+                            <span class="sample-chip">{{ sampleNote }}</span>
+                            <button v-if="formEmpty" type="button" class="text-button" @click="fillExample">Use example</button>
+                        </template>
+                    </div>
+
+                    <div v-show="previewTab === 'google'" class="panel" role="tabpanel" id="panel-google" tabindex="0"
+                         aria-label="Preview of your page as a Google search result">
+                        <div class="g-card">
+                            <div class="g-top">
+                                <span class="g-fav" aria-hidden="true">{{ pMonogram }}</span>
+                                <span class="g-id">
+                                    <span class="g-site">{{ pSite }}</span>
+                                    <span class="g-crumb">{{ pCrumb }}</span>
+                                </span>
+                            </div>
+                            <p class="g-title">{{ pTitle }}</p>
+                            <p class="g-desc">{{ pDesc }}</p>
                         </div>
                     </div>
-                </div>
 
-                <div v-if="previewTab === 'x'" class="panel" role="tabpanel" id="panel-x" tabindex="0"
-                     aria-label="Preview of your link shared on X, formerly Twitter">
-                    <div class="x-wrap">
-                        <div class="x-card">
-                            <img :src="pImage" alt="" @error="onImgError" />
-                            <span class="x-pill">{{ pTitle }}</span>
+                    <div v-show="previewTab === 'facebook'" class="panel" role="tabpanel" id="panel-facebook" tabindex="0"
+                         aria-label="Preview of your link shared on Facebook">
+                        <div v-if="previewTab === 'facebook'" class="fb-card">
+                            <img :src="pImage" alt="" v-bind="{ alt: imageOk && !imgFailed ? cleanAlt : '' }" referrerpolicy="no-referrer" @error="onImgError" />
+                            <div class="fb-bar">
+                                <div class="fb-domain">{{ pDomain }}</div>
+                                <p class="fb-title">{{ pTitle }}</p>
+                                <p class="fb-desc">{{ pDesc }}</p>
+                            </div>
                         </div>
-                        <div class="x-from">From {{ pDomain }}</div>
                     </div>
-                </div>
-            </section>
+
+                    <div v-show="previewTab === 'x'" class="panel" role="tabpanel" id="panel-x" tabindex="0"
+                         aria-label="Preview of your link shared on X, formerly Twitter">
+                        <div v-if="previewTab === 'x'" class="x-wrap">
+                            <div class="x-card">
+                                <img :src="pImage" alt="" v-bind="{ alt: imageOk && !imgFailed ? cleanAlt : '' }" referrerpolicy="no-referrer" @error="onImgError" />
+                                <span class="x-pill">{{ pTitle }}</span>
+                            </div>
+                            <div class="x-from">From {{ pDomain }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== Step 3: the code ===== -->
+                <section class="code-section" aria-labelledby="h-code">
+                    <div class="code-header">
+                        <h2 class="step-label" id="h-code"><span aria-hidden="true">&lt;/&gt;</span> Meta tags</h2>
+                        <button type="button" class="tool-action" @click="copyCode" :disabled="!hasCode">
+                            {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
+                            {{ copied ? 'Copied ✓' : 'Copy code' }}
+                        </button>
+                    </div>
+
+                    <div v-if="hasCode" class="code-scroll" tabindex="0" role="region" aria-label="Your generated code">
+                        <pre ref="codePre">{{ generatedCode }}</pre>
+                    </div>
+                    <div v-else class="code-empty">
+                        <code>&lt;head&gt;</code>
+                        <span>Enter page details to generate HTML.</span>
+                        <code>&lt;/head&gt;</code>
+                    </div>
+
+                    <p class="paste-hint">Paste these tags inside your page&rsquo;s <code>&lt;head&gt;</code>.</p>
+                    <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the code above is selected, press Ctrl+C or Cmd+C.</p>
+                </section>
+
+            </div>
         </div>
 
-        <!-- ===== Step 3: the code ===== -->
-        <section class="code-section" aria-labelledby="h-code">
-            <h2 class="step-label" id="h-code">Meta tags</h2>
-
-            <p class="paste-hint">Paste it near the top of your page&rsquo;s <code>&lt;head&gt;</code>, the invisible section before your content. That&rsquo;s everything Google, Facebook, and X need.</p>
-
-            <div v-if="hasCode" class="code-scroll" tabindex="0" role="region" aria-label="Your generated code">
-                <pre ref="codePre">{{ generatedCode }}</pre>
-            </div>
-            <div v-else class="code-empty">
-                Your code will appear here as you fill in step 1.
-            </div>
-
-            <div v-if="hasCode" class="code-actions">
-                <button type="button" class="btn tool-action" @click="copyCode" :disabled="!hasCode">
-                    {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
-                    {{ copied ? 'Copied ✓' : 'Copy the code' }}
-                </button>
-            </div>
-            <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the code above is selected, press Ctrl+C or Cmd+C.</p>
-        </section>
-
-        <p class="foot">Everything happens in your browser, nothing you type leaves this page.
-            Want the theory behind these tags? Read <a href="/blog/what-every-meta-tag-does-in-2026/">what every meta tag actually does in 2026</a>.</p>
+        <p class="foot">Tags are generated here. Previewing an image contacts the site that hosts it.
+            <a href="/blog/what-every-meta-tag-does-in-2026/">What does each tag do?</a></p>
     </main>
 {% endraw %}
 

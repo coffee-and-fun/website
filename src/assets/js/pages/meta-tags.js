@@ -2,7 +2,7 @@ const { createApp } = Vue;
 
 const SAMPLE = {
     title: 'How to brew better coffee at home',
-    desc: 'Six small changes that make your morning cup dramatically better, no fancy gear needed.',
+    desc: 'Six easy ways to improve your morning cup.',
     url: 'https://example.com/better-coffee',
     site: 'Example',
     domain: 'example.com',
@@ -11,12 +11,13 @@ const SAMPLE = {
 
 const SAMPLE_IMG = 'data:image/svg+xml,' + encodeURIComponent(
     "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'>" +
-    "<rect width='1200' height='630' fill='#3d2b1f'/>" +
-    "<circle cx='930' cy='315' r='220' fill='none' stroke='#fef5ec' stroke-width='2.5' opacity='.85'/>" +
-    "<circle cx='930' cy='315' r='150' fill='none' stroke='#fef5ec' stroke-width='2.5' opacity='.5'/>" +
-    "<circle cx='930' cy='315' r='80' fill='#fef5ec' opacity='.9'/>" +
-    "<text x='90' y='320' font-family='Georgia,serif' font-size='58' fill='#fef5ec'>Your picture here</text>" +
-    "<text x='92' y='378' font-family='Menlo,monospace' font-size='26' fill='#c9bcae'>1200 × 630 works best</text>" +
+    "<rect width='1200' height='630' fill='#25234b'/>" +
+    "<g transform='translate(685 132)' stroke='#25234b' stroke-width='14' stroke-linejoin='round'>" +
+    "<rect width='394' height='351' rx='23' fill='#d8d0ff'/>" +
+    "<circle cx='279' cy='95' r='50' fill='#cced76'/>" +
+    "<path d='M18 308 133 142l84 104 49-46 105 108z' fill='#9482ef'/></g>" +
+    "<text x='75' y='309' font-family='Arial,sans-serif' font-size='69' font-weight='700' fill='#eeecff'>Your image</text>" +
+    "<text x='79' y='376' font-family='monospace' font-size='37' fill='#cced76'>1200 × 630 px</text>" +
     "</svg>"
 );
 
@@ -44,6 +45,11 @@ createApp({
         };
     },
     watch: {
+        generatedCode() {
+            this.copied = false;
+            this.copyFailed = false;
+            if (this.copyTimer) clearTimeout(this.copyTimer);
+        },
         'meta.image'() {
             this.imgFailed = false;
             this.imgDims = null;
@@ -124,7 +130,7 @@ createApp({
             return (this.imageOk && !this.imgFailed) ? this.cleanImage : SAMPLE_IMG;
         },
         usingSample() {
-            return !this.cleanTitle || !this.cleanDesc || !this.urlOk || !(this.imageOk && !this.imgFailed);
+            return !this.cleanTitle || !this.cleanDesc || !this.urlOk || (this.previewTab !== 'google' && (!this.imageOk || this.imgFailed));
         },
         // Nothing typed yet. fillExample overwrites four fields with no undo, so
         // the button that calls it is only offered while there is nothing to lose.
@@ -134,8 +140,8 @@ createApp({
         },
         sampleNote() {
             return this.formEmpty
-                ? 'An example, so you can see what this does'
-                : 'Anything you have not filled in is still the example';
+                ? 'Example preview'
+                : 'Blank fields use sample content in the preview.';
         },
 
         /* ---- Generated code: real input only ---- */
@@ -241,6 +247,7 @@ createApp({
             const src = this.imageOk ? this.cleanImage : '';
             if (!src) return;
             const probe = new Image();
+            probe.referrerPolicy = 'no-referrer';
             probe.onload = () => {
                 if (this.cleanImage !== src) return; // stale, field changed since
                 this.imgFailed = false;
@@ -264,6 +271,7 @@ createApp({
             this.meta.description = SAMPLE.desc;
             this.meta.url = SAMPLE.url;
             this.meta.siteName = SAMPLE.site;
+            this.$nextTick(() => document.getElementById('mt-title').focus());
             this.announce('Example filled in. Add your own preview image link when you’re ready.');
         },
         selectCode() {
