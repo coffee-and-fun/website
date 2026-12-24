@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,11 +39,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Silicon Dreams" />
 
-  <!-- Retro CRT font (VT323) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
-
   <!-- Structured Data -->
   <script type="application/ld+json">
     {
@@ -77,22 +72,20 @@
 
   {% include schema-org.liquid %}
 
-    {% bundledCss %}
   {% include scripts.html %}
 
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "silicon-dreams" %}
 </head>
-<body class="dark-tool">
-{% assign toolPage = true %}
+<body data-standalone>
 {% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
-{% pageCss "tool-controls" %}
+{% include play-nav.liquid %}
 
   <main class="terminal-shell" tabindex="-1" id="main-content">
-    <h1 class="adventure-title">{% include journal-mark.liquid, drawing: 'terminal', markClass: 'terminal-doodle' %}<span>Silicon Dreams<small>A text adventure</small></span></h1>
     <div class="terminal-frame" aria-live="polite" aria-busy="true">
       <div class="terminal-header">
-        <span>COCO-DOS v2.0</span>
+        <h1 class="adventure-title"><img src="/assets/images/marks/silicon-dreams.svg" width="40" height="40" alt=""> Silicon Dreams</h1>
         <span class="status-block" id="status-block">READY</span>
       </div>
 
@@ -111,7 +104,7 @@
     </div>
 
     <noscript>
-      <div style="max-width:880px;margin:1rem auto;border:2px solid #b87800;padding:1rem;color:#ffb000;font-family:'Courier New',monospace;">
+      <div>
         <h2>Silicon Dreams</h2>
         <p>This is a text adventure RPG about the founding of Apple, Microsoft, and Google. Enable JavaScript to play.</p>
         <p>It's a 15-20 minute playthrough. Your choices, based on real historical events, decide whether you become Steve Jobs, Bill Gates, Larry Page, or the teacher who inspired them all.</p>
@@ -120,6 +113,5 @@
   </main>
 
     {% pageJs "silicon-dreams" %}
-{% include footer.liquid %}
 </body>
 </html>

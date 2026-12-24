@@ -448,6 +448,8 @@
 
   // Number key shortcuts for choices (1-4) and ENTER/SPACE to skip typing
   document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.target.closest?.('a, input, textarea, select, button:not(.choice-button)')) return;
     if (state.typing && (e.key === 'Enter' || e.key === ' ')) {
       state.skipRequested = true;
       e.preventDefault();
