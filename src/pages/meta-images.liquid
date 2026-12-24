@@ -100,7 +100,7 @@
             <h2 class="step-label" :class="{ 'sr-only': !img }" id="h-photo" tabindex="-1">Original photo</h2>
 
             <label v-if="!img" for="mi-file" class="drop tool-pick" :class="{ drag: dragging }"
-                   @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
+                   @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent.stop="onDrop">
                 <svg class="photo-lab" aria-hidden="true" viewBox="0 0 320 278" width="320" height="278" stroke="#292927" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
                     <g transform="rotate(12 188 95)">
                         <path fill="#fffdf3" d="M118 17h166v177H118z"/>
@@ -131,7 +131,7 @@
                     <span class="tool-purpose">What&rsquo;s in<br>your photo?</span>
                     <span class="intro">Check for location, date and camera details. Save a fresh copy without the original metadata.</span>
                     <span class="tool-action">{% endraw %}{% include tool-icon.liquid, glyph: 'photo' %}{% raw %} Choose a photo</span>
-                    <span class="sub" id="formats">Or drop a JPG, PNG or WebP here.</span>
+                    <span class="sub" id="formats">Drop or paste a JPG, PNG or WebP here.</span>
                 </span>
                 <input id="mi-file" aria-label="Choose a photo" aria-describedby="formats" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="onPick" />
             </label>
@@ -142,7 +142,7 @@
                     <div class="name">{{ img.name }}</div>
                     <div class="dim">{{ prettySize(img.size) }}<template v-if="img.w"> · {{ img.w }} × {{ img.h }}</template> · {{ prettyType(img.type) }}</div>
                 </div>
-                <button type="button" class="change" @click="reset" aria-label="Change photo, remove this one and choose another">Change</button>
+                <button type="button" class="change" @click="reset" aria-label="Change photo, remove this one and choose another">Change photo</button>
             </div>
 
             <!-- No role="alert" here. rejectFile() and the makeClean() catch both

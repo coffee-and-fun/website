@@ -163,10 +163,19 @@ createApp({
             const files = e.dataTransfer && e.dataTransfer.files;
             if (files && files.length) this.accept(files[0], files.length);
         };
+        this.onPaste = (event) => {
+            if (event.defaultPrevented || event.target.isContentEditable || event.target.matches?.('textarea, input:not([type=file])')) return;
+            const files = event.clipboardData?.files;
+            if (!files?.length || !files[0].type.startsWith('image/')) return;
+            event.preventDefault();
+            this.accept(files[0], files.length);
+        };
+        document.addEventListener('paste', this.onPaste);
         document.addEventListener('dragover', this.onDocDragover);
         document.addEventListener('drop', this.onDocDrop);
     },
     beforeUnmount() {
+        document.removeEventListener('paste', this.onPaste);
         document.removeEventListener('dragover', this.onDocDragover);
         document.removeEventListener('drop', this.onDocDrop);
     },
