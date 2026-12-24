@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/timezone-converter/" />
 
     <!-- Favicon -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/images/marks/timezone-converter.svg" sizes="any" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -67,15 +67,15 @@
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
     <script defer src="/assets/vendor/luxon-3.4.4.min.js"></script>
 
-    {% bundledCss %}
-    {% include tool-styles.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "timezone-converter" %}
 {% include schema-org.liquid %}
 
     </head>
 
-<body data-tool="timezone-converter">
-    {% include header.liquid %}
+<body data-standalone>
+    {% include play-nav.liquid %}
 {% raw %}
 
     <!-- Shown only if the CDN scripts fail, the app stays v-cloak-hidden. -->
@@ -88,6 +88,10 @@
 
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
 
+        <div class="flight-heading">
+            <h1 id="tool-title">Time zone converter</h1>
+            <span class="live-tag">{{ pinned ? 'Plan' : 'Live' }}</span>
+        </div>
         <div class="time-pair">
             <template v-for="(dt, side) in [myDT, theirDT]" :key="side">
                 <button v-if="side" type="button" class="swap" @click="swapZones" aria-label="Swap time zones" title="Swap time zones">
@@ -95,7 +99,49 @@
                         <path d="M3 7h17l-5-5m6 15H4l5 5"/>
                     </svg>
                 </button>
-                <div class="dial" :class="{ night: dt.hour < 6 || dt.hour >= 19 }">
+                <div class="dial" :class="{ night: dt.hour < 6 || dt.hour >= 19, dusk: [6, 17, 18].includes(dt.hour) }">
+                    <label class="city-switch" :for="side ? 'tz-to' : 'tz-from'">
+                        <span class="sr-only">{{ side ? 'Their time zone' : 'Your time zone' }}</span>
+                        <select :id="side ? 'tz-to' : 'tz-from'" :value="side ? toZone : fromZone"
+                                @change="changeZone(side, $event.target.value)">
+                            <optgroup v-for="g in zoneGroups" :key="g.label" :label="g.label">
+                                <option v-for="z in g.items" :key="z.value" :value="z.value">{{ z.label }}</option>
+                            </optgroup>
+                        </select>
+                        <span class="city-label" aria-hidden="true">{{ cityName(side ? toZone : fromZone) }}</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>
+                    </label>
+                    <time :datetime="dt.toISO()">{{ fmtTime(dt) }}</time>
+                    <span>{{ fmtDate(dt) }}</span>
+                    <div aria-hidden="true" class="postcard">
+                    <svg class="skyline" viewBox="0 0 550 125" preserveAspectRatio="none">
+                        <g fill="var(--far)">
+                            <path d="M0 90V73H19V51H31V62H37V57H46V40H53V45H69V74H84V47H105V68H124V76H150V51H166V62H188V38H192V31H198V25H205V36H216V61H221V51H236V78H260V52H277V44H288V63H313V41H322V49H330V57H345V51H363V77H385V64H405V53H418V29H423V22H433V37H445V68H456V59H468V39H476V48H490V56H515V66H526V42H550V113H0Z"/>
+                        </g>
+                        <g fill="var(--near)">
+                            <path d="M0 107V61H14V71H24V84H54V59H61V54H72V65H85V89H102V71H128V87H147V64H177V77H195V62H218V67H242V91H266V84H277V69H302V88H329V67H340V63H350V58H365V89H385V74H399V86H417V59H431V81H468V73H483V57H502V67H524V84H536V68H550V125H0Z"/>
+                            <g v-if="dt.zoneName === 'Asia/Tokyo'" transform="translate(360 0)">
+                                <path d="M5 99Q28 64 33 8H37Q42 64 65 99H49Q35 65 21 99ZM23 46H47V52H23ZM28 29H42V34H28Z"/>
+                                <path d="M35 0V28" stroke="var(--near)" stroke-width="2"/>
+                                <path d="M26 56H44M30 38H40M21 71H49" stroke="var(--window)" stroke-width="3"/>
+                            </g>
+                            <g v-else-if="dt.zoneName === 'Europe/Paris'" transform="translate(330 0)">
+                                <path d="M0 96Q35 57 43 2H47Q55 57 90 96H72Q45 44 18 96ZM19 62H71V67H19ZM30 40H60V44H30ZM40 10H50V14H40Z"/>
+                            </g>
+                            <g v-else-if="dt.zoneName === 'Europe/London'" transform="translate(362 0)">
+                                <path d="M1 100V39H-2L9 19H12L17 0L22 19H25L36 39H33V100Z"/>
+                                <circle cx="17" cy="54" r="12" fill="var(--window)"/>
+                                <path d="M17 45V54H24" stroke="var(--near)" fill="none" stroke-width="2"/>
+                            </g>
+                            <g v-else transform="translate(365 0)">
+                                <path d="M0 103V43H8V27H14V21H27V27H33V43H41V103Z"/>
+                                <path d="M20 2V24M11 10V30M30 10V30" stroke="var(--near)" stroke-width="2"/>
+                                <path d="M14 40V84M22 35V84M29 46V84" stroke="var(--window)" stroke-width="3" stroke-dasharray="5 5"/>
+                            </g>
+                        </g>
+                        <path d="M28 92H52M59 70H76M123 91H136M155 73H172M200 69H212M242 99H259M337 76H359M430 95H461M489 69H498M523 95H544" stroke="var(--window)" stroke-width="4" stroke-dasharray="4 4"/>
+                        <path d="M0 111H550M15 119H49M122 119H167M215 119H234M365 119H398M440 119H502" stroke="var(--far)" stroke-width="2"/>
+                    </svg>
                     <svg class="clock-face" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
                         <circle cx="60" cy="60" r="57" stroke-width="3"/>
                         <path v-for="tick in 12" :key="tick" d="M60 10v6" stroke-width="3" :transform="'rotate(' + tick * 30 + ' 60 60)'"/>
@@ -103,92 +149,49 @@
                         <path d="M60 66V22" stroke-width="4" :transform="'rotate(' + dt.minute * 6 + ' 60 60)'"/>
                         <circle cx="60" cy="60" r="5" fill="var(--pin)" stroke-width="2"/>
                     </svg>
-                    <div>
-                        <button v-if="!side" type="button" class="city-switch" @click="showFromPicker = !showFromPicker"
-                                :aria-expanded="showFromPicker ? 'true' : 'false'" aria-controls="from-picker">
-                            {{ cityName(fromZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'tune' %}{% raw %}
-                            <span class="sr-only">Change your time zone</span>
-                        </button>
-                        <a v-else class="city-switch" href="#tz-to">{{ cityName(toZone) }} {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}<span class="sr-only">Choose their time zone</span></a>
-                        <time :datetime="dt.toISO()">{{ fmtTime(dt) }}</time>
-                        <span>{{ fmtDate(dt) }}</span>
                     </div>
                 </div>
             </template>
         </div>
 
-        <div v-show="showFromPicker" class="from-picker" id="from-picker">
-            <label class="f-label" for="tz-from">Your time zone</label>
-            <select id="tz-from" class="field" v-model="fromZone">
-                <optgroup v-for="g in zoneGroups" :key="g.label" :label="g.label">
-                    <option v-for="z in g.items" :key="z.value" :value="z.value">{{ z.label }}</option>
-                </optgroup>
-            </select>
-            <p class="hint">
-                Type a city name in the list to jump to it.
-                <button v-if="fromZone !== detectedZone" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fromZone = detectedZone">Use my detected time zone ({{ cityName(detectedZone) }})</button>
-            </p>
-        </div>
-
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
-        <!-- ===== Step 1: pick their city ===== -->
-        <section class="cf-step" aria-labelledby="h-city">
-            <fieldset class="cities">
-                <legend><h2 class="step-label" id="h-city">Choose their city</h2></legend>
-                <div class="chips">
-                    <label class="chip" v-for="c in cities" :key="c.zone" :class="{ on: toZone === c.zone }">
-                        <input type="radio" class="sr-only" name="place" :value="c.zone" v-model="toZone" @change="announcePick" />
-                        <span class="chip-name">{{ c.name }}</span>
-                        <span class="chip-eg"><time :datetime="baseInstant.setZone(c.zone).toISO()">{{ fmtTime(baseInstant.setZone(c.zone)) }}</time></span>
-                    </label>
+        <section class="connection" aria-labelledby="h-there">
+            <h2 class="sr-only" id="h-there">Time in {{ cityName(toZone) }}</h2>
+            <div class="timeline">
+                <label for="tz-slider">Explore a day in {{ cityName(fromZone) }}</label>
+                <button type="button" :disabled="!pinned" @click="backToNow">Live time</button>
+                <div class="scale">
+                    <input type="range" id="tz-slider" ref="slider" min="0" max="1439" step="1" :value="myDT.hour * 60 + myDT.minute"
+                           :aria-valuetext="fmtTime(myDT) + ' in ' + cityName(fromZone) + ', ' + fmtTime(theirDT) + ' in ' + cityName(toZone)"
+                           @input="previewTime($event.target.valueAsNumber)" />
+                    <span aria-hidden="true">Midnight</span><span aria-hidden="true">Noon</span><span aria-hidden="true">Midnight</span>
                 </div>
-            </fieldset>
-
-            <div class="elsewhere">
-                <label class="f-label" for="tz-to">All cities and time zones</label>
-                <select id="tz-to" class="field" v-model="toZone" aria-describedby="tz-to-hint" @change="announcePick">
-                    <optgroup v-for="g in zoneGroups" :key="g.label" :label="g.label">
-                        <option v-for="z in g.items" :key="z.value" :value="z.value">{{ z.label }}</option>
-                    </optgroup>
-                </select>
-                <p class="hint" id="tz-to-hint">Type a city name in the list to jump to it.</p>
             </div>
-        </section>
-
-        <!-- ===== Step 2: the answer ===== -->
-        <section class="cf-step" aria-labelledby="h-there">
-            <h2 class="step-label" id="h-there">Time in {{ cityName(toZone) }}</h2>
 
             <div class="result">
-                <span class="live-tag">{{ pinned ? 'Planned time' : 'Live' }}</span>
-                <p class="big-time sr-only">
-                    <time :datetime="theirDT.toISO()">{{ fmtTime(theirDT) }}</time>
-                    <span class="day">{{ fmtWeekday(theirDT) }}</span>
-                </p>
-                <p class="sentence" v-html="sentenceHtml"></p>
+                <p class="sentence">{{ sentencePlain }}</p>
                 <p class="status-brand">
                     <svg v-if="isNightThere" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                     <span>{{ statusText }}</span>
                 </p>
-                <p class="zone-meta">{{ zoneMeta }}</p>
             </div>
 
             <div class="io-row">
-                <button type="button" class="btn tool-action" @click="copyLine">{% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %} {{ copied ? 'Copied ✓' : 'Copy this line' }}</button>
+                <button type="button" class="btn tool-action" @click="copyLine">{% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %} {{ copied ? 'Copied ✓' : 'Copy time' }}</button>
                 <span v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, select the sentence and press Ctrl+C or Cmd+C.</span>
             </div>
 
             <!-- Planning -->
             <details class="more" ref="plan" @toggle="onPlanToggle">
-                <summary>{% endraw %}{% include tool-icon.liquid, glyph: 'calendar' %}{% raw %} Plan for a different time</summary>
+                <summary>{% endraw %}{% include tool-icon.liquid, glyph: 'calendar' %}{% raw %} Plan a call</summary>
 
                 <fieldset class="whose">
-                    <legend>The time you type below is&hellip;</legend>
-                    <label><input type="radio" value="mine" v-model="anchor" name="whose" @change="announceAnchor" /> my time</label>
-                    <label><input type="radio" value="theirs" v-model="anchor" name="whose" @change="announceAnchor" /> their time in {{ cityName(toZone) }}</label>
+                    <legend>Set the time in</legend>
+                    <label><input type="radio" value="mine" v-model="anchor" name="whose" @change="announceAnchor" /> {{ cityName(fromZone) }}</label>
+                    <label><input type="radio" value="theirs" v-model="anchor" name="whose" @change="announceAnchor" /> {{ cityName(toZone) }}</label>
                 </fieldset>
 
                 <div class="plan-grid">
@@ -205,17 +208,26 @@
                 <p v-if="gapNote" class="gap-note">{{ gapNote }}</p>
 
                 <p class="plan-actions">
-                    <button type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="backToNow">Back to right now</button>
+                    <button type="button" @click="backToNow">Back to right now</button>
                 </p>
             </details>
         </section>
-
-        <p class="foot">Times include daylight saving changes. Your plans stay in this browser.</p>
+        <div class="routes">
+            <details class="world">
+                <summary id="h-city">More cities</summary>
+                <div class="departures">
+                    <button v-for="c in cities" :key="c.zone" type="button" :aria-pressed="toZone === c.zone" @click="changeZone(1,c.zone)">
+                        <span>{{ c.name }}</span>
+                        <time :datetime="baseInstant.setZone(c.zone).toISO()">{{ fmtTime(baseInstant.setZone(c.zone)) }}</time>
+                    </button>
+                </div>
+            </details>
+            <button type="button" v-if="fromZone !== detectedZone" @click="changeZone(0, detectedZone)">Use my time zone ({{ cityName(detectedZone) }})</button>
+        </div>
+        <p class="zone-meta">{{ zoneMeta }}<span v-if="pinned"> · {{ diffText }}</span></p>
+        <p class="foot">Times include daylight saving changes. <a href="/support/">Help</a> · <a href="/privacy/">Privacy</a></p>
 {% endraw %}
     </main>
-
-
-    {% include footer.liquid %}
 
     {% pageJs "timezone-converter" %}
 </body>

@@ -36,7 +36,7 @@ function listZones() {
         zones = [];
     }
     // Some ICU builds enumerate old aliases (Asia/Calcutta) but not the
-    // modern name the chips use (Asia/Kolkata), and vice versa. Make sure
+    // modern name the shortcuts use (Asia/Kolkata), and vice versa. Make sure
     // every zone the page itself offers is actually in the list.
     const required = CITIES.map(c => c.zone).concat([detectZone(), 'UTC']);
     for (const z of required) {
@@ -52,7 +52,6 @@ createApp({
             detectedZone: detectZone(),
             fromZone: detectZone(),
             toZone: 'Asia/Tokyo',
-            showFromPicker: false,
             planOpen: false,
             planDate: '',
             planTime: '',
@@ -69,8 +68,8 @@ createApp({
     },
     computed: {
         zoneGroups() {
-            // No 'Popular' group here, the chips are the popular picker, and
-            // duplicate <option> values make Vue's v-model display the first
+            // Keep the shortcut cities in their own list.
+            // Duplicate <option> values display the first
             // match ('Mumbai') instead of the one the user clicked ('Kolkata').
             const groups = {};
             for (const z of this.allZones) {
@@ -108,11 +107,12 @@ createApp({
             // Round: pre-1900s zones used local mean time with fractional
             // minute offsets (Paris 9.35), nobody needs the seconds.
             const mins = Math.round(this.theirDT.offset - this.myDT.offset);
-            if (mins === 0) return 'the same time as you, no maths needed';
+            const origin = this.fromZone === this.detectedZone ? 'you' : this.cityName(this.fromZone);
+            if (mins === 0) return 'the same time as ' + origin;
             const abs = Math.abs(mins);
             const h = Math.trunc(abs / 60);
             const m = abs % 60;
-            const dir = mins > 0 ? 'ahead of you' : 'behind you';
+            const dir = (mins > 0 ? 'ahead of ' : 'behind ') + origin;
             const frac = { 15: '¼', 30: '½', 45: '¾' }[m];
             let amount;
             if (m === 0) {
@@ -124,48 +124,23 @@ createApp({
             }
             return amount + ' ' + dir;
         },
-        dayClause() {
-            const d = this.dayDelta;
-            if (d === 0) return '';
-            const wd = this.fmtWeekday(this.theirDT);
-            if (d === 1) return ' It’s already ' + wd + ' for them.';
-            if (d === -1) return ' It’s still ' + wd + ' for them.';
-            if (d > 1) return ' They’re ' + d + ' days ahead, ' + wd + ' for them.';
-            return ' They’re ' + Math.abs(d) + ' days back, ' + wd + ' for them.';
-        },
-        sentenceHtml() {
-            const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch]));
-            const theirTime = esc(this.fmtTime(this.theirDT));
-            const theirCity = esc(this.cityName(this.toZone));
-            const myCity = esc(this.cityName(this.fromZone));
-            const diff = esc(this.diffText);
-            const day = esc(this.dayClause);
-            if (!this.pinned) {
-                return 'It’s <strong>' + theirTime + '</strong> in ' + theirCity + ', ' + diff + '.' + day;
-            }
-            const myTime = esc(this.fmtTime(this.myDT));
-            const myDay = esc(this.fmtWeekday(this.myDT));
-            const theirDay = esc(this.fmtWeekday(this.theirDT));
-            if (this.anchor === 'mine') {
-                return 'When it’s <strong>' + myTime + '</strong> on ' + myDay + ' for you in ' + myCity +
-                       ', it’s <strong>' + theirTime + '</strong> in ' + theirCity + ', ' + diff + '.' + day;
-            }
-            let myDayClause = '';
-            if (this.dayDelta === 1) myDayClause = ' It’s still ' + myDay + ' for you.';
-            else if (this.dayDelta === -1) myDayClause = ' It’s already ' + myDay + ' for you.';
-            return 'When it’s <strong>' + theirTime + '</strong> on ' + theirDay + ' for them in ' + theirCity +
-                   ', it’s <strong>' + myTime + '</strong> for you in ' + myCity + ', they’re ' + diff + '.' + myDayClause;
-        },
         sentencePlain() {
-            const div = this.sentenceHtml.replace(/<[^>]+>/g, '');
-            const txt = document.createElement('textarea');
-            txt.innerHTML = div;
-            return txt.value;
+            const origin = this.cityName(this.fromZone);
+            const destination = this.cityName(this.toZone);
+            const there = this.fmtTime(this.theirDT) + ' in ' + destination;
+            if (!this.pinned) {
+                const day = this.dayDelta ? ' on ' + this.fmtWeekday(this.theirDT) : '';
+                return 'It’s ' + there + day + ', ' + this.diffText + '.';
+            }
+            const here = this.fmtTime(this.myDT) + ' in ' + origin;
+            const first = here + ' (' + this.myDT.toLocaleString(DateTime.DATE_MED_WITH_WEEKDAY) + ')';
+            const second = there + ' (' + this.theirDT.toLocaleString(DateTime.DATE_MED_WITH_WEEKDAY) + ')';
+            return this.anchor === 'mine' ? first + ' is ' + second + '.' : second + ' is ' + first + '.';
         },
         statusText() {
             const h = this.theirDT.hour;
             const weekend = this.theirDT.weekday >= 6;
-            if (h >= 23 || h < 6) return 'The middle of the night there, they’re almost certainly asleep.';
+            if (h >= 23 || h < 6) return 'It’s late there. Maybe call in the morning.';
             if (h >= 6 && h < 7) return 'Very early there, maybe give it an hour.';
             if (h >= 7 && h < 9) return 'Early morning there, coffee hours.';
             if (h >= 9 && h < 17) {
@@ -214,6 +189,19 @@ createApp({
         fmtTime(dt) { return dt.toLocaleString(DateTime.TIME_SIMPLE); },
         fmtWeekday(dt) { return dt.toLocaleString({ weekday: 'long' }); },
         fmtDate(dt) { return dt.toLocaleString({ weekday: 'short', month: 'short', day: 'numeric' }); },
+        changeZone(side, zone) {
+            if (side) this.toZone = zone;
+            else this.fromZone = zone;
+            this.announcePick();
+        },
+        previewTime(minutes) {
+            this.planDate = this.myDT.toISODate();
+            this.anchor = 'mine';
+            this.planTime = [Math.floor(minutes / 60), minutes % 60]
+                .map(n => String(n).padStart(2, '0')).join(':');
+            this.planOpen = true;
+            this.$refs.plan.open = true;
+        },
         swapZones() {
             [this.fromZone, this.toZone] = [this.toZone, this.fromZone];
             // Keep a planned instant tied to its original city.
@@ -239,9 +227,8 @@ createApp({
                           ' on ' + this.fmtWeekday(this.theirDT) + ', ' + this.diffText + '. ' + this.statusText);
         },
         announceAnchor() {
-            this.announce(this.anchor === 'mine'
-                ? 'Times you type now mean your local time.'
-                : 'Times you type now mean the local time in ' + this.cityName(this.toZone) + '.');
+            const zone = this.anchor === 'mine' ? this.fromZone : this.toZone;
+            this.announce('Times you type now mean the local time in ' + this.cityName(zone) + '.');
         },
         onPlanToggle(e) {
             if (e.target.open === this.planOpen) return; // programmatic no-op toggle
@@ -259,7 +246,10 @@ createApp({
         backToNow() {
             this.planDate = '';
             this.planTime = '';
-            if (this.$refs.plan) this.$refs.plan.open = false;
+            if (this.$refs.plan) {
+                this.$refs.plan.open = false;
+                this.$refs.slider.focus();
+            }
             this.planOpen = false;
             this.announce('Showing the time right now.');
         },
