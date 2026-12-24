@@ -9,7 +9,7 @@
   <meta name="author" content="Coffee &amp; Fun LLC" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://www.coffeeandfun.com/craigslist-feed-builder/" />
-  <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+  <link rel="icon" href="/assets/images/marks/craigslist-feed-builder.svg" type="image/svg+xml" sizes="any" />
   <meta name="theme-color" content="#f1f3f4" />
 
   <meta property="og:type" content="website" />
@@ -44,14 +44,13 @@
 
   {% bundledCss %}
   {% include schema-org.liquid %}
-  {% include tool-styles.liquid %}
+  {% include theme-script.liquid %}
+  {% pageCss "play-nav" %}
   {% pageCss "craigslist-feed-builder" %}
 </head>
 
-<body data-tool="craigslist-feed-builder" class="min-h-dvh">
-{% assign toolPage = true %}
-{% assign skipTarget = 'main-content' %}
-{% include header.liquid %}
+<body data-standalone="header" data-tool="craigslist-feed-builder">
+{% include play-nav.liquid %}
 
   <div v-cloak id="app">
    <div :class="{ 'text-sm': settings.size === 0, 'text-base': settings.size === 1, 'text-lg': settings.size === 2, 'text-xl': settings.size === 3 }">
@@ -59,8 +58,13 @@
     <main id="main-content" tabindex="-1" class="watch-panel max-w-4xl px-4 sm:px-8">
       <div class="watch-list">
 
+        <div class="nameplate">
+          <img src="/assets/images/marks/craigslist-feed-builder.svg" width="100" height="100" alt="">
+          <h1 id="tool-title">Listing Watcher</h1>
+        </div>
         <div class="masthead">
-          <h2><img src="/assets/images/marks/craigslist-feed-builder.svg" width="60" height="60" alt="" />My classifieds</h2>
+          <span class="date">{% raw %}{{ today }}{% endraw %}</span>
+          <span>Classifieds</span>
           <div class="flex items-center gap-1">
             <button v-if="hasFeeds" class="btn btn-sm btn-ghost rounded-full px-3 font-semibold" @click="checkAll" :disabled="checking || !watches.length">
               <span v-if="checking" class="loading loading-spinner loading-xs"></span>
@@ -73,33 +77,42 @@
         </div>
 
         <div class="edition" :class="{ first: !watches.length }">
-          <div class="watch-actions">
-            <div>
-              <svg v-if="!watches.length" viewBox="0 0 120 76" width="120" height="76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 51V28Q20 15 33 15h54q13 0 13 13v23M40 16v20m40-20v20M20 32a9 9 0 0 1 9 9v9h62v-9a9 9 0 1 1 18 0v21H11V41a9 9 0 0 1 9-9ZM21 62v7m78-7v7M60 39v11"/>
-                <path d="M29 44q15-10 31-5 16-5 31 5M50 24h.1m20 0h.1"/>
-              </svg>
-              <h3>Craigslist searches</h3>
-              <p>Save a city, a price range and a few keywords. Open matching listings on Craigslist in a new tab.</p>
+          <form class="watch-actions" @submit.prevent="quickAdd">
+            <h2>Craigslist searches</h2>
+            <p v-if="!watches.length">Save a search here. Open it on Craigslist whenever you like.</p>
+            <div class="quick-fields">
+              <label for="quick-query">Find
+                <input id="quick-query" v-model="quickQuery" placeholder="Vintage couch" />
+              </label>
+              <label>{% raw %}{{ sitesUnavailable ? 'City code' : 'City' }}{% endraw %}
+                <input v-if="sitesUnavailable" id="quick-city-code" required v-model="quickSite" pattern="[a-zA-Z0-9\-]+" placeholder="sfbay" autocapitalize="off" />
+                <select v-else id="quick-city" v-model="quickSite" required>
+                  <option value="">Choose a city</option>
+                  <option v-for="s in sites" :key="s[0]" :value="s[0]">{% raw %}{{ s[1] }}{{ s[2] ? ', ' + s[2] : '' }}{{ s[3] ? ' (' + s[3] + ')' : '' }}{% endraw %}</option>
+                </select>
+              </label>
             </div>
-            <button class="btn tool-action" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'search' %} Add a Craigslist search</button>
-          </div>
-          <div class="watch-actions">
-            <div>
-              <svg v-if="!watches.length" viewBox="0 0 120 76" width="120" height="76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-                <g transform="rotate(-7 57 37)">
-                  <path d="M18 10h77v51a6 6 0 0 0 6 6H24a6 6 0 0 1-6-6ZM95 23h12v38a6 6 0 0 1-6 6"/>
-                  <path d="M28 21h56M28 29h56M28 39h27v18H28Zm36 0h20m-20 9h20m-20 9h20"/>
-                </g>
-              </svg>
-              <h3>RSS &amp; Atom feeds</h3>
-              <p>Check new posts from sites that allow feed access. Read the headlines here and mark them as seen.</p>
+            <div class="quick-actions">
+              <button type="submit" class="save-search">{% include tool-icon.liquid, glyph: 'plus' %} Save search</button>
+              <button type="button" class="filters" @click="newWatch('craigslist')">{% include tool-icon.liquid, glyph: 'tune' %} More filters</button>
             </div>
-            <button class="btn tool-action tool-action-outline" @click="newWatch('feed')">{% include tool-icon.liquid, glyph: 'feed' %} Add an RSS feed</button>
+          </form>
+          <div class="watch-actions classified">
+            <svg v-if="!watches.length" viewBox="0 0 142 68" width="142" height="68" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g transform="rotate(-7 71 33)">
+                <path d="M30 9h73v47a5 5 0 0 0 5 5H35a5 5 0 0 1-5-5ZM103 21h10v35a5 5 0 0 1-10 0"/>
+                <path d="M39 19h53M39 26h53M39 36h22v16H39Zm29 0h24m-24 8h24m-24 8h24"/>
+              </g>
+              <path d="M4 33h15m-9-12 9 4m-9 20 9-4m104-13 14-3m-17-6 9-6m-6 24 12 3"/>
+            </svg>
+            <h2>RSS &amp; Atom</h2>
+            <p v-if="!watches.length">Follow a feed and read new headlines right here.</p>
+            <button class="save-search" @click="newWatch('feed')">{% include tool-icon.liquid, glyph: 'feed' %} Add a feed</button>
           </div>
         </div>
         <p v-if="!watches.length" class="colophon">Your watch list is saved in this browser.</p>
 
+          <h2 class="saved-heading" v-if="watches.length">My watch list</h2>
           <ul v-if="watches.length" class="subscriptions">
             <li v-for="w in watches" :key="w.id" class="border-base-200 flex items-center gap-4 border-b py-5 last:border-0">
               <div class="avatar avatar-placeholder shrink-0" aria-hidden="true">
@@ -175,25 +188,25 @@
     <!-- Watch editor -->
     <dialog ref="watchEditor" class="modal" aria-labelledby="watch-title" @close="editing = null">
       <template v-if="editing">
-      <div class="modal-box max-w-lg rounded-[1.75rem] p-8">
+      <form class="modal-box max-w-lg rounded-[1.75rem] p-8" @submit.prevent="saveWatch">
         <h3 id="watch-title" class="text-2xl font-extrabold tracking-tight">
           {% raw %}{{ editing.id ? 'Edit watch' : (editing.kind === 'craigslist' ? 'New search' : 'New feed') }}{% endraw %}
         </h3>
 
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">Watch name (required)</legend>
-          <input required aria-label="Name" v-model="editing.name" class="input w-full" placeholder="Cheap couches" />
+          <legend class="fieldset-legend">Watch name (optional)</legend>
+          <input aria-label="Name" v-model="editing.name" class="input w-full" :placeholder="suggestedName || 'Name this watch'" />
         </fieldset>
 
         <template v-if="editing.kind === 'craigslist'">
           <div class="grid gap-3 sm:grid-cols-2">
             <fieldset class="fieldset">
-              <legend class="fieldset-legend">City (required)</legend>
-              <input required aria-label="City" v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
+              <legend class="fieldset-legend">City code (required)</legend>
+              <input autofocus required aria-label="City" v-model="editing.site" class="input w-full" list="cl-sites" placeholder="sfbay" autocapitalize="off" spellcheck="false" />
               <datalist id="cl-sites">
                 <option v-for="s in sites" :key="s[0]" :value="s[0]">{% raw %}{{ s[1] }}{{ s[2] ? ', ' + s[2] : '' }}{{ s[3] ? ' (' + s[3] + ')' : '' }}{% endraw %}</option>
               </datalist>
-              <p class="label">{% raw %}{{ sites.length ? sites.length + ' craigslist sites' : 'Loading sites…' }}{% endraw %}</p>
+              <p class="label">{% raw %}{{ sitesUnavailable ? 'Enter a Craigslist site code.' : sites.length ? sites.length + ' craigslist sites' : 'Loading sites…' }}{% endraw %}</p>
             </fieldset>
             <fieldset class="fieldset">
               <legend class="fieldset-legend">Category</legend>
@@ -212,10 +225,10 @@
           </fieldset>
 
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <fieldset class="fieldset"><legend class="fieldset-legend">Min $</legend><input aria-label="Min $" v-model="editing.minPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
-            <fieldset class="fieldset"><legend class="fieldset-legend">Max $</legend><input aria-label="Max $" v-model="editing.maxPrice" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Min $</legend><input aria-label="Min $" v-model="editing.minPrice" type="number" inputmode="decimal" min="0" step="any" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Max $</legend><input aria-label="Max $" v-model="editing.maxPrice" type="number" inputmode="decimal" min="0" step="any" class="input w-full" /></fieldset>
             <fieldset class="fieldset"><legend class="fieldset-legend">Postcode</legend><input aria-label="Postcode" v-model="editing.postal" inputmode="numeric" class="input w-full" /></fieldset>
-            <fieldset class="fieldset"><legend class="fieldset-legend">Miles</legend><input aria-label="Miles" v-model="editing.distance" type="number" inputmode="numeric" min="0" class="input w-full" /></fieldset>
+            <fieldset class="fieldset"><legend class="fieldset-legend">Miles</legend><input aria-label="Miles" v-model="editing.distance" type="number" inputmode="decimal" min="0" step="any" class="input w-full" /></fieldset>
           </div>
 
           <label class="label cursor-pointer justify-start gap-3 py-3">
@@ -226,18 +239,18 @@
 
         <fieldset v-else class="fieldset">
           <legend class="fieldset-legend">Feed address (required)</legend>
-          <input required aria-label="Feed address" v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
+          <input autofocus required aria-label="Feed address" v-model="editing.feedUrl" type="url" inputmode="url" class="input w-full" placeholder="https://example.com/feed.xml" autocapitalize="off" spellcheck="false" />
         </fieldset>
 
         <p v-if="watchError" class="watch-error" role="status">{% raw %}{{ watchError }}{% endraw %}</p>
         <p class="preview-url">{% raw %}{{ preview || '—' }}{% endraw %}</p>
 
         <div class="modal-action mt-8">
-          <button v-if="editing.id" class="btn btn-ghost text-error mr-auto rounded-full" @click="removeWatch(editing)">Delete</button>
-          <button class="btn btn-ghost rounded-full" @click="editing = null">Cancel</button>
-          <button class="btn btn-primary rounded-full px-6" :disabled="!canSave" @click="saveWatch">Save</button>
+          <button type="button" v-if="editing.id" class="btn btn-ghost text-error mr-auto rounded-full" @click="removeWatch(editing)">Delete</button>
+          <button type="button" class="btn btn-ghost rounded-full" @click="editing = null">Cancel</button>
+          <button class="btn btn-primary rounded-full px-6" :disabled="!canSave" type="submit">Save</button>
         </div>
-      </div>
+      </form>
       <form method="dialog" class="modal-backdrop"><button type="submit">Close</button></form>
       </template>
     </dialog>
@@ -298,6 +311,7 @@
    </div>
   </div>
 
+  <noscript>Turn on JavaScript to save searches and follow feeds.</noscript>
   {% pageJs "craigslist-feed-builder" %}
 {% include footer.liquid %}
 </body>

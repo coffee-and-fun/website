@@ -122,9 +122,13 @@
         checking: false,
         checkedAt: null,
         editing: null,
+        today: new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }),
+        quickQuery: '',
+        quickSite: '',
         showSettings: false,
         note: '',
         sites: [],
+        sitesUnavailable: false,
         categoryGroups: {},
         catLabels: {},
         sizes: ['S', 'M', 'L', 'XL']
@@ -150,6 +154,12 @@
         return out;
       },
       preview: function () { return this.editing ? urlFor(this.editing) : ''; },
+      suggestedName: function () {
+        var e = this.editing;
+        if (!e) return '';
+        if (e.kind === 'feed') return e.feedUrl ? this.source(e) : '';
+        return e.query.trim() || (e.site.trim() && this.source(e));
+      },
       watchError: function () {
         var e = this.editing;
         if (!e) return '';
@@ -167,7 +177,7 @@
       },
       canSave: function () {
         var e = this.editing;
-        if (!e || !e.name.trim() || this.watchError) return false;
+        if (!e || this.watchError) return false;
         return e.kind === 'craigslist' ? !!e.site.trim() : !!e.feedUrl.trim();
       },
       hasFeeds: function () {
@@ -198,14 +208,15 @@
       loadReference: function () {
         var self = this;
         fetch(REF_URL).then(function (r) { return r.json(); }).then(function (d) {
-          self.sites = d.sites || [];
+          self.sites = (d.sites || []).sort((a, b) => a[1].localeCompare(b[1]));
+          self.sitesUnavailable = !self.sites.length;
           self.categoryGroups = d.categories || {};
           var labels = {};
           Object.keys(self.categoryGroups).forEach(function (group) {
             self.categoryGroups[group].forEach(function (c) { labels[c[0]] = c[1]; });
           });
           self.catLabels = labels;
-        }).catch(function () { /* the fields still work, just without the lists */ });
+        }).catch(function () { self.sitesUnavailable = true; });
       },
       urlFor: urlFor,
 
@@ -263,11 +274,23 @@
         });
       },
 
+      quickAdd: function () {
+        if (!/^[a-z0-9-]+$/i.test(this.quickSite)) return;
+        var watch = this.freshWatch('craigslist');
+        watch.name = watch.query || this.source(watch);
+        this.storeWatch(watch);
+        this.quickQuery = '';
+      },
+
       newWatch: function (kind) {
-        this.editing = {
+        this.editing = this.freshWatch(kind);
+      },
+
+      freshWatch: function (kind) {
+        return {
           id: null, kind: kind, name: '',
           colour: COLOURS[this.watches.length % COLOURS.length],
-          site: 'sfbay', category: 'sss', query: '',
+          site: this.quickSite.toLowerCase(), category: 'sss', query: kind === 'craigslist' ? this.quickQuery.trim() : '',
           minPrice: '', maxPrice: '', postal: '', distance: '',
           hasImage: false, feedUrl: ''
         };
@@ -278,7 +301,19 @@
       saveWatch: function () {
         if (!this.canSave) return;
         var w = Object.assign({}, this.editing);
-        w.name = w.name.trim();
+        w.name = w.name.trim() || this.suggestedName;
+        if (w.kind === 'craigslist') {
+          w.site = w.site.trim().toLowerCase();
+          if (!w.id) {
+            this.quickQuery = '';
+            this.quickSite = this.sites.some(s => s[0] === w.site) ? w.site : '';
+          }
+        }
+        this.storeWatch(w);
+        this.editing = null;
+      },
+
+      storeWatch: function (w) {
         if (w.id) {
           var i = this.watches.findIndex(function (x) { return x.id === w.id; });
           if (i !== -1) this.watches.splice(i, 1, w);
@@ -288,7 +323,7 @@
           this.active = 'all';
         }
         this.persist();
-        this.editing = null;
+        this.say('Saved ' + w.name + '.');
         this.checkOne(w);
       },
 
