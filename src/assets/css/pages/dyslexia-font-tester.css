@@ -1,8 +1,4 @@
-/* Dyslexia font tester.
-   Tailwind utilities and daisyUI carry the layout, so this file only holds the
-   three @font-face declarations and the custom properties that drive the live
-   preview. Class names are dft- prefixed: daisyUI owns .card, .range, .badge,
-   .tabs and friends in the site-wide bundle. */
+/* The reader and the sample spreads share the same type controls. */
 
 @font-face {
 	font-family: 'OpenDyslexic';
@@ -28,7 +24,7 @@
 	src: url('/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
 }
 
-/* One source of truth for the four controls. JS writes these on .dft-app and
+/* One source of truth for the five controls. JS writes these on .dft-app and
    every sample inherits, so all fonts are always compared at identical settings,
    which is the entire point of the tool. */
 .dft-app {
@@ -82,16 +78,100 @@
 /* Native ranges came out at exactly 24px, the bare WCAG 2.5.8 floor. On an
    accessibility tool the controls should not be sitting on the minimum. */
 .dft-range {
-	accent-color: #7a4e31;
-	height: 2.25rem;
+	accent-color: var(--tool-action);
+	height: 44px;
+	appearance: auto;
 	cursor: pointer;
 }
 .dft-range:focus-visible {
-	outline: 2px solid #7a4e31;
+	outline: 2px solid var(--tool-action);
 	outline-offset: 2px;
 	border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.dft-sample { transition: none; }
+}
+
+/* An open spread. Keep the paper and the ink identical on every page. */
+body[data-tool="dyslexia-font-tester"] {
+  --desk: #d2e7d9;
+  --leaf: #fffaf0;
+  --tool-ink: #172d27;
+  --tool-muted: #435c54;
+  --tool-action: #16513d;
+  --tool-tint: #d3ecdf;
+  --cf-line: #7c9384;
+  background: var(--desk);
+}
+:root[data-scheme=dark] body[data-tool="dyslexia-font-tester"] {
+  --desk: #0c211a;
+  --leaf: #243731;
+  --tool-ink: #f8f4e7;
+  --tool-muted: #d5e5de;
+  --tool-action: #b5ead5;
+  --tool-tint: #304f45;
+  --tool-action-text: #152921;
+  --tool-field: #192c26;
+  --cf-line: #91ae9f;
+}
+body[data-tool="dyslexia-font-tester"] .tool-bar #tool-title { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: bold; }
+.dft-app > div { grid-template-columns: minmax(0,1fr); }
+.dft-app .tool-sidebar, .dft-app #font-samples > .dft-panel {
+  position: relative;
+  min-width: 0;
+  background: var(--leaf);
+  padding: clamp(1.1rem, 2vw, 1.7rem);
+  border-radius: .5rem;
+  border: 1px solid var(--cf-line);
+  box-shadow: 0 4px var(--leaf),0 5px var(--cf-line),0 8px var(--leaf),0 11px #16513d;
+}
+.dft-app .tool-sidebar { border-radius: 1rem; box-shadow: 0 3px 0 rgba(20,60,30,.2); top: auto; }
+.dft-app .tool-sidebar .tool-heading { margin-bottom: 1rem; }
+.dft-app .tool-sidebar .dft-label { color: var(--tool-ink); font-weight: 650; font-size: .9rem; }
+.dft-app .tool-sidebar :is(textarea,.select,.input) { border: 1px solid var(--tool-muted); border-radius: .35rem; margin-top: .4rem; }
+.dft-app .dft-select { margin-block: .7rem 1.2rem; }
+.dft-app .dft-opt-in { display: flex; gap: .65rem; align-items: center; min-height: 44px; color: var(--tool-ink); font-size: .95rem; }
+.dft-opt-in input { width: 1.1rem; height: 1.1rem; accent-color: var(--tool-action); }
+.dft-app .dft-note { font-size: .9rem; color: var(--tool-muted); }
+.dft-app [data-dft-share-msg] { color: var(--tool-action); }
+.dft-app #font-samples { grid-template-columns: minmax(0,1fr); gap: 1.8rem 0; }
+.dft-app #font-samples h2 { color: var(--tool-ink); font-size: 1.14rem; padding-right: 1.4rem; overflow-wrap: anywhere; }
+.dft-app .dft-panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 1.3rem;
+  width: 1.1rem;
+  height: 2.6rem;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+  background: #e36042;
+}
+.dft-app [data-font=lexend]::before { background: #ca8a1e; }
+.dft-app [data-font=atkinson]::before { background: #4e9a75; }
+.dft-app [data-font=opendyslexic]::before { background: #6986c0; }
+.dft-app .dft-sample { overflow-wrap: anywhere; }
+.dft-app .dft-ruler { font-size: var(--dft-size); background: var(--cf-line); height: 2px; }
+.dft-app .dft-read {
+  margin-top: 1rem;
+  padding-inline: .9rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--tool-action);
+  background: var(--tool-tint);
+  font-weight: 650;
+  font-size: .95rem;
+  border-radius: .4rem;
+}
+.dft-read:hover { text-decoration: underline; }
+@media (min-width: 1024px) {
+  .dft-app > div { grid-template-columns: minmax(17rem, 26%) minmax(0,1fr); }
+}
+@media (min-width: 1024px) and (min-height: 740px) {
+  .dft-app .tool-sidebar:not(:has(details[open])) { position: sticky; top: 1rem; }
+}
+@media (min-width: 780px) {
+  .dft-app:not([data-focus]) #font-samples { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dft-app:not([data-focus]) #font-samples > .dft-panel:nth-child(odd) { border-radius: .45rem 1.1rem .35rem .45rem; background-image: linear-gradient(to left,#60472515,transparent 1.5rem); }
+  .dft-app:not([data-focus]) #font-samples > .dft-panel:nth-child(even) { border-radius: 1.1rem .45rem .45rem .35rem; background-image: linear-gradient(to right,#60472515,transparent 1.5rem); }
 }

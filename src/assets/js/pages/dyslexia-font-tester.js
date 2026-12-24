@@ -10,12 +10,7 @@
   if (!app) return;
 
   var SAMPLE =
-    'Reading is not one skill but several running at once. Your eyes jump ahead, ' +
-    'your memory holds the start of the sentence, and somewhere in between the ' +
-    'words become meaning.\n\n' +
-    'When letters crowd together or flip places, that quiet machinery stalls. ' +
-    'Adjust the spacing below and watch how much changes before you have touched ' +
-    'the typeface at all.';
+    'I missed the last bus at 11. The library lights were still on, so I took the long way home along Bell Hill.';
 
   /* WCAG 2.1 SC 1.4.12 Text Spacing. Content must stay readable when a reader
      forces these values, so they double as a sensible starting point. */
@@ -37,6 +32,8 @@
     text: document.querySelector('[data-dft-text]'),
     samples: [].slice.call(document.querySelectorAll('[data-dft-sample]')),
     share: document.querySelector('[data-dft-share]'),
+    include: document.querySelector('[data-dft-include]'),
+    readers: [].slice.call(app.querySelectorAll('.dft-read')),
     shareMsg: document.querySelector('[data-dft-share-msg]'),
     reset: document.querySelector('[data-dft-reset]'),
     wcag: document.querySelector('[data-dft-wcag]'),
@@ -81,6 +78,11 @@
     else app.removeAttribute('data-focus');
     if (els.focusSel && els.focusSel.value !== state.focus) els.focusSel.value = state.focus;
 
+    els.readers.forEach(function (button) {
+      var label = button.parentNode.querySelector('h2').firstChild.textContent.trim();
+      button.textContent = state.focus ? 'Compare all fonts' : 'Read alone';
+      button.setAttribute('aria-label', state.focus ? 'Compare all fonts' : 'Read alone in ' + label);
+    });
     updateShareLink();
   }
 
@@ -100,12 +102,15 @@
     if (state.focus) p.set('f', state.focus);
     /* Long pasted documents would blow past the practical URL limit, so the
        text only travels when it is short enough to survive the trip. */
-    if (state.text !== SAMPLE && state.text.length && state.text.length <= 1200) {
+    els.include.disabled = state.text === SAMPLE || !state.text.length || state.text.length > 1200;
+    if (els.include.disabled) els.include.checked = false;
+    if (els.include.checked) {
       p.set('t', state.text);
     }
     var q = p.toString();
     var url = location.origin + location.pathname + (q ? '?' + q : '');
-    if (els.share) els.share.value = url;
+    if (els.share.value !== url) els.shareMsg.textContent = '';
+    els.share.value = url;
     return url;
   }
 
@@ -143,6 +148,15 @@
       render();
     });
   }
+
+  els.include.addEventListener('change', updateShareLink);
+  els.readers.forEach(function (button) {
+    button.addEventListener('click', function () {
+      els.focusSel.value = state.focus ? '' : button.parentNode.dataset.font;
+      els.focusSel.dispatchEvent(new Event('change'));
+      button.parentNode.scrollIntoView({ block: 'nearest' });
+    });
+  });
 
   if (els.focusSel) {
     els.focusSel.addEventListener('change', function () {
