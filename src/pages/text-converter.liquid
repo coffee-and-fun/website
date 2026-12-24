@@ -29,7 +29,7 @@
     <meta name="twitter:site" content="@bycoffeeandfun" />
     <meta name="twitter:title" content="Free Text Case Converter - Coffee & Fun LLC" />
 
-    <meta name="theme-color" content="#fef5ec" />
+    <meta name="theme-color" content="#fbf6e9" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -68,16 +68,17 @@
 
     <script defer src="/assets/vendor/vue-3.5.43.global.prod.js"></script>
 
-    {% bundledCss %}
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/text-converter.svg">
+    {% assign themeable = true %}
+    {% include theme-script.liquid %}
+    {% pageCss "tool-controls" %}
     {% pageCss "text-converter" %}
-    {% include tool-styles.liquid %}
 {% include schema-org.liquid %}
 
     </head>
 
 <body data-tool="text-converter">
 
-    {% assign showMiddleBadgeWithText = true %}
     {% include header.liquid %}
 {% raw %}
     <main tabindex="-1" v-cloak id="main-content" class="wrap">
@@ -85,9 +86,18 @@
         <!-- Live status for screen readers -->
         <div class="sr-only" role="status" aria-live="polite">{{ announcement }}</div>
 
+        <div class="masthead" aria-hidden="true">
+            <span>Vol. 01</span>
+            <div>The <em>Copy</em> Desk
+                <svg viewBox="0 0 112 57" width="112" height="57" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+                    <path d="M3 54Q21 43 49 50T102 47M24 46l9-11L88 3q4-1 6 4t-1 7L38 45zM33 35l5 10m44-39 6 11m-51 22L84 12M28 42l2 3"/>
+                </svg>
+            </div>
+            <span>8 styles</span>
+        </div>
         <!-- ===== Step 1: input ===== -->
-        <section class="cf-step" aria-labelledby="h-text">
-            <div class="tool-heading">{% endraw %}{% include tool-art.liquid %}{% raw %}<h2 class="step-label" id="h-text">Your text</h2><a class="tool-jump" href="#h-result">Result {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
+        <section class="draft" aria-labelledby="h-text">
+            <div class="tool-heading"><h2 class="step-label" id="h-text"><span>01</span> Your text</h2><a class="tool-jump" href="#h-result">Result {% endraw %}{% include tool-icon.liquid, glyph: 'arrow' %}{% raw %}</a></div>
             <label class="sr-only" for="tc-input">Your text</label>
             <textarea id="tc-input" ref="input" class="msg" v-model="inputText"
                       placeholder="Type or paste anything…"
@@ -95,24 +105,23 @@
             <div class="io-row">
                 <span class="counter" id="tc-stats">{{ statsLine }}</span>
                 <span>
-                    <button v-if="!inputText && !undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="fillExample">Try an example</button>
-                    <button v-else-if="undoAvailable" type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="undoClear">Undo clear</button>
-                    <button v-else type="button" class="btn btn-link btn-sm" style="--btn-color: var(--tool-action)" @click="clearText">Clear</button>
+                    <button v-if="!inputText && !undoAvailable" type="button" class="text-button" @click="fillExample">Try an example</button>
+                    <button v-else-if="undoAvailable" type="button" class="text-button" @click="undoClear">Undo clear</button>
+                    <button v-else type="button" class="text-button" @click="clearText">Clear</button>
                 </span>
             </div>
         </section>
 
         <!-- ===== Step 2: style ===== -->
-        <section class="cf-step" aria-labelledby="h-style">
+        <section class="styles" aria-labelledby="h-style">
             <fieldset class="cases">
-                <legend><h2 class="step-label" id="h-style">Pick a style</h2></legend>
+                <legend><h2 class="step-label" id="h-style"><span>02</span> Pick a style</h2></legend>
                 <div class="chips">
-                    <label class="chip" v-for="c in cases" :key="c.key"
-                           :class="{ tooltip: c.desc, 'tooltip-top': c.desc }"
-                           :data-tip="c.desc" style="--tt-bg: var(--color-cocoa)">
-                        <input type="radio" name="case" :value="c.key" v-model="caseChoice"
+                    <label class="chip" v-for="c in cases" :key="c.key" :title="c.desc">
+                        <input class="sr-only" type="radio" name="case" :value="c.key" v-model="caseChoice"
                                :aria-describedby="c.desc ? 'desc-' + c.key : null" @change="announce(c.name + ' selected.')" />
                         <span class="chip-name">{{ c.name }}</span>
+                        <span class="specimen" aria-hidden="true">{{ c.eg }}</span>
                         <!-- aria-hidden, but still the aria-describedby target. A node
                              referenced directly by aria-describedby stays in the
                              description; aria-hidden only removes it from the label's
@@ -133,7 +142,7 @@
                         </label>
                         <label class="tidy">
                             <input type="checkbox" v-model="joinLines" @change="announce(joinLines ? 'Removing line breaks from the result. Paragraphs are kept.' : 'Keeping line breaks as typed.')" />
-                            Remove line breaks <span style="color:var(--muted)">&nbsp;(keeps paragraphs)</span>
+                            <span>Remove line breaks (keep paragraphs)</span>
                         </label>
                     </div>
                 </fieldset>
@@ -141,30 +150,27 @@
             </section>
 
         <!-- ===== Step 3: result ===== -->
-        <section class="cf-step" aria-labelledby="h-result">
-            <h2 class="step-label" id="h-result" tabindex="-1">Your result</h2>
+        <section class="proof" aria-labelledby="h-result">
+            <h2 class="step-label" id="h-result" tabindex="-1"><span>03</span> Your result</h2>
 
-            <template v-if="inputText">
-                <label class="sr-only" for="tc-output">Your converted text</label>
-                <textarea id="tc-output" ref="output" class="msg msg-result" readonly :value="result"></textarea>
-            </template>
-            <div v-else class="code-empty">Your converted text will appear here as you type.</div>
+            <label class="sr-only" for="tc-output">Your converted text</label>
+            <textarea id="tc-output" ref="output" class="msg msg-result" readonly :value="result" placeholder="Your converted text will appear here."></textarea>
 
-            <div v-if="result" class="result-actions">
-                <button type="button" class="btn tool-action" @click="copyResult" :disabled="!result">
+            <div class="result-actions">
+                <button type="button" class="tool-action" @click="copyResult" :disabled="!result">
                     {% endraw %}{% include tool-icon.liquid, glyph: 'copy' %}{% raw %}
                     {{ copied ? 'Copied ✓' : 'Copy result' }}
                 </button>
-                <button type="button" class="btn tool-action tool-action-outline" @click="downloadResult" :disabled="!result">
+                <button type="button" class="tool-action tool-action-outline" @click="downloadResult" :disabled="!result">
                     {% endraw %}{% include tool-icon.liquid, glyph: 'download' %}{% raw %}
                     Download .txt
                 </button>
             </div>
-            <p v-if="inputText && !result" class="copy-note">Nothing to copy yet, this style keeps only letters and numbers, and there aren&rsquo;t any.</p>
+            <p v-if="inputText && !result" class="copy-note">This style needs at least one letter or number.</p>
             <p v-if="copyFailed" class="copy-note bad">Copy didn&rsquo;t work, the text is selected, press Ctrl+C or Cmd+C.</p>
         </section>
 
-        <p class="foot">Everything happens in your browser, nothing you type leaves this page.</p>
+        <p class="foot">Your text stays in this tab.</p>
 {% endraw %}
     </main>
 

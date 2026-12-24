@@ -1,248 +1,132 @@
-:root {
-    /* Brand tokens, not the old cool greys. --bg was #f4f4f2, which read
-       grey against the rest of the site. The surface stays near-white so
-       the input areas keep their contrast against the cream page. */
-    --bg: var(--color-cream);
-    --surface: #fffcf7;
-    --ink: var(--color-cocoa);
-    --muted: #6b6259;
-    /* Both line tokens are now derived from the palette. --line-strong was
-       #dbcab8, which measured 1.48:1 on cream and failed WCAG 1.4.11 on every
-       control boundary it drew. Mocha is 4.18:1 on cream and stays in palette. */
-    --line-strong: var(--color-mocha);
-    --warn: var(--color-coral-deep);
-    --radius: 14px;
-    --mono: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-    /* Tinted result fill, so the read-only output never looks like the input. */
-    --result-fill: #fbf2e6;
-}
-
-* { box-sizing: border-box; }
-
-html, body { background: var(--bg); }
-body {
-    margin: 0;
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-    accent-color: var(--ink);
-}
 [v-cloak] { display: none; }
+*, *::before, *::after { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+main :is(input, textarea, button, fieldset) { margin: 0; color: inherit; font: inherit; }
+main :is(h2, h3, p, pre) { margin: 0; }
+main :is(button, summary, label) { cursor: pointer; }
+main a { color: inherit; text-underline-offset: .16em; }
+main button { min-height: 44px; border: 0; background: none; }
+main :is(fieldset, legend) { min-width: 0; padding: 0; border: 0; }
+main svg { flex-shrink: 0; }
+main ::placeholder { color: var(--muted); opacity: 1; }
+body { min-height: 100vh; min-height: 100svh; margin: 0; display: flex; flex-direction: column; font: 1rem/1.5 system-ui, sans-serif; }
 
-.sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+:root[data-scheme="dark"] main :focus-visible,
+:root[data-scheme="dark"] main label:has(input.sr-only:focus-visible) {
+    outline-color: #fff;
+    box-shadow: 0 0 0 3px #191625, 0 0 0 7px #191625;
 }
 
-a.skip {
-    position: absolute; left: -9999px; top: 0;
-    background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 50;
-    border-radius: 0 0 8px 0;
-}
-a.skip:focus { left: 0; }
-
-.wrap {
-    width: 100%;
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 1.25rem 1.25rem 4rem;
-    flex: 1;
-}
-
-/* The doodles are absolutely positioned against this block. The skip link
-   targets #tool, so it needs the same sticky-header clearance the steps get. */
-header#tool { position: relative; scroll-margin-top: 140px; }
-
-h1 {
-    line-height: 1.25;
-    margin: 0 0 0.6rem;
-}
-.lede {
-    color: var(--muted);
-    font-size: 1rem;
-    line-height: 1.55;
-    margin: 0 0 1.25rem;
-    max-width: 50ch;
-}
-
-h2.step-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin: 0 0 0.8rem;
-}
-/* cf- prefix, not the bare .step: daisyUI owns that name via `.steps &`. */
-section.cf-step {
-    margin-bottom: 1.5rem;
-    /* Clears the sticky site header when a step is scrolled into view. */
-    scroll-margin-top: 140px;
-}
-
-textarea.msg {
-    width: 100%;
-    min-height: 120px;
-    resize: vertical;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 0.9rem 1rem;
-    font-family: inherit;
-    font-size: 0.98rem;
-    line-height: 1.55;
+/* The copy desk. Type specimens separate the original and the proof. */
+body {
+    --ink: #221d1a;
+    --muted: #66584d;
+    --paper: #fbf6e9;
+    --sheet: #fffdf4;
+    --red: #ab2b21;
+    --rule: #aa9b87;
+    background: var(--paper);
     color: var(--ink);
-    background: var(--surface);
 }
-textarea.msg:focus { border-color: var(--ink); }
-textarea.msg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-textarea.msg::placeholder { color: var(--muted); }
-textarea.msg[readonly] { cursor: text; }
-
-/* The read-only result. Same box, different surface, so it never reads as a
-   second place to type. Matches the dashed empty state it replaces. */
-textarea.msg-result {
-    background: var(--result-fill);
-    border-width: 1.5px;
-    border-style: dashed;
+:root[data-scheme="dark"] body {
+    --ink: #fff7e4;
+    --muted: #ccbdab;
+    --paper: #211f1d;
+    --sheet: #2c2927;
+    --red: #ff9e88;
+    --rule: #928273;
 }
-
-.io-row {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 1rem; margin-top: 0.45rem; flex-wrap: wrap;
-}
-.counter { font-size: 0.78rem; color: var(--muted); }
-/* Element selector on purpose: never a bare .btn rule in page CSS. */
-.io-row button { --fontsize: 0.82rem; }
-
-/* Style chips */
-fieldset.cases, fieldset.tidy-set { border: 0; padding: 0; margin: 0; }
-fieldset.cases legend, fieldset.tidy-set legend { padding: 0; }
-.chips {
+body .cf-header.tool-bar, body .tool-footer { background: var(--paper); --cf-note: var(--ink); }
+main.wrap {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-    gap: .25rem .75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, .69fr) minmax(0, 1fr);
+    width: min(93%, 79rem);
+    margin: clamp(1.25rem, 3vw, 2.5rem) auto;
+    gap: 1.5rem 0;
 }
+.masthead {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 2px solid;
+    border-bottom: 5px double;
+    padding: .75rem .15rem;
+    font: 700 .85rem/1.3 ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+}
+.masthead div { display: flex; align-items: center; gap: .22em; font: 700 clamp(2.25rem, 5vw, 4rem)/1 Georgia, serif; text-transform: none; letter-spacing: -.06em; }
+.masthead em, .masthead svg, .step-label span, .text-button { color: var(--red); }
+.masthead svg { width: 1.5em; height: .82em; }
+.draft, .proof { display: flex; flex-direction: column; }
+.draft { padding-right: 1.35rem; }
+.proof { padding-left: 1.35rem; }
+.styles { border-inline: 1px solid var(--rule); padding-inline: 1.35rem; }
+.step-label { font: bold 1.5rem/1.3 Georgia, serif; letter-spacing: -.04em; margin-bottom: .9rem; }
+.step-label span { font: 700 .9rem/1 ui-monospace, monospace; letter-spacing: 0; margin-right: .4rem; }
+.tool-jump { display: none; }
+.msg {
+    background: var(--sheet);
+    width: 100%;
+    flex: 1 0 auto;
+    height: 16rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    padding: 1rem;
+    resize: vertical;
+    font: 1.15rem/1.65 Georgia, serif;
+}
+.msg-result { border: 1px dashed var(--muted); background: transparent; }
+.io-row, .result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; padding-top: .6rem; }
+.counter, .foot, .copy-note { color: var(--muted); font-size: .85rem; }
+.text-button { text-decoration: underline; text-underline-offset: .22em; font-weight: 700; padding: 0; }
+.text-button:hover { color: var(--ink); }
+.chips { display: grid; }
 .chip {
     display: flex;
-    gap: .55rem;
+    flex-wrap: wrap;
     align-items: center;
-    min-height: 44px;
-    min-width: 0;
-    cursor: pointer;
+    justify-content: space-between;
+    gap: .125rem .35rem;
+    min-height: 46px;
+    border-top: 1px solid var(--rule);
+    padding: .38rem .55rem;
+    font-size: .875rem;
+    font-weight: 600;
 }
-.cases .chip input {
-    accent-color: var(--tool-action);
-    cursor: pointer;
-    margin: 0;
+.specimen { font: italic 1.04rem/1.3 Georgia, serif; color: var(--muted); }
+.chip:has(:checked) { background: var(--ink); color: var(--paper); border-color: transparent; }
+.chip:has(:checked) .specimen { color: inherit; }
+.chip:hover, .tool-action:hover:enabled { background: var(--red); color: var(--paper); }
+.chip:hover .specimen { color: inherit; }
+.tool-options { border-top: 1px solid var(--rule); font-size: .9rem; }
+.tool-options summary { padding: .75rem .35rem; font-weight: 650; }
+.tool-options summary svg { margin-right: .25rem; }
+.tidy-set legend { font-weight: 700; }
+.tidy { display: flex; gap: .55rem; align-items: center; min-height: 44px; padding-block: .25rem; }
+.tidy input { accent-color: var(--red); }
+.result-actions { justify-content: flex-start; }
+.tool-action { font-weight: 650; font-size: .95rem; background: var(--red); color: var(--paper); padding: .65rem 1rem; }
+.tool-action-outline { background: transparent; color: var(--ink); border: 1px solid; }
+.tool-action:hover:enabled { background: var(--ink); }
+.tool-action svg { margin-right: .25rem; }
+.foot { grid-column: 1 / -1; text-align: center; border-top: 4px double var(--ink); padding-top: .85rem; }
+@media (max-width: 61rem) {
+    main.wrap { display: flex; flex-direction: column; max-width: 41rem; gap: 1rem; }
+    .masthead { justify-content: center; }
+    .masthead > span { display: none; }
+    .draft, .styles, .proof { padding: 0; border: 0; }
+    .step-label { margin: 0; padding-block: .5rem; }
+    .tool-heading { display: flex; justify-content: space-between; align-items: center; }
+    .tool-jump { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+    .tool-jump svg { transform: rotate(90deg); }
+    .msg { height: 9rem; }
+    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .6rem; }
+    .chip { flex-direction: column; align-items: flex-start; padding: .5rem; }
+    .io-row { padding-top: .2rem; }
 }
-.chip:hover .chip-name { text-decoration: underline; }
-.chip-name { font-weight: 600; font-size: 0.88rem; }
-
-/* Element-qualified, so it beats the shared fieldset reset above. */
-fieldset.tidy-set { margin-top: 1.5rem; }
-.tidy-set legend {
-    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.07em; color: var(--muted); margin-bottom: 0.55rem;
-}
-.tidy-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
-label.tidy {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-size: 0.9rem; cursor: pointer;
-}
-label.tidy input { width: 15px; height: 15px; }
-label.tidy input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* Result */
-.code-empty {
-    /* Same height as the textarea that replaces it, so the first character
-       typed does not shove the Copy and Download buttons out from under the
-       pointer. */
-    min-height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1.5px dashed var(--line-strong);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-.result-actions { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
-/* Element selector, not .btn: daisyUI owns that name and the buttons are
-   real daisyUI buttons now. Everything else these rules used to hand-roll
-   (padding, radius, inline-flex centring, gap, transition, focus-visible)
-   ships in the bundle. */
-.result-actions > button { flex: 1; min-width: 150px; }
-/* Gated on hover:hover so touch devices do not get a stuck hover fill, matching
-   how daisyUI guards its own .btn:hover. --btn-fg matters: without it the outline
-   button kept dark text on the espresso fill, which measured 2.50:1. White on
-   espresso is 7.09:1. */
-@media (hover: hover) {
-    .result-actions > button:hover {
-        --btn-bg: var(--color-espresso);
-        --btn-border: var(--color-espresso);
-        --btn-fg: #fff;
-    }
-}
-.result-actions > button:disabled {
-    background-color: transparent;
-    border-color: var(--line-strong);
-    color: var(--muted);
-    box-shadow: none;
-}
-
-.copy-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
-.copy-note.bad { color: var(--warn); font-weight: 600; }
-
-.foot {
-    text-align: center; padding: 1.5rem 1rem 2rem;
-    font-size: 0.8rem; color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .chip, .result-actions > button { transition: none; }
-}
-
-@media (max-width: 480px) {
-    .wrap { padding-top: 1.5rem; }
-    .result-actions > button { min-width: 100%; }
-    /* Thumb-sized targets. "Clear" is the only destructive control on the
-       page and it used to be 32x20px. */
-    .io-row button { min-height: 44px; }
-    label.tidy { min-height: 44px; }
-    label.tidy input { width: 20px; height: 20px; }
-    /* Counter on its own line, action link right-aligned below, the row
-       keeps one shape whether the link says Clear or Try an example. */
-    .io-row { justify-content: flex-end; }
-    .io-row .counter { flex: 1 0 100%; }
-}
-
-/* Not Tailwind's .scroll-smooth utility: that one is unconditional and ignores
-   a reduced-motion preference. */
-@media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-}
-
-body[data-tool] main .io-row { align-items: center; gap: .25rem .6rem; }
-body[data-tool] .io-row > span:last-child { margin-left: auto; }
-body[data-tool] main .io-row .btn-link { padding-inline: 0; }
-body[data-tool] main .cases + .tool-options { margin-top: .6rem; }
-body[data-tool] main .cases + .tool-options .tidy-set legend { position: absolute; clip-path: inset(50%); }
-
-.cases .chips { gap: .5rem; }
-.cases .chip { justify-content: flex-start; min-height: 46px; padding: .4rem .55rem; color: var(--tool-ink); border-radius: .9rem; background: var(--tool-tint); }
-.cases .chip:has(:checked) { color: var(--tool-action-text); background: var(--tool-action); }
-.cases .chip:has(:checked) input { accent-color: var(--tool-action-text); }
-.cases .chip-name { font-weight: 600; letter-spacing: -.012em; }
-body[data-tool] main .cases .chip:has(input:focus-visible) { outline: 3px solid var(--tool-action); outline-offset: 2px; }
-.cases .chip input:focus-visible { outline: none; box-shadow: none; }
-@media(max-width: 640px) {
-  .wrap textarea.msg { min-height: 7.75rem; height: 8rem; }
-  .wrap .io-row { margin-top: .25rem; }
-  .wrap .cases .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wrap .cases .chip { gap: .45rem; }
-  .wrap .cases .chip-name { white-space: normal; line-height: 1.25; }
+@media (max-width: 24rem) {
+    .masthead div { font-size: 1.8rem; }
+    .chip { font-size: .8rem; }
 }

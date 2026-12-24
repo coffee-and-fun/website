@@ -87,7 +87,6 @@ createApp({
             undoAvailable: false,
             lastCleared: '',
             announcement: '',
-            revealedResult: false,
             cases: [
                 { key: 'sentence', name: 'Sentence case', eg: 'Like this.' },
                 { key: 'lower', name: 'Lowercase', eg: 'like this' },
@@ -102,21 +101,12 @@ createApp({
     },
     watch: {
         inputText(nv) {
-            // Typing new text supersedes both the undo buffer and any
-            // lingering copy feedback from the previous text.
             if (nv && this.undoAvailable) this.undoAvailable = false;
+        },
+        result() {
             this.copyFailed = false;
-            if (!nv && this.copied) {
-                this.copied = false;
-                if (this.copyTimer) clearTimeout(this.copyTimer);
-            }
-            // First time there is anything to convert, make sure the result box
-            // is actually on screen. Once only, and 'nearest' with no smooth
-            // behaviour, so it never yanks the page around under a typing user.
-            if (nv && !this.revealedResult) {
-                this.revealedResult = true;
-                this.$nextTick(() => this.revealResult());
-            }
+            this.copied = false;
+            if (this.copyTimer) clearTimeout(this.copyTimer);
         }
     },
     computed: {
@@ -160,18 +150,10 @@ createApp({
             this.announcement = '';
             this.$nextTick(() => { this.announcement = msg; });
         },
-        /* Scroll the result into view only if it isn't already. block: 'nearest'
-           is a no-op when the box is on screen, and behavior is forced to
-           'instant' because <html> carries scroll-smooth: a running animation
-           would fight anyone still typing. */
-        revealResult() {
-            this.$refs.output?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        },
         fillExample() {
             this.inputText = 'the quick BROWN fox  jumps over\nthe lazy dog.';
             this.announce('Example filled in.');
-            this.revealedResult = true;
-            this.$nextTick(() => this.revealResult());
+            this.$nextTick(() => this.$refs.input.focus());
         },
         clearText() {
             if (!this.inputText) return;
