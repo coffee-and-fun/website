@@ -156,59 +156,67 @@
 	}
 }
 
-/* The archive opens into one continuous night scene. */
+/* The two square stickers share a transparent sheet. */
 .ca-graveyard {
-	--night: #041e20;
 	--moon: #ffedc8;
-	--gold: #ffcd70;
+	--gold: #ffcb57;
+	--sticker-ink: #241b16;
+	--sticker-shadow: drop-shadow(0 2px 1px #27140b30) drop-shadow(1px 5px 3px #27140b1a);
 	container-type: inline-size;
-	color: var(--moon);
-	background: var(--night);
-	border-radius: 1.6rem;
-	box-shadow: 0 5px 0 #021618;
 }
 .ca-graveyard > summary {
 	position: relative;
-	isolation: isolate;
 	display: grid;
 	justify-items: center;
 	align-content: center;
-	min-height: 33.333cqw;
-	padding-block: 1rem 3cqw;
-	border-radius: 1.6rem;
+	min-height: 29cqw;
+	padding-block: 2rem;
+	border-radius: 1rem;
 	list-style: none;
 	text-align: center;
-}
-.cf-home-page .ca-graveyard summary:focus-visible {
-	outline: 4px solid var(--gold);
-	outline-offset: -5px;
 }
 .ca-graveyard summary::-webkit-details-marker {
 	display: none;
 }
-.ca-night {
+.ca-sticker {
 	position: absolute;
-	z-index: -1;
-	width: 100%;
+	top: 50%;
+	width: 23%;
 	height: auto;
-	inset: 0 0 auto;
-	border-radius: inherit;
-	mask-image: linear-gradient(#000 91%, transparent);
+	aspect-ratio: 1;
+	object-fit: cover;
+	pointer-events: none;
+	filter: var(--sticker-shadow);
+}
+.ca-ghost {
+	left: 3%;
+	object-position: left;
+	transform: translateY(-54%) rotate(-7deg);
+}
+.ca-cat {
+	right: 3%;
+	object-position: right;
+	transform: translateY(-50%) rotate(6deg);
 }
 .ca-graveyard h2 {
 	margin: 0;
 	width: 100%;
 	font: 900 8.5cqw/1 Georgia, serif;
 	letter-spacing: -.075em;
-	text-shadow: 0 .055em #a34b2e, 0 .1em #031216;
-	color: var(--moon);
+	color: var(--sticker-ink);
+	text-shadow: .015em .06em #efaf2c;
+	filter: var(--sticker-shadow);
+}
+:root[data-scheme='dark'] .ca-graveyard h2 {
+	color: #fff8eb;
+	text-shadow: .015em .065em #cd6024;
 }
 .ca-graveyard h2 em {
 	display: flex;
 	justify-content: center;
 	align-items: center;
 	gap: .45em;
-	color: var(--gold);
+	color: var(--home-headline);
 	font: 700 max(1.1rem, 4.6cqw)/1 Caveat, cursive;
 	letter-spacing: -.035em;
 	text-shadow: none;
@@ -223,7 +231,7 @@
 }
 .ca-graveyard h2 small {
 	display: flex;
-	margin: max(.85rem, 2.8cqw) auto 0;
+	margin: max(1.4rem, 3.4cqw) auto 0;
 	justify-content: center;
 	align-items: center;
 	width: fit-content;
@@ -236,9 +244,9 @@
 	font: 750 clamp(.95rem, 1.7cqw, 1.125rem)/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	letter-spacing: normal;
 	text-shadow: none;
-	border: 2px solid #0b1413;
+	border: 2px solid var(--sticker-ink);
 	border-radius: 2em;
-	box-shadow: 0 3px #be682d, 0 5px #03171c;
+	box-shadow: 0 3px var(--sticker-ink);
 }
 .ca-graveyard[open] summary .home-arrow {
 	transform: rotate(180deg);
@@ -250,20 +258,18 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 3rem 2%;
-	padding: .75rem 3.6% 3.5rem;
-	border-radius: inherit;
-	background:
-		radial-gradient(ellipse at center, #1c4240 0%, transparent 66%) center top / 100% 23rem repeat-y;
+	gap: 3rem 3.5%;
+	padding: 2rem 2.2% 1.25rem;
 }
 .ca-stone {
-	--stone: #c7c4ac;
+	--stone: #d6d6bf;
 	--rim: #71786f;
 	--tilt: -1.5deg;
 	position: relative;
 	display: flex;
 	justify-content: center;
-	width: 32%;
+	width: 31%;
+	filter: url(#ca-die-cut) var(--sticker-shadow);
 	min-width: 0;
 	color: #1b2c2d;
 	text-align: center;
@@ -271,12 +277,12 @@
 	border-radius: 45% 45% 5% 5% / 26% 26% 5% 5%;
 }
 .ca-stone:nth-child(3n + 2) {
-	--stone: #b2c6bf;
+	--stone: #bfd3ca;
 	--rim: #60827e;
 	--tilt: 1.4deg;
 }
 .ca-stone:nth-child(3n) {
-	--stone: #d4b99e;
+	--stone: #e1c7af;
 	--rim: #927a64;
 	--tilt: -.6deg;
 }
@@ -292,11 +298,7 @@
 	flex-direction: column;
 	padding: 1.65rem 7% 1.9rem;
 	color: #182828;
-	background:
-		radial-gradient(ellipse at 10% 42%, #38392d35 1.6px, transparent 2.2px) 0 0 / 43px 61px,
-		radial-gradient(circle, #2f301e29 1px, transparent 1.8px) 2px 1px / 29px 45px,
-		linear-gradient(#ffefd933, transparent 54%, #172b2a15 90%, #172b2a50),
-		var(--stone);
+	background: var(--stone);
 	border: 3px solid #0a1518;
 	border-radius: 49% 49% .7rem .7rem / 28% 28% .7rem .7rem;
 	box-shadow: inset 3px 4px 0 #fff9db91, inset -4px -2px #0002, 6px 2px var(--rim), 9px 1px #071819;
@@ -390,7 +392,8 @@ a.ca-stone:is(:hover, :focus-visible) .ca-visit {
 	text-underline-offset: .2em;
 }
 .cf-home-page #graveyardGrid a:focus-visible {
-	outline: 4px solid var(--gold);
+	filter: none;
+	outline: 4px solid var(--home-ink);
 	outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -398,13 +401,22 @@ a.ca-stone:is(:hover, :focus-visible) .ca-visit {
 	.ca-spirit { transition: transform .3s cubic-bezier(.22, 1.4, .57, 1), opacity .12s; }
 	a.ca-stone:is(:hover, :focus-visible) .ca-slab { transform: translateY(-5px); }
 }
+@media (forced-colors: active) {
+	.ca-stone, .ca-sticker, .ca-graveyard h2 {
+		filter: none;
+	}
+}
 @container (max-width: 54rem) {
-	.ca-stone { width: 48%; max-width: 21rem; }
+	#graveyardGrid { column-gap: 5%; }
+	.ca-stone { width: 46%; max-width: 21rem; }
 }
 @container (max-width: 36rem) {
 	#graveyardGrid { gap: 2rem; padding-top: 1.4rem; }
 	.ca-stone { width: 100%; max-width: 19.5rem; }
-	.ca-graveyard > summary { padding-block: 6cqw 1.15rem; }
+	.ca-graveyard > summary { padding-block: 5cqw 1.25rem; }
+	.ca-sticker { top: 12.5cqw; width: 25%; }
+	.ca-ghost { left: 0; }
+	.ca-cat { right: 0; }
 	.ca-graveyard h2 small { margin-top: 8cqw; }
 	.ca-graveyard h2 em { font-size: 6.2cqw; }
 }
