@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { load } from 'cheerio';
 const root = path.resolve('docs');
+const { apps, tools } = JSON.parse(fs.readFileSync('src/_data/apps.json', 'utf8'));
+const unlisted = new Set([...apps, ...tools].filter(item => item.unlisted).map(item => item.link));
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
 const failures = [], warnings = [], pages = walk(root);
 const titles = new Map();
@@ -106,6 +108,9 @@ for (const file of pages) {
       const route = decodeURIComponent(target.pathname);
       const destination = path.join(root, route, route.endsWith('/') ? 'index.html' : '');
       check(fs.existsSync(destination), 'Missing local destination: ' + href);
+      if (url === '/apps/' || $(element).closest('.cf-app-menu').length) {
+        check(!unlisted.has(route), 'Link to unlisted product: ' + href);
+      }
       if (route !== url) incoming.add(route);
       if (target.hash) fragments.push({ url, route, id: decodeURIComponent(target.hash.slice(1)) });
     } catch {
@@ -117,7 +122,11 @@ for (const { url, route, id } of fragments) {
   if (targets.has(route) && !targets.get(route).has(id)) failures.push({ url, issue: 'Missing anchor: ' + route + '#' + id });
 }
 for (const url of indexed) {
-  if (url !== '/' && !incoming.has(url)) failures.push({ url, issue: 'No incoming link from another page' });
+  if (url !== '/' && !unlisted.has(url) && !incoming.has(url)) failures.push({ url, issue: 'No incoming link from another page' });
+}
+// Unlisted products still need a working direct URL, but no catalogue or navigation links.
+for (const url of unlisted) {
+  if (!targets.has(url)) failures.push({ url, issue: 'Missing unlisted page' });
 }
 const report = { pages: pages.length, failures, warnings };
 fs.mkdirSync('audits', { recursive: true });

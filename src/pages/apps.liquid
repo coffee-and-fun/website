@@ -1,4 +1,6 @@
 {%- assign themeable = true -%}
+{%- assign listedApps = apps.apps | reject: 'unlisted', true -%}
+{%- assign listedTools = apps.tools | reject: 'unlisted', true -%}
 {%- capture arrow -%}{% include journal-arrow.liquid, arrowStyle: 'right' %}{%- endcapture -%}
 <!DOCTYPE html>
 <html class="scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
@@ -88,7 +90,7 @@
       <span class="home-collection-note" aria-hidden="true">pick a favorite {% include journal-arrow.liquid, arrowStyle: 'curl' %}</span>
     </div>
     <div class="page-grid ca-app-grid" id="appGrid">
-      {% for app in apps.apps %}{% include catalog-card.liquid %}{% endfor %}
+      {% for app in listedApps %}{% include catalog-card.liquid %}{% endfor %}
     </div>
   </section>
   {% include section-wave.liquid, waveFrom: "var(--cf-paper-soft)", waveTo: "var(--cf-paper-warm)" %}
@@ -96,7 +98,7 @@
     <div class="page-section home-wrap">
       <div class="home-heading"><p class="home-kicker">no download needed</p><h2 id="tools-heading">Free web tools.</h2></div>
       <div class="page-grid ca-tools-grid" id="toolsGrid">
-        {% for app in apps.tools %}
+        {% for app in listedTools %}
           <a class="app-card home-tile page-paper ca-tool" href="{{ app.link | escape }}" data-title="{{ app.name | downcase | escape }}" data-description="{{ app.description | downcase | escape }}" data-platforms="{{ app.platform | join: ' ' | downcase | escape }}">
             <div class="ca-tool-art{% if app.catalogIcon %} ca-tool-sticker{% endif %}" aria-hidden="true">{% include catalog-tool-art.liquid %}</div>
             <div class="home-tile-copy">
