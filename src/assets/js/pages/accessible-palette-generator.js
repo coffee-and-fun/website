@@ -191,11 +191,11 @@
     var need = state.level === 'AAA' ? 7 : 4.5;
     var onWhite = ramp.filter(function (c) { return c.onWhite >= need; }).map(function (c) { return c.step; });
     var onBlack = ramp.filter(function (c) { return c.onBlack >= need; }).map(function (c) { return c.step; });
-    els.summary.innerHTML =
-      '<p class="text-[#4a3a2c]"><strong>Body text on white</strong> at ' + state.level + ' (' + need +
-      ':1): steps ' + (onWhite.length ? onWhite.join(', ') : 'none') + '.</p>' +
-      '<p class="mt-2 text-[#4a3a2c]"><strong>Body text on black</strong> at ' + state.level + ': steps ' +
-      (onBlack.length ? onBlack.join(', ') : 'none') + '.</p>';
+    var summary = function (steps, label) {
+      var range = steps.length ? steps[0] + '–' + steps[steps.length - 1] : 'None';
+      return '<p>' + label + ' <strong>' + range + '</strong></p>';
+    };
+    els.summary.innerHTML = '<b>' + state.level + '</b>' + summary(onWhite, 'On white') + summary(onBlack, 'On black');
   }
 
   // One tab stop for the entire table. Keep the focused pair in view on narrow screens.
@@ -311,6 +311,9 @@
     ramp = buildRamp(state.seed, false);
     neutral = buildRamp(state.seed, true);
     renderRamp(ramp, els.ramp);
+    root.querySelector('.apg-mini').style.background = 'linear-gradient(to right, ' + neutral.map(function (c, i) {
+      return c.hex + ' ' + i / neutral.length * 100 + '% ' + (i + 1) / neutral.length * 100 + '%';
+    }).join(', ') + ')';
     if (els.neutralRamp) renderRamp(neutral, els.neutralRamp);
     if (els.neutralWrap) els.neutralWrap.hidden = !state.neutral;
     renderSummary();
@@ -389,7 +392,11 @@
     var sw = e.target.closest ? e.target.closest('.apg-swatch') : null;
     if (sw) {
       var hex = sw.getAttribute('data-hex');
-      if (navigator.clipboard) navigator.clipboard.writeText(hex).then(function () { say(hex + ' copied.'); },
+      if (navigator.clipboard) navigator.clipboard.writeText(hex).then(function () {
+        sw.dataset.copy = 'Copied';
+        setTimeout(function () { delete sw.dataset.copy; }, 1700);
+        say(hex + ' copied.');
+      },
         function () { say('Could not copy. The hex is ' + hex + '.'); });
       else say('The hex is ' + hex + '.');
       return;
@@ -408,6 +415,15 @@
         '_blank', 'noopener');
     }
   });
+
+  var exportTarget = root.querySelector('#apg-export');
+  function openExport() {
+    exportTarget.parentElement.open = true;
+    exportTarget.focus();
+    exportTarget.scrollIntoView({ block: 'start' });
+  }
+  root.querySelector('a[href="#apg-export"]').addEventListener('click', openExport);
+  if (location.hash === '#apg-export') openExport();
 
   var randomBtn = root.querySelector('[data-apg-random]');
   if (randomBtn) {
