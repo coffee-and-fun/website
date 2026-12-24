@@ -1,14 +1,57 @@
-/* Real estate exam prep.
-   Class names are rep- prefixed: daisyUI v5 is in the site-wide bundle and owns
-   .card, .btn, .badge, .progress, .stats. Reusing any of those restyles the page
-   out from under you. */
-
-.rep-wrap {
-	max-width: 63rem;
-	margin-inline: auto;
-	padding: 2rem 1.25rem 5rem;
+/* Work on the same drafting board throughout a set. */
+body {
+  --tool-ink: #123d33;
+  --tool-muted: #405a53;
+  --tool-action: #124739;
+  --tool-action-text: #fff;
+  --tool-field: #fff;
+  --tool-tint: #d4f2e6;
+  --sheet: #fffdf5;
+  --cf-line: #123d3360;
+  --color-cocoa: var(--tool-ink);
+  color: #fff9ea;
+  background-color: #002f19;
+  isolation: isolate;
 }
-@media (min-width: 640px) { .rep-wrap { padding-inline: 2rem; } }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/assets/images/apps/real-estate-desk.webp') center/100% 100% no-repeat;
+}
+[data-scheme=dark] body {
+  --tool-ink: #ebfff6;
+  --tool-muted: #bad6ce;
+  --tool-field: #132d27;
+  --tool-action: #b5ead5;
+  --tool-action-text: #0e3029;
+  --tool-tint: #294d42;
+  --sheet: #142a24;
+  --cf-line: #b5ead566;
+}
+:root .play-nav .play-logo img {content:normal}
+.play-nav {width:min(80%,60rem);margin:auto;padding-inline:0}
+.play-nav a, .play-nav button {background:#00361f;padding-inline:.6rem;border-radius:.35rem}
+.play-nav .play-logo {background:none}
+.play-nav :focus-visible,.cf-skip:focus-visible {outline-color:#fff;box-shadow:0 0 0 7px #052d24}
+.rep-wrap {width:min(86%,45rem);margin:clamp(.75rem,3vh,2rem) auto 5rem}
+.rep-wrap [data-screen] {
+  background:var(--sheet);
+  color:var(--tool-ink);
+  padding:clamp(1rem,4vw,2.2rem);
+  border:1px solid #0c241b;
+  box-shadow:3px 4px var(--sheet),4px 5px #0c241b,6px 8px var(--sheet),7px 9px #0c241b,0 16px 32px #0006;
+}
+.rep-wrap h1 {
+  font:bold clamp(2rem,5vw,3.45rem)/1.1 Georgia,serif;
+  letter-spacing:-.045em;
+  margin:0 0 1.8rem;
+  text-align:center;
+  text-wrap:balance;
+  text-shadow:0 2px 3px #001b13;
+}
+.rep-wrap:has([data-screen="start"][hidden]) h1 {font-size:1.55rem;margin-bottom:1rem}
 
 .rep-panel + .rep-panel { border-top: 1px solid var(--cf-line); padding-top: 1.5rem; margin-top: 1.5rem; }
 
@@ -214,58 +257,36 @@
   .rep-panel .rep-note { line-height: 1.5; }
 }
 
-/* Presentation boards and the answer sheet share the same drafting grid. */
-body[data-tool="realtor-exam-prep"] {
-  --tool-ink: #123d33;
-  --tool-muted: #435e54;
-  --tool-action: #124739;
-  --tool-tint: #d4f2e6;
-  --sheet: #fffdf5;
-  --desk: #e3eee8;
-  --rule: #123d3315;
-  background-color: var(--desk);
-  background-image: linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
-  background-size: 24px 24px;
-}
-:root[data-scheme=dark] body[data-tool="realtor-exam-prep"] {
-  --tool-ink: #ebfff6;
-  --tool-muted: #bad6ce;
-  --tool-field: #132d27;
-  --tool-action: #b5ead5;
-  --tool-action-text: #0e3029;
-  --tool-tint: #294d42;
-  --sheet: #142a24;
-  --desk: #0c1b16;
-  --rule: #b5ead513;
-}
-body[data-tool="realtor-exam-prep"] .tool-bar #tool-title { font-family: Georgia, serif; font-weight: bold; color: var(--tool-ink); }
-.rep-wrap [data-screen] {
-  background: var(--sheet);
-  border: 1px solid var(--tool-muted);
-  box-shadow: 4px 4px var(--desk), 5px 5px var(--tool-muted);
-  padding: clamp(1rem, 4vw, 2.3rem);
-}
-.rep-wrap [data-screen=start] { padding: 0; }
-.rep-wrap [data-screen]:not([data-screen=start]) { max-width: 48rem; margin: 0 auto; }
-.rep-wrap [data-screen=start] > :not(.rep-sheet) { margin: 0; padding: 1.25rem clamp(1rem,4vw,2.3rem); }
-.rep-sheet { display: grid; grid-template-columns: 1.1fr minmax(0,1fr); }
-.rep-sheet > div { min-width: 0; padding: clamp(1.2rem, 3.5vw, 2.3rem); }
+.rep-wrap [data-screen=start] {padding:0}
+.rep-sheet {display:grid;grid-template-columns:45fr 55fr}
+.rep-sheet > div {min-width:0;padding:clamp(1.2rem,3vw,2rem)}
 .rep-plan {
-  background: linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px),#124739;
-  background-size: 22px 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+  background:#124739;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:.9rem;
+  border:1px solid #a0d9b8;
+  outline:1px dashed #addec288;
+  outline-offset:-.6rem;
 }
-.rep-plan h2 { color: #fff9ea; font: bold clamp(2rem,4vw,3rem)/1.05 Georgia,serif; margin: 0; letter-spacing: -.035em; text-wrap: balance; }
-.rep-plan p { color: #b5ead5; line-height: 1.4; margin: 0; }
-.rep-plan svg { width: 100%; }
-.rep-setup h3 { color: var(--tool-ink); font-size: 1.45rem; font-weight: 720; }
-.rep-setup .rep-controls { margin-block: 1rem 1.5rem; }
-.rep-setup .rep-field { min-width: 0; }
+.rep-plan h2 {font:bold clamp(1.8rem,3vw,2.25rem)/1.05 Georgia,serif;letter-spacing:-.035em;color:#fff9ea;margin:0}
+.rep-plan p {color:#b5ead5;line-height:1.4;margin:0}
+.rep-plan svg {width:100%;margin-top:.7rem}
+.rep-setup .rep-controls {margin:0 0 1.35rem;gap:1.35rem}
+.rep-setup .rep-field, #rep-size {min-width:0}
+#rep-size {margin:0;border:none;padding:0}
+#rep-size legend,.rep-field label {font:bold .925rem/1.5 'DM Sans',sans-serif;margin:0 0 .45rem;text-transform:none;letter-spacing:0;padding:0;color:var(--tool-ink)}
+.rep-lengths {display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.rep-lengths label {position:relative}
+.rep-lengths input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.rep-lengths span {display:grid;place-content:center;border:1px solid var(--tool-muted);border-radius:.25rem;min-height:46px;font-weight:800}
+.rep-lengths input:checked + span {background:var(--tool-ink);color:var(--sheet);box-shadow:0 4px #f97732}
+.rep-lengths input:focus-visible + span {outline:3px solid var(--tool-ink);outline-offset:2px}
+.rep-lengths input:hover + span {text-decoration:underline}
+.rep-wrap details.rep-panel {margin:0;border:0;border-top:1px solid var(--cf-line);padding:0 clamp(1.2rem,3vw,2rem)}
+.rep-wrap details[open] {padding-bottom:1.2rem}
+.rep-wrap summary {padding:.8rem 0;font-weight:bold;cursor:pointer}
+.rep-wrap a {text-decoration:underline}
 .rep-field select, .rep-wrap .rep-btn, .rep-wrap .rep-choice { border-radius: .25rem; }
-body[data-tool] main.rep-wrap .rep-btn.tool-action { border-radius: .25rem; }
 .rep-wrap .rep-btn[hidden] { display: none; }
 .rep-wrap .rep-btn { min-height: 48px; }
 .rep-wrap .rep-setup [data-rep-start] { width: 100%; margin: 0 0 .75rem; background: #ff9957; color: #12352c; box-shadow: 0 3px #123d33; }
@@ -278,13 +299,19 @@ body[data-tool] main.rep-wrap .rep-btn.tool-action { border-radius: .25rem; }
 .rep-panel .rep-feedback p { color: #36291e; }
 .rep-panel h2 .tool-icon { margin-right: .3rem; color: var(--tool-action); }
 .rep-panel .rep-track > span { background: #ae4811; }
-@media (max-width: 740px) {
-  .rep-sheet { grid-template-columns: minmax(0, 1fr); }
-  .rep-plan { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: .65rem; }
-  .rep-plan h2 { font-size: clamp(1.5rem, 5vw, 2.25rem); }
-  .rep-plan p { grid-column: span 2; font-size: .87rem; }
-  .rep-plan svg { grid-row: 1; grid-column: 2; }
-  .rep-choice { flex-wrap: wrap; }
-  .rep-choice span:last-child { flex: 1; }
-  .rep-choice:is(.is-right,.is-wrong)::after { width: 100%; text-align: right; }
+.rep-missed .rep-missed-topic {color:#584020}
+.rep-setup [data-rep-start] {border-color:#12352c}
+@media(max-width:740px) {
+  body::before {background-size:auto 100%;background-position:15% center;opacity:.53}
+  .play-nav {width:90%}
+  .rep-wrap {width:90%;max-width:28rem}
+  .rep-wrap h1 {font-size:clamp(2rem,8vw,2.6rem);margin-bottom:1.25rem}
+  .rep-sheet {grid-template-columns:1fr}
+  .rep-sheet .rep-plan {position:relative;gap:.4rem;padding-right:36%}
+  .rep-plan svg {position:absolute;right:.75rem;width:32%;margin:0}
+  .rep-plan h2 {font-size:1.45rem}
+  .rep-plan p {font-size:.925rem}
+  .rep-choice {padding:.75rem;gap:.5rem}
+  .rep-choice.is-right, .rep-choice.is-wrong {display:grid;grid-template-columns:auto 1fr}
+  .rep-choice.is-right::after, .rep-choice.is-wrong::after {grid-column:2;margin-left:0}
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,7 +10,7 @@
     <meta name="robots" content="index, follow" />
 
     <link rel="canonical" href="https://www.coffeeandfun.com/realtor-exam-prep/" />
-    <link rel="icon" href="/assets/images/brand/favicon.png" sizes="any" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/realtor-exam-prep.svg">
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Coffee & Fun" />
@@ -64,23 +64,23 @@
 
     {% include schema-org.liquid %}
 
-    {% bundledCss %}
-    {% include tool-styles.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "realtor-exam-prep" %}
 </head>
 
-<body data-tool="realtor-exam-prep" class="bg-cream">
-    {% include header.liquid %}
-
+<body data-standalone>
+    {% include play-nav.liquid %}
 
     <main tabindex="-1" id="main-content" class="rep-wrap" data-rep>
 
+        <h1>Real Estate Exam Prep</h1>
         <!-- ============ start ============ -->
         <div data-screen="start">
             <div class="rep-panel rep-sheet">
                 <div class="rep-plan">
-                    <h2>Practice for the national exam</h2>
-                    <p><span data-rep-count>0</span> real estate questions with explanations</p>
+                    <h2>National practice test</h2>
+                    <p><span data-rep-count>0</span> questions with explanations</p>
                     <svg viewBox="0 0 420 236" fill="none" aria-hidden="true">
                         <g stroke="#b5ead5" stroke-width="1.6" stroke-linejoin="round">
                             <path d="M24 196h372M47 196v-89h134v89m-143-89 37-56h160m-173 20h149M49 90h146M93 51V27h22v24M90 27h28v-7H90z"/>
@@ -95,20 +95,18 @@
                     </svg>
                 </div>
                 <div class="rep-setup">
-                    <h3>Build a practice set</h3>
-
                     <p class="rep-warn" data-rep-loaderr hidden></p>
 
                     <div class="rep-controls">
-                        <div class="rep-field">
-                            <label for="rep-size">Set size</label>
-                            <select id="rep-size" data-rep-size>
-                                <option value="10">10 questions</option>
-                                <option value="15" selected>15 questions</option>
-                                <option value="25">25 questions</option>
-                                <option value="30">30 questions</option>
-                            </select>
-                        </div>
+                        <fieldset id="rep-size" data-rep-size>
+                            <legend>Questions per set</legend>
+                            <div class="rep-lengths">
+                                {%- assign lengths = "10,15,25,30" | split: "," %}
+                                {%- for length in lengths %}
+                                <label><input type="radio" name="set-size" value="{{ length }}"{% if length == '15' %} checked{% endif %}><span>{{ length }}</span></label>
+                                {%- endfor %}
+                            </div>
+                        </fieldset>
                         <div class="rep-field">
                             <label for="rep-topic">Topic</label>
                             <select id="rep-topic" data-rep-topicpick>
@@ -119,18 +117,18 @@
 
                     <button type="button" class="rep-btn tool-action" data-rep-start disabled>{% include tool-icon.liquid, glyph: 'play' %} Start practice <span data-rep-length aria-live="polite"></span></button>
 
-                    <p class="rep-note my-3">Missed questions come back sooner for extra practice.</p>
+                    <p class="rep-note">Missed questions come back sooner for extra practice.</p>
                 </div>
             </div>
 
-            <div class="rep-panel">
-                <h2>{% include tool-icon.liquid, glyph: 'chart' %} Your progress</h2>
+            <details class="rep-panel">
+                <summary>Your progress</summary>
                 <div data-rep-lifetime></div>
                 <p class="rep-note">Progress is saved in this browser. Clearing site data erases it.</p>
                 <button type="button" class="rep-btn rep-btn-ghost rep-btn-small" data-rep-reset hidden>Reset all progress</button>
-            </div>
+            </details>
 
-            <details class="tool-reference">
+            <details class="rep-panel tool-reference">
                 <summary>What does this cover?</summary>
                 <p>
                     Every US state exam splits in two: a national section, which is the same
@@ -205,9 +203,6 @@
         </div>
 
     </main>
-
-
-    {% include footer.liquid %}
 
     {% pageJs "realtor-exam-prep" %}
 </body>

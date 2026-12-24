@@ -72,7 +72,7 @@
 
   function show(screen) {
     els('[data-screen]').forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== screen; });
-    if (screen === 'start') el('[data-rep-size]').focus();
+    if (screen === 'start') el('[data-rep-size] :checked').focus();
   }
 
   function startSession() {
@@ -306,7 +306,10 @@
     renderLifetime();
   });
 
-  el('[data-rep-size]').addEventListener('change', function () { state.size = parseInt(this.value, 10) || SESSION_SIZE; updateLength(); });
+  el('[data-rep-size]').addEventListener('change', function (event) {
+    state.size = parseInt(event.target.value, 10) || SESSION_SIZE;
+    updateLength();
+  });
   el('[data-rep-topicpick]').addEventListener('change', function () { state.topic = this.value; updateLength(); });
 
   el('[data-rep-reset]').addEventListener('click', function () {
