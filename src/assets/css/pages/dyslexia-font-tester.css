@@ -42,9 +42,9 @@
 	line-height: var(--dft-line);
 	max-width: var(--dft-measure);
 	white-space: pre-wrap;
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 	margin: 0;
-	color: var(--tool-ink);
+	color: var(--ink);
 	transition: none;
 }
 
@@ -58,9 +58,10 @@
    number you have to trust. */
 .dft-ruler {
 	max-width: var(--dft-measure);
-	height: 0.25rem;
-	border-radius: 9999px;
-	background: linear-gradient(90deg, #7a4e31, #c4813a);
+	height: 1px;
+	font-size: var(--dft-size);
+	background: var(--rule);
+	margin: 1rem 0;
 }
 
 /* Focus mode: one font, full width, everything else out of the way. */
@@ -73,105 +74,172 @@
 	grid-column: 1 / -1;
 }
 
-/* Native range inputs lose their track styling under Tailwind preflight in
-   some engines, and daisyUI's .range only paints when the accent resolves. */
-/* Native ranges came out at exactly 24px, the bare WCAG 2.5.8 floor. On an
-   accessibility tool the controls should not be sitting on the minimum. */
-.dft-range {
-	accent-color: var(--tool-action);
-	height: 44px;
-	appearance: auto;
-	cursor: pointer;
+@font-face {
+  font-family: Literata;
+  font-weight: 200 900;
+  src: url('/assets/fonts/literata-latin-standard-normal.woff2') format('woff2');
+  font-display: swap;
 }
-.dft-range:focus-visible {
-	outline: 2px solid var(--tool-action);
-	outline-offset: 2px;
-	border-radius: 9999px;
+body {
+  --felt: #d3e6d9;
+  --ink: #13392c;
+  --page: #fffae9;
+  --rule: #aa9d80;
+  --binding: #17483d;
+  --accent: #154c40;
+  --leaf-edge: #d8c8a2;
+  background: var(--felt);
+  color: var(--ink);
 }
-
-@media (prefers-reduced-motion: reduce) {
-	.dft-sample { transition: none; }
+[data-scheme=dark] body {
+  --felt: #0c231d;
+  --page: #262f2c;
+  --ink: #fff9e3;
+  --binding: #42695c;
+  --rule: #817d68;
+  --accent: #a6e6be;
+  --leaf-edge: #484837;
 }
-
-/* An open spread. Keep the paper and the ink identical on every page. */
-body[data-tool="dyslexia-font-tester"] {
-  --desk: #d2e7d9;
-  --leaf: #fffaf0;
-  --tool-ink: #172d27;
-  --tool-muted: #435c54;
-  --tool-action: #16513d;
-  --tool-tint: #d3ecdf;
-  --cf-line: #7c9384;
-  background: var(--desk);
+main { width: min(92%, 71rem); margin: 0 auto 5rem; }
+h1 {
+  font: 650 clamp(2rem,4.5vw,3.35rem)/1.12 Literata, Georgia, serif;
+  letter-spacing: -.055em;
+  text-align: center;
+  margin: 0 0 1.6rem;
 }
-:root[data-scheme=dark] body[data-tool="dyslexia-font-tester"] {
-  --desk: #0c211a;
-  --leaf: #243731;
-  --tool-ink: #f8f4e7;
-  --tool-muted: #d5e5de;
-  --tool-action: #b5ead5;
-  --tool-tint: #304f45;
-  --tool-action-text: #152921;
-  --tool-field: #192c26;
-  --cf-line: #91ae9f;
+.dft-desk,.dft-size,.dft-options,.dft-opt-in,.dft-sliders>div>div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .75rem;
 }
-body[data-tool="dyslexia-font-tester"] .tool-bar #tool-title { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: bold; }
-.dft-app > div { grid-template-columns: minmax(0,1fr); }
-.dft-app .tool-sidebar, .dft-app #font-samples > .dft-panel {
-  position: relative;
-  min-width: 0;
-  background: var(--leaf);
-  padding: clamp(1.1rem, 2vw, 1.7rem);
-  border-radius: .5rem;
-  border: 1px solid var(--cf-line);
-  box-shadow: 0 4px var(--leaf),0 5px var(--cf-line),0 8px var(--leaf),0 11px #16513d;
+.dft-desk {
+  justify-content: center;
+  margin: 1rem auto 1.8rem;
+  padding: .55rem .2rem;
+  border-top: 3px double;
+  border-bottom: 3px double;
+  font-weight: 700;
 }
-.dft-app .tool-sidebar { border-radius: 1rem; box-shadow: 0 3px 0 rgba(20,60,30,.2); top: auto; }
-.dft-app .tool-sidebar .tool-heading { margin-bottom: 1rem; }
-.dft-app .tool-sidebar .dft-label { color: var(--tool-ink); font-weight: 650; font-size: .9rem; }
-.dft-app .tool-sidebar :is(textarea,.select,.input) { border: 1px solid var(--tool-muted); border-radius: .35rem; margin-top: .4rem; }
-.dft-app .dft-select { margin-block: .7rem 1.2rem; }
-.dft-app .dft-opt-in { display: flex; gap: .65rem; align-items: center; min-height: 44px; color: var(--tool-ink); font-size: .95rem; }
-.dft-opt-in input { width: 1.1rem; height: 1.1rem; accent-color: var(--tool-action); }
-.dft-app .dft-note { font-size: .9rem; color: var(--tool-muted); }
-.dft-app [data-dft-share-msg] { color: var(--tool-action); }
-.dft-app #font-samples { grid-template-columns: minmax(0,1fr); gap: 1.8rem 0; }
-.dft-app #font-samples h2 { color: var(--tool-ink); font-size: 1.14rem; padding-right: 1.4rem; overflow-wrap: anywhere; }
-.dft-app .dft-panel::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  right: 1.3rem;
-  width: 1.1rem;
-  height: 2.6rem;
-  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
-  background: #e36042;
+.dft-choice select,.dft-options input[readonly],.dft-options textarea {
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  min-height: 44px;
+  border-radius: .35rem;
+  padding: .5rem;
+  font: inherit;
+  max-width: 100%;
 }
-.dft-app [data-font=lexend]::before { background: #ca8a1e; }
-.dft-app [data-font=atkinson]::before { background: #4e9a75; }
-.dft-app [data-font=opendyslexic]::before { background: #6986c0; }
-.dft-app .dft-sample { overflow-wrap: anywhere; }
-.dft-app .dft-ruler { font-size: var(--dft-size); background: var(--cf-line); height: 2px; }
-.dft-app .dft-read {
-  margin-top: 1rem;
-  padding-inline: .9rem;
+.dft-choice select { width: 11.25rem; }
+.dft-size { gap: .45rem; flex-wrap: nowrap; }
+.dft-size label { font: bold 1.3rem Georgia,serif; }
+.dft-size output { min-width: 4ch; }
+.dft-range { height: 44px; accent-color: var(--accent); cursor: pointer; width: 100%; min-width: 0; margin: 0; }
+#dft-size { width: clamp(7rem,14vw,12rem); }
+.dft-options,.dft-options details { display: contents; }
+.dft-options details:not([open]) > :not(summary) { display: none; }
+.dft-options details:not([open])::details-content { display: none; }
+.dft-options details > :not(summary) { order: 1; flex: 1 0 100%; }
+.dft-options details::details-content { order: 1; flex: 1 0 100%; }
+.dft-options summary {
+  padding: .6rem .45rem;
   min-height: 44px;
   cursor: pointer;
-  color: var(--tool-action);
-  background: var(--tool-tint);
-  font-weight: 650;
-  font-size: .95rem;
-  border-radius: .4rem;
+  border-radius: .3rem;
+  list-style-position: inside;
 }
-.dft-read:hover { text-decoration: underline; }
-@media (min-width: 1024px) {
-  .dft-app > div { grid-template-columns: minmax(17rem, 26%) minmax(0,1fr); }
+.dft-options summary svg { margin-right: .4rem; }
+.dft-options details:first-child summary,.dft-options details[open] summary,.dft-options button {
+  background: var(--ink);
+  color: var(--page);
+  padding-inline: 1rem;
 }
-@media (min-width: 1024px) and (min-height: 740px) {
-  .dft-app .tool-sidebar:not(:has(details[open])) { position: sticky; top: 1rem; }
+.dft-options button { min-height: 44px; border-radius: .3rem; margin-block: .3rem; }
+.dft-options summary:hover,.dft-options button:hover,.dft-read:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dft-options textarea { width: 100%; resize: vertical; font-weight: 500; line-height: 1.55; padding: .9rem 1.1rem; }
+.dft-options p { margin: .6rem 0; font-weight: 500; }
+.dft-sliders { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .75rem 1.2rem; }
+.dft-sliders>div>div { justify-content: space-between; }
+.dft-sliders p { font-size: .9rem; margin: 0; }
+.dft-opt-in { min-height: 44px; }
+.dft-opt-in input { width: 24px; height: 24px; accent-color: var(--accent); }
+.dft-options input[readonly] { font-weight: 500; width: min(75%,33rem); }
+
+/* The two leaves share one spine. Single-font mode uses a flat sheet. */
+.dft-cover {
+  background: var(--binding);
+  padding: .65rem .8rem 1.2rem;
+  border-radius: 1rem;
+  box-shadow: 0 .25rem #0c2723, 0 1rem 2rem -.8rem #1129204f;
 }
-@media (min-width: 780px) {
-  .dft-app:not([data-focus]) #font-samples { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .dft-app:not([data-focus]) #font-samples > .dft-panel:nth-child(odd) { border-radius: .45rem 1.1rem .35rem .45rem; background-image: linear-gradient(to left,#60472515,transparent 1.5rem); }
-  .dft-app:not([data-focus]) #font-samples > .dft-panel:nth-child(even) { border-radius: 1.1rem .45rem .45rem .35rem; background-image: linear-gradient(to right,#60472515,transparent 1.5rem); }
+#font-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  position: relative;
+  background: var(--page);
+  padding-bottom: 1.3rem;
+  border-radius: .5rem .5rem .7rem .7rem;
+  box-shadow: 0 2px var(--rule), 0 4px var(--page), 0 6px var(--rule), 0 9px var(--leaf-edge);
+}
+.dft-app:not([data-focus]) #font-samples::before {
+  content: '';
+  position: absolute;
+  inset: 0 46%;
+  background: linear-gradient(90deg, transparent, #5b431419 28%, #251b0e38 49%, #392d1a69 50%, #30261528 52%, transparent);
+  pointer-events: none;
+}
+.dft-panel {
+  position: relative;
+  min-width: 0;
+  margin: 0 clamp(1.2rem,4.2vw,3.75rem);
+  padding: 1.8rem 0 .65rem;
+}
+.dft-panel:nth-child(-n+2)::before {
+  content: '';
+  position: absolute;
+  top: -.85rem;
+  right: 0;
+  width: 1.55rem;
+  height: 4.25rem;
+  background: linear-gradient(90deg,#a43731 0 15%,#db5342 15% 84%,#a43731 84%);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+}
+.dft-panel:nth-child(2)::before { background: linear-gradient(90deg,#46657a 0 15%,#668aab 15% 84%,#46657a 84%); }
+.dft-app:not([data-focus]) .dft-panel:nth-child(n+3) { border-top: 1px solid var(--rule); padding-top: 1.3rem; }
+.dft-panel h2 { font: 700 clamp(1.2rem,2.1vw,1.48rem)/1.35 Literata,Georgia,serif; margin: 0; letter-spacing: -.025em; }
+.dft-panel:nth-child(-n+2) h2 { padding-right: 1.75rem; }
+.dft-panel div p { margin: .4rem 0; font-size: .93rem; }
+.dft-read { margin-top: .5rem; min-height: 44px; color: var(--accent); font-weight: 750; }
+.dft-read::before { content: '⤢'; font: 1.1em/1 sans-serif; margin-right: .35em; }
+[data-focus] .dft-read::before { content: '←'; }
+.dft-app[data-focus] .dft-cover { max-width: 58rem; margin: auto; }
+.tool-reference { max-width: 47rem; margin: 2rem auto; line-height: 1.65; }
+.tool-reference summary { cursor: pointer; padding-block: .65rem; font-weight: 750; }
+.tool-reference > summary { text-align: center; }
+.tool-reference h2 { font: 650 1.4rem/1.35 Literata, Georgia, serif; }
+.tool-reference details { border-top: 1px solid var(--ink); }
+@media(max-width: 920px) {
+  .dft-desk { gap: .35rem .65rem; }
+  .dft-options summary svg { display: none; }
+}
+@media(max-width: 760px) {
+  h1 { font-size: clamp(1.7rem,7vw,2.5rem); margin-bottom: 1rem; }
+  .dft-desk { margin: .5rem auto 1rem; }
+  .dft-cover { padding: .45rem .5rem .95rem; }
+  #font-samples { grid-template-columns: 100%; padding-bottom: 0; }
+  .dft-app #font-samples::before,.dft-panel:nth-child(2)::before { display: none; }
+  .dft-panel { margin-inline: 1rem; padding-top: 1.25rem; }
+  .dft-app:not([data-focus]) .dft-panel:not(:first-child) { border-top: 1px solid var(--rule); }
+  .dft-choice select { width: 11rem; }
+  .dft-size label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  #dft-size { width: 6.25rem; }
+  .dft-size { gap: .25rem; }
+  .dft-desk summary,.dft-options details:first-child summary,.dft-options details[open] summary { padding-inline: .45rem; }
+}
+@media(max-width: 400px) {
+  .dft-desk { gap: .3rem; font-size: .9rem; }
+  .dft-choice select { width: 10rem; }
+  #dft-size { width: 5.25rem; }
+  .dft-desk summary,.dft-options details:first-child summary,.dft-options details[open] summary { padding-inline: .25rem; }
 }
