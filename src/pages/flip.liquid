@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="brand-color-background scroll-smooth antialiased" lang="en" data-theme="light" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,7 +32,7 @@
     <link rel="canonical" href="https://www.coffeeandfun.com/flip/" />
 
     <!-- Favicon & Icons -->
-    <link rel="icon" href="/assets/images/brand/favicon.png" type="image/png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/marks/flip.svg">
     <link rel="apple-touch-icon" href="/assets/images/social/192.png" />
     <link rel="icon" href="/assets/images/social/192.png" sizes="192x192" type="image/png" />
 
@@ -77,27 +77,47 @@
     </script>
 
     {% include schema-org.liquid %}
-    {% bundledCss %}
     {% include scripts.html %}
-    {% include tool-styles.liquid %}
+    {% include theme-script.liquid %}
+    {% pageCss "play-nav" %}
     {% pageCss "flip" %}
     {% pageJs "flip" %}
 </head>
-<body data-tool="flip">
-    {% include header.liquid %}
+<body data-standalone>
+    {% include play-nav.liquid %}
     <main tabindex="-1" id="main-content">
+        <h1>Coin flip</h1>
         <noscript>Turn on JavaScript to flip the coin.</noscript>
         <button type="button" id="coin-toss" class="coin-toss" disabled>
             <span class="coin-stage" aria-hidden="true">
-                <svg class="coin-sparks" viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-                    <path d="M42 59L29 49M38 76L15 72M48 43L44 34M257 130L271 141M263 113L284 116M252 148L257 160"/>
+                <svg class="orbit" viewBox="0 0 520 320" fill="none" stroke="currentColor">
+                    <defs>
+                        <path id="star" d="M0-19Q2-2 12 0Q2 2 0 19Q-2 2-12 0Q-2-2 0-19Z" fill="currentColor"/>
+                    </defs>
+                    <circle cx="260" cy="160" r="157" stroke-dasharray="2 7"/>
+                    <circle cx="260" cy="160" r="145"/>
+                    <ellipse cx="260" cy="160" rx="241" ry="67" transform="rotate(-17 260 160)"/>
+                    <ellipse cx="260" cy="160" rx="241" ry="67" transform="rotate(17 260 160)"/>
+                    <use href="#star" x="48" y="210"/><use href="#star" x="455" y="97"/>
+                    <use href="#star" transform="translate(105 66) scale(1.5)"/>
+                    <use href="#star" transform="translate(415 254) scale(1.5)"/>
+                    <circle fill="currentColor" cx="57" cy="69" r="3"/><circle fill="currentColor" cx="463" cy="251" r="3"/>
                 </svg>
                 <span class="coin" data-side="heads">
                     <span class="coin-face">
-                        {% include journal-mark.liquid, drawing: 'sun', markClass: 'coin-art' %}
+                        <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <defs><path id="ray" d="M-6-55L0-82 6-55M11-55l2-9"/></defs>
+                            {% for i in (1..16) %}<use href="#ray" transform="rotate({{ i | times: 22.5 }})"/>{% endfor %}
+                            <circle r="48"/>
+                            <g stroke-linecap="round" stroke-width="4"><path d="M-31-9q8-10 16 0M15-9q8-10 16 0M-13 17q13 9 26 0M0-15l-5 19h6"/></g>
+                        </svg>
                     </span>
                     <span class="coin-face coin-reverse">
-                        {% include journal-mark.liquid, drawing: 'bean', markClass: 'coin-art' %}
+                        <svg viewBox="-100 -100 200 200" fill="currentColor">
+                            <path d="M17-74a76 76 0 1 0 54 106A66 66 0 0 1 17-74Z"/>
+                            <use href="#star" x="47" y="-25"/><use href="#star" x="15" y="-15"/>
+                            <circle cx="20" cy="-48" r="3"/><circle cx="63" cy="4" r="4"/>
+                        </svg>
                     </span>
                 </span>
             </span>
@@ -111,9 +131,9 @@
         <section class="coin-history" aria-label="Your tally" hidden>
             <div class="flip-balance" aria-hidden="true"><span></span></div>
             <dl>
-                <div><dt>{% include journal-mark.liquid, drawing: 'sun', markClass: 'tool-icon' %} Heads</dt><dd id="heads-count"></dd></div>
+                <div><dt>Heads</dt><dd id="heads-count"></dd></div>
                 <div><dt>Flips</dt><dd id="flip-count"></dd></div>
-                <div><dt>{% include journal-mark.liquid, drawing: 'bean', markClass: 'tool-icon' %} Tails</dt><dd id="tails-count"></dd></div>
+                <div><dt>Tails</dt><dd id="tails-count"></dd></div>
             </dl>
             <div class="coin-actions">
                 <button type="button" id="share-result" hidden>
@@ -129,6 +149,5 @@
         <p id="coin-feedback" role="status"></p>
         <button type="button" id="undo-reset" hidden>Undo reset</button>
     </main>
-    {% include footer.liquid %}
 </body>
 </html>

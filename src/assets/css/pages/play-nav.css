@@ -1,0 +1,92 @@
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 100 1000;
+  src: url('/assets/fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+*,
+*::before,
+*::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font:
+    1rem/1.5 'DM Sans',
+    sans-serif;
+}
+[hidden],
+[v-cloak] { display: none !important; }
+button,
+input,
+textarea { font: inherit; color: inherit; }
+button,
+summary { cursor: pointer; }
+button { background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; }
+a { color: inherit; text-underline-offset: 0.22em; }
+button,
+.tool-icon { vertical-align: middle; }
+.sr-only,
+.cf-sr-only,
+.play-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+  margin: -1px;
+  padding: 0;
+}
+.play-skip:focus {
+  position: fixed;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 1000;
+  padding: 0.75rem;
+  background: #fff;
+  color: #111;
+}
+:focus-visible { outline: 3px solid #111; outline-offset: 3px; box-shadow: 0 0 0 7px #fff; }
+main:focus { outline: none; box-shadow: none; }
+.play-nav {
+  display: grid;
+  position: relative;
+  z-index: 2;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0.6rem clamp(0.8rem, 4vw, 4rem);
+  font:
+    700 1rem/1.2 'DM Sans',
+    sans-serif;
+}
+.play-nav a,
+.play-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 0.4em;
+  text-decoration: none;
+}
+.play-nav .play-back { justify-self: start; }
+.play-back .tool-icon { transform: rotate(180deg); }
+.play-nav .play-back:hover { text-decoration: underline; }
+.play-nav button { justify-self: end; width: 44px; border: 1.5px solid; border-radius: 50%; }
+.play-nav button:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
+.play-nav button[aria-pressed='false'] svg:last-child,
+.play-nav button[aria-pressed='true'] svg:first-child { display: none; }
+.play-logo img { display: block; object-fit: contain; }
+:root:not([data-scheme='dark']) .play-logo img {
+  content: url('/assets/images/brand/coffee-and-fun-logo-dark.webp');
+}
+@media (max-width: 480px) {
+  .play-nav { font-size: 0.9375rem; }
+  .play-logo img { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+[data-scheme='dark'] :focus-visible { outline-color: #fff; box-shadow: 0 0 0 7px #111; }
